@@ -109,6 +109,10 @@ Shader "Ranch/Tuft"
                 half level = dot(surfaceData.albedo, half3(0.3h, 0.59h, 0.11h));
                 surfaceData.albedo = lerp(surfaceData.albedo, level * lerp(half3(1.55h, 0.85h, 0.42h), half3(2.8h, 1.7h, 0.45h),
                     tuftLeaf.y), leaf) * tuftTone;
+                // The bright look's light and haze took the gold out of fall's straw: its lawns drew gray-khaki, blue in the shade
+                // (B2405, build 3770, style-fall-lane). Frosted blades stay white.
+                half straw = _TuftDrawn * _WorldFallGreen * smoothstep(0.75h, 0.5h, surfaceData.albedo.b / max(surfaceData.albedo.r, 0.001h));
+                surfaceData.albedo *= lerp(half3(1.0h, 1.0h, 1.0h), half3(1.10h, 1.02h, 0.76h), straw);
                 return UniversalFragmentPBR(inputData, surfaceData);
             }
             #define UniversalFragmentPBR TuftPBR
@@ -117,7 +121,7 @@ Shader "Ranch/Tuft"
             struct TuftVaryings
             {
                 Varyings lit;
-                half3 tone : COLOR0;
+                centroid half3 tone : COLOR0;
                 float4 at : TEXCOORD15;      // the way from the camera to this spot, and fallen leaves
             };
 
@@ -188,7 +192,7 @@ Shader "Ranch/Tuft"
                 }
                 // The picture holds two rows of tufts, each from foot to tip.
                 half up = _Cutoff > 0.01h ? half(frac(i.lit.uv.y * 2.0)) : 0.5h;
-                tuftTone = i.tone * lerp(0.86h, 1.04h, smoothstep(0.1h, 0.6h, up))      /* 0.72 drew a dark line under every tuft (build 3765) */;
+                tuftTone = clamp(i.tone, 0.0h, 2.0h) * lerp(0.86h, 1.04h, smoothstep(0.1h, 0.6h, up))      /* 0.72 drew a dark line under every tuft (build 3765) */;
                 float2 place = floor(land / 1.3);
                 half chance = half(frac(sin(dot(place, float2(12.99, 78.23))) * 437.58));
                 tuftLeaf = _Cutoff > 0.01h && i.lit.uv.y > 0.5 ? half2(chance < 0.2h + 0.65h * half(i.at.w) ? 1.0h : -1.0h, frac(chance * 7.3h)) : half2(0.0h, 0.0h);

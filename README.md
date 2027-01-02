@@ -179,6 +179,7 @@ The car comes up the country lane, you step out into the yard, and the game is y
   - Fallen leaves are caught among the blades of fall lawns, in drifts (B2334).
   - They lie thick under the trees and few out in the open, and the grass under far trees turns rust and gold (B2352).
   - On the ranch's dirt lanes a few dry brown leaves lie in loose drifts (B2363).
+  - In the bright look fall lawns are dry straw in sun and shade (B2405).
   - In winter snow drifts bury some of the dry grass and leave the rest standing in patches (B2365).
   - On dirt lanes and yards around the ranch old snow lies in loose patches, with trodden dirt between them (B2380).
   - Spring rain falls in thin, faint streaks (B2358).
@@ -210,6 +211,8 @@ The car comes up the country lane, you step out into the yard, and the game is y
   - Nostrils are dark inside on every coat, white faces and grays too.
   - Blazes and white faces end in short white hairs that lie down the face, with pink skin showing at the nose.
   - White socks and stockings end in short hairs around the leg and reach right down to the hoof.
+  - Black legs on bays, buckskins and duns show tendon, joint and fine hair, and are still clearly black.
+  - In open shade the folds of the flank, chest and elbow are dark, with no gray film over them.
   - A white neck runs from the withers to the ears in one even color, with no line across it.
   - Every other coat has fine strokes of hair too, a little deeper in the hollows and lighter over each muscle, with legs that run evenly into the body.
   - Hooves are horn, pale under a white leg, slate under a dark one and striped on spotted horses.
@@ -800,6 +803,7 @@ Each sport has a venue out in the countryside, with a host:
   - farm fields, and under the north rim an old quarry cut into the hillside and a ranger station with a fire lookout
 - **street lamps that light up after dark** in the town, the small towns and the city (two on every city block): each lamp glows and throws a warm pool of light on the street, coming on through dusk
 - **lit windows at night**: after dark the windows of the houses and shops glow warm, as if lamps were on inside, so a town at night is never just black between the street lamps
+  - In the city's offices you can see shelves of files behind some of the lit windows, and now and then somebody standing there.
 - **city walls with real windows**: the windows of the city's apartment houses and office towers sit back in the wall, with frames, stone sills and a course of bricks on end above them (B2117)
   - Brick walls in the city and the towns have sound, even courses, with no rows of pits that come back every few steps (B2166).
   - The towns' and shops' brick is the red-brown of real fired brick instead of orange (B2360).

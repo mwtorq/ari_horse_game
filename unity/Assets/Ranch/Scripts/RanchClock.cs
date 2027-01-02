@@ -68,13 +68,16 @@ namespace Ranch
         public const float DayShadow = 0.95f, StreetShadow = 0.85f;
         /// <summary>How much more fill light a city street has by day (about a third to a half more light; these are screen values).
         /// It was twice as much, set from pictures drawn in the wrong color space: in true color a sunlit street came out only 1.7
-        /// times as bright as its shade, and the city looked overcast under a blue sky (B2302).</summary>
-        public static readonly Color StreetDaySky = new Color(1.24f, 1.24f, 1.22f), StreetDaySide = new Color(1.29f, 1.28f, 1.25f), StreetDayGround = new Color(1.25f, 1.23f, 1.20f);
+        /// times as bright as its shade, and the city looked overcast under a blue sky (B2302). From the sides and the ground it
+        /// is nearly gray, as walls and paving throw it: open country's is green with grass and made every wall in the shade olive (B2397).</summary>
+        public static readonly Color StreetDaySky = new Color(1.24f, 1.24f, 1.22f), StreetDaySide = new Color(1.327f, 1.267f, 1.281f), StreetDayGround = new Color(1.23f, 1.21f, 1.36f);
         /// <summary>How much stronger the sun is there (B2302): an eye, or a camera, set for a street that is mostly in shade sees
         /// its sunny side bright. With the fill above, sunlit pavement has about 2.5 times the light of pavement in shade, and the
         /// shade is as light as it was.</summary>
         public const float StreetDaySun = 1.58f;          // times open country's, which is 1.2 itself (B2314)
-        static readonly Color StreetSky = new Color(0.215f, 0.205f, 0.235f), StreetSide = new Color(0.285f, 0.25f, 0.215f), StreetGround = new Color(0.235f, 0.20f, 0.165f);
+        /// <summary>The same after dark, where the street lamps are (B2116). What comes down on a street is lamplight and a lit-up
+        /// sky, twice what it was (B2406): halfway along a block the roadway was darker than the night sky above it.</summary>
+        static readonly Color StreetSky = new Color(0.325f, 0.300f, 0.300f), StreetSide = new Color(0.285f, 0.25f, 0.215f), StreetGround = new Color(0.235f, 0.20f, 0.165f);
         static readonly Color HomeSky = new Color(0.33f, 0.275f, 0.21f), HomeSide = new Color(0.30f, 0.245f, 0.185f), HomeGround = new Color(0.21f, 0.17f, 0.13f);
         /// <summary>Daylight in a room of the house (B2151): it comes in at the windows, lands on the floor and is thrown back up at
         /// pale walls and a white ceiling. Without it the ceiling took the dim green of the grass outside and was the darkest
@@ -91,7 +94,7 @@ namespace Ranch
         // B2306: whiter, and most of it on the ceiling, now that the lamps light the floor (WorldTown.HallLampPower). The old
         // colors were set from pictures that drew this fill about half again too bright and everything a little more yellow.
         public static readonly Color HallSky = new Color(0.58f, 0.56f, 0.52f), HallSide = new Color(0.62f, 0.60f, 0.56f),
-            HallGround = new Color(0.74f, 0.71f, 0.66f);
+            HallGround = new Color(0.74f, 0.725f, 0.70f);     // B2403: whiter, as it lights every ceiling and beam from below and they read yellow
 
         /// <summary>User, Dec 26, 2026, B1755: "make days last 48 real minutes, not 24". Anything that turns real time
         /// into game time uses this or SecondsPerHour, never a number of its own.</summary>

@@ -312,13 +312,13 @@
    "base": "Textures/horse_coat_diff.jpg",
    "normal": "Textures/horse_coat_nor.jpg",
    "metallicGloss": "",
-   "occlusion": "",
+   "occlusion": "Textures/horse_coat_ao.png",
    "color": [
     1,
     1,
     1
    ],
-   "smoothness": 0.18,
+   "smoothness": 0.1,
    "metallic": 0.0,
    "cull": "back",
    "alphaClip": 0.0,
@@ -399,13 +399,13 @@
    "base": "Textures/akhal_coat_diff.jpg",
    "normal": "Textures/akhal_coat_nor.jpg",
    "metallicGloss": "",
-   "occlusion": "",
+   "occlusion": "Textures/akhal_coat_ao.png",
    "color": [
     1,
     1,
     1
    ],
-   "smoothness": 0.18,
+   "smoothness": 0.1,
    "metallic": 0.0,
    "cull": "back",
    "alphaClip": 0.0,
