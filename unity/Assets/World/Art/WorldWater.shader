@@ -174,6 +174,12 @@ Shader "World/Water"
                 half breeze = smoothstep(0.44h, 0.58h, SAMPLE_TEXTURE2D_LOD(_RippleTex, sampler_RippleTex, air * float2(0.013, 0.021) + 0.31, 3).x * 0.6h
                                                     + SAMPLE_TEXTURE2D_LOD(_RippleTex, sampler_RippleTex, air * float2(0.037, 0.05) + 0.4, 2).y * 0.4h);
                 calm = lerp(calm, 0.985h - 0.04h * breeze, pond);
+                // A wide river glides: long smooth tongues that hold the picture of the trees, with ruffled water between them,
+                // drawn out along the stream and going slowly down it (B1984, build 3770: Fern River was one even sheet of ripples).
+                half glide = step(0.5, _Fresh) * step(0.5, i.flow.x) * wide;
+                half ruffle = smoothstep(0.42h, 0.60h, SAMPLE_TEXTURE2D_LOD(_RippleTex, sampler_RippleTex, float2(i.flow.y * 0.055 + 0.2, i.flow.x * 0.012 - _Time.y * 0.006), 3).x * 0.6h
+                                                     + SAMPLE_TEXTURE2D_LOD(_RippleTex, sampler_RippleTex, float2(i.flow.y * 0.13, i.flow.x * 0.030 + 0.4 - _Time.y * 0.018), 2).y * 0.4h);
+                calm = lerp(calm, 0.968h - 0.075h * ruffle, glide);
                 // Sea water a hand deep, as over the Saltmarsh, lies nearly still: with the open sea's swell on it the sky
                 // came out as big pale swirls like oil (build 3738, B1984). The shallower, the calmer.
                 // (second try: the marsh's near water is 2 m deep on the depth map, so calming only under 1.6 m left the swirls)
@@ -222,7 +228,7 @@ Shader "World/Water"
                 half shape = saturate((row - 0.36h) * 3.2h);
                 // on a still pond the outline is sharper, crown by crown
                 half crowns = SAMPLE_TEXTURE2D_LOD(_RippleTex, sampler_RippleTex, way * 1.7, 3).y;
-                shape = lerp(shape, saturate(shape * 0.5h + (crowns - 0.25h)), pond);
+                shape = lerp(shape, saturate(shape * 0.5h + (crowns - 0.25h)), max(pond, glide * 0.8h));
                 half4 to = half4(way.y, (way.x + way.y) * 0.7071h, way.x, (way.x - way.y) * 0.7071h), a8 = saturate(to), b8 = saturate(-to);
                 a8 *= a8; b8 *= b8; a8 *= a8; b8 *= b8; a8 *= a8; b8 *= b8;
                 half skyline = (dot(a8, i.sky0) + dot(b8, i.sky1)) / max(dot(a8 + b8, half4(1.0h, 1.0h, 1.0h, 1.0h)), 0.01h);
@@ -237,7 +243,7 @@ Shader "World/Water"
                 // Nearest the far shore lies the mirrored bank itself, grass in the light; over it the dark trees.
                 half grass = known * (1.0h - smoothstep(rise * 0.7h, rise * 1.3h + 0.006h, low));
                 half3 mirrored = lerp(half3(0.045h, 0.065h, 0.022h), half3(0.105h, 0.135h, 0.05h), grass) * lightIn;
-                refl = lerp(refl, mirrored, bank * lerp(0.85h, 0.94h, pond));
+                refl = lerp(refl, mirrored, bank * lerp(0.85h, 0.94h, max(pond, glide)));
                 // seen along its length a brook is all low angles; give it a floor of sky so it never goes matte
                 fres = max(fres, brook * lerp(0.10h, 0.07h, wide));      // 0.16 laid a blue film over the bed close by
                 half3 H = normalize(sun.direction + V);

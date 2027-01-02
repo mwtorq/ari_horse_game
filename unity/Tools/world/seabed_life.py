@@ -909,4 +909,39 @@ if stone:
     if cells:
         open(sp, "wb").write(zlib.compress(np.ascontiguousarray(splat).tobytes(), 9))
     print("seabed life: the road's verge at the Old Stone Bridge, %d cells changed" % cells)
+# Fern River's banks are earth, not a beach (B1984, build 3770): pale sand ran along both sides of it like a resort's shore. The
+# sand stays as bars here and there; the rest is dark earth with the twigs and leaves the water leaves behind. Its mouth keeps its beach.
+sp = os.path.join(OUT, "splat.bin")
+raw = zlib.decompress(open(sp, "rb").read())
+S = int(round((len(raw) / 10) ** 0.5))
+splat = np.frombuffer(raw, np.uint8).reshape(S, S, 10).copy()
+DS, earth = 2 * HALF / S, 0
+for rv in data.get("rivers", []):
+    f = np.array(rv["flat"], np.float64).reshape(-1, 4)
+    if len(f) < 3 or np.hypot(np.diff(f[:, 0]), np.diff(f[:, 2])).sum() < 400 or np.median(f[:, 3]) < 7.5:
+        continue
+    near_ = set()
+    for x, y, z, w in f[f[:, 1] > 2.5]:
+        reach = w + 9.0
+        for i in range(int((z - reach + HALF) / DS), int((z + reach + HALF) / DS) + 1):
+            for j in range(int((x - reach + HALF) / DS), int((x + reach + HALF) / DS) + 1):
+                if 0 <= i < S and 0 <= j < S and math.hypot((j + 0.5) * DS - HALF - x, (i + 0.5) * DS - HALF - z) < reach:
+                    near_.add((i, j))
+    for i, j in near_:
+        x, z = (j + 0.5) * DS - HALF, (i + 0.5) * DS - HALF
+        bar = math.sin(x * 0.071 + 1.3 * math.sin(z * 0.043)) * math.sin(z * 0.083 + 1.1 * math.sin(x * 0.037))       # where the river drops its sand
+        bar = 0.10 + 0.55 * min(1.0, max(0.0, bar * 2.2 - 0.5))
+        cell = splat[i, j].astype(int)
+        bare = cell[2] + cell[4] + cell[6]
+        if bare < 30 or cell[2] + cell[6] < 0.3 * bare or np.hypot(lanes[:, 0] - x, lanes[:, 1] - z).min() < 8:          # lawn, the woods' own floor, roads and fords
+            continue
+        new = cell.copy()                                               # a quarter dirt: less and ferns grow there, more keeps the sedge away
+        new[4], new[2] = int(0.68 * bare * (1 - bar)), int(0.26 * bare)
+        new[6] = bare - new[4] - new[2]
+        if not np.array_equal(new, cell):
+            splat[i, j] = new
+            earth += 1
+if earth:
+    open(sp, "wb").write(zlib.compress(np.ascontiguousarray(splat).tobytes(), 9))
+print("seabed life: brown earth on Fern River's banks, %d cells changed" % earth)
 print("seabed life: %d props added, %d left out %s" % (added, len(skipped), skipped))

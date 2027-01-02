@@ -232,6 +232,7 @@ namespace People.EditorTools
             var (fog, fogMode, fogColor, fogDensity) = (RenderSettings.fog, RenderSettings.fogMode, RenderSettings.fogColor, RenderSettings.fogDensity);
             var floor = GameObject.Find("Plane") is GameObject plane ? plane.GetComponent<Renderer>() : null;
             var squares = floor != null ? floor.sharedMaterial : null;
+            var floorSize = floor != null ? floor.transform.localScale : Vector3.one;
             var sand = AssetDatabase.LoadAssetAtPath<Texture2D>("Assets/World/Art/Textures/world_seabed_diff.png");
             try
             {
@@ -239,7 +240,8 @@ namespace People.EditorTools
                 {
                     var bed = new Material(squares);
                     bed.SetTexture("_BaseMap", sand);
-                    bed.SetTextureScale("_BaseMap", new Vector2(5f, 5f));
+                    bed.SetTextureScale("_BaseMap", new Vector2(20f, 20f));
+                    floor.transform.localScale = floorSize * 4f;     // out to where the haze has hidden it: its near edge stood as a hard line (build 3770)
                     bed.SetFloat("_Smoothness", 0.05f);
                     floor.sharedMaterial = bed;
                 }
@@ -258,7 +260,7 @@ namespace People.EditorTools
                 RenderSettings.ambientEquatorColor = ambEq; RenderSettings.ambientGroundColor = ambGround;
                 (cam.clearFlags, cam.backgroundColor) = (flags, back);
                 (RenderSettings.fog, RenderSettings.fogMode, RenderSettings.fogColor, RenderSettings.fogDensity) = (fog, fogMode, fogColor, fogDensity);
-                if (floor != null) floor.sharedMaterial = squares;
+                if (floor != null) { floor.sharedMaterial = squares; floor.transform.localScale = floorSize; }
                 if (sun != null) (sun.color, sun.intensity) = (color, intensity);
             }
         }
