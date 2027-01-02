@@ -29,6 +29,7 @@ for k, o in enumerate(made):
         part = 'Wheel' if k < 32 else 'Drop' if 33 <= k < 65 else 'Frame'
         if k > 65 and m in ('steel', 'black') and math.hypot(-c.x - BB[0], c.z - BB[1]) < 0.2 and low > 0.05: part = 'Crank'
         if m == 'black' and low < 0.05: part = 'Drop'                          # the kickstand
+    elif m == 'black' and min(v.co.z for v in o.data.vertices) < 0.05: part = 'Drop'
     PART[o.name] = part
     a = o.data.attributes.new('part', 'INT', 'FACE')
     for v in a.data: v.value = ('Drop', 'Frame', 'Wheel', 'Crank', 'Far').index(part)
