@@ -27,6 +27,9 @@ namespace CityLife
         public Animator slideKid;
         public Animator[] catchKids = new Animator[0];     // two children on the lawn who throw a ball to each other (B2446)
         public Transform ball;
+        public Animator digKid;                            // kneels in the sandbox and fills the pail (B2511)
+        public Transform digShovel;
+        public Vector3 digAt, digWay = Vector3.forward;    // local: the sand between the knees, and the way the child faces
         public float activeDistance = 90f;
         public float swingAmp = 30f, seesawAmp = 11f;
 
@@ -60,6 +63,7 @@ namespace CityLife
             foreach (var a in swingKids) if (a != null && a.gameObject.activeSelf != on) a.gameObject.SetActive(on);
             foreach (var a in seesawKids) if (a != null && a.gameObject.activeSelf != on) a.gameObject.SetActive(on);
             if (slideKid != null && slideKid.gameObject.activeSelf != on) slideKid.gameObject.SetActive(on);
+            if (digKid != null && digKid.gameObject.activeSelf != on) digKid.gameObject.SetActive(on);
             foreach (var a in catchKids) if (a != null && a.gameObject.activeSelf != on) a.gameObject.SetActive(on);
             if (ball != null && ball.gameObject.activeSelf != on) ball.gameObject.SetActive(on);
         }
@@ -79,7 +83,7 @@ namespace CityLife
         /// <summary>Children at play look it (B2509): a smile all the time, a laugh at the best moment.</summary>
         void Mood(int i, Animator kid, float smile, float laugh)
         {
-            if (faces == null) faces = new People.LivelyFace[7];
+            if (faces == null) faces = new People.LivelyFace[8];
             if (faces[i] == null && !kid.TryGetComponent(out faces[i])) return;
             faces[i].smile = smile; faces[i].laugh = laugh;
         }
@@ -133,7 +137,73 @@ namespace CityLife
                 }
             }
             if (slideKid != null && slideKid.gameObject.activeInHierarchy && chute.Length > 1) Slide(t);
+            if (digKid != null && digKid.gameObject.activeInHierarchy) Dig(t);
             if (ball != null && catchKids.Length == 2 && catchKids[0] != null && catchKids[1] != null && catchKids[0].gameObject.activeInHierarchy && catchKids[1].gameObject.activeInHierarchy) Catch(t);
+        }
+
+        // Digging (B2511): the blade goes into the sand, comes up level with a heap on it, swings over the pail, tips and goes back.
+        // When (of DigTime), where the blade's tip is (right, up and ahead of the knees), the way it points (up per meter ahead) and its roll.
+        public const float DigTime = 3.2f, ShovelLong = 0.27f;
+        static readonly (float when, Vector3 tip, float slope, float roll)[] Scoop =
+        {
+            (0f, new Vector3(0.04f, 0.09f, 0.42f), -1.14f, 0f), (0.22f, new Vector3(0.03f, -0.035f, 0.37f), -1.72f, 0f), (0.42f, new Vector3(0.05f, 0.11f, 0.44f), -0.26f, 0f),
+            (0.62f, new Vector3(0.27f, 0.27f, 0.34f), -0.10f, 0f), (0.74f, new Vector3(0.27f, 0.25f, 0.34f), -0.39f, 115f), (0.84f, new Vector3(0.25f, 0.27f, 0.35f), -0.22f, 17f), (1f, new Vector3(0.04f, 0.09f, 0.42f), -1.14f, 0f),
+        };
+
+        void Dig(float t)
+        {
+            var k = digKid; var tr = k.transform;
+            // Every fourth scoop the child stops a moment and looks at the work.
+            float c = Mathf.Repeat(t, DigTime * 4.5f) / DigTime, s = c < 4f ? Mathf.Repeat(c, 1f) : 0f, pause = Mathf.Clamp01((c - 4f) * 6f) * Mathf.Clamp01((4.5f - c) * 6f);
+            Vector3 f = Flat(transform.TransformDirection(digWay)).normalized, r = new Vector3(f.z, 0f, -f.x), up = Vector3.up, o = transform.TransformPoint(digAt);
+            k.applyRootMotion = false;
+            k.SetFloat(SpeedId, 0f);
+            tr.rotation = Quaternion.LookRotation(f, up);
+            Transform hips = k.GetBoneTransform(HumanBodyBones.Hips);
+            Transform[] thigh = { k.GetBoneTransform(HumanBodyBones.LeftUpperLeg), k.GetBoneTransform(HumanBodyBones.RightUpperLeg) }, shin = { k.GetBoneTransform(HumanBodyBones.LeftLowerLeg), k.GetBoneTransform(HumanBodyBones.RightLowerLeg) },
+                foot = { k.GetBoneTransform(HumanBodyBones.LeftFoot), k.GetBoneTransform(HumanBodyBones.RightFoot) }, toes = { k.GetBoneTransform(HumanBodyBones.LeftToes), k.GetBoneTransform(HumanBodyBones.RightToes) };
+            if (hips == null || thigh[0] == null || thigh[1] == null || shin[0] == null || foot[0] == null) return;
+            // Knees and shins on the sand, the seat a hand over the heels.
+            const float Knee = 0.065f, Ankle = 0.075f, Back = 0.07f;           // joint heights over the sand; how far the ankles lie behind the hips
+            float a = Vector3.Distance(thigh[0].position, shin[0].position), b = Vector3.Distance(shin[0].position, foot[0].position), ahead = b - Back;
+            Vector3 hip = o - f * ahead + up * (Knee + Mathf.Sqrt(Mathf.Max(0.01f, a * a - ahead * ahead)));
+            tr.position += hip - (thigh[0].position + thigh[1].position) * 0.5f;
+            for (int i = 0; i < 2; i++)
+            {
+                float sd = i == 0 ? -1f : 1f;
+                IK(thigh[i], shin[i], foot[i], new Vector3(hip.x, o.y + Ankle, hip.z) - f * Back + r * (sd * 0.075f), f - up * 0.3f + r * (sd * 0.15f));
+                if (foot[i] != null && toes[i] != null) foot[i].rotation = Quaternion.FromToRotation(toes[i].position - foot[i].position, -f - up * 0.12f - r * (sd * 0.2f)) * foot[i].rotation;
+            }
+
+            int n = 0;
+            while (n < Scoop.Length - 2 && s > Scoop[n + 1].when) n++;
+            float u = Mathf.SmoothStep(0f, 1f, (s - Scoop[n].when) / (Scoop[n + 1].when - Scoop[n].when));
+            Vector3 tip = Vector3.Lerp(Scoop[n].tip, Scoop[n + 1].tip, u);
+            tip = o + r * tip.x + up * tip.y + f * tip.z;
+            Vector3 way = (f + up * Mathf.Lerp(Scoop[n].slope, Scoop[n + 1].slope, u)).normalized;
+
+            float lean = Mathf.Lerp(40f + 6f * Mathf.Clamp01(1f - Mathf.Abs(s - 0.2f) * 5f), 30f, pause);
+            float turn = 10f * Mathf.SmoothStep(0f, 1f, (s - 0.4f) / 0.2f) * (1f - Mathf.SmoothStep(0f, 1f, (s - 0.84f) / 0.16f));
+            var sp = k.GetBoneTransform(HumanBodyBones.Spine); var ch = k.GetBoneTransform(HumanBodyBones.Chest);
+            if (sp != null) sp.rotation = Quaternion.AngleAxis(lean * (ch != null ? 0.5f : 1f), r) * sp.rotation;
+            if (ch != null) ch.rotation = Quaternion.AngleAxis(turn, up) * Quaternion.AngleAxis(lean * 0.5f, r) * ch.rotation;
+
+            // The right fist round the handle, the other hand resting on the thigh.
+            Vector3 grip = tip - way * (ShovelLong - 0.035f), fingers = (way * 0.35f - up * 0.9f - r * 0.25f).normalized;
+            BusInside.Arm(k, false, grip - fingers * 0.07f + r * 0.02f, r * 0.7f - f * 0.5f - up * 0.1f, fingers, -way);
+            BusInside.Grip(k, false, 50f, 80f, 60f);
+            BusInside.Arm(k, true, o - r * 0.10f + up * 0.165f - f * 0.12f, -r * 0.8f - f * 0.3f, (f * 0.9f - up * 0.35f).normalized, -r * 0.9f - up * 0.2f);
+            BusInside.Grip(k, true, 10f, 18f, 16f);
+            if (digShovel != null) digShovel.SetPositionAndRotation(tip - way * ShovelLong, Quaternion.LookRotation(way, up) * Quaternion.Euler(0f, 0f, Mathf.Lerp(Scoop[n].roll, Scoop[n + 1].roll, u)));
+
+            var head = k.GetBoneTransform(HumanBodyBones.Head);
+            if (head != null)
+            {
+                Vector3 to = tip - head.position;
+                float down = Mathf.Atan2(-to.y, Mathf.Max(0.05f, Vector3.Dot(to, f))) * Mathf.Rad2Deg;
+                head.rotation = Quaternion.AngleAxis(turn * 1.3f, up) * Quaternion.AngleAxis(Mathf.Lerp(Mathf.Clamp(down - 52f, 0f, 30f), -18f, pause), r) * head.rotation;
+            }
+            Mood(7, k, Mathf.Lerp(0.3f, 0.9f, pause), 0f);
         }
 
         // Catch (B2446): one child takes the ball to the chest, swings it down between the knees and tosses it up with both hands;

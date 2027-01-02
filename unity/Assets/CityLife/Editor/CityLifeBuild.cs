@@ -6674,15 +6674,15 @@ namespace CityLife.EditorTools
                     tint.hair = (float)rnd.NextDouble() * 2f - 1f;
                     var w = go.GetComponent<People.PersonWander>();
                     // At the playground: two on the swings, two on the seesaw and one on the slide, moved by CityPlay;
-                    // one digs in the sandbox and the grown-up watches.
-                    if (si == 0 && play != null && child && k < 5)
+                    // one kneels in the sandbox and digs (B2511), and the grown-up watches.
+                    if (si == 0 && play != null && child && k < 6)
                     {
                         if (w != null) UnityEngine.Object.DestroyImmediate(w);
                         w = null;
                         var an = go.GetComponent<Animator>();
                         an.applyRootMotion = false;
                         an.cullingMode = AnimatorCullingMode.AlwaysAnimate;
-                        if (k < 2) swingKids.Add(an); else if (k < 4) seesawKids.Add(an); else play.slideKid = an;
+                        if (k < 2) swingKids.Add(an); else if (k < 4) seesawKids.Add(an); else if (k == 4) play.slideKid = an; else play.digKid = an;
                     }
                     if (si == 1 && play != null && child)
                     {
@@ -6706,6 +6706,7 @@ namespace CityLife.EditorTools
             }
             if (play != null) CityPlayground.Solid(play.transform);
             if (play != null) { play.swingKids = swingKids.ToArray(); play.seesawKids = seesawKids.ToArray(); play.catchKids = catchKids.ToArray(); }
+            if (play != null && (play.digKid == null || play.digShovel == null)) Debug.LogWarning("[CityLife] sandbox FAIL: nobody digs in it");
             if (play != null && catchKids.Count == 2)
             {
                 // The ball: dull red rubber, as school playgrounds have.
@@ -7252,6 +7253,7 @@ namespace CityLife.EditorTools
                         foreach (var a in play.swingKids) playing.Add(a);
                         foreach (var a in play.seesawKids) playing.Add(a);
                         if (play.slideKid != null) playing.Add(play.slideKid);
+                        if (play.digKid != null) playing.Add(play.digKid);
                         foreach (var a in play.catchKids) playing.Add(a);
                     }
                     float k = 0f;
