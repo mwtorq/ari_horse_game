@@ -17,15 +17,15 @@
   },
   {
    "name": "econ_roof",
-   "base": "Ranch/Art/Textures/corrugated_iron_diff.jpg",
+   "base": "Ranch/Art/Textures/roof_rust_diff.jpg",
    "normal": "Ranch/Art/Textures/corrugated_iron_nor.jpg",
    "color": [
-    0.82,
-    0.72,
-    0.64
+    1,
+    1,
+    1
    ],
-   "smoothness": 0.3,
-   "metallic": 0.55,
+   "smoothness": 0.2,
+   "metallic": 0.3,
    "cull": "off",
    "alphaClip": 0.0,
    "emission": 0.0

@@ -418,7 +418,7 @@ sign_png(os.path.join(TEX, "barn_sign_rosa_diff.jpg"), "Rosa's Horse Sales", "HO
          dict(style="slab", font="peralta", paint="cream", ink="green", shadow=(16, 40, 26), edge="green", flank="star", wear=0.7))
 sign_png(os.path.join(TEX, "barn_sign_juan_diff.jpg"), "Juan's Breeding Barn", "STALLIONS AT STUD",
          dict(style="gilt", font="cinzel", paint="oxblood", ink="gold", flank="diamond"))
-spec("barn_white", rt + "planks_white_diff.jpg", rt + "planks_white_nor.jpg", (0.95, 0.94, 0.9), 0.08)
+spec("barn_white", rt + "paint_white_diff.jpg", rt + "planks_white_nor.jpg", (0.82, 0.8, 0.75), 0.08)
 spec("barn_trim", rt + "paint_white_diff.jpg", "", (0.93, 0.92, 0.88), 0.12)
 spec("barn_roof_green", rt + "corrugated_iron_diff.jpg", rt + "corrugated_iron_nor.jpg", (0.36, 0.52, 0.42), 0.28, 0.35, cull="off")
 spec("barn_base_concrete", rt + "wash_concrete_diff.jpg", rt + "wash_concrete_nor.jpg", (0.8, 0.8, 0.78), 0.1)
@@ -426,8 +426,8 @@ spec("barn_walk", rt + "wash_concrete_diff.jpg", rt + "wash_concrete_nor.jpg", (
 spec("barn_bedding", rt + "hay_diff.jpg", "", (0.82, 0.76, 0.6), 0.03)
 spec("barn_hay", rt + "hay_diff.jpg", "", (1, 1, 1), 0.03)
 spec("barn_glass", "", "", (0.16, 0.2, 0.24), 0.85, 0.0)
-spec("barn_timber", rt + "planks_weathered_diff.jpg", rt + "planks_weathered_nor.jpg", (0.74, 0.56, 0.42), 0.08)
-spec("barn_timber_dark", rt + "planks_weathered_diff.jpg", rt + "planks_weathered_nor.jpg", (0.4, 0.3, 0.24), 0.08)
+spec("barn_timber", rt + "stall_boards_diff.jpg", rt + "stall_boards_nor.jpg", (0.74, 0.51, 0.38), 0.08)
+spec("barn_timber_dark", rt + "stall_boards_diff.jpg", rt + "stall_boards_nor.jpg", (0.5, 0.36, 0.28), 0.08)
 spec("barn_stone", tt + "town_stone_diff.jpg", tt + "town_stone_nor.jpg", (0.9, 0.88, 0.84), 0.08)
 spec("barn_roof_clay", tt + "town_roof_clay_diff.jpg", tt + "town_roof_clay_nor.jpg", (0.86, 0.74, 0.68), 0.1, cull="off")
 spec("barn_sign_rosa", "Economy/Art/Textures/barn_sign_rosa_diff.jpg", "", (1, 1, 1), 0.1)
@@ -443,6 +443,11 @@ juan, juan_info = barn("StudBarnJuan", [("stall", 3.9), ("office", 4.2), ("stall
 def tris(ob):
     return sum(len(p.vertices) - 2 for p in ob.data.polygons)
 
+
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+import sale_barn_shell
+for ob in (rosa, juan):
+    sale_barn_shell.barn(ob)          # which way roofs, boards and painted trim run (B1984)
 
 if not PREVIEW:
     for ob in (rosa, juan):
