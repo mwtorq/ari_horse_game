@@ -16,7 +16,12 @@ namespace CityLife
         [Tooltip("Held in front with a bent elbow (a cup), not hanging from the fingers (a bag or case).")]
         public bool cup;
 
-        const float CupRadius = 0.0365f, PalmHalf = 0.0155f;
+        [Tooltip("How thick it is where the fingers go round it, and how far its top edge lies above that and out toward the lips (m).")]
+        public float girth = 0.0365f, lipUp = 0.0725f, lipOut = 0.038f;
+        [Tooltip("Seconds between two sips, at the least and at the most.")]
+        public Vector2 sips = new Vector2(17f, 29f);
+
+        const float PalmHalf = 0.0155f;
         // A sip (B2472): how far the cup tips toward the face, and how long it goes up, stays and comes down again, in seconds.
         const float SipTilt = 42f, SipUp = 0.95f, SipStay = 1.3f;
 
@@ -52,7 +57,7 @@ namespace CityLife
                     if (t.name.EndsWith("MUpperLip")) lipOver = t;
                     else if (t.name.EndsWith("MBottomLip")) lipUnder = t;
             // Everyone drinks at their own pace, the first time some seconds after they come into view.
-            sipEvery = Random.Range(17f, 29f);
+            sipEvery = Random.Range(sips.x, sips.y);
             sipAt = Time.time + Random.Range(3f, sipEvery);
             index = fingers[0][0]; middle = fingers[1][0]; little = fingers[3][0];
         }
@@ -74,10 +79,10 @@ namespace CityLife
             var tilt = Quaternion.AngleAxis(-SipTilt, side);
             Vector3 mouth = lipOver != null && lipUnder != null ? (lipOver.position + lipUnder.position) * 0.5f : head.position + f * 0.118f + Vector3.up * 0.023f;
             // The cup's middle, so that the near edge of its lid rests at the lips.
-            Vector3 up = tilt * Vector3.up, at = mouth - up * 0.0725f + tilt * f * 0.038f + f * 0.004f;
+            Vector3 up = tilt * Vector3.up, at = mouth - up * lipUp + tilt * f * lipOut + f * 0.004f;
             Vector3 d = tilt * (f * 0.5f - side * 0.86f).normalized;
             Vector3 down = Vector3.ProjectOnPlane(-up, d).normalized, palm = Vector3.Cross(down, d);
-            Vector3 wrist = at - palm * (CupRadius + PalmHalf) + d * (0.016f - (middle.position - hand.position).magnitude);
+            Vector3 wrist = at - palm * (girth + PalmHalf) + d * (0.016f - (middle.position - hand.position).magnitude);
             Vector3 elbow = (lower.position - (upper.position + hand.position) * 0.5f).normalized;
             CityPlay.IK(upper, lower, hand, Vector3.Lerp(hand.position, wrist, k) + f * (0.07f * Mathf.Sin(Mathf.PI * k)),
                         Vector3.Lerp(elbow, (Vector3.down + side * 0.45f + f * 0.1f).normalized, k));
@@ -127,7 +132,7 @@ namespace CityLife
             Vector3 axis = Vector3.ProjectOnPlane(little.position - index.position, d).normalized;
             Vector3 palm = Vector3.Cross(axis, d);   // out of the palm
             // Where the cup stands in the hand: its middle a little behind the knuckles, so the fingers reach round the front.
-            Vector3 round = middle.position - d * 0.016f + palm * (CupRadius + PalmHalf);
+            Vector3 round = middle.position - d * 0.016f + palm * (girth + PalmHalf);
             float a0 = cup ? 30f : 50f, a1 = cup ? 84f : 125f, a2 = cup ? 128f : 170f;
             foreach (var joint in fingers)
             {
@@ -142,7 +147,7 @@ namespace CityLife
             item.SetPositionAndRotation(at, tipped * facing);
             if (!cup || thumb[0] == null || thumb[1] == null || thumb[2] == null) return;
             // The thumb goes round the near side of the cup, across from the fingers (B2222).
-            Vector3 top = -axis, near = at - d * (CupRadius + 0.01f) - palm * 0.012f + top * 0.022f;
+            Vector3 top = -axis, near = at - d * (girth + 0.01f) - palm * 0.012f + top * 0.022f;
             Aim(thumb[0], thumb[1].position, near - thumb[0].position);
             Aim(thumb[1], thumb[2].position, palm * 0.9f + d * 0.3f + top * 0.12f);
             Aim(thumb[2], Tip(thumb[2]), palm * 0.55f + d * 0.83f);
@@ -155,9 +160,9 @@ namespace CityLife
 
         /// <summary>The way from a joint so that the next one comes to rest on the cup, going round it, whatever the size of the
         /// hand; bent by more degrees further in. A joint too far from the cup for that takes the plain bend.</summary>
-        static Vector3 Wrap(Vector3 round, Vector3 joint, Vector3 next, Vector3 d, Vector3 palm, float degrees, float more)
+        Vector3 Wrap(Vector3 round, Vector3 joint, Vector3 next, Vector3 d, Vector3 palm, float degrees, float more)
         {
-            const float around = CupRadius + 0.0075f;   // the cup and half a finger
+            float around = girth + 0.0075f;   // the cup and half a finger
             float x = Vector3.Dot(joint - round, d), y = Vector3.Dot(joint - round, palm);
             float length = (next - joint).magnitude, from = Mathf.Sqrt(x * x + y * y);
             if (from < 1e-4f || from > around + length || from < Mathf.Abs(around - length)) return Curl(d, palm, degrees);

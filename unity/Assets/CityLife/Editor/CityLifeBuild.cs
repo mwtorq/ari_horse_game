@@ -237,6 +237,7 @@ namespace CityLife.EditorTools
             Debug.Log($"[CityLife] traffic signals: {Signals(cl, life.transform)} poles at the crossings, each with its lamps in step with the lights the cars obey");
             Debug.Log($"[CityLife] street lamps between the corners: {MidBlockLamps(cl, life.transform)}");
             Debug.Log($"[CityLife] shop window light: {ShopSpill(cl, life.transform, data.props)} patches on the sidewalks after dark");
+            Debug.Log($"[CityLife] roof warning lights: {RoofLights(cl, life.transform, world, data.props)}");
             int props = StreetProps(cl, life.transform);
             Debug.Log($"[CityLife] sidewalk benches: {SidewalkBenches(cl, life.transform)} benches, each with a planter beside it");
             Debug.Log($"[CityLife] sidewalk variety: {SidewalkVariety(cl, life.transform)} bike racks and cafe tables");
@@ -247,6 +248,7 @@ namespace CityLife.EditorTools
             Debug.Log($"[CityLife] street grime: {StreetGrime(cl, life.transform)} gutters, wheel paths and drain grates");
             Debug.Log($"[CityLife] sidewalk wear: {SidewalkWear(cl, life.transform, data.props)}");
             Debug.Log($"[CityLife] road wear: {RoadWear(cl, life.transform)}");
+            WetStreets(cl, life.transform);
             Debug.Log($"[CityLife] street trees: {StreetTrees(cl, life.transform, data.props.Where(p => p.m == "CanalEnd").Select(p => new Vector3(p.x, p.y, p.z)).ToArray())} in pits along the sidewalks and the canal");
             Debug.Log($"[CityLife] flags: {Flags(cl, life.transform, data.props)}");
             Debug.Log($"[CityLife] street furniture: {props} hydrants, trash cans, mailboxes and newspaper boxes");
@@ -716,7 +718,7 @@ namespace CityLife.EditorTools
                 go.SetActive(false);
                 list.Add(car);
             }
-            Debug.Log($"[CityLife] {list.Count} cars built, {brakeCars} with brake lamps, {turnCars} with turn signals, {driven} with a driver");
+            Debug.Log($"[CityLife] {list.Count} cars built, {brakeCars} with brake lamps, {turnCars} with turn signals, {driven} with a driver, {passengers} passengers");
             if (driven < list.Count) Debug.LogWarning($"[CityLife] car drivers FAIL: {list.Count - driven} cars have nobody at the wheel");
             return list.ToArray();
         }
@@ -1143,6 +1145,7 @@ namespace CityLife.EditorTools
 
         static readonly string[] DriverNames = { "Male_Adult_09", "Female_Adult_15", "Male_Adult_17", "Female_Adult_02" };
         static MeshFilter[] driverParts;
+        static int passengers;
         static Material taxiDoor, taxiRoof, clearGlass;
         static readonly Dictionary<string, Material> driverLook = new Dictionary<string, Material>();
 
@@ -1156,6 +1159,9 @@ namespace CityLife.EditorTools
             {
                 var model = AssetDatabase.LoadAssetAtPath<GameObject>("Assets/CityLife/Art/Car_Drivers.fbx");
                 driverParts = model != null ? model.GetComponentsInChildren<MeshFilter>(true) : new MeshFilter[0];
+                var riders = AssetDatabase.LoadAssetAtPath<GameObject>("Assets/CityLife/Art/Car_Passengers.fbx");
+                if (riders != null) driverParts = driverParts.Concat(riders.GetComponentsInChildren<MeshFilter>(true)).ToArray();
+                else Debug.LogWarning("[CityLife] car passengers FAIL: no Car_Passengers.fbx");
                 var signs = AssetDatabase.LoadAssetAtPath<Texture2D>("Assets/CityLife/Art/Taxi_Signs.png");
                 var lit = Shader.Find("Universal Render Pipeline/Lit");
                 if (signs != null && lit != null)
@@ -1190,31 +1196,54 @@ namespace CityLife.EditorTools
                 return mr;
             }
             if (taxi) { Part(car, "Taxi_Doors", taxiDoor); Part(car, "Taxi_Roof", taxiRoof); }
-            string who = DriverNames[(k * 3 + k / 4) % DriverNames.Length];
-            var person = AssetDatabase.LoadAssetAtPath<GameObject>($"{People.EditorTools.PeopleBuilder.PrefabDir}/Background_{who}.prefab");
-            if (person == null) return false;
-            var seat = new GameObject("Driver").transform;
-            seat.SetParent(car, false);
+            int drives = (k * 3 + k / 4) % DriverNames.Length;
             // The people were posed for the SUV. The pickup's cab is 23.5 cm farther forward and the heavy-duty one's is higher
             // too; the lower cars seat them lower and farther back, under the roof, and the minivan well forward (B2170).
             // What sinks under the cabin's floor there is out of sight.
             string kind = make.Split('_')[0];
-            seat.localPosition = heavy ? new Vector3(-0.03f, 0.205f, 0.33f) : kind == "VehTruck" ? new Vector3(0f, 0f, 0.235f)
+            Vector3 front = heavy ? new Vector3(-0.03f, 0.205f, 0.33f) : kind == "VehTruck" ? new Vector3(0f, 0f, 0.235f)
                                : kind == "VehSedan" || kind == "VehWagon" ? new Vector3(0f, -0.285f, -0.18f) : kind == "VehHatch" ? new Vector3(0.04f, -0.3f, -0.1f)
                                : kind == "VehVan" ? new Vector3(0.02f, 0.03f, 0.48f) : Vector3.zero;
-            var shown = new List<Renderer>();
-            foreach (string part in new[] { "body", "head", "opacity" })
+            bool Seat(string role, string who, Vector3 at, float far)
             {
-                string key = who + "_" + part;
-                if (!driverLook.TryGetValue(key, out var mat))
-                    driverLook[key] = mat = person.GetComponentsInChildren<Renderer>(true).SelectMany(r => r.sharedMaterials).FirstOrDefault(m => m != null && m.name.Contains("_" + part));
-                var mr = Part(seat, "Driver_" + key, mat);
-                if (mr != null) shown.Add(mr);
+                var person = AssetDatabase.LoadAssetAtPath<GameObject>($"{People.EditorTools.PeopleBuilder.PrefabDir}/Background_{who}.prefab");
+                if (person == null) return false;
+                var seat = new GameObject(role == "Driver" ? role : "Passenger").transform;
+                seat.SetParent(car, false);
+                seat.localPosition = at;
+                var shown = new List<Renderer>();
+                foreach (string part in new[] { "body", "head", "opacity" })
+                {
+                    string key = who + "_" + part;
+                    if (!driverLook.TryGetValue(key, out var mat))
+                        driverLook[key] = mat = person.GetComponentsInChildren<Renderer>(true).SelectMany(r => r.sharedMaterials).FirstOrDefault(m => m != null && m.name.Contains("_" + part));
+                    var mr = Part(seat, role + "_" + key, mat);
+                    if (mr != null) shown.Add(mr);
+                }
+                if (shown.Count < 2) { UnityEngine.Object.DestroyImmediate(seat.gameObject); return false; }      // a body and a head at least
+                var lod = seat.gameObject.AddComponent<LODGroup>();
+                lod.SetLODs(new[] { new LOD(far, shown.ToArray()) });
+                lod.RecalculateBounds();
+                return true;
             }
-            if (shown.Count < 2) { UnityEngine.Object.DestroyImmediate(seat.gameObject); return false; }      // a body and a head at least
-            var lod = seat.gameObject.AddComponent<LODGroup>();
-            lod.SetLODs(new[] { new LOD(0.011f, shown.ToArray()) });
-            lod.RecalculateBounds();
+            if (!Seat("Driver", DriverNames[drives], front, 0.011f)) return false;
+            // About two cars in three carry somebody else too (B2510): a grown-up beside the driver, children in the back, and a cab's fare
+            // in the back. Every car had its driver alone in it. The bodies were made in the SUV's front passenger seat; the back
+            // seat is this far behind the front one (measured in the models), and the right side is where they already sit.
+            float back = kind == "VehVan" ? 1.2f : kind == "VehTruck" ? 0.6f : kind == "VehSedan" || kind == "VehWagon" ? 0.88f : 0.8f;
+            bool low = kind == "VehSedan" || kind == "VehWagon" || kind == "VehHatch";
+            Vector3 rear = front - Vector3.forward * back, child = rear + Vector3.up * (low ? 0.07f : 0f), left = Vector3.left * 0.84f;
+            string other = DriverNames[(drives + 1 + k % 3) % DriverNames.Length];
+            int load = (k * 5 + k / 3) % 6;
+            int wanted = 0, seated = 0;
+            void Ride(string who, Vector3 at) { wanted++; if (Seat("Rider", who, at, 0.016f)) seated++; }
+            if (taxi) { if (load != 0) Ride(other, rear); }
+            else if (heavy) { if (k % 2 == 1) Ride(other, front); }
+            else if (load == 1 || load == 4) Ride(other, front);
+            else if (load == 2) { Ride(other, front); Ride("Female_Child_01", child); }
+            else if (load == 3) { Ride("Male_Child_02", child); if (kind != "VehTruck") Ride("Female_Child_01", child + left); }
+            passengers += seated;
+            if (seated < wanted) Debug.LogWarning($"[CityLife] car passengers FAIL: {wanted - seated} missing in {make}");
             // Glass a little clearer than the parked cars', or nobody could be seen behind it.
             foreach (var r in car.GetComponentsInChildren<Renderer>(true))
             {
@@ -1824,6 +1853,7 @@ namespace CityLife.EditorTools
             parking.anySort = true;
             parking.farCopies = true;
             FarCars(cl, root, parking);
+            FarTraffic(cl, root);
             if (lodSize > 0f) { parking.lodSize = lodSize; parking.lodEnd = lodSize / (ParkedTo * 2f * Mathf.Tan(30f * Mathf.Deg2Rad)); }
             Debug.Log($"[CityLife] parked cars: {spots.Count} places along {sides} curbs ({ruled} ruled out by bus stops, hydrants, hitch rails or the world's own parked cars, " +
                       $"{noWalk} with no sidewalk beside them, {blocked} with something standing there), a pool of {cars.Count} cars and pickups " +
@@ -2012,6 +2042,101 @@ namespace CityLife.EditorTools
             Debug.Log($"[CityLife] parked cars far off: {spots.Length - unpainted} cards in {chunks.Count} meshes, {looks.Count} different cars");
         }
 
+        /// <summary>
+        /// The moving cars past where the real ones are (B2514): the pool of cars reaches about 200 m, and from there on every
+        /// avenue lay empty, without one headlight at night. Each car is a card of the parked cars' sheet and a card for the
+        /// glare of its lamps. CityLife/FarTraffic finds their places from the time alone: groups start at each green and drive
+        /// from crossing to crossing in step with the signals. One mesh, two materials, no script.
+        /// </summary>
+        static void FarTraffic(CityLife cl, Transform root)
+        {
+            const string sheet = "Assets/CityLife/Art/Far_Cars.png", paintFile = "Assets/CityLife/Data/far_cars.json";
+            var kinds = new[] { "Car", "Truck", "Sedan", "Hatch", "Van", "Wagon" };               // the rows of the sheet
+            var shader = Shader.Find("CityLife/FarTraffic");
+            var picture = AssetDatabase.LoadAssetAtPath<Texture2D>(sheet);
+            if (shader == null || !shader.isSupported || picture == null || !File.Exists(paintFile)) { Debug.LogWarning("[CityLife] far traffic FAIL: the shader, the sheet or far_cars.json is missing"); return; }
+            var paints = JsonUtility.FromJson<FarCarPaints>(File.ReadAllText(paintFile));
+            var ways = new[] { new Vector2Int(0, 1), new Vector2Int(1, 0), new Vector2Int(0, -1), new Vector2Int(-1, 0) };       // as the shader turns them
+            var at = new Dictionary<Vector2Int, int>();
+            for (int k = 0; k < cl.nodes.Length; k++) at[cl.nodes[k]] = k;
+            var joined = new HashSet<(Vector2Int, Vector2Int)>();
+            for (int s = 0; s < cl.segA.Length; s++) { joined.Add((cl.nodes[cl.segA[s]], cl.nodes[cl.segB[s]])); joined.Add((cl.nodes[cl.segB[s]], cl.nodes[cl.segA[s]])); }
+            var v = new List<Vector3>(); var uv = new List<Vector4>(); var way = new List<Vector4>(); var car = new List<Vector4>(); var paint = new List<Vector4>();
+            var cards = new List<int>(); var glares = new List<int>();
+            var rnd = new System.Random(2514);
+            int streets = 0, made = 0;
+            for (int q = 0; q < ways.Length; q++)
+                foreach (var first in cl.nodes)
+                {
+                    if (joined.Contains((first - ways[q], first))) continue;                            // not where a street begins
+                    int blocks = 0;
+                    for (var n = first; joined.Contains((n, n + ways[q])); n += ways[q]) blocks++;
+                    if (blocks < 4) continue;                                                       // too short to be seen that far along
+                    streets++;
+                    // From one crossing's green to the next one's, and when the first one's comes (CityLife.Green).
+                    float gap = Mathf.Repeat(cl.Phase(at[first]) - cl.Phase(at[first + ways[q]]), CityLife.Cycle);
+                    if (gap < 5f) gap += CityLife.Cycle;
+                    float green = (ways[q].x == 0 ? CityLife.Cycle * 0.5f : 0f) - cl.Phase(at[first]);
+                    int groups = Mathf.CeilToInt(blocks * gap / CityLife.Cycle) + 1;
+                    for (int g = 0; g < groups; g++)
+                    {
+                        float back = 0f;
+                        for (int place = 0; place < 5; place++)
+                        {
+                            if (rnd.NextDouble() < 0.2) continue;
+                            int look = rnd.Next(paints.names.Length);
+                            int kind = Array.IndexOf(kinds, paints.names[look].Split('_')[0]);
+                            var color = new Vector4(paints.colors[look * 3], paints.colors[look * 3 + 1], paints.colors[look * 3 + 2], 0f);
+                            if (rnd.NextDouble() < 0.2) { kind = 0; color = new Vector4(0.70f, 0.37f, 0.012f, 0f); }      // a cab
+                            if (kind < 0) continue;
+                            float busy = (float)rnd.NextDouble();
+                            var w = new Vector4(blocks, gap, green + g * CityLife.Cycle + place * 1.7f, groups * CityLife.Cycle);
+                            for (int part = 0; part < 2; part++)
+                            {
+                                int o = v.Count;
+                                for (int k = 0; k < 4; k++)
+                                {
+                                    v.Add(cl.NodePos(at[first])); uv.Add(new Vector4(k % 2, k / 2, q, busy)); way.Add(w);
+                                    car.Add(new Vector4(back, kind, made % 2, part)); paint.Add(color);
+                                }
+                                (part == 0 ? cards : glares).AddRange(new[] { o, o + 2, o + 1, o + 1, o + 2, o + 3 });
+                            }
+                            back += 7f;
+                            made++;
+                        }
+                    }
+                }
+            if (made == 0) { Debug.LogWarning("[CityLife] far traffic FAIL: no street of four blocks or more"); return; }
+            var mesh = new Mesh { name = "City_FarTraffic", subMeshCount = 2 };
+            if (v.Count > 65000) mesh.indexFormat = UnityEngine.Rendering.IndexFormat.UInt32;
+            mesh.SetVertices(v); mesh.SetUVs(0, uv); mesh.SetUVs(1, way); mesh.SetUVs(2, car); mesh.SetUVs(3, paint);
+            mesh.SetTriangles(cards, 0); mesh.SetTriangles(glares, 1);
+            var box = new Bounds(cl.NodePos(0), Vector3.one * 10f);                          // the cars leave their points: the whole network
+            for (int k = 0; k < cl.nodes.Length; k++) box.Encapsulate(cl.NodePos(k));
+            box.Expand(20f);
+            mesh.bounds = box;
+            Material Made(string name, float part)
+            {
+                var m = new Material(shader) { name = name };
+                m.SetTexture("_BaseMap", picture);
+                m.SetFloat("_Part", part);
+                m.SetFloat("_From", CityLife.CarFar);
+                m.SetFloat("_Dst", part > 0.5f ? 1f : 0f);                                            // BlendMode.One or Zero
+                m.SetFloat("_Deep", part > 0.5f ? 0f : 1f);
+                if (part > 0.5f) { m.SetOverrideTag("RenderType", "Transparent"); m.renderQueue = (int)UnityEngine.Rendering.RenderQueue.Transparent + 20; }
+                return m;
+            }
+            var go = new GameObject("Traffic far off") { layer = 2 };
+            go.transform.SetParent(root, false);
+            go.transform.position = Vector3.zero;
+            go.AddComponent<MeshFilter>().sharedMesh = mesh;
+            var mr = go.AddComponent<MeshRenderer>();
+            mr.sharedMaterials = new[] { Made("City_FarTraffic", 0f), Made("City_FarTraffic_Lamps", 1f) };
+            mr.shadowCastingMode = UnityEngine.Rendering.ShadowCastingMode.Off;
+            mr.receiveShadows = false;
+            Debug.Log($"[CityLife] traffic far off: {made} cars on {streets} lanes, {v.Count} points");
+        }
+
         static bool IsParked(Transform t) => new[] { "VehCar", "VehTruck", "VehSedan", "VehHatch", "VehVan", "VehWagon" }.Any(n => t.name.Contains(n));
 
         static int ClearRails(Transform world)
@@ -2144,7 +2269,87 @@ namespace CityLife.EditorTools
                     if (people.Any(q => CityLife.Flat(q - c).sqrMagnitude < 4f)) continue;
                     if (PlaceProp(k.name, k.r, k.h, c, rot, holder, k.name.Replace("Prop_", "Street") + "_" + made) != null) made++;
                 }
+            TrashDay(cl, holder, people);
             return made;
+        }
+
+        /// <summary>Trash day (B2488, Tools/city/build_curb_trash.py): three tied black bags and a bundle of flattened boxes on about one
+        /// city sidewalk in three, in line with the hydrants and mailboxes, behind the walkers and never by a park, a bus stop,
+        /// a door or a landmark's people. Each pile is solid and drawn to about 65 m.</summary>
+        static void TrashDay(CityLife cl, Transform holder, Vector3[] people)
+        {
+            const string art = "Assets/CityLife/Art/Curb_Trash";
+            var model = AssetDatabase.LoadAssetAtPath<GameObject>(art + ".fbx");
+            var col = AssetDatabase.LoadAssetAtPath<Texture2D>(art + "_col.jpg");
+            var nor = AssetDatabase.LoadAssetAtPath<Texture2D>(art + "_nor.jpg");
+            var lit = Shader.Find("Universal Render Pipeline/Lit");
+            var parts = model != null ? model.GetComponentsInChildren<MeshFilter>(true) : new MeshFilter[0];
+            var near = parts.FirstOrDefault(f => f.name == "Curb_Trash"); var far = parts.FirstOrDefault(f => f.name == "Curb_Trash_Far");
+            if (near == null || far == null || col == null || nor == null || lit == null) { Debug.LogWarning("[CityLife] trash day FAIL: Curb_Trash files missing"); return; }
+            Material Made(string name, float smooth)
+            {
+                var m = new Material(lit) { name = name };
+                m.SetTexture("_BaseMap", col); m.SetFloat("_Smoothness", smooth);
+                m.SetTexture("_BumpMap", nor); m.EnableKeyword("_NORMALMAP");
+                return m;
+            }
+            Material plastic = Made("Trash_Plastic", 0.62f), cardboard = Made("Trash_Cardboard", 0.08f);
+            Renderer Part(MeshFilter part, Transform at, bool shadow)
+            {
+                var go = UnityEngine.Object.Instantiate(part.gameObject, at);
+                go.name = part.name;
+                go.transform.localPosition = Vector3.zero;
+                var mr = go.GetComponent<MeshRenderer>();
+                // the boxes stand in front of the bags: of the model's two pieces, theirs is the one farther ahead
+                var mesh = part.sharedMesh; var to = part.transform.localToWorldMatrix;
+                float Ahead(int k) => to.MultiplyPoint3x4(mesh.GetSubMesh(k).bounds.center).z;
+                if (mesh.subMeshCount != 2) Debug.LogWarning($"[CityLife] trash day FAIL: {part.name} has {mesh.subMeshCount} pieces, not 2");
+                bool boxesFirst = mesh.subMeshCount > 1 && Ahead(0) > Ahead(1);
+                mr.sharedMaterials = Enumerable.Range(0, mesh.subMeshCount).Select(k => k == 0 == boxesFirst ? cardboard : plastic).ToArray();
+                mr.shadowCastingMode = shadow ? UnityEngine.Rendering.ShadowCastingMode.On : UnityEngine.Rendering.ShadowCastingMode.Off;
+                return mr;
+            }
+            var rnd = new System.Random(2488);
+            int piles = 0;
+            Physics.SyncTransforms();
+            for (int s = 0; s < cl.segA.Length; s++)
+                foreach (int side in new[] { -1, 1 })
+                {
+                    double pick = rnd.NextDouble(), along = rnd.NextDouble(), turn = rnd.NextDouble();
+                    if (pick > 0.36) continue;
+                    Vector3 pa = cl.NodePos(cl.segA[s]), pb = cl.NodePos(cl.segB[s]);
+                    Vector3 d = CityLife.Flat(pb - pa).normalized, r = new Vector3(d.z, 0f, -d.x) * side;
+                    if (Beside(cl, s, r) != Walk.Wide) continue;
+                    for (int k = 0; k < 5; k++)
+                    {
+                        float at = (float)((along + k * 0.2) % 1.0) * 40f - 20f;
+                        Vector3 c = Vector3.Lerp(pa, pb, 0.5f) + d * at + r * 9.5f;
+                        c.y = cl.walkY;
+                        var rot = Quaternion.LookRotation(-r, Vector3.up) * Quaternion.Euler(0f, (float)(turn * 24.0 - 12.0), 0f);
+                        if (!Clear(c + Vector3.up * 1.1f, new Vector3(1.05f, 1.0f, 0.8f), rot)) continue;
+                        if (cl.busStops.Any(b => (b - new Vector2(c.x, c.z)).sqrMagnitude < 81f)) continue;
+                        if (people.Any(q => CityLife.Flat(q - c).sqrMagnitude < 9f)) continue;
+                        // on the paving with both ends, and not where a block's sidewalk gives way to a landmark's own ground
+                        bool paved = true;
+                        foreach (float e in new[] { -0.7f, 0.7f })
+                            paved &= Physics.Raycast(c + rot * new Vector3(e, 1f, 0f), Vector3.down, out RaycastHit hit, 2f, ~(1 << 2), QueryTriggerInteraction.Ignore) && Mathf.Abs(hit.point.y - cl.walkY) < 0.04f;
+                        if (!paved) continue;
+                        var pile = new GameObject("StreetTrash_" + piles).transform;
+                        pile.SetParent(holder, false);
+                        pile.SetPositionAndRotation(c, rot);
+                        propFeet.Add(("Trash", c, rot));
+                        var group = pile.gameObject.AddComponent<LODGroup>();
+                        group.fadeMode = LODFadeMode.None;
+                        group.SetLODs(new[] { new LOD(0.07f, new[] { Part(near, pile, true) }), new LOD(0.018f, new[] { Part(far, pile, false) }) });
+                        group.RecalculateBounds();
+                        var solid = pile.gameObject.AddComponent<BoxCollider>();
+                        solid.center = new Vector3(0f, 0.28f, 0.05f); solid.size = new Vector3(1.4f, 0.56f, 0.8f);
+                        Physics.SyncTransforms();
+                        piles++;
+                        break;
+                    }
+                }
+            Debug.Log($"[CityLife] trash day: {piles} piles of bags and boxes at the curb");
         }
 
         // Window bays along the two sides of each plain city building's ground floor (build_town_art.py CITY_MODELS).
@@ -2154,6 +2359,10 @@ namespace CityLife.EditorTools
             { "CityMid1", new Vector2Int(6, 6) }, { "CityMid2", new Vector2Int(8, 6) }, { "CityMid3", new Vector2Int(6, 4) },
             { "CityTower1", new Vector2Int(8, 8) }, { "CityTower2", new Vector2Int(6, 6) }, { "CityTower3", new Vector2Int(8, 6) },
         };
+
+        /// <summary>What the shop behind a window sells: 1 clothes, 2 things for the home, 0 food and books (B2230).</summary>
+        static int Sells(string model, int side, int window, int windows) =>
+            (model.Sum(ch => (int)ch) + side + (side == 0 || side == 3 ? windows - 1 - window : window)) % 3;
 
         /// <summary>
         /// What stands in the shop windows of the plain city buildings (B2175): kitchen goods, travel and books, clothes on
@@ -2176,8 +2385,6 @@ namespace CityLife.EditorTools
             var spots = new List<Vector3>(); var yaws = new List<float>(); var sorts = new List<int>();
             // What a shop has in its windows follows what it sells (B2193): 1 clothes, 2 things for the home, 0 the rest. Each window has a
             // shop of its own (B2230), worked out as build_town_art.shop_window does; on sides 0 and 3 it counts the windows from the other end.
-            int Sells(string model, int side, int window, int windows) =>
-                (model.Sum(ch => (int)ch) + side + (side == 0 || side == 3 ? windows - 1 - window : window)) % 3;
             int Shows(string kind) => kind.Contains("Clothes") ? 1 : kind.EndsWith("Home") ? 2 : 0;
             foreach (var p in props)
             {
@@ -2288,6 +2495,7 @@ namespace CityLife.EditorTools
             var hits = new RaycastHit[32];
             int made = 0;
             var signs = new List<(Vector3 at, Quaternion rot)>(); var awnings = new List<(Vector3 at, Quaternion rot)>();
+            var neon = new List<(Vector3 at, Quaternion rot, int sells)>();
             foreach (var p in props)
             {
                 if (p.m == null || !ShopBays.TryGetValue(p.m, out var bays)) continue;
@@ -2312,6 +2520,7 @@ namespace CityLife.EditorTools
                         }
                         if (!paved || blocked) continue;
                         // The name boards on the three sides without awnings get lamps (B2443).
+                        neon.Add((new Vector3(p.x, p.y, p.z) + o * (face - 0.33f) + a * (-along * 0.5f + Bay + w * 2f * Bay), rot, Sells(p.m, side, w, n)));
                         (side > 0 ? signs : awnings).Add((new Vector3(p.x, p.y, p.z) + o * (face - 0.02f) + a * (-along * 0.5f + Bay + w * 2f * Bay), rot));
                         var key = new Vector2Int(Mathf.FloorToInt((foot.x - cl.center.x) / 222f), Mathf.FloorToInt((foot.z - cl.center.y) / 222f));
                         if (!chunks.TryGetValue(key, out var k)) chunks[key] = k = (new List<Vector3>(), new List<Vector2>(), new List<int>());
@@ -2348,7 +2557,138 @@ namespace CityLife.EditorTools
             }
             cl.nightGlows = cl.nightGlows.Concat(glows).ToArray();
             Debug.Log($"[CityLife] lamps over the shop signs: {SignLamps(cl, holder, signs, awnings)}");
+            Debug.Log($"[CityLife] neon signs: {Neon(cl, holder, neon)}");
             return made;
+        }
+
+        /// <summary>Red warning lights for aircraft on every city building of 60 m and more (B2494): one on the tip of a spire or a mast, or one
+        /// on each corner of the highest roof, found on the building's own model. One mesh for the whole city, drawn by CityLife/LampGlare
+        /// from dusk to dawn. The night skyline was all window light.</summary>
+        static string RoofLights(CityLife cl, Transform root, Transform world, Prop[] props)
+        {
+            if (glareMat == null)
+            {
+                var shader = Shader.Find("CityLife/LampGlare");
+                if (shader == null || !shader.isSupported) { Debug.LogWarning("[CityLife] roof warning lights FAIL: the CityLife/LampGlare shader did not compile"); return "none"; }
+                glareMat = new Material(shader) { name = "CityCar_LampGlare" };
+            }
+            var standing = world.gameObject.scene.GetRootGameObjects().SelectMany(g => g.GetComponentsInChildren<Transform>(true)).Where(t => cl.InCity(t.position)).ToLookup(t => t.name);
+            var v = new List<Vector3>(); var n = new List<Vector3>(); var uv = new List<Vector2>(); var kind = new List<Vector2>(); var tri = new List<int>();
+            int towers = 0, lamps = 0;
+            foreach (var p in props)
+            {
+                if (p.m == null || !(p.m.StartsWith("City") || p.m.StartsWith("LM_") || p.m.StartsWith("Lm"))) continue;
+                var at = standing[p.m].FirstOrDefault(t => Mathf.Abs(t.position.x - p.x) < 1f && Mathf.Abs(t.position.z - p.z) < 1f);
+                if (at == null) continue;
+                var parts = at.GetComponentsInChildren<MeshRenderer>(true).Where(r => r.bounds.max.y > cl.walkY + 60f).Select(r => r.GetComponent<MeshFilter>()).Where(f => f != null && f.sharedMesh != null).ToArray();
+                if (parts.Length == 0) continue;
+                float top = parts.Max(f => f.GetComponent<MeshRenderer>().bounds.max.y);
+                var high = new List<Vector3>();
+                foreach (var f in parts)
+                {
+                    var m = f.transform.localToWorldMatrix;
+                    foreach (var q in f.sharedMesh.vertices) { var w = m.MultiplyPoint3x4(q); if (w.y > top - 3f) high.Add(w); }
+                }
+                if (high.Count == 0) continue;
+                top = high.Max(q => q.y);                                            // the model's own top: a turned part's box can stand over it
+                high.RemoveAll(q => q.y < top - 0.25f);
+                if (top < cl.walkY + 60f) continue;
+                var mid = new Vector3(high.Average(q => q.x), top, high.Average(q => q.z));
+                var spots = new List<Vector3>();
+                if (high.Max(q => CityLife.Flat(q - mid).magnitude) < 1.6f) spots.Add(mid);
+                else
+                    foreach (var way in new[] { new Vector3(1f, 0f, 1f), new Vector3(1f, 0f, -1f), new Vector3(-1f, 0f, -1f), new Vector3(-1f, 0f, 1f) })
+                    {
+                        var out_ = Quaternion.Euler(0f, p.r, 0f) * way;
+                        var corner = high.OrderByDescending(q => Vector3.Dot(q - mid, out_)).First();
+                        corner += CityLife.Flat(mid - corner).normalized * 0.15f;                            // on the wall's top, not past its edge
+                        if (!spots.Any(q => CityLife.Flat(q - corner).sqrMagnitude < 4f)) spots.Add(corner);
+                    }
+                towers++;
+                foreach (var spot in spots)
+                {
+                    int k = v.Count;
+                    foreach (var c in new[] { new Vector2(-1f, -1f), new Vector2(-1f, 1f), new Vector2(1f, 1f), new Vector2(1f, -1f) })
+                    { v.Add(spot + Vector3.up * 0.12f); n.Add(Vector3.up); uv.Add(c); kind.Add(new Vector2(0.9f, 5f)); }
+                    tri.AddRange(new[] { k, k + 1, k + 2, k, k + 2, k + 3 });
+                    lamps++;
+                }
+            }
+            if (lamps == 0) { Debug.LogWarning("[CityLife] roof warning lights FAIL: no building of 60 m found"); return "none"; }
+            var mesh = new Mesh { name = "City_RoofLights" };
+            mesh.SetVertices(v); mesh.SetNormals(n); mesh.SetUVs(0, uv); mesh.SetUVs(1, kind); mesh.SetTriangles(tri, 0);
+            mesh.RecalculateBounds();
+            var box = mesh.bounds; box.Expand(30f); mesh.bounds = box;                 // the shader spreads each lamp's points out
+            var go = new GameObject("NightGlow") { layer = 2 };
+            go.transform.SetParent(root, false);
+            go.transform.position = Vector3.zero;
+            go.AddComponent<MeshFilter>().sharedMesh = mesh;
+            var mr = go.AddComponent<MeshRenderer>();
+            mr.sharedMaterial = glareMat;
+            mr.shadowCastingMode = UnityEngine.Rendering.ShadowCastingMode.Off;
+            mr.receiveShadows = false;
+            mr.lightProbeUsage = UnityEngine.Rendering.LightProbeUsage.Off;
+            mr.reflectionProbeUsage = UnityEngine.Rendering.ReflectionProbeUsage.Off;
+            go.SetActive(false);
+            cl.nightGlows = cl.nightGlows.Append(go).ToArray();
+            return $"{lamps} on {towers} buildings of 60 m and more";
+        }
+
+        /// <summary>A neon sign in about one shop window in three (B2493, Tools/city/make_neon.py), 6 cm behind the middle pane: a coffee cup or a
+        /// horseshoe where food and books are sold, a boot or a hat for clothes, a horseshoe for the home. One mesh for each 222 m of the
+        /// city, on from dusk to dawn, drawn by CityLife/Neon.</summary>
+        static string Neon(CityLife cl, Transform holder, List<(Vector3 at, Quaternion rot, int sells)> windows)
+        {
+            var shader = Shader.Find("CityLife/Neon");
+            var picture = AssetDatabase.LoadAssetAtPath<Texture2D>("Assets/CityLife/Art/Neon_Signs.png");
+            if (shader == null || !shader.isSupported || picture == null) { Debug.LogWarning("[CityLife] neon signs FAIL: the CityLife/Neon shader or Neon_Signs.png is missing"); return "none"; }
+            var mat = new Material(shader) { name = "City_Neon" };
+            mat.SetTexture("_BaseMap", picture);
+            // the cells of the picture: 0 horseshoe, 1 boot above, 2 hat, 3 cup below
+            var choice = new[] { new[] { 3, 3, 0 }, new[] { 1, 2, 1 }, new[] { 0, 0, 3 } };
+            var rnd = new System.Random(2493);
+            var chunks = new Dictionary<Vector2Int, (List<Vector3> v, List<Vector2> uv, List<Vector2> power, List<int> t)>();
+            int made = 0;
+            foreach (var (at, rot, sells) in windows)
+            {
+                double pick = rnd.NextDouble(); int which = rnd.Next(3); float power = 0.75f + 0.25f * (float)rnd.NextDouble(), up = 1.74f + 0.12f * (float)rnd.NextDouble();
+                if (pick > 0.34) continue;
+                int cell = choice[sells][which];
+                var key = new Vector2Int(Mathf.FloorToInt((at.x - cl.center.x) / 222f), Mathf.FloorToInt((at.z - cl.center.y) / 222f));
+                if (!chunks.TryGetValue(key, out var k)) chunks[key] = k = (new List<Vector3>(), new List<Vector2>(), new List<Vector2>(), new List<int>());
+                const float Half = 0.38f;                                            // the tubes fill about two thirds of it, the halo the rest
+                // seen from the street the picture's left is the wall's own right
+                Vector3 left = rot * Vector3.right * Half, c = at + Vector3.up * up;
+                float u0 = cell % 2 * 0.5f + 0.002f, u1 = u0 + 0.496f, v0 = (cell < 2 ? 0.5f : 0f) + 0.002f, v1 = v0 + 0.496f;
+                int first = k.v.Count;
+                k.v.Add(c + left - Vector3.up * Half); k.uv.Add(new Vector2(u0, v0));
+                k.v.Add(c + left + Vector3.up * Half); k.uv.Add(new Vector2(u0, v1));
+                k.v.Add(c - left + Vector3.up * Half); k.uv.Add(new Vector2(u1, v1));
+                k.v.Add(c - left - Vector3.up * Half); k.uv.Add(new Vector2(u1, v0));
+                for (int q = 0; q < 4; q++) k.power.Add(new Vector2(power, 0f));
+                k.t.AddRange(new[] { first, first + 1, first + 2, first, first + 2, first + 3 });      // clockwise seen from the street
+                made++;
+            }
+            var glows = new List<GameObject>();
+            foreach (var kv in chunks)
+            {
+                var mesh = new Mesh { name = "City_Neon_" + kv.Key.x + "_" + kv.Key.y };
+                mesh.SetVertices(kv.Value.v); mesh.SetUVs(0, kv.Value.uv); mesh.SetUVs(1, kv.Value.power); mesh.SetTriangles(kv.Value.t, 0);
+                mesh.RecalculateBounds();
+                var go = new GameObject("NightGlow") { layer = 2 };
+                go.transform.SetParent(holder, false);
+                go.AddComponent<MeshFilter>().sharedMesh = mesh;
+                var r = go.AddComponent<MeshRenderer>();
+                r.sharedMaterial = mat;
+                r.shadowCastingMode = UnityEngine.Rendering.ShadowCastingMode.Off;
+                r.receiveShadows = false;
+                r.lightProbeUsage = UnityEngine.Rendering.LightProbeUsage.Off;
+                r.reflectionProbeUsage = UnityEngine.Rendering.ReflectionProbeUsage.Off;
+                go.SetActive(false);
+                glows.Add(go);
+            }
+            cl.nightGlows = cl.nightGlows.Concat(glows).ToArray();
+            return $"{made} of {windows.Count} shop windows, {glows.Count} meshes";
         }
 
         /// <summary>Three small lamps on curved arms over the name board of each shop window (B2443), on the sides of the plain city
@@ -4483,6 +4823,94 @@ namespace CityLife.EditorTools
             return $"{pieces} cracks, seams, patches and stains in {chunks.Count} squares";
         }
 
+        /// <summary>The film of rain over the city's streets and sidewalks (B2504, CityLife/WetStreet): flat strips just over the paving, one
+        /// mesh per 222 m square, off until it rains. uv.x is 1 at the curb, where the puddles gather, and uv.y 1 on a sidewalk.</summary>
+        static void WetStreets(CityLife cl, Transform root)
+        {
+            var shader = Shader.Find("CityLife/WetStreet");
+            var noise = AssetDatabase.LoadAssetAtPath<Texture2D>("Assets/CityLife/Art/Steam_Noise.png");
+            if (shader == null || !shader.isSupported || noise == null) { Debug.LogWarning("[CityLife] wet streets FAIL: CityLife/WetStreet or Steam_Noise.png missing"); return; }
+            var mat = new Material(shader) { name = "City_Wet" };
+            mat.SetTexture("_Noise", noise);
+            var chunks = new Dictionary<Vector2Int, (List<Vector3> v, List<Vector2> uv, List<int> t)>();
+            const float Curb = 6.98f, Gutter = 5.3f, Out = 12.4f, Lift = 0.022f;
+            int walks = 0, bare = 0;
+            void Quad(Vector3 a, Vector3 b, Vector3 c, Vector3 d, float y, Vector2 ab, Vector2 cd)      // a to b along the street, d to c beside it
+            {
+                Vector3 m = (a + b + c + d) * 0.25f;
+                var key = new Vector2Int(Mathf.FloorToInt((m.x - cl.center.x) / 222f), Mathf.FloorToInt((m.z - cl.center.y) / 222f));
+                if (!chunks.TryGetValue(key, out var k)) chunks[key] = k = (new List<Vector3>(), new List<Vector2>(), new List<int>());
+                int i = k.v.Count;
+                foreach (var p in new[] { a, b, c, d }) k.v.Add(new Vector3(p.x, y + Lift, p.z));
+                k.uv.AddRange(new[] { ab, ab, cd, cd });
+                k.t.AddRange(new[] { i, i + 1, i + 2, i, i + 2, i + 3 });
+            }
+            // A piece of sidewalk, only where there is paving at the sidewalk's height under all of it.
+            void Walk_(Vector3 a, Vector3 b, Vector3 c, Vector3 d)
+            {
+                bool paved = true;
+                Vector3 m = (a + b + c + d) * 0.25f;
+                foreach (var p in new[] { a, b, c, d })
+                {
+                    Vector3 q = Vector3.Lerp(p, m, 0.08f);
+                    // the ground itself, not the furniture on it
+                    bool found = false;
+                    foreach (var hit in Physics.RaycastAll(new Vector3(q.x, cl.walkY + 3f, q.z), Vector3.down, 4f, ~(1 << 2), QueryTriggerInteraction.Ignore))
+                        found |= Mathf.Abs(hit.point.y - cl.walkY) < 0.03f;
+                    paved &= found;
+                }
+                if (!paved) { bare++; return; }
+                walks++;
+                Quad(a, b, c, d, cl.walkY, new Vector2(0f, 1f), new Vector2(0f, 1f));
+            }
+            Physics.SyncTransforms();
+            Vector2 dry = Vector2.zero, low = new Vector2(1f, 0f);
+            for (int s = 0; s < cl.segA.Length; s++)
+            {
+                Vector3 pa = cl.NodePos(cl.segA[s]), pb = cl.NodePos(cl.segB[s]), d = CityLife.Flat(pb - pa).normalized, r = new Vector3(d.z, 0f, -d.x);
+                Vector3 a = pa + d * Curb, b = pb - d * Curb;
+                if (Vector3.Dot(b - a, d) < 1f) continue;
+                Quad(a - r * Gutter, b - r * Gutter, b + r * Gutter, a + r * Gutter, cl.roadY, dry, dry);
+                float len = CityLife.Flat(b - a).magnitude;
+                int n = Mathf.Max(1, Mathf.RoundToInt(len / 10f));
+                foreach (float side in new[] { -1f, 1f })
+                {
+                    Vector3 o = r * side;
+                    Quad(a + o * Gutter, b + o * Gutter, b + o * Curb, a + o * Curb, cl.roadY, dry, low);
+                    for (int k = 0; k < n; k++)
+                    {
+                        Vector3 p0 = Vector3.Lerp(a, b, k / (float)n), p1 = Vector3.Lerp(a, b, (k + 1f) / n);
+                        // the corner squares belong to both streets: each takes its own half of them
+                        Walk_(p0 + o * (Curb + 0.16f), p1 + o * (Curb + 0.16f), p1 + o * Out - d * (k == n - 1 ? Out - Curb : 0f), p0 + o * Out + d * (k == 0 ? Out - Curb : 0f));
+                    }
+                }
+            }
+            for (int q = 0; q < cl.nodes.Length; q++)
+            {
+                Vector3 c = cl.NodePos(q), x = Vector3.right * Curb, z = Vector3.forward * Curb;
+                Quad(c - x - z, c + x - z, c + x + z, c - x + z, cl.roadY, dry, dry);
+            }
+            var holder = new GameObject("Wet streets").transform;
+            holder.SetParent(root, false);
+            holder.position = Vector3.zero;
+            foreach (var kv in chunks)
+            {
+                var mesh = new Mesh { name = $"City_Wet_{kv.Key.x}_{kv.Key.y}" };
+                mesh.SetVertices(kv.Value.v); mesh.SetUVs(0, kv.Value.uv); mesh.SetTriangles(kv.Value.t, 0);
+                mesh.RecalculateBounds();
+                var go = new GameObject(mesh.name) { layer = 2 };
+                go.transform.SetParent(holder, false);
+                go.AddComponent<MeshFilter>().sharedMesh = mesh;
+                var mr = go.AddComponent<MeshRenderer>();
+                mr.sharedMaterial = mat;
+                mr.shadowCastingMode = UnityEngine.Rendering.ShadowCastingMode.Off;
+                mr.receiveShadows = false;
+            }
+            cl.wetStreets = holder.gameObject;
+            holder.gameObject.SetActive(false);
+            Debug.Log($"[CityLife] wet streets: {cl.segA.Length} streets, {walks} pieces of sidewalk ({bare} without paving) in {chunks.Count} squares{(walks < bare ? " (FAIL: most sidewalks should be found)" : "")}");
+        }
+
         /// <summary>Imports a wear picture again if it was last imported under older rules (B2154). In build 3757 the sidewalk's did
         /// not repeat along the street, so one gum spot in its last row ran down every curb as a black line.</summary>
         static void FreshWear(string path)
@@ -4575,6 +5003,7 @@ namespace CityLife.EditorTools
                 {
                     case "Prop_Hydrant": Foot(at, rot, 0, 0f, 0f, 0.33f, 0.33f); break;
                     case "Prop_Bin": Foot(at, rot, 0, 0f, 0f, 0.56f, 0.56f); break;
+                    case "Trash": Foot(at, rot, 0, 0f, 0.05f, 1.0f, 0.62f); break;
                     case "Prop_Mailbox": Foot(at, rot, 0, 0f, 0f, 0.5f, 0.5f); break;
                     case "Prop_News": Foot(at, rot, 0, 0f, 0f, 0.42f, 0.4f); break;
                     case "Prop_Bench": Foot(at, rot, 1, 0f, 0.02f, 1.02f, 0.5f); break;
@@ -6262,6 +6691,8 @@ namespace CityLife.EditorTools
                 var w = go.AddComponent<CityWalker>();
                 w.child = child;
                 CityCarryBuild.Give(go, prefab.name, child, rnd, Carries.TryGetValue(k, out string thing) ? thing : null);   // a bag, briefcase or coffee (B1168)
+                if (child) CityCarryBuild.Treat(go, list.Count(o => o.child));
+                if (!child && w.push == null) CityCarryBuild.Umbrella(go, list.Count);      // for the rain (B2503)
                 go.SetActive(false);
                 list.Add(w);
                 // The soft shade at the feet, which goes along with them (B2103): in a street's shadow people had none.
@@ -6284,7 +6715,7 @@ namespace CityLife.EditorTools
         // Where the children at the playground (the first spot) stand: by the swings, at the foot of the slide ladder,
         // at an end of the seesaw and in the sandbox; the grown-up stands back where they can see them all.
         static readonly Vector3[] PlayAt = { new Vector3(-4.1f, 0f, -0.6f), new Vector3(-2.5f, 0f, -0.6f), new Vector3(-1.1f, 0f, 3.1f),
-            new Vector3(1.5f, 0f, 3.1f), new Vector3(2.8f, 0f, -2.0f), new Vector3(-0.3f, 0f, -2.9f), new Vector3(-1.7f, 0f, 0.9f) };
+            new Vector3(1.5f, 0f, 3.1f), new Vector3(2.8f, 0f, -2.0f), new Vector3(-0.3f, 0f, -2.9f), new Vector3(-4.1f, 0f, -0.6f - CityPlay.PushStand) };
         // The second spot's two children throw a ball to each other on the lawn east of the playground (B2446; they stood about by the
         // park's south side): this far either way from its middle, with the grown-up off to one side of the throw.
         static readonly Vector3 CatchLine = new Vector3(0.64f, 0f, 0.768f) * 2.6f, CatchWatch = new Vector3(0.768f, 0f, -0.64f) * 3.1f;
@@ -6340,15 +6771,26 @@ namespace CityLife.EditorTools
                     tint.hair = (float)rnd.NextDouble() * 2f - 1f;
                     var w = go.GetComponent<People.PersonWander>();
                     // At the playground: two on the swings, two on the seesaw and one on the slide, moved by CityPlay;
-                    // one digs in the sandbox and the grown-up watches.
-                    if (si == 0 && play != null && child && k < 5)
+                    // one kneels in the sandbox and digs (B2511), and the grown-up pushes a swing (B2518).
+                    if (si == 0 && play != null && child && k < 6)
                     {
                         if (w != null) UnityEngine.Object.DestroyImmediate(w);
                         w = null;
                         var an = go.GetComponent<Animator>();
                         an.applyRootMotion = false;
                         an.cullingMode = AnimatorCullingMode.AlwaysAnimate;
-                        if (k < 2) swingKids.Add(an); else if (k < 4) seesawKids.Add(an); else play.slideKid = an;
+                        if (k < 2) swingKids.Add(an); else if (k < 4) seesawKids.Add(an); else if (k == 4) play.slideKid = an; else play.digKid = an;
+                    }
+                    // The grown-up stands behind the first swing and pushes (B2518).
+                    if (si == 0 && play != null && !child && play.pusher == null)
+                    {
+                        if (w != null) UnityEngine.Object.DestroyImmediate(w);
+                        w = null;
+                        var an = go.GetComponent<Animator>();
+                        an.applyRootMotion = false;
+                        an.cullingMode = AnimatorCullingMode.AlwaysAnimate;
+                        go.transform.rotation = Quaternion.identity;
+                        play.pusher = an;
                     }
                     if (si == 1 && play != null && child)
                     {
@@ -6372,6 +6814,8 @@ namespace CityLife.EditorTools
             }
             if (play != null) CityPlayground.Solid(play.transform);
             if (play != null) { play.swingKids = swingKids.ToArray(); play.seesawKids = seesawKids.ToArray(); play.catchKids = catchKids.ToArray(); }
+            if (play != null && (play.digKid == null || play.digShovel == null)) Debug.LogWarning("[CityLife] sandbox FAIL: nobody digs in it");
+            if (play != null && play.pusher == null) Debug.LogWarning("[CityLife] swings FAIL: no parent pushes");
             if (play != null && catchKids.Count == 2)
             {
                 // The ball: dull red rubber, as school playgrounds have.
@@ -6887,6 +7331,7 @@ namespace CityLife.EditorTools
                     BusStreetCrowd(cl, curb, d, baked, hidden);
                     PoseCast(curb, baked, hidden);
                     BusRideShots.Take(cl, cam, dir, shotBus, bi);
+                    if (streets.Count > 0) RainStill(render, cam, dir, cl, c0, CityLife.Flat(cl.NodePos(cl.Other(streets[0], node)) - c0).normalized, baked, hidden);
                 }
                 // Children at play on the lawn north of the Central Park Pavilion, with and without them (B1416).
                 var kids = GameObject.Find(KidsRoot);
@@ -6917,6 +7362,8 @@ namespace CityLife.EditorTools
                         foreach (var a in play.swingKids) playing.Add(a);
                         foreach (var a in play.seesawKids) playing.Add(a);
                         if (play.slideKid != null) playing.Add(play.slideKid);
+                        if (play.digKid != null) playing.Add(play.digKid);
+                        if (play.pusher != null) playing.Add(play.pusher);
                         foreach (var a in play.catchKids) playing.Add(a);
                     }
                     float k = 0f;
@@ -7003,6 +7450,54 @@ namespace CityLife.EditorTools
             }
         }
 
+        /// <summary>A walker's stiff copy from the earlier stills goes, and it can be posed again.</summary>
+        static void Thaw(CityWalker w, List<GameObject> baked, List<SkinnedMeshRenderer> hidden)
+        {
+            foreach (var smr in w.GetComponentsInChildren<SkinnedMeshRenderer>(true))
+            {
+                if (!hidden.Remove(smr)) continue;
+                int at = baked.FindIndex(g => g != null && g.name == "baked " + smr.name && (g.transform.position - smr.transform.position).sqrMagnitude < 1e-4f);
+                if (at >= 0) { UnityEngine.Object.DestroyImmediate(baked[at]); baked.RemoveAt(at); }
+                smr.enabled = true;
+            }
+        }
+
+        /// <summary>The first street in a spring shower (B2503, B2504): gray sky, wet streets, and walkers under umbrellas.</summary>
+        static void RainStill(Action<Camera, string> render, Camera cam, string dir, CityLife cl, Vector3 c0, Vector3 d, List<GameObject> baked, List<SkinnedMeshRenderer> hidden)
+        {
+            const string name = "city-life-rain.png";
+            if (!Ranch.EditorTools.ShotFilter.Want(Path.Combine(dir, name))) return;
+            Vector3 wasAt = cam.transform.position; Quaternion wasTurned = cam.transform.rotation; float wasView = cam.fieldOfView;
+            var clock = UnityEngine.Object.FindFirstObjectByType<Ranch.RanchClock>();
+            var sun = clock != null ? clock.GetComponent<Light>() : null;
+            var keep = (color: sun != null ? sun.color : Color.white, power: sun != null ? sun.intensity : 0f, shadow: sun != null ? sun.shadowStrength : 0f,
+                a1: RenderSettings.ambientSkyColor, a2: RenderSettings.ambientEquatorColor, a3: RenderSettings.ambientGroundColor, fog: RenderSettings.fogColor);
+            void Away() { foreach (var w in cl.walkers) if (w != null) { Thaw(w, baked, hidden); if (w.TryGetComponent(out CityUmbrella u)) u.Place(false); w.gameObject.SetActive(false); } }
+            try
+            {
+                Away();
+                cl.SetRain(true);
+                Ranch.RanchClock.CloudOver(sun, 1f, 1f);
+                Vector3 r = new Vector3(d.z, 0f, -d.x);
+                var spots = new[] { (-8f, 10f), (-10.9f, 15f), (-8f, 21f), (-11.5f, 27f), (-8f, 36f), (-10.9f, 47f), (8f, 12f), (10.9f, 18f), (8f, 26f), (11.5f, 34f), (8f, 45f), (10.9f, 56f) };
+                StillCrowd(cl, c0 + d * 30f, spots.Select(s => c0 + r * s.Item1 + d * s.Item2).ToArray(), baked, hidden, "rain");
+                cam.fieldOfView = 50f;
+                cam.transform.position = c0 - d * 6f - r * 5.2f + Vector3.up * 1.75f;
+                cam.transform.LookAt(c0 + d * 40f - r * 2f + Vector3.up * 1.6f);
+                Render(render, cam, dir, name);
+            }
+            catch (Exception e) { Debug.LogWarning("[CityLife] rain still: " + e.Message); }
+            finally
+            {
+                Away();
+                cl.SetRain(false);
+                Ranch.RanchClock.CloudOver(null, 0f, 1f);
+                if (sun != null) { sun.color = keep.color; sun.intensity = keep.power; sun.shadowStrength = keep.shadow; }
+                RenderSettings.ambientSkyColor = keep.a1; RenderSettings.ambientEquatorColor = keep.a2; RenderSettings.ambientGroundColor = keep.a3; RenderSettings.fogColor = keep.fog;
+                cam.transform.SetPositionAndRotation(wasAt, wasTurned); cam.fieldOfView = wasView;
+            }
+        }
+
         /// <summary>Walkers for a still, one on the sidewalk nearest each spot and a child beside every third.</summary>
         static void StillCrowd(CityLife cl, Vector3 mid, Vector3[] spots, List<GameObject> baked, List<SkinnedMeshRenderer> hidden, string what)
         {
@@ -7013,17 +7508,7 @@ namespace CityLife.EditorTools
                 var kids = new Queue<CityWalker>(free.Where(w => w.child));
                 var grown = new Queue<CityWalker>(free.Where(w => !w.child));
                 int placed = 0;
-                void Free(CityWalker w)                     // its stiff copy from the earlier stills goes, and it can be posed again
-                {
-                    foreach (var smr in w.GetComponentsInChildren<SkinnedMeshRenderer>(true))
-                    {
-                        if (!hidden.Remove(smr)) continue;
-                        int at = baked.FindIndex(g => g != null && g.name == "baked " + smr.name && (g.transform.position - smr.transform.position).sqrMagnitude < 1e-4f);
-                        if (at >= 0) { UnityEngine.Object.DestroyImmediate(baked[at]); baked.RemoveAt(at); }
-                        smr.enabled = true;
-                    }
-                    w.gameObject.SetActive(true);
-                }
+                void Free(CityWalker w) { Thaw(w, baked, hidden); w.gameObject.SetActive(true); }
                 for (int k = 0; k < spots.Length && grown.Count > 0; k++)
                 {
                     Vector3 to = spots[k];
@@ -7088,7 +7573,11 @@ namespace CityLife.EditorTools
                 var carry = anim.GetComponent<CityCarry>();
                 if (anim.TryGetComponent(out CityStroller stroller)) stroller.Place();
                 if (anim.TryGetComponent(out CityShovel shovel)) shovel.Place();
+                if (anim.TryGetComponent(out CityUmbrella umbrella)) umbrella.Place(CityLife.Raining);
+                if (anim.TryGetComponent(out People.RestingEyelids lids)) lids.ApplyNow();
+                if (anim.TryGetComponent(out People.LivelyFace face)) face.ApplyNow();
                 if (carry != null) carry.Place();   // the arm and fingers round what they carry, before the skin is baked
+                if (anim.TryGetComponent(out CityBalloon balloon)) balloon.Place();
                 foreach (var smr in anim.GetComponentsInChildren<SkinnedMeshRenderer>())
                 {
                     if (!smr.enabled || !smr.gameObject.activeInHierarchy || smr.sharedMesh == null) continue;
@@ -7173,6 +7662,8 @@ namespace CityLife.EditorTools
 
         internal static void BakeSkins(Animator anim, List<GameObject> baked, List<SkinnedMeshRenderer> hidden)
         {
+            if (anim.TryGetComponent(out People.RestingEyelids lids)) lids.ApplyNow();         // stills have no player loop to do it (B2509)
+            if (anim.TryGetComponent(out People.LivelyFace face)) face.ApplyNow();
             foreach (var smr in anim.GetComponentsInChildren<SkinnedMeshRenderer>())
             {
                 if (!smr.enabled || !smr.gameObject.activeInHierarchy || smr.sharedMesh == null) continue;

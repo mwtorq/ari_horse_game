@@ -11,7 +11,7 @@ from scipy import ndimage as nd
 HERE = os.path.dirname(os.path.abspath(__file__)); sys.path.insert(0, HERE)
 from coat_socks import A, BOX, C, D
 PICTURE = "Assets/Ranch/Art/Textures/horse_coat_nor.jpg"
-HAIR, RINGS, LINES = .05, .16, .07                      # how steep each is, as a slope
+HAIR, RINGS, LINES = .028, .16, .07                      # how steep each is, as a slope
 
 
 def field(rng, n, sy, sx):
@@ -24,7 +24,7 @@ def slopes(h):
 
 def main(out):
     im = Image.open(PICTURE)
-    if im.info.get("comment", b"") == b"grain": print("already done"); return
+    if b"grain" in im.info.get("comment", b""): print("already done"); return
     a = np.asarray(im.convert("RGB"), np.float32) / 127.5 - 1; n = a.shape[0]; rng = np.random.default_rng(1984); s = n / 2048
     yy, xx = np.mgrid[0:n, 0:n]; u, v = (xx + .5) / n, (yy + .5) / n; px, py = u * 1000, v * 1000
     # The hoof walls, and how far each place is from the coronet.

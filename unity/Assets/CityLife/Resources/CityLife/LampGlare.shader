@@ -1,7 +1,8 @@
 // The glare around a city car's or bus's lamps after dark (B2408): an eye or a camera sees a headlight coming toward it as a
 // bright burst with a soft halo, not as a flat white disk. Each lamp is four points in one place (the normal: the way the lamp
 // shines; uv: the corner; uv2: half the halo's width in meters, and 0 for a white lamp, 1 for a red one, 2 or 3 for
-// a bus's small amber or red marker lamps, B2477, 4 for a cab's lit roof sign, B2486), spread out toward
+// a bus's small amber or red marker lamps, B2477, 4 for a cab's lit roof sign, B2486, 5 for the red
+// warning lamps on the tall roofs, B2494, seen from all around and slowly blinking), spread out toward
 // the camera here. It is strongest from straight ahead and gone from the side; far off it keeps a smallest size, so cars down
 // the avenue are points of light. It lives under the car's Lamps, so it is on from dusk to dawn.
 Shader "CityLife/LampGlare"
@@ -58,15 +59,21 @@ Shader "CityLife/LampGlare"
                 // a headlight's beam is narrow; a tail light is seen from well to the side
                 float much = lerp(0.10 * smoothstep(0.05, 0.6, facing) + 0.90 * pow(facing, 10.0), 0.55 * smoothstep(0.05, 0.9, facing), red) * (1.0 - 0.45 * marker);
                 float wide = max(v.kind.x, far * lerp(0.011, 0.006 - 0.0025 * marker, red)) * lerp(0.6, 1.0, much);
+                if (v.kind.y > 4.5)
+                {
+                    float beat = frac(_Time.y / 2.4 + dot(floor(lamp.xz / 60.0), float2(0.37, 0.61)));          // each roof in its own time
+                    much = 0.25 + 0.75 * smoothstep(0.0, 0.12, beat) * (1.0 - smoothstep(0.38, 0.62, beat));
+                    wide = max(v.kind.x, far * 0.0065);
+                }
                 // across the view, and a little toward the eye so the lamp's own rim doesn't cut it
                 float3 right = normalize(float3(UNITY_MATRIX_V[0][0], UNITY_MATRIX_V[0][1], UNITY_MATRIX_V[0][2]));
                 float3 up = normalize(float3(UNITY_MATRIX_V[1][0], UNITY_MATRIX_V[1][1], UNITY_MATRIX_V[1][2]));
                 float3 at = lamp + away * min(0.35, far * 0.3) + (right * v.uv.x + up * v.uv.y) * wide;
                 o.positionCS = TransformWorldToHClip(at);
                 o.uv = v.uv;
-                o.heart = v.kind.y > 3.5 ? 0.0h : 1.0h;                                  // the sign's words stay readable
+                o.heart = abs(v.kind.y - 4.0) < 0.5 ? 0.0h : 1.0h;                                  // the sign's words stay readable
                 half3 color = abs(v.kind.y - 2.0) < 0.5 ? _Marker.rgb : lerp(_Head.rgb, _Tail.rgb, red);
-                if (v.kind.y > 3.5) { color = _Cab.rgb; much *= 0.55; }                 // broad and soft, not a point
+                if (abs(v.kind.y - 4.0) < 0.5) { color = _Cab.rgb; much *= 0.55; }                 // broad and soft, not a point
                 o.color = (half3)(color * (_Strength * much));
                 o.fog = ComputeFogFactor(o.positionCS.z);
                 return o;

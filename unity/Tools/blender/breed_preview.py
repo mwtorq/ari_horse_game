@@ -305,6 +305,27 @@ def comb_over(o, arm):
                 verts.append(p + ACROSS * w * e); norms.append(tuple(look)); groups.append([(m, w_ / tot) for m, w_ in gs])
                 uvs.append((strip + 0.375 * u, 0.702 if e < 0 else 0.818))
             if n: faces.append((i0 + 2 * n - 2, i0 + 2 * n - 1, i0 + 2 * n + 1, i0 + 2 * n))
+    # The undercoat of the mane: close to the neck, under the locks, so no bare skin shows where two locks part. It is as
+    # long as the mane is there, and runs out at the withers with it.
+    deep = np.zeros(S + 1); H = ((P[hair] - base) * nr).sum(1); W = (P[hair] - base) @ SIDE * fall
+    for q in range(S + 1):
+        on = -H[(np.abs(X - q) < 3) & (W > 0)]
+        deep[q] = np.clip(np.percentile(on, 85), 0, 0.3 * L) if len(on) else 0
+    deep = even(np.array([deep[max(0, q - 5):q + 6].max() for q in range(S + 1)]), 14); r = np.clip(np.arange(S + 1) / S / 0.6, 0, 1); deep = np.maximum(deep, 0.85 * deep.max() * r * r * (3 - 2 * r))
+    for j in range(UNDER):
+        x = (0.09 + 0.83 * (j + rnd()) / UNDER) * S; q = min(S - 1, int(x)); g = x - q; up = ups[q] * (1 - g) + ups[q + 1] * g
+        size = (deep[q] * (1 - g) + deep[q + 1] * g) * ((1.15 if keep >= 1 else 0.75) + 0.40 * rnd()); wide = 0.020 * L * (0.75 + 0.5 * rnd()); lean = (rnd() - 0.5) * 0.10; high = 0.002 + 0.0025 * rnd(); strip = 0.43 if rnd() < 0.5 else 0.012
+        if size < 0.02 * L: continue
+        p = skin[q] * (1 - g) + skin[q + 1] * g; go = SIDE * fall + way * lean; go = go / np.linalg.norm(go); i0 = len(verts)
+        for n in range(STEPS + 1):
+            u = n / STEPS; d, face, k = out(p); p = p + face * ((-0.008 if n == 0 else high) * L - d)
+            go = go - up * 0.25 + way * lean * 0.2; go = go - face * (go @ face); go = go / np.linalg.norm(go); wid = np.cross(face, go); w = wide * (1 - 0.25 * u)
+            gs = [(cg[t.group], t.weight) for t in coat.data.vertices[k].groups if cg.get(t.group) in known]; tot = sum(w_ for _, w_ in gs) or 1
+            for e in (-1, 1):
+                verts.append(p + wid * w * e); norms.append(tuple(face)); groups.append([(m, w_ / tot) for m, w_ in gs])
+                uvs.append((strip + 0.375 * u, 0.702 if e < 0 else 0.818))
+            if n: faces.append((i0 + 2 * n - 2, i0 + 2 * n, i0 + 2 * n + 1, i0 + 2 * n - 1))
+            p = p + go * size / STEPS
     me = bpy.data.meshes.new("CombOver"); me.from_pydata([tuple(x) for x in verts], [], faces); me.update()
     for poly in me.polygons: poly.use_smooth = True
     me.normals_split_custom_set_from_vertices(norms)
@@ -320,7 +341,7 @@ def comb_over(o, arm):
     return ob
 
 
-FORELOCK = 18
+FORELOCK, UNDER = 18, 46
 
 
 def crest_line(crest):
@@ -438,6 +459,9 @@ class Lcg:
         return (self.x >> 8) % 10000 / 10000.0
 
 
+OUT_FLAP = 0.2        # the stirrup flaps go out a little farther than the coat, or a wide barrel comes through them
+
+
 def follow_hide(o, was, moved, only=None):
     """Tack goes where the coat under it goes, the same maths as BreedSetup.FollowHide. was and moved: the coat's points
     before the breed's shape and how far each went."""
@@ -448,7 +472,41 @@ def follow_hide(o, was, moved, only=None):
     for v in o.data.vertices:
         if only is not None and v.index not in only: continue
         p = mw @ v.co; near = t.find_n(p, 6); least = near[0][2] ** 2 * .05 + 1e-10; w = [1 / (d * d + least) for _, _, d in near]
-        v.co = inv @ (p + sum((moved[i] * k for (_, i, _), k in zip(near, w)), Vector()) / sum(w))
+        v.co = inv @ (p + sum((moved[i] * k for (_, i, _), k in zip(near, w)), Vector()) / sum(w) * (1 + OUT_FLAP * sum(g.weight for g in v.groups if "Stirrup" in o.vertex_groups[g.group].name)))
+
+
+def fit_straps(o, file="Assets/Ranch/Data/western_straps.json"):
+    """The Western saddle's belly straps as the game has them: BreedSetup.FitStraps."""
+    from mathutils import kdtree
+    d = json.load(open(file)); F, T = np.array(d["from"]).reshape(-1, 3), np.array(d["to"]).reshape(-1, 3); t = kdtree.KDTree(len(F)); n = 0
+    for i, p in enumerate(F): t.insert(p, i)
+    t.balance(); reach = 1e-4 * np.linalg.norm(np.array(d["max"]) - np.array(d["min"]))
+    for v in o.data.vertices:
+        _, i, far = t.find(v.co)
+        if far > reach: continue
+        v.co = T[i]; n += 1
+        for g in list(v.groups): o.vertex_groups[g.group].remove([v.index])
+        for b, w in zip(d["b"][4 * i:4 * i + 4], d["w"][4 * i:4 * i + 4]):
+            if w > 0: (o.vertex_groups.get(d["bones"][b]) or o.vertex_groups.new(name=d["bones"][b])).add([v.index], w, 'ADD')
+    print("straps fitted", n)
+
+
+def worn(arm, name, file="Assets/Ranch/Data/tack_sets.json"):
+    """A piece of tack that the game makes itself (RanchSceneBuilder.Tack.cs): the woven blanket it always puts under the
+    Western saddle, or the English set (TACK=english)."""
+    d = json.load(open(file)); m = next(x for x in d["meshes"] if x["name"] == name); V = np.array(m["v"]).reshape(-1, 3); U = np.array(m["uv"]).reshape(-1, 2); F, mi = [], []
+    me = bpy.data.meshes.new(name); own = {"tack_pad": "tack_pad_navy", "bridle": "tack_english_black"}
+    for k, sub in enumerate(m["subs"]):
+        T = np.array(sub["t"]).reshape(-1, 3); F += [tuple(int(i) for i in t) for t in T]; mi += [k] * len(T); nm = own.get(sub["mat"], sub["mat"]); me.materials.append(material(nm, None, tuple(MATS[nm]["color"][:3])))
+    me.from_pydata([tuple(p) for p in V], [], F); uv = me.uv_layers.new()
+    for l in me.loops: uv.data[l.index].uv = U[l.vertex_index]
+    for p, k in zip(me.polygons, mi): p.use_smooth = True; p.material_index = k
+    o = bpy.data.objects.new(name, me); bpy.context.scene.collection.objects.link(o)
+    for i in range(len(V)):
+        for b, w in zip(m["b"][4 * i:4 * i + 4], m["w"][4 * i:4 * i + 4]):
+            if w > 0: (o.vertex_groups.get(d["bones"][b]) or o.vertex_groups.new(name=d["bones"][b])).add([i], w, 'ADD')
+    o.parent = arm; o.matrix_parent_inverse = arm.matrix_world.inverted(); o.modifiers.new("arm", 'ARMATURE').object = arm
+    return o
 
 
 REAR = float(os.environ.get("REAR", "0.3"))
@@ -820,7 +878,7 @@ def place(spec_name, x, y=0.0):
     if foal:
         b = dict(b, mane="foal", tail="foal", feather=0)
         for k in ("wide", "deep", "neck", "legs"): b[k] = 1 + (b.get(k, 1.0) - 1) * FOAL["breed"]
-    b = dict(b); b.setdefault("noTack", os.environ.get("TACK") != "1")
+    b = dict(b); b.setdefault("noTack", os.environ.get("TACK") not in ("1", "english"))
     for o in new:
         if o.type == 'MESH':
             if b.get("noTack") and (o.name in ("AkhalSaddle", "AkhalBridle") or (o.data.materials and o.data.materials[0].name.split(".")[0] in ("horse_tack", "horse_shoe"))):
@@ -847,6 +905,13 @@ def place(spec_name, x, y=0.0):
             for i, co in keep.items(): o.data.vertices[i].co = co
         if foal and o.type == 'MESH' and o.vertex_groups: foal_shape(o, arm, RIGS[model])
     moved = [hide.matrix_world @ v.co - p for v, p in zip(hide.data.vertices, was)]
+    if model == "PaintHorse" and not b["noTack"] and not foal:
+        for o in new:
+            if o.type == 'MESH' and o.data.materials and "horse_tack" in o.data.materials[0].name and len(o.data.vertices) > 4000: fit_straps(o)
+        english = os.environ.get("TACK") == "english"
+        for o in new:
+            if english and o.type == 'MESH' and o.data.materials and "horse_tack" in o.data.materials[0].name: o.hide_render = True
+        new += [worn(arm, n) for n in (("SaddleEnglish", "Pad", "BridleEnglish", "BridleBands", "BootsEnglish") if english else ("Blanket",))]
     for o in new:
         if o.type == 'MESH' and o.vertex_groups and "tack" in o.data.materials[0].name: follow_hide(o, was, moved)
         elif o.name in MANE: follow_hide(o, was, moved, MANE[o.name])

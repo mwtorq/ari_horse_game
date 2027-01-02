@@ -79,9 +79,9 @@
    "metallicGloss": "",
    "occlusion": "",
    "color": [
-    1.0,
-    1.0,
-    1.0
+    0.52,
+    0.42,
+    0.36
    ],
    "smoothness": 0.488,
    "metallic": 0.026,
@@ -205,9 +205,9 @@
    "metallicGloss": "",
    "occlusion": "",
    "color": [
-    1.0,
-    1.0,
-    1.0
+    0.72,
+    0.6,
+    0.52
    ],
    "smoothness": 0.332,
    "metallic": 0.005,
@@ -1071,6 +1071,474 @@
     0.86
    ],
    "smoothness": 0.03
+  },
+  {
+   "name": "hp_rubber_boots_0",
+   "base": "House/Textures/rubber_boots_0_diff.jpg",
+   "normal": "House/Textures/rubber_boots_1_nor.jpg",
+   "metallicGloss": "",
+   "occlusion": "",
+   "color": [
+    1.0,
+    1.0,
+    1.0
+   ],
+   "smoothness": 0.57,
+   "metallic": 0.003,
+   "cull": "back",
+   "alphaClip": 0.0,
+   "instancing": false,
+   "alpha": 1.0
+  },
+  {
+   "name": "hp_fishermans_hat_0",
+   "base": "House/Textures/fishermans_hat_0_diff.jpg",
+   "normal": "House/Textures/fishermans_hat_1_nor.jpg",
+   "metallicGloss": "",
+   "occlusion": "",
+   "color": [
+    1.0,
+    1.0,
+    1.0
+   ],
+   "smoothness": 0.304,
+   "metallic": 0.011,
+   "cull": "back",
+   "alphaClip": 0.0,
+   "instancing": false,
+   "alpha": 1.0
+  },
+  {
+   "name": "hp_jug_01_0",
+   "base": "House/Textures/jug_01_0_diff.jpg",
+   "normal": "House/Textures/jug_01_1_nor.jpg",
+   "metallicGloss": "",
+   "occlusion": "",
+   "color": [
+    1.0,
+    1.0,
+    1.0
+   ],
+   "smoothness": 0.85,
+   "metallic": 0.091,
+   "cull": "back",
+   "alphaClip": 0.0,
+   "instancing": false,
+   "alpha": 1.0
+  },
+  {
+   "name": "hp_wooden_cutting_board_0",
+   "base": "House/Textures/wooden_cutting_board_0_diff.jpg",
+   "normal": "House/Textures/wooden_cutting_board_1_nor.jpg",
+   "metallicGloss": "",
+   "occlusion": "",
+   "color": [
+    1.0,
+    1.0,
+    1.0
+   ],
+   "smoothness": 0.172,
+   "metallic": 0.002,
+   "cull": "back",
+   "alphaClip": 0.0,
+   "instancing": false,
+   "alpha": 1.0
+  },
+  {
+   "name": "hp_wooden_spoon_0",
+   "base": "House/Textures/wooden_spoon_0_diff.jpg",
+   "normal": "House/Textures/wooden_spoon_1_nor.jpg",
+   "metallicGloss": "",
+   "occlusion": "",
+   "color": [
+    1.0,
+    1.0,
+    1.0
+   ],
+   "smoothness": 0.255,
+   "metallic": 0.003,
+   "cull": "back",
+   "alphaClip": 0.0,
+   "instancing": false,
+   "alpha": 1.0
+  },
+  {
+   "name": "hp_croissant_0",
+   "base": "House/Textures/croissant_0_diff.jpg",
+   "normal": "House/Textures/croissant_1_nor.jpg",
+   "metallicGloss": "",
+   "occlusion": "",
+   "color": [
+    1.0,
+    1.0,
+    1.0
+   ],
+   "smoothness": 0.298,
+   "metallic": 0.003,
+   "cull": "back",
+   "alphaClip": 0.0,
+   "instancing": false,
+   "alpha": 1.0
+  },
+  {
+   "name": "hp_wicker_basket_01_0",
+   "base": "House/Textures/wicker_basket_01_0_diff.jpg",
+   "normal": "House/Textures/wicker_basket_01_1_nor.jpg",
+   "metallicGloss": "",
+   "occlusion": "",
+   "color": [
+    1.0,
+    1.0,
+    1.0
+   ],
+   "smoothness": 0.444,
+   "metallic": 0.006,
+   "cull": "back",
+   "alphaClip": 0.0,
+   "instancing": false,
+   "alpha": 1.0
+  },
+  {
+   "name": "hp_potted_plant_04_0",
+   "base": "House/Textures/potted_plant_04_0_diff.jpg",
+   "normal": "House/Textures/potted_plant_04_1_nor.jpg",
+   "metallicGloss": "",
+   "occlusion": "",
+   "color": [
+    1.0,
+    1.0,
+    1.0
+   ],
+   "smoothness": 0.493,
+   "metallic": 0.003,
+   "cull": "back",
+   "alphaClip": 0.0,
+   "instancing": false,
+   "alpha": 1.0
+  },
+  {
+   "name": "hp_standing_picture_frame_01_0",
+   "base": "House/Textures/standing_picture_frame_01_0_diff.jpg",
+   "normal": "House/Textures/standing_picture_frame_01_1_nor.jpg",
+   "metallicGloss": "",
+   "occlusion": "",
+   "color": [
+    1.0,
+    1.0,
+    1.0
+   ],
+   "smoothness": 0.53,
+   "metallic": 0.036,
+   "cull": "back",
+   "alphaClip": 0.0,
+   "instancing": false,
+   "alpha": 1.0
+  },
+  {
+   "name": "hp_standing_picture_frame_01_1",
+   "base": "House/Textures/standing_photo_diff.jpg",
+   "normal": "",
+   "metallicGloss": "",
+   "occlusion": "",
+   "color": [
+    1.0,
+    1.0,
+    1.0
+   ],
+   "smoothness": 0.45,
+   "metallic": 0.0,
+   "cull": "back",
+   "alphaClip": 0.0,
+   "instancing": false,
+   "alpha": 1.0
+  },
+  {
+   "name": "hp_standing_picture_frame_01_2",
+   "base": "House/Textures/standing_picture_frame_01_0_diff.jpg",
+   "normal": "House/Textures/standing_picture_frame_01_1_nor.jpg",
+   "metallicGloss": "",
+   "occlusion": "",
+   "color": [
+    1.0,
+    1.0,
+    1.0
+   ],
+   "smoothness": 0.53,
+   "metallic": 0.036,
+   "cull": "back",
+   "alphaClip": 0.0,
+   "instancing": false,
+   "alpha": 1.0
+  },
+  {
+   "name": "hp_vintage_electric_kettle_0",
+   "base": "House/Textures/vintage_electric_kettle_0_diff.jpg",
+   "normal": "House/Textures/vintage_electric_kettle_1_nor.jpg",
+   "metallicGloss": "",
+   "occlusion": "",
+   "color": [
+    1.0,
+    1.0,
+    1.0
+   ],
+   "smoothness": 0.566,
+   "metallic": 0.457,
+   "cull": "back",
+   "alphaClip": 0.0,
+   "instancing": false,
+   "alpha": 1.0
+  },
+  {
+   "name": "hp_vintage_electric_kettle_1",
+   "base": "House/Textures/vintage_electric_kettle_0_diff.jpg",
+   "normal": "House/Textures/vintage_electric_kettle_1_nor.jpg",
+   "metallicGloss": "",
+   "occlusion": "",
+   "color": [
+    1.0,
+    1.0,
+    1.0
+   ],
+   "smoothness": 0.566,
+   "metallic": 0.457,
+   "cull": "back",
+   "alphaClip": 0.0,
+   "instancing": false,
+   "alpha": 1.0
+  },
+  {
+   "name": "hp_brass_pan_01_0",
+   "base": "House/Textures/brass_pan_01_0_diff.jpg",
+   "normal": "House/Textures/brass_pan_01_1_nor.jpg",
+   "metallicGloss": "",
+   "occlusion": "",
+   "color": [
+    1.0,
+    1.0,
+    1.0
+   ],
+   "smoothness": 0.705,
+   "metallic": 0.891,
+   "cull": "back",
+   "alphaClip": 0.0,
+   "instancing": false,
+   "alpha": 1.0
+  },
+  {
+   "name": "hp_books",
+   "base": "House/Textures/house_books_diff.jpg",
+   "normal": "",
+   "metallicGloss": "",
+   "occlusion": "",
+   "color": [
+    1.0,
+    1.0,
+    1.0
+   ],
+   "smoothness": 0.2,
+   "metallic": 0.0,
+   "cull": "back",
+   "alphaClip": 0.0,
+   "instancing": false,
+   "alpha": 1.0
+  },
+  {
+   "name": "hp_coat_tan",
+   "base": "House/Textures/coat_cloth_diff.jpg",
+   "normal": "",
+   "metallicGloss": "",
+   "occlusion": "",
+   "color": [
+    0.52,
+    0.4,
+    0.25
+   ],
+   "smoothness": 0.12,
+   "metallic": 0.0,
+   "cull": "back",
+   "alphaClip": 0.0,
+   "instancing": false,
+   "alpha": 1.0
+  },
+  {
+   "name": "hp_coat_green",
+   "base": "House/Textures/coat_cloth_diff.jpg",
+   "normal": "",
+   "metallicGloss": "",
+   "occlusion": "",
+   "color": [
+    0.24,
+    0.27,
+    0.17
+   ],
+   "smoothness": 0.16,
+   "metallic": 0.0,
+   "cull": "back",
+   "alphaClip": 0.0,
+   "instancing": false,
+   "alpha": 1.0
+  },
+  {
+   "name": "hp_boot_leather",
+   "base": "House/Textures/house_leather_diff.jpg",
+   "normal": "House/Textures/house_leather_nor.jpg",
+   "metallicGloss": "",
+   "occlusion": "",
+   "color": [
+    0.3,
+    0.175,
+    0.095
+   ],
+   "smoothness": 0.24,
+   "metallic": 0.0,
+   "cull": "back",
+   "alphaClip": 0.0,
+   "instancing": false,
+   "alpha": 1.0
+  },
+  {
+   "name": "hp_boot_dark",
+   "base": "House/Textures/house_leather_diff.jpg",
+   "normal": "House/Textures/house_leather_nor.jpg",
+   "metallicGloss": "",
+   "occlusion": "",
+   "color": [
+    0.15,
+    0.12,
+    0.1
+   ],
+   "smoothness": 0.28,
+   "metallic": 0.0,
+   "cull": "back",
+   "alphaClip": 0.0,
+   "instancing": false,
+   "alpha": 1.0
+  },
+  {
+   "name": "hp_sole",
+   "base": "",
+   "normal": "",
+   "metallicGloss": "",
+   "occlusion": "",
+   "color": [
+    0.05,
+    0.045,
+    0.04
+   ],
+   "smoothness": 0.06,
+   "metallic": 0.0,
+   "cull": "back",
+   "alphaClip": 0.0,
+   "instancing": false,
+   "alpha": 1.0
+  },
+  {
+   "name": "hp_lace",
+   "base": "",
+   "normal": "",
+   "metallicGloss": "",
+   "occlusion": "",
+   "color": [
+    0.42,
+    0.33,
+    0.2
+   ],
+   "smoothness": 0.05,
+   "metallic": 0.0,
+   "cull": "back",
+   "alphaClip": 0.0,
+   "instancing": false,
+   "alpha": 1.0
+  },
+  {
+   "name": "hp_button",
+   "base": "",
+   "normal": "",
+   "metallicGloss": "",
+   "occlusion": "",
+   "color": [
+    0.1,
+    0.08,
+    0.06
+   ],
+   "smoothness": 0.35,
+   "metallic": 0.0,
+   "cull": "back",
+   "alphaClip": 0.0,
+   "instancing": false,
+   "alpha": 1.0
+  },
+  {
+   "name": "hp_rope",
+   "base": "House/Textures/rope_lead_diff.jpg",
+   "normal": "",
+   "metallicGloss": "",
+   "occlusion": "",
+   "color": [
+    0.62,
+    0.74,
+    0.86
+   ],
+   "smoothness": 0.05,
+   "metallic": 0.0,
+   "cull": "back",
+   "alphaClip": 0.0,
+   "instancing": false,
+   "alpha": 1.0
+  },
+  {
+   "name": "hp_snap",
+   "base": "",
+   "normal": "",
+   "metallicGloss": "",
+   "occlusion": "",
+   "color": [
+    0.72,
+    0.6,
+    0.36
+   ],
+   "smoothness": 0.6,
+   "metallic": 0.9,
+   "cull": "back",
+   "alphaClip": 0.0,
+   "instancing": false,
+   "alpha": 1.0
+  },
+  {
+   "name": "hp_towel",
+   "base": "House/Textures/fabric_pattern_05_diff.jpg",
+   "normal": "",
+   "metallicGloss": "",
+   "occlusion": "",
+   "color": [
+    0.97,
+    0.97,
+    0.97
+   ],
+   "smoothness": 0.02,
+   "metallic": 0.0,
+   "cull": "off",
+   "alphaClip": 0.0,
+   "instancing": false,
+   "alpha": 1.0
+  },
+  {
+   "name": "hp_lining",
+   "base": "House/Textures/coat_cloth_diff.jpg",
+   "normal": "",
+   "metallicGloss": "",
+   "occlusion": "",
+   "color": [
+    0.2,
+    0.14,
+    0.1
+   ],
+   "smoothness": 0.2,
+   "metallic": 0.0,
+   "cull": "back",
+   "alphaClip": 0.0,
+   "instancing": false,
+   "alpha": 1.0
   }
  ]
 }

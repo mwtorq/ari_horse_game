@@ -270,6 +270,8 @@ namespace Breeds.EditorTools
             return true;
         }
 
+        const float OutFlap = 0.2f;
+
         /// <summary>Gives every point of a piece of tack the move of the coat nearest to it, for each breed shape.</summary>
         static void FollowHide(SkinnedMeshRenderer smr, Vector3[] verts, SkinnedMeshRenderer hide, Mesh coat, Vector3[] wide, Vector3[] deep, Vector3[] neck, Vector3[] legs, Vector3[] foal, bool[] only = null)
         {
@@ -294,6 +296,9 @@ namespace Breeds.EditorTools
                 int shape = coat.GetBlendShapeIndex(names[s]);
                 if (shape >= 0) coat.GetBlendShapeFrameVertices(shape, 0, from[s], new Vector3[at.Length], new Vector3[at.Length]);
             }
+            // The saddle's stirrup flaps go out a little farther than the coat, or a wide barrel comes through them (B1984).
+            var loose = smr.bones.Select(t => t != null && t.name.Contains("Stirrup") ? OutFlap : 0f).ToArray();
+            var held = smr.sharedMesh.boneWeights;
             const int Near = 6;
             var best = new int[Near];
             var dist = new float[Near];
@@ -310,13 +315,15 @@ namespace Breeds.EditorTools
                     dist[k] = d; best[k] = i;
                 }
                 if (best[Near - 1] < 0) continue;
-                float least = dist[0] * 0.05f + 1e-10f;
+                float least = dist[0] * 0.05f + 1e-10f, more = 1f;
+                if (held.Length == verts.Length)
+                    more += loose[held[v].boneIndex0] * held[v].weight0 + loose[held[v].boneIndex1] * held[v].weight1 + loose[held[v].boneIndex2] * held[v].weight2 + loose[held[v].boneIndex3] * held[v].weight3;
                 for (int s = 0; s < names.Length; s++)
                 {
                     Vector3 sum = Vector3.zero;
                     float all = 0f;
                     for (int k = 0; k < Near; k++) { float w = 1f / (dist[k] + least); sum += from[s][best[k]] * w; all += w; }
-                    to[s][v] = into.MultiplyVector(sum / all);
+                    to[s][v] = into.MultiplyVector(sum / all) * more;
                 }
             }
         }
@@ -327,6 +334,7 @@ namespace Breeds.EditorTools
         /// The belly straps of the Paint model's Western saddle, fitted to the coat (B1984, build 3765: the front one sank into
         /// the coat behind the elbow, most of all with the one or two bones a point that small phones and the stills use).
         /// Made in Blender by Tools/blender/fit_western_straps.py: a new rest place and new weights for each strap point.
+        /// The stirrup flaps are in the file too: the blanket under the saddle cut through the back edge of the right one.
         /// </summary>
         static void FitStraps(SkinnedMeshRenderer smr, Vector3[] verts, BoneWeight[] weights)
         {
@@ -386,7 +394,7 @@ namespace Breeds.EditorTools
                 };
                 done++;
             }
-            Debug.Log($"[Breeds] western straps fitted to the coat: {done} points of {smr.name} ({points} in the file, off by {best:0.00000} of its size)");
+            Debug.Log($"[Breeds] western straps fitted to the coat: {done} strap and flap points of {smr.name} ({points} in the file, off by {best:0.00000} of its size)");
         }
 
         /// <summary>Points of the eye's glass by their place in its picture, and how much deeper each lies, as a share of the eye's size.</summary>
@@ -1263,6 +1271,52 @@ namespace Breeds.EditorTools
                     // The bright look turns the light around on a card seen from behind, so its front faces out.
                     Vector3 o = comb.at[i0];
                     bool outward = Vector3.Dot(Vector3.Cross(comb.at[i0 + 1] - o, comb.at[i0 + 3] - o), lit) > 0f;
+                    comb.tri.AddRange(outward ? new[] { i0, i0 + 1, i0 + 3, i0, i0 + 3, i0 + 2 } : new[] { i0, i0 + 3, i0 + 1, i0, i0 + 2, i0 + 3 });
+                }
+            }
+
+            // The undercoat of the mane: close to the neck, under the locks, so no bare skin shows where two locks part. It is
+            // as long as the mane is there, and runs out at the withers with it.
+            var deep = new Vector3[S + 1]; var found = new float[S + 1];          // the length is x
+            var low = new float[m];
+            for (int i = 0; i < m; i++) low[i] = -Vector3.Dot(verts[hair[i]] - On(skin, at[i]), On(ups, at[i]));
+            for (int q = 0; q <= S; q++)
+            {
+                var on = new List<float>();
+                for (int i = 0; i < m; i++) if (Mathf.Abs(at[i] - q) < 3f && Vector3.Dot(verts[hair[i]] - On(skin, at[i]), side) * fall > 0f) on.Add(low[i]);
+                if (on.Count == 0) continue;
+                on.Sort();
+                float f = 0.85f * (on.Count - 1); int k = (int)f;
+                found[q] = Mathf.Clamp(Mathf.Lerp(on[k], on[Mathf.Min(on.Count - 1, k + 1)], f - k), 0f, 0.3f * L);
+            }
+            for (int q = 0; q <= S; q++) for (int i = Mathf.Max(0, q - 5); i <= Mathf.Min(S, q + 5); i++) deep[q].x = Mathf.Max(deep[q].x, found[i]);
+            Even(deep, 14);
+            float fullest = deep.Max(v => v.x);
+            for (int q = 0; q <= S; q++) deep[q].x = Mathf.Max(deep[q].x, 0.85f * fullest * Mathf.SmoothStep(0f, 1f, (float)q / S / 0.6f));
+            const int Under = 46;
+            for (int j = 0; j < Under; j++)
+            {
+                float x = (0.09f + 0.83f * (j + Rnd()) / Under) * S, size = On(deep, x).x * ((keep >= 1f ? 1.15f : 0.75f) + 0.40f * Rnd()), half = 0.020f * L * (0.75f + 0.5f * Rnd());
+                float lean = (Rnd() - 0.5f) * 0.10f, high0 = 0.002f + 0.0025f * Rnd(), strip = Rnd() < 0.5f ? 0.43f : 0.012f;
+                if (size < 0.02f * L) continue;
+                Vector3 p = On(skin, x), up = On(ups, x), down = (side * fall + way * lean).normalized;
+                int first = comb.at.Count;
+                for (int c = 0; c <= Steps; c++)
+                {
+                    float u = (float)c / Steps, off = Off(p, out var face, out int k);
+                    p += face * ((c == 0 ? -0.008f : high0) * L - off);
+                    down += way * (lean * 0.2f) - up * 0.25f; down = (down - face * Vector3.Dot(down, face)).normalized;
+                    Vector3 over = Vector3.Cross(face, down) * (half * (1f - 0.25f * u));
+                    for (int e = -1; e <= 1; e += 2)
+                    {
+                        comb.at.Add(p + over * e); comb.lit.Add(face); comb.coat.Add(k);
+                        comb.uv.Add(new Vector2(strip + 0.375f * u, e < 0 ? 0.702f : 0.818f));
+                    }
+                    p += down * (size / Steps);
+                    if (c == 0) continue;
+                    int i0 = first + 2 * c - 2;
+                    Vector3 o = comb.at[i0];
+                    bool outward = Vector3.Dot(Vector3.Cross(comb.at[i0 + 1] - o, comb.at[i0 + 3] - o), face) > 0f;
                     comb.tri.AddRange(outward ? new[] { i0, i0 + 1, i0 + 3, i0, i0 + 3, i0 + 2 } : new[] { i0, i0 + 3, i0 + 1, i0, i0 + 2, i0 + 3 });
                 }
             }

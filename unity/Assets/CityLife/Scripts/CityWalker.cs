@@ -169,7 +169,7 @@ namespace CityLife
             if (push != null) return;                                       // no turning to a friend or a window with the stroller in the way
             if (follower != null || leader != null) return;
             // Someone coming the other way, close by: now and then they know each other and stop to talk.
-            if (Time.time >= chatAgainAt && hasTalk)
+            if (Time.time >= chatAgainAt && hasTalk && !CityLife.Raining)          // nobody stands about to talk in the rain (B2503)
             {
                 foreach (var o in life.walkers)
                 {

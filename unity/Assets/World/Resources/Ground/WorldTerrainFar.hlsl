@@ -117,10 +117,35 @@ half3 WorldTreeShade(float3 p)
     return lerp(1.0h, half3(0.40h, 0.43h, 0.50h), s * past * power);
 }
 
+half _WorldStubble;                         // 1 while winter's snow is on the ground (Rider.Seasons)
+// Small devices draw the land's trees only to 350 m, or 150 when memory runs short (RanchBootstrap.FitTerrain, RanchMemory), so past
+// that every wood was open ground: bare lawn from a hilltop, and the leaf litter under the trees would show as brown fields
+// (B1984). The picture of every crown from above (WorldTreeShade.cs) is laid on the ground there as treetops, sunlit on the side
+// toward the sun, dusted white in the snow country, rust and gold in fall, gray and thin in winter. It comes in just where the last
+// real trees stand, so nothing changes on a device that draws them all. Returns the ground's color.
+float _WorldTreesEnd;                       // m from the eye where trees stop being drawn (WorldFarGround.cs); 0 until it says
+#define WORLD_FAR_LEAF half3(0.042h, 0.078h, 0.018h)
+half3 WorldFarWoods(float3 p, half3 ground, half3 leaf)
+{
+    float2 at = p.xz / 9000.0 + 0.5, dx = ddx(at), dy = ddy(at);
+    half past = smoothstep(_WorldTreesEnd * 0.84, _WorldTreesEnd, distance(p, _WorldSpaceCameraPos)) * step(1.0, _WorldTreesEnd) * _WorldTreeShadeOn;
+    UNITY_BRANCH
+    if (past < 0.01h) return ground;
+    float2 sun = _MainLightPosition.xz * (2.4 / 9000.0);
+    half crown = SAMPLE_TEXTURE2D_GRAD(_WorldTreeShade, sampler_WorldTreeShade, at, dx, dy).r;
+    half wood = smoothstep(0.22h, 0.50h, SAMPLE_TEXTURE2D_LOD(_WorldTreeShade, sampler_WorldTreeShade, at, 3.5).r);     // in a closed wood no floor shows from the side
+    half side = SAMPLE_TEXTURE2D_GRAD(_WorldTreeShade, sampler_WorldTreeShade, at - sun, dx, dy).r - SAMPLE_TEXTURE2D_GRAD(_WorldTreeShade, sampler_WorldTreeShade, at + sun, dx, dy).r;
+    half stand = SAMPLE_TEXTURE2D_LOD(_WorldFarGrain, sampler_WorldFarGrain, p.xz / 260.0, 3.0).g - 0.5h;      // no two woods quite the same green
+    leaf = lerp(leaf, leaf * half3(2.7h, 1.05h, 0.75h), _WorldFallGreen * smoothstep(-0.14h, 0.10h, stand));
+    leaf = lerp(leaf, half3(0.085h, 0.078h, 0.068h), _WorldStubble * 0.8h);
+    leaf = lerp(leaf, half3(0.17h, 0.20h, 0.21h), smoothstep(0.30h, 0.55h, ground.b));                          // snow lies on these
+    leaf *= (1.0h + stand * 1.1h) * (1.0h + clamp(side, -0.6h, 0.6h) * 0.9h);
+    return lerp(ground, leaf, past * saturate(max(crown * 1.15h, wood * 0.88h)) * lerp(1.0h, 0.6h, _WorldStubble));
+}
+
 // Winter: dry grass stands through the snow on every lawn and field, and past the last tuft the field turned clean white
 // along a line (B2309, build 3769, style-winter-lane). The stalks go on to the horizon: seen from a saddle they stand one
 // behind the other and hide much of the snow, seen from a hilltop they hardly show. Returns what to multiply the ground by.
-half _WorldStubble;                         // 1 while winter's snow is on the ground (Rider.Seasons)
 half3 WorldStubbleLook(float3 p, half3 albedo, half level)
 {
     half high = max(albedo.r, max(albedo.g, albedo.b)), low = min(albedo.r, min(albedo.g, albedo.b));
@@ -356,6 +381,7 @@ half4 WorldFarGroundPBR(InputData inputData, half3 albedo, half metallic, half3 
     albedo = WorldLaneSnow(inputData.positionWS, inputData.normalWS.y, albedo, 1.0h);
     albedo *= WorldStubbleLook(inputData.positionWS, albedo, inputData.normalWS.y) * WorldTreeShade(inputData.positionWS);
     WorldFarGrain(inputData, albedo);
+    albedo = WorldFarWoods(inputData.positionWS, albedo, WORLD_FAR_LEAF);
     return UniversalFragmentPBR(inputData, albedo, metallic, specular, smoothness, occlusion, emission, alpha);
 }
 
@@ -366,6 +392,7 @@ half4 WorldFarGroundPBR(InputData inputData, SurfaceData surfaceData)
     surfaceData.albedo = WorldLaneSnow(inputData.positionWS, inputData.normalWS.y, surfaceData.albedo, 1.0h);
     surfaceData.albedo *= WorldStubbleLook(inputData.positionWS, surfaceData.albedo, inputData.normalWS.y) * WorldTreeShade(inputData.positionWS);
     WorldFarGrain(inputData, surfaceData.albedo);
+    surfaceData.albedo = WorldFarWoods(inputData.positionWS, surfaceData.albedo, WORLD_FAR_LEAF);
     return UniversalFragmentPBR(inputData, surfaceData);
 }
 

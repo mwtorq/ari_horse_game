@@ -62,11 +62,18 @@ namespace CityLife
         /// <summary>The traffic signals (B2056) show amber for the last AmberTime of each green, and the walk heads show
         /// the walking person for the first WalkTime of the green beside them (walkers start only while it shows).</summary>
         public const float AmberTime = 3f, WalkTime = 5f;
-        public const float CarNear = 70f, CarFar = 240f, CarGone = 275f, CarAway = 150f;
-        /// <summary>Walkers come out on the streets you can look along: 70 to 110 m ahead, or 30 to 60 m off where you don't look.
+        /// <summary>The real cars come out up to CarFar off and go in past CarGone; from CarFar on CityLife/FarTraffic draws the traffic (B2514).
+        /// They reached 240 m before: the same cars now make the streets near you fuller.</summary>
+        public const float CarNear = 70f, CarFar = 200f, CarGone = 220f, CarAway = 150f;
+        /// <summary>Walkers come out on the streets you can look along: 66 to 100 m ahead, or 30 to 50 m off where you don't look.
         /// They go in past WalkGone when out of your sight, and past WalkAway behind the buildings. The same crowd was spread over
         /// every block within 110 m, so most of it walked where no one could see it (B2168).</summary>
-        public const float WalkNear = 30f, WalkFar = 110f, WalkSide = 60f, WalkGone = 90f, WalkAway = 50f;
+        public const float WalkNear = 30f, WalkFar = 100f, WalkSeen = 66f, WalkSide = 50f, WalkGone = 62f, WalkAway = 50f, WalkMost = 135f;
+        /// <summary>Those at your back go in past WalkBehind, and new ones come out there only while fewer than FewBehind are left; four
+        /// in five who come out are on their way toward you. About half the crowd used to walk behind you (B2501): about
+        /// twice as many of the same people are now within 60 m and in view.</summary>
+        public const float WalkBehind = 42f, WalkToward = 0.8f;
+        public const int FewBehind = 6;
         public const float RideNear = 80f, RideFar = 200f, RideGone = 270f;
         public const int MaxRiders = 2;
         public const float RideFrom = 7f, RideUntil = 19.5f;
@@ -80,7 +87,7 @@ namespace CityLife
         List<int>[] carAdj, walkAdj;
         float[] nodeOffset;
         Dictionary<Vector2Int, int> nodeAt;
-        static readonly int SignalTimeId = Shader.PropertyToID("_CitySignalTime"), FarCrowdId = Shader.PropertyToID("_CityFarCrowd");
+        static readonly int SignalTimeId = Shader.PropertyToID("_CitySignalTime"), FarCrowdId = Shader.PropertyToID("_CityFarCrowd"), FarTrafficId = Shader.PropertyToID("_CityTraffic");
         RanchPlayer player;
         Travelers.TravelerRoads travelers;
         readonly List<RanchHorse> horses = new List<RanchHorse>();
@@ -469,14 +476,66 @@ namespace CityLife
         {
             var s = World.WorldCrowd.Share(Mathf.Repeat(h, 24f));
             float day = Mathf.Lerp(s.x, s.y, 0.6f);
-            float night = cars ? 0.18f : 0.08f;
-            return Mathf.Clamp01(Mathf.Max(night, cars ? 0.35f + day * 0.65f : 0.2f + day * 0.8f));
+            // A city's evening goes on after the towns have gone home (B2520): still thinner by the hour, but at 10 PM only eight people
+            // and six cars were out. From 6 PM it falls evenly to what the night has always had.
+            float late = Mathf.Repeat(h - 18f, 24f);
+            float evening = late > 9f ? 0f : cars ? Mathf.Lerp(0.80f, 0.35f, late / 9f) : Mathf.Lerp(0.65f, 0.2f, late / 9f);
+            return Mathf.Clamp01(Mathf.Max(evening, cars ? 0.35f + day * 0.65f : 0.2f + day * 0.8f));
+        }
+
+        // ------------------------------------------------------------------ rain (B2503)
+
+        /// <summary>It rains now, in the city as everywhere: a spring shower (Rider.SeasonFall), not snow.</summary>
+        public static bool Raining { get; private set; }
+
+        /// <summary>For the stills too, which run no clock.</summary>
+        public void SetRain(bool rain)
+        {
+            Raining = rain;
+            Soak(rain ? 1f : 0f);
+        }
+
+        /// <summary>The film of water over the streets (B2504, CityLife/WetStreet), off while they are dry.</summary>
+        public GameObject wetStreets;
+        /// <summary>How far off the film ends on a 3 GB device, in meters: it covers much of the screen.</summary>
+        const float WetReach = 60f;
+        float wet = -1f, wetAt;
+        MeshRenderer[] wetParts;
+        static readonly int WetId = Shader.PropertyToID("_CityWet");
+
+        void Soak(float how)
+        {
+            wet = how;
+            Shader.SetGlobalVector(WetId, new Vector4(wet, Raining ? 1f : 0f, lowMemory ? WetReach : 0f, 0f));
+            if (wetStreets == null) return;
+            if (wetStreets.activeSelf != wet > 0.01f) wetStreets.SetActive(wet > 0.01f);
+            if (!lowMemory || wet <= 0.01f || viewer == null) return;
+            // On a 3 GB device only the squares the film reaches into are drawn.
+            wetParts ??= wetStreets.GetComponentsInChildren<MeshRenderer>(true);
+            Vector3 eye = viewer.transform.position;
+            foreach (var part in wetParts) if (part != null) part.enabled = part.bounds.SqrDistance(eye) < (WetReach + 20f) * (WetReach + 20f);
+        }
+
+        /// <summary>A shower wets the streets in half a minute; they dry in about three. Whoever arrives in the rain finds them wet.</summary>
+        void TendWet()
+        {
+            float gone = Time.time - wetAt;
+            wetAt = Time.time;
+            if (wet < 0f || gone > 60f) Soak(Raining ? 1f : 0f);
+            else Soak(Mathf.MoveTowards(wet, Raining ? 1f : 0f, gone / (Raining ? 30f : 180f)));
+        }
+
+        static bool RainNow()
+        {
+            var c = RanchClock.Instance;
+            return c != null && Rider.Seasons.Now == Rider.Seasons.Season.Spring && RanchClock.Overcast > 0.15f
+                && Rider.SeasonFall.RainToday(c.day) * Rider.SeasonFall.Shower(c.day, c.hour) > 0.06f;
         }
 
         // ------------------------------------------------------------------ the loop
 
         Camera viewer; float fillWant, fillAt; Vector3 fillFrom;
-        void OnDisable() { RanchClock.StreetDay = 0f; }
+        void OnDisable() { RanchClock.StreetDay = 0f; Raining = false; Soak(0f); wet = -1f; }
         void Update() { long t0 = DeviceFit.ScriptClock.Start(); try { TimedUpdate(); } finally { DeviceFit.ScriptClock.Stop(DeviceFit.ScriptClock.CityTraffic, t0); } }      // B2042
         void TimedUpdate()
         {
@@ -541,11 +600,14 @@ namespace CityLife
             var cam = Camera.main;
             float hour = Hour;
             Tend<CityCar>(cars, carCap, Busy(hour, true), CarGone, cam, me, SpawnCar);
+            Raining = RainNow();
+            TendWet();
             bool cycling = hour >= 7f && hour < 19f && RanchClock.Overcast < 0.6f;
             Tend<CityCar>(bikes, bikeCap, cycling ? 1f : 0f, CarGone, cam, me, SpawnCar);
             Tend<CityWalker>(walkers, walkerCap, Mathf.Max(0f, Busy(hour, false) * WalkerShare - riding / Mathf.Max(1f, walkerCap)), WalkGone, cam, me, SpawnWalker);
             // The people in the far streets (B2196, CityLife/FarWalkers): as many of them out as the hour has here. 1 is nobody, 2 everybody.
             Shader.SetGlobalFloat(FarCrowdId, 1f + Mathf.Clamp01(Busy(hour, false)));
+            Shader.SetGlobalFloat(FarTrafficId, 1f + Mathf.Clamp01(Busy(hour, true)));           // and the cars there (B2514, CityLife/FarTraffic)
             TendRiders(cam, me, hour);
             bool dark = hour >= 18.5f || hour < 6.5f;
             if ((dark ? 1 : 0) != glowState)
@@ -573,6 +635,8 @@ namespace CityLife
             foreach (var b in bikes) if (b != null) b.gameObject.SetActive(false);
             foreach (var w in walkers) if (w != null) w.gameObject.SetActive(false);
             for (int i = riders.Count - 1; i >= 0; i--) Release(i);
+            Soak(0f);
+            wet = -1f;                          // as wet as the weather then, when you come back
         }
 
         void Tend<T>(T[] pool, int cap, float share, float gone, Camera cam, Vector3 me, System.Func<T, Vector3, Camera, bool> spawn) where T : Component
@@ -585,15 +649,16 @@ namespace CityLife
                 if (c is CityCar mine && mine.ride != null) { out_++; continue; }       // the player's bus is never put away (B1547)
                 float d = Flat(c.transform.position - me).magnitude;
                 bool seen = Seen(cam, c.transform.position + Vector3.up, 200f);
-                float off = gone, away = c is CityWalker ? WalkAway : CarAway;
+                bool onFoot = c is CityWalker;
+                float off = onFoot && Behind(cam, me, c.transform.position) ? WalkBehind : gone, away = onFoot ? WalkAway : CarAway;
                 if (d > away && !SameStreet(c.transform.position, me))
                 {
-                    off = away;
+                    off = Mathf.Min(off, away);
                     // In front of the camera, but is a building between? Across a park or a plaza they stay.
                     if (seen && Physics.Linecast(me + Vector3.up * 1.7f, c.transform.position + Vector3.up * 1.2f, ~0, QueryTriggerInteraction.Ignore)) seen = false;
                 }
                 bool over = out_ >= want || (c is CityWalker cw && cw.child && (Hour < 8f || Hour >= 19f));   // children are home by 7 PM
-                if ((!seen && (d > off || over)) || d > gone * 1.5f || i >= cap) { c.gameObject.SetActive(false); continue; }
+                if ((!seen && (d > off || over)) || d > (onFoot ? WalkMost : gone * 1.5f) || i >= cap) { c.gameObject.SetActive(false); continue; }
                 out_++;
             }
             // Bring out at most two a tick, so a street fills over a few seconds rather than all at once.
@@ -644,9 +709,14 @@ namespace CityLife
         readonly List<int> walkHere = new List<int>();
         Vector3 here = new Vector3(1e6f, 0f, 1e6f);                     // where the player is
 
+        /// <summary>At your back: on the other side of you from where the camera looks.</summary>
+        static bool Behind(Camera cam, Vector3 me, Vector3 p) => cam != null && Vector3.Dot(Flat(cam.transform.forward), Flat(p - me)) < 0f;
+
         bool SpawnWalker(CityWalker w, Vector3 me, Camera cam)
         {
             if (walkA.Length == 0) return false;
+            int behind = 0;
+            foreach (var o in walkers) if (o != null && o.gameObject.activeSelf && Behind(cam, me, o.transform.position)) behind++;
             walkHere.Clear();
             for (int i = 0; i < walkA.Length; i++)
             {
@@ -665,10 +735,13 @@ namespace CityLife
                 Vector3 p = Vector3.Lerp(CornerPos(a), CornerPos(b), t);
                 float d = Flat(p - me).magnitude;
                 if (d < WalkNear || d > WalkFar) continue;
-                if (Seen(cam, p + Vector3.up, 200f) ? d < 70f : here && d > WalkSide) continue;
+                if (Seen(cam, p + Vector3.up, 200f) ? d < WalkSeen : here && d > WalkSide) continue;
+                if (behind >= FewBehind && Behind(cam, me, p)) continue;
                 bool crowded = false;
                 foreach (var o in walkers) if (o != null && o.gameObject.activeSelf && Flat(o.transform.position - p).sqrMagnitude < 9f) crowded = true;
                 if (crowded) continue;
+                bool toward = Vector3.Dot(Flat(CornerPos(b) - CornerPos(a)), Flat(me - p)) > 0f;
+                if (toward != rng.NextDouble() < WalkToward) { int x = a; a = b; b = x; t = 1f - t; }
                 if (w.child)
                 {
                     // Children are out only by day, and always with a parent (B1416).
