@@ -4031,6 +4031,18 @@ def quarry_works(t, L, st, rnd):
         t.cyl("t_iron", (bx, by - 1.6, fl + z), 0.35, 0.05, sides=12)
 
 
+def _quarrybench(quarter):
+    """A quarter of the Old Quarry's benches in cut stone (quarry_bench.py, B1984). z = 0 is the yard's floor; the model
+    stands turned nowhere at the quarry's middle."""
+    import random
+    import quarry_bench
+    m = Mesh("QuarryBench%d" % (quarter + 1))
+    quarry_bench.bench(m, quarter, random.Random(3769 + quarter), Vector)
+    ob = m.finish(recalc=False)
+    _box_uv(ob, 6.5)
+    return ob
+
+
 def c_quarryblocks():
     """A stack of sawn stone blocks waiting for the derrick (B1679), about 2.6 m long, set 25 cm into the ground."""
     import random
@@ -11258,7 +11270,7 @@ def c_deadfall():
     return m.finish()
 
 
-SEABED_MODELS = [("SaltPatch", c_saltpatch), ("Sunflower", c_sunflower), ("StoneBridgeRuin", c_stonebridge), ("BrookStones", c_brookstones), ("BankGravel", c_bankgravel), ("QuarryBlocks", c_quarryblocks), ("QuarryDerrick", c_quarryderrick), ("PoloGoal", c_pologoal), ("PoloLines", c_pololines), ("PoloScore", c_poloscore), ("Reeds", c_reeds), ("ReedBelt", c_reedbelt), ("ReedBed", c_reedbed), ("BankWillow", c_bankwillow), ("CanyonGrass", c_canyongrass), ("MarramClump", c_marram), ("FernPatch", c_fernpatch), ("DeadFall", c_deadfall), ("PicnicTable", c_picnictable), ("PicnicSpread", c_picnicspread), ("HayStack", c_haystack), ("LaundryLine", c_laundryline), ("Bramble", c_bramble)]
+SEABED_MODELS = [("SaltPatch", c_saltpatch), ("Sunflower", c_sunflower), ("StoneBridgeRuin", c_stonebridge), ("BrookStones", c_brookstones), ("BankGravel", c_bankgravel), ("QuarryBlocks", c_quarryblocks), *[("QuarryBench%d" % (q + 1), lambda q=q: _quarrybench(q)) for q in range(4)], ("QuarryDerrick", c_quarryderrick), ("PoloGoal", c_pologoal), ("PoloLines", c_pololines), ("PoloScore", c_poloscore), ("Reeds", c_reeds), ("ReedBelt", c_reedbelt), ("ReedBed", c_reedbed), ("BankWillow", c_bankwillow), ("CanyonGrass", c_canyongrass), ("MarramClump", c_marram), ("FernPatch", c_fernpatch), ("DeadFall", c_deadfall), ("PicnicTable", c_picnictable), ("PicnicSpread", c_picnicspread), ("HayStack", c_haystack), ("LaundryLine", c_laundryline), ("Bramble", c_bramble)]
 COUNTRY_MODELS += SEABED_MODELS
 
 # ------------------------------------------------------------------ the hidden mer-city (sea floor, reached by the cave)
