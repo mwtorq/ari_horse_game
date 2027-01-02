@@ -623,6 +623,14 @@ namespace Rider
                         if (m.HasProperty(BaseColor)) m.SetColor(BaseColor, mats[m].color * (s == Season.Fall ? new Color(0.98f, 0.92f, 0.78f) : s == Season.Winter ? new Color(0.80f, 0.80f, 0.74f) : Color.white));
                         continue;
                     }
+                    if (m.name == "meadow_seed_grass")                    // grass in flower (B1984): green, ripe, then dry stalks with their heads on
+                    {
+                        var dry = s == Season.Fall || s == Season.Winter ? Resources.Load<Texture2D>("Seasons/meadow_seed_fall_atlas") : null;
+                        if (m.HasProperty(BaseMap)) m.SetTexture(BaseMap, dry != null ? dry : mats[m].map);
+                        Color tone = s == Season.Spring ? new Color(0.84f, 1.0f, 0.74f) : s == Season.Winter ? new Color(0.92f, 0.93f, 0.96f) : Color.white;
+                        if (m.HasProperty(BaseColor)) { m.SetColor(BaseColor, mats[m].color * tone); frostBase[m] = mats[m].color * tone; }
+                        continue;
+                    }
                     bool swap = tufts != null && m.name.ToLowerInvariant().Contains("tuft") && m.HasProperty(BaseMap);
                     if (m.name.ToLowerInvariant().Contains("tuft") && m.HasProperty(BaseMap)) m.SetTexture(BaseMap, swap ? tufts : mats[m].map);
                     if (swap && s == Season.Fall) frostTufts[m] = tufts;
