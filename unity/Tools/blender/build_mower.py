@@ -169,5 +169,6 @@ if "--preview" not in argv:
     bpy.ops.export_scene.fbx(filepath=os.path.join(OUT, "ReelMower.fbx"), use_selection=True,
                              apply_scale_options='FBX_SCALE_ALL', bake_space_transform=True, object_types={'MESH'},
                              mesh_smooth_type='FACE', path_mode='STRIP', embed_textures=False, add_leaf_bones=False)
+    sys.path.insert(0, os.path.normpath(os.path.join(os.path.dirname(os.path.abspath(__file__)), "."))); import turn_faces; turn_faces.after(os.path.join(OUT, "ReelMower.fbx"), sheets=True)   # no face left pointing inward (B2565)
 tris = sum(len(p.vertices) - 2 for p in mower.data.polygons)
 print("RESULT ReelMower tris", tris)
