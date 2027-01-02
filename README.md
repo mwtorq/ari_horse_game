@@ -1641,6 +1641,9 @@ Use those only for testing a branch.
   - The second wing also gives the barn a back door (B1854): a sliding door at the end of the aisle, open onto a concrete walk to the new stalls, wide and high enough to ride through.
   - The wash rack stands beside that walk, behind the barn.
   - Small things around the yard look used and real: the wash rack's posts are single beams, the hand pump stands on a concrete slab, the water trough has a rolled rim, old tires in the junk piles have tread, and a dirty stall shows damp, trodden straw under the droppings, lying on that stall's own bed (B1984).
+  - The wheelbarrow is a pressed steel tray on ash handles with a ribbed tire, and its load is muck with droppings and straw (B1984).
+  - The auto-care machine is a ribbed zinc hopper with a sight window, a gear motor and a molded water tank, and each stall gets a zinc feed pan and an iron drinking bowl (B1984).
+  - The stall name plates are brushed brass on one board (B1984).
   - No fence stands in front of the wings, and the pasture gates beside the barn open for horses walking to them (B1857, B1902).
   - Each has a covered walk in front of its stalls, open at both ends, with ramps, lamps, hinged gates and name plates.
   - Its stalls work like the barn's: horses walk there by themselves, and mucking, water buckets, foals, the auto-care machine, Stable all, Turn out all and bedtime all cover them.

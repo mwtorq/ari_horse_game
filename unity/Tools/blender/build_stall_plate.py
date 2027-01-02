@@ -74,6 +74,9 @@ bpy.context.scene.collection.objects.link(ob)
 ob.select_set(True)
 bpy.context.view_layer.objects.active = ob
 if __name__ == "__main__":
+    sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+    import ranch_gear
+    ranch_gear.dress(ob, "StallPlate")             # one plank, one brushed sheet of brass (B1984)
     bpy.ops.export_scene.fbx(filepath=os.path.join(ART, "Models", "StallPlate.fbx"), use_selection=True,
                              apply_scale_options='FBX_SCALE_ALL', bake_space_transform=True, object_types={'MESH'},
                              mesh_smooth_type='FACE', path_mode='STRIP', embed_textures=False, add_leaf_bones=False)
