@@ -4769,7 +4769,61 @@ namespace CityLife.EditorTools
             mr.shadowCastingMode = UnityEngine.Rendering.ShadowCastingMode.Off;
             go.layer = 2;
             Drains(cl, root, drains);
+            GutterLeaves(cl, root, mat);
             return count;
+        }
+
+        /// <summary>Fallen leaves and now and then a paper scrap against the curbs (B2523, Tools/city/make_gutter_leaves.py): the streets
+        /// were swept clean from end to end. Flat strips 1.6 m long, six to eleven to a gutter, in the same way over the asphalt as the
+        /// street's dirt and just above it; one mesh for the whole city.</summary>
+        static void GutterLeaves(CityLife cl, Transform root, Material dirt)
+        {
+            var tex = AssetDatabase.LoadAssetAtPath<Texture2D>("Assets/CityLife/Art/Gutter_Leaves.png");
+            if (tex == null) { Debug.LogWarning("[CityLife] gutter leaves FAIL: Gutter_Leaves.png missing"); return; }
+            var v = new List<Vector3>(); var n = new List<Vector3>(); var uv = new List<Vector2>(); var t = new List<int>();
+            var rnd = new System.Random(2523);
+            for (int s = 0; s < cl.segA.Length; s++)
+                foreach (int side in new[] { -1, 1 })
+                {
+                    Vector3 pa = cl.NodePos(cl.segA[s]), pb = cl.NodePos(cl.segB[s]);
+                    Vector3 d = CityLife.Flat(pb - pa).normalized, r = new Vector3(d.z, 0f, -d.x) * side;
+                    float from = 12f, room = CityLife.Flat(pb - pa).magnitude - 2f * from;
+                    int strips = 6 + rnd.Next(6);
+                    for (int k = 0; k < strips && room > 10f; k++)
+                    {
+                        // each in its own stretch of the gutter, so that no two lie on one another
+                        float at = from + room * (k + 0.18f + 0.64f * (float)rnd.NextDouble()) / strips, pick = (float)rnd.NextDouble();
+                        int row = pick < 0.40f ? 0 : pick < 0.58f ? 1 : pick < 0.70f ? 2 : 3;
+                        bool flip = rnd.Next(2) == 0;
+                        Vector3 c = pa + d * at; c.y = cl.roadY + 0.009f;
+                        int o = v.Count;
+                        for (int q = 0; q < 4; q++)
+                        {
+                            bool far = q == 1 || q == 2, curb = q >= 2;                     // the strip's top edge lies against the curb
+                            v.Add(c + d * (far ? 0.8f : -0.8f) + r * (curb ? 6.985f : 6.585f));
+                            n.Add(Vector3.up);
+                            uv.Add(new Vector2(far != flip ? 1f : 0f, 1f - (row + (curb ? 0.004f : 0.996f)) * 0.25f));
+                        }
+                        // seen from above, whichever side of the street it is on
+                        if (Vector3.Cross(v[o + 1] - v[o], v[o + 2] - v[o]).y > 0f) t.AddRange(new[] { o, o + 1, o + 2, o, o + 2, o + 3 });
+                        else t.AddRange(new[] { o, o + 2, o + 1, o, o + 3, o + 2 });
+                    }
+                }
+            var mesh = new Mesh { name = "City_GutterLeaves" };
+            if (v.Count > 65000) mesh.indexFormat = UnityEngine.Rendering.IndexFormat.UInt32;
+            mesh.SetVertices(v); mesh.SetNormals(n); mesh.SetUVs(0, uv); mesh.SetTriangles(t, 0);
+            mesh.RecalculateBounds();
+            var mat = new Material(dirt) { name = "City_GutterLeaves" };
+            mat.SetTexture("_BaseMap", tex);
+            mat.renderQueue = dirt.renderQueue + 1;
+            var go = new GameObject("Gutter leaves") { layer = 2 };
+            go.transform.SetParent(root, false);
+            go.transform.position = Vector3.zero;
+            go.AddComponent<MeshFilter>().sharedMesh = mesh;
+            var mr = go.AddComponent<MeshRenderer>();
+            mr.sharedMaterial = mat;
+            mr.shadowCastingMode = UnityEngine.Rendering.ShadowCastingMode.Off;
+            Debug.Log($"[CityLife] gutter leaves: {v.Count / 4} strips");
         }
 
         /// <summary>A storm drain of cast iron at each place in the gutter (B2420): a slotted grate 1 m long, and where there is a
