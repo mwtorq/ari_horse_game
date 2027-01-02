@@ -4258,6 +4258,7 @@ subprocess.run([sys.executable, "-I", os.path.join(os.path.dirname(os.path.abspa
 subprocess.run([sys.executable, "-I", os.path.join(os.path.dirname(os.path.abspath(__file__)), "homestead_yards.py"), OUT], check=True)
 subprocess.run([sys.executable, "-I", os.path.join(os.path.dirname(os.path.abspath(__file__)), "front_lawns.py"), OUT], check=True)
 subprocess.run([sys.executable, "-I", os.path.join(os.path.dirname(os.path.abspath(__file__)), "snow_patches.py"), OUT], check=True)
+subprocess.run([sys.executable, "-I", os.path.join(os.path.dirname(os.path.abspath(__file__)), "cold_rim.py"), OUT], check=True)
 subprocess.run([sys.executable, "-I", os.path.join(os.path.dirname(os.path.abspath(__file__)), "mill_yard.py"), OUT], check=True)
 subprocess.run([sys.executable, "-I", os.path.join(os.path.dirname(os.path.abspath(__file__)), "worn_grounds.py"), OUT], check=True)
 # Concession wagons, strings of lamps and a trodden walk at the County Fair (B1984).
@@ -4266,6 +4267,7 @@ subprocess.run([sys.executable, "-I", os.path.join(os.path.dirname(os.path.abspa
 subprocess.run([sys.executable, "-I", os.path.join(os.path.dirname(os.path.abspath(__file__)), "winter_yards.py"), OUT], check=True)
 # The railroad ends at a bumping post short of the houses, and the other way where the old line was torn up (B1984).
 subprocess.run([sys.executable, "-I", os.path.join(os.path.dirname(os.path.abspath(__file__)), "rail_line.py"), OUT], check=True)
+subprocess.run([sys.executable, "-I", os.path.join(os.path.dirname(os.path.abspath(__file__)), "rail_end.py"), OUT], check=True)
 # Churned earth, stumps and heaps of limbs at the logging camp (B1984).
 subprocess.run([sys.executable, "-I", os.path.join(os.path.dirname(os.path.abspath(__file__)), "log_yard.py"), OUT], check=True)
 # No yellow rim of dry grass beside dirt lanes and yards (B1984, build 3756). Last of all the ground paint.
@@ -4288,6 +4290,9 @@ subprocess.run([sys.executable, "-I", os.path.join(os.path.dirname(os.path.abspa
 subprocess.run([sys.executable, "-I", os.path.join(os.path.dirname(os.path.abspath(__file__)), "river_woods.py"), OUT], check=True)
 subprocess.run([sys.executable, "-I", os.path.join(os.path.dirname(os.path.abspath(__file__)), "open_country.py"), OUT], check=True)
 subprocess.run([sys.executable, "-I", os.path.join(os.path.dirname(os.path.abspath(__file__)), "clear_views.py"), OUT], check=True)
+subprocess.run([sys.executable, "-I", os.path.join(os.path.dirname(os.path.abspath(__file__)), "farm_lanes.py"), OUT], check=True)
+subprocess.run([sys.executable, "-I", os.path.join(os.path.dirname(os.path.abspath(__file__)), "barn_yards.py"), OUT], check=True)
+subprocess.run([sys.executable, "-I", os.path.join(os.path.dirname(os.path.abspath(__file__)), "tide_line.py"), OUT], check=True)
 subprocess.run([sys.executable, "-I", os.path.join(os.path.dirname(os.path.abspath(__file__)), "harbor_boats.py"), OUT], check=True)
 subprocess.run([sys.executable, "-I", os.path.join(os.path.dirname(os.path.abspath(__file__)), "street_ends.py"), OUT], check=True)
 subprocess.run([sys.executable, "-I", os.path.join(os.path.dirname(os.path.abspath(__file__)), "sea_way.py"), OUT], check=True)

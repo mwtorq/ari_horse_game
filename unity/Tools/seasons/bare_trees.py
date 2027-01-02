@@ -43,7 +43,7 @@ def draw_tree(size, crown, root, rng, trunk, tips=2600, k=3):
         mid = (a + b) / 2 + rng.normal(0, 0.06, 2) * np.hypot(*(b - a))
         tone = rng.uniform(0.86, 1.14)
         fine = np.clip((w - 1.2) / 5, 0, 1)
-        c = (np.array([112, 101, 93]) * (1 - fine) + np.array([84, 73, 64]) * fine) * tone
+        c = (np.array([112, 101, 93]) * (1 - fine) + np.array([104, 95, 86]) * fine) * tone
         line = [tuple(a * k), tuple(mid * k), tuple(b * k)]
         d.line(line, fill=tuple(int(v) for v in c) + (255,), width=max(1, int(round(w * k))), joint="curve")
         if w > 2.2 and abs(b[0] - a[0]) > abs(b[1] - a[1]) * 0.7:      # snow along the top of a branch that runs level
@@ -84,10 +84,10 @@ if "far" in DO:
                 cell = draw_tree(s, mask, (mid, top + 4), rng, max(6, len(xs) * 0.55))
                 old = sheet[r * s:r * s + s, c * s:c * s + s].copy()
                 keep = np.zeros((s, s), bool); keep[top - 2:foot + 1] = True
-                keep &= (a > 100) & (np.abs(np.arange(s)[None] - mid) < len(xs) * 0.75)
+                keep &= wood & (np.abs(np.arange(s)[None] - mid) < len(xs) * 0.75)
                 bark = np.stack([full[..., i] for i in range(4)], 2)
                 lum = rgb.mean(2, keepdims=True)
-                bark[..., :3] = lum / max(lum[keep].mean(), 1) * np.array([86, 76, 67])
+                bark[..., :3] = lum / max(lum[keep].mean(), 1) * np.array([107, 98, 88])          # with the lighter bark (B2396)
                 cell[keep] = bark[keep]
                 cell[keep, 3] = 255
             else:                                                     # from above
