@@ -397,6 +397,7 @@ Each sport has a venue out in the countryside, with a host:
   - The Bandshell's back has a stage door, windows and a concert poster, and the Science Center's shows the planets in order along a blue band.
   - The grass of the city parks stops at the curb, clear of the road.
   - Each of the city's small parks has brick walks from its four sides to a garden with clipped hedges and flowers in the middle, benches beside the walks and shade trees on its lawns (B2241).
+  - Central Park has a round brick plaza around its fountain, where the benches and lamps stand, and edged brick walks from it to the park's four corners, the pavilion, the bandshell and the playground (B2273).
   - Every street around a small park, Central Park and the canal is paved across its full width, with a curb and a sidewalk along the lawn.
     - Cars, buses and riders use these streets too, with parked cars, crosswalks and traffic signals, and people walk around the parks and along the canal's quays (B2245).
   - The Majestic Cinema's back has exits, a scenery dock, high windows and a painted wall sign, and the City Aquarium's has a tiled foot, white fins, wave bands and a keepers' dock.
@@ -2400,9 +2401,11 @@ Use those only for testing a branch.
   - Benches, planters, bike racks, hydrants, trash cans, cafe tables and walking people have soft shade where they meet the paving, in the sun and in the shade of the buildings (B2103).
     - The wheel paths stay a faint dark wear at any distance and thin out toward each crossing (B2082).
   - The crosswalk paint is worn: grimy at the edges, cracked, smeared dark where tires run and worn through to the asphalt under the wheel paths (B2017).
+    - It wears off in fine flecks that follow the stones of the road, most in the wheel paths, and the street's own asphalt shows through (B2278).
   - The buses and shelters are solid from every side, with round wheel arches and wheels set at the edge of the body.
   - The buses have a modeled body with rounded corners, windows set flush in a dark band, glazed double doors, headlamps, turn signals, tail lamps, a grille, bumpers, wipers, mirrors on arms, a roof cooler and wheels with rims, hubs and bolts (B1984).
   - By day the bus windows are tinted glass that mirrors the sky and the street, with the seats, poles, riders and driver showing faintly behind it.
+  - The front of each city bus has twin round headlamps that light up after dark, a three-part bumper with a rubber strip, a license plate, and a bike rack folded up against it (B2275).
   - After dark the windows are lit from inside and show the same seats, riders and driver, and the amber route sign over the windshield reads "12 City Loop".
   - About one walker in four who passes a shelter stops there to wait for a while.
   - When a bus pulls up, people waiting nearby walk up to the doors and get on, and now and then one or two step off and walk away along the sidewalk.

@@ -224,7 +224,7 @@ namespace CityLife.EditorTools
             int cleared = ClearRails(world);
             if (cleared > 0) Debug.Log($"[CityLife] {cleared} parked cars moved off the curb at the job hitch rails");
             Debug.Log($"[CityLife] Main Street downtown: {MainStreet(cl, world)}");
-            Debug.Log($"[CityLife] small parks: {CityLawnParks.Build(life.transform, world, data.props.Where(p => p.m == "CityLawnBlock").Select(p => new Vector3(p.x, p.y, p.z)))}");
+            Debug.Log($"[CityLife] small parks: {CityLawnParks.Build(life.transform, world, data.props.Where(p => p.m == "CityLawnBlock").Select(p => new Vector3(p.x, p.y, p.z)), data.props.Where(p => p.m == "CityLawnCorner").Select(p => (float?)p.y).FirstOrDefault())}");
 
             // ---------------------------------------------------------------- bus stops
             int shelters = BusStops(cl, life.transform);
@@ -685,6 +685,31 @@ namespace CityLife.EditorTools
 
         static Material headMat, tailMat, busHead, busTail;
 
+        static Mesh busBeams;
+
+        /// <summary>Four round lamps on the bus's nose, looking ahead.</summary>
+        static Mesh BusBeams()
+        {
+            const int Sides = 16;
+            var v = new List<Vector3>(); var t = new List<int>();
+            foreach (float x in new[] { -0.805f, -0.635f, 0.635f, 0.805f })
+            {
+                int at = v.Count;
+                var mid = new Vector3(x, 0.99f, 6.0295f);
+                v.Add(mid);
+                for (int k = 0; k < Sides; k++)
+                {
+                    float q = Mathf.PI * 2f * k / Sides;
+                    v.Add(mid + new Vector3(Mathf.Cos(q), Mathf.Sin(q), 0f) * 0.068f);
+                    t.AddRange(new[] { at, at + 1 + k, at + 1 + (k + 1) % Sides });           // seen from ahead of the bus
+                }
+            }
+            var mesh = new Mesh { name = "CityBus_Beams" };
+            mesh.SetVertices(v); mesh.SetTriangles(t, 0);
+            mesh.RecalculateNormals(); mesh.RecalculateBounds();
+            return mesh;
+        }
+
         /// <summary>Head and tail lamps (B1054), switched on after dark by CityCar. They were glowing cards at the corners of
         /// the car, 25 cm in front of the headlamps (B2170): now each car's own lenses are lit, with their glass and
         /// reflectors showing.</summary>
@@ -703,11 +728,19 @@ namespace CityLife.EditorTools
                     busTail = new Material(unlit) { name = "CityBus_TailLamp" };
                     busTail.SetColor("_BaseColor", new Color(0.85f, 0.05f, 0.04f));
                 }
+                // B2275: the two round beams each side, lit in their bowls, and the red lamps at the back. They were bright
+                // rectangles 5 cm in front of the bus, over the turn signals. Places from Tools/city/build_bus_outside.py.
+                if (busBeams == null) busBeams = BusBeams();
+                var beams = new GameObject("Beams");
+                beams.transform.SetParent(root, false);
+                beams.transform.localPosition = c;
+                beams.AddComponent<MeshFilter>().sharedMesh = busBeams;
+                var br = beams.AddComponent<MeshRenderer>();
+                br.sharedMaterial = busHead;
+                br.shadowCastingMode = UnityEngine.Rendering.ShadowCastingMode.Off;
+                br.receiveShadows = false;
                 for (int side = -1; side <= 1; side += 2)
-                {
-                    Quad(root, busHead, new Vector3(c.x + side * (e.x - 0.3f), 0.95f, c.z + e.z + 0.03f), 180f, new Vector2(0.24f, 0.12f));
-                    Quad(root, busTail, new Vector3(c.x + side * (e.x - 0.22f), 1.0f, c.z - e.z - 0.03f), 0f, new Vector2(0.18f, 0.1f));
-                }
+                    Quad(root, busTail, c + new Vector3(side * 0.99f, 1.27f, -6.021f), 0f, new Vector2(0.13f, 0.27f));
             }
             else if (!Lenses(car, root, unlit, true) || !Lenses(car, root, unlit, false)) Debug.LogWarning($"[CityLife] car lamps FAIL: no lenses found on {car.name}");
             // The headlights' light on the road ahead (B2059): on with the lamps, from dusk to dawn.
@@ -2971,53 +3004,14 @@ namespace CityLife.EditorTools
         static void FillStreet(CityLife cl, Vector3 at) { foreach (var p in cl.GetComponentsInChildren<CityParking>(true)) p.FillAround(at, 95f); }
         static void ClearStreet(CityLife cl) { foreach (var p in cl.GetComponentsInChildren<CityParking>(true)) p.ClearAll(); }
 
-        /// <summary>Crosswalk paint in eight steps of wear (B1986), one row each: off-white paint, grimy at its edges, with
-        /// cracks and a dark tire smear along the middle that grows row by row until the asphalt shows through.
-        /// Written once as a PNG in Generated.</summary>
+        /// <summary>Crosswalk paint in eight steps of wear, one row each, see-through where it is worn off (B2278;
+        /// Tools/city/make_crosswalk_paint.py).</summary>
         static Texture2D WornPaint()
         {
-            const string dir = "Assets/CityLife/Generated", path = dir + "/Crosswalk_Worn.png";
-            if (!File.Exists(path))
-            {
-                Directory.CreateDirectory(dir);
-                const int W = 512, H = 512, R = H / 8;
-                var tex = new Texture2D(W, H, TextureFormat.RGB24, false);
-                var px = new Color[W * H];
-                var rnd = new System.Random(1986);
-                Color paint = new Color(0.66f, 0.66f, 0.62f), grime = new Color(0.42f, 0.41f, 0.38f), road = new Color(0.2f, 0.2f, 0.2f);
-                for (int y = 0; y < H; y++)
-                {
-                    int row = y / R; float across = (y % R + 0.5f) / R, wear = row / 7f;
-                    float edge = Mathf.Min(across, 1f - across);                           // 0 at a bar's long edge
-                    for (int x = 0; x < W; x++)
-                    {
-                        float big = Mathf.PerlinNoise(x * 0.018f + row * 7.3f, y * 0.05f), fine = Mathf.PerlinNoise(x * 0.21f, y * 0.21f + row * 3.1f);
-                        Color c = Color.Lerp(paint, grime, Mathf.Clamp01(0.25f + 0.5f * big - edge * 1.2f) + 0.1f * fine);
-                        // The tire smear: darker toward the bar's middle, wider and darker as wear grows.
-                        float smear = Mathf.Clamp01((wear * 0.9f + 0.25f * big - Mathf.Abs(across - 0.5f) * (1.6f - wear)) * 1.6f);
-                        c = Color.Lerp(c, grime * 0.8f, smear * 0.7f);
-                        // Paint gone: the asphalt shows in patches where wear and noise agree.
-                        float gone = Mathf.Clamp01((wear * 0.75f + 0.45f * big + 0.25f * fine - 0.95f) * 5f);
-                        px[y * W + x] = Color.Lerp(c, road, gone);
-                    }
-                }
-                // Cracks: thin dark lines across the bars.
-                for (int k = 0; k < 260; k++)
-                {
-                    int x = rnd.Next(W), y = rnd.Next(H), len = 6 + rnd.Next(22);
-                    float a = (float)(rnd.NextDouble() * 0.8 + 1.17);
-                    for (int q = 0; q < len; q++)
-                    {
-                        int xx = (x + Mathf.RoundToInt(Mathf.Cos(a) * q * 0.4f) + W) % W, yy = Mathf.Clamp(y + Mathf.RoundToInt(Mathf.Sin(a) * q), 0, H - 1);
-                        px[yy * W + xx] = Color.Lerp(px[yy * W + xx], road, 0.6f);
-                    }
-                }
-                tex.SetPixels(px); tex.Apply();
-                File.WriteAllBytes(path, tex.EncodeToPNG());
-                UnityEngine.Object.DestroyImmediate(tex);
-                AssetDatabase.ImportAsset(path);
-            }
-            return AssetDatabase.LoadAssetAtPath<Texture2D>(path);
+            const string path = "Assets/CityLife/Art/Crosswalk_Paint.png";
+            var tex = AssetDatabase.LoadAssetAtPath<Texture2D>(path);
+            if (tex == null) Debug.LogWarning("[CityLife] crosswalks FAIL: " + path + " missing, plain paint instead");
+            return tex;
         }
 
         /// <summary>The small things a real street has (B2037): iron manhole covers in the lanes, steel utility hatches in
@@ -3880,6 +3874,17 @@ namespace CityLife.EditorTools
             if (worn != null) mat.SetTexture("_BaseMap", worn);
             mat.SetColor("_BaseColor", worn != null ? Color.white : new Color(0.56f, 0.56f, 0.53f));
             mat.SetFloat("_Smoothness", 0.12f);
+            if (worn != null)
+            {
+                // blended over the asphalt, under the cracks and seams of the street and the shade of the cars
+                mat.SetFloat("_Surface", 1f); mat.SetFloat("_Blend", 0f);
+                mat.SetFloat("_SrcBlend", (float)UnityEngine.Rendering.BlendMode.SrcAlpha);
+                mat.SetFloat("_DstBlend", (float)UnityEngine.Rendering.BlendMode.OneMinusSrcAlpha);
+                mat.SetFloat("_ZWrite", 0f);
+                mat.EnableKeyword("_SURFACE_TYPE_TRANSPARENT");
+                mat.SetOverrideTag("RenderType", "Transparent");
+                mat.renderQueue = (int)UnityEngine.Rendering.RenderQueue.Transparent - 60;
+            }
             var mr = go.AddComponent<MeshRenderer>();
             mr.sharedMaterial = mat;
             mr.shadowCastingMode = UnityEngine.Rendering.ShadowCastingMode.Off;
@@ -4602,21 +4607,27 @@ namespace CityLife.EditorTools
                 sky: RenderSettings.skybox, a1: RenderSettings.ambientSkyColor, a2: RenderSettings.ambientEquatorColor,
                 a3: RenderSettings.ambientGroundColor, fog: RenderSettings.fogColor, refl: RenderSettings.reflectionIntensity,
                 hour: clock.hour, day: clock.day);
-            var mats = bus.body != null ? bus.body.sharedMaterials : null;
-            bool lampsOn = bus.lamps != null && bus.lamps.activeSelf;
+            // Every car on the street as CityCar.LampsAndSound has it after dark (B2277). Only the one bus was lit, so the night
+            // pictures showed cars driving with their lamps off.
+            var lit = UnityEngine.Object.FindObjectsByType<CityCar>(FindObjectsSortMode.None).Where(c => c.isActiveAndEnabled || c == bus)
+                .Select(c => (car: c, mats: c.body != null ? c.body.sharedMaterials : null, on: c.lamps != null && c.lamps.activeSelf)).ToList();
             try
             {
                 clock.day = 1;
                 start.Invoke(clock, null);
                 clock.hour = 22.5f;
                 apply.Invoke(clock, null);
-                if (mats != null && bus.glassSlot >= 0 && bus.nightGlass != null)
+                foreach (var (car, mats, _) in lit)
                 {
-                    var night = (Material[])mats.Clone();
-                    night[bus.glassSlot] = bus.nightGlass;
-                    bus.body.sharedMaterials = night;
+                    if (mats != null && car.glassSlot >= 0 && car.glassSlot < mats.Length && car.nightGlass != null)
+                    {
+                        var night = (Material[])mats.Clone();
+                        night[car.glassSlot] = car.nightGlass;
+                        car.body.sharedMaterials = night;
+                    }
+                    if (car.lamps != null) car.lamps.SetActive(true);
                 }
-                if (bus.lamps != null) bus.lamps.SetActive(true);
+                Debug.Log($"[CityLife] night still: lamps on for {lit.Count} cars and buses");
                 lampsType?.GetMethod("Show")?.Invoke(lamps, new object[] { cam.transform.position, cam.transform.rotation, 1f, true });
                 lampsType?.GetMethod("SetWindows")?.Invoke(lamps, new object[] { 1f });
                 if (lampsType?.GetMethod("Street")?.Invoke(lamps, null) is float street) Ranch.RanchClock.StreetGlow = street;
@@ -4637,8 +4648,11 @@ namespace CityLife.EditorTools
             {
                 cam.transform.SetPositionAndRotation(wasAt, wasTurned); cam.fieldOfView = wasView;
                 lampsType?.GetMethod("Clear")?.Invoke(lamps, null);
-                if (mats != null) bus.body.sharedMaterials = mats;
-                if (bus.lamps != null) bus.lamps.SetActive(lampsOn);
+                foreach (var (car, mats, on) in lit)
+                {
+                    if (mats != null) car.body.sharedMaterials = mats;
+                    if (car.lamps != null) car.lamps.SetActive(on);
+                }
                 clock.hour = keep.hour; clock.day = keep.day;
                 clock.transform.rotation = keep.rot;
                 sun.color = keep.color; sun.intensity = keep.power; sun.shadowStrength = keep.shadow;
@@ -4952,7 +4966,7 @@ namespace CityLife.EditorTools
         // the Public Library and the City Museum. (x, z, children, grown-ups)
         static readonly Vector4[] PlaySpots =
         {
-            new Vector4(3709f, 3590f, 6, 1), new Vector4(3690f, 3548f, 2, 1), new Vector4(3730f, 3545f, 2, 1),
+            new Vector4(3709f + CityLawnParks.PlayEast, 3609f, 6, 1), new Vector4(3690f, 3548f, 2, 1), new Vector4(3730f, 3545f, 2, 1),
             new Vector4(3598f, 3612f, 2, 1), new Vector4(3820f, 3538f, 2, 1),
         };
         // Where the children at the playground (the first spot) stand: by the swings, at the foot of the slide ladder,
