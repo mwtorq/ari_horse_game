@@ -88,11 +88,17 @@ def fin(path_col, colour, w=1024, h=1024, rays=24, root=None, path_nor=None, see
     ray = np.maximum(np.maximum(one * (1 - 0.35 * _smooth(rho, 0.6, 1.0)), two), four)
     joints = 1 - 0.16 * (np.sin(rho * 190) > 0.55)            # the little joints along each ray
     # scales running on from the tail over the fin's root, smaller and fainter until only rays are left
-    gy = (rho - 0.1) * 26
+    gy = (rho - 0.1) * 18                                     # as tall and as narrow as the last scales of the tail (they were wide, low bricks)
     row = np.floor(gy); fy = gy - row
-    gx = phi / half * 7 + 0.5 * (row % 2); fx = gx - np.floor(gx) - 0.5
-    sc = np.clip(1 - np.sqrt((fx / 0.6) ** 2 + (fy / 1.05) ** 2), 0, 1)
-    edge = _smooth(np.sqrt((fx / 0.6) ** 2 + (fy / 1.05) ** 2), 0.7, 1.0)
+    def cell(r):
+        g_ = phi / half * 9 + 0.5 * (r % 2)
+        return g_ - np.floor(g_) - 0.5
+    fx = cell(row)
+    tip = np.hypot(fx / 0.5, np.maximum(fy - 0.35, 0) / 0.65)      # a round tip laid over the row below
+    under = tip > 1
+    fx = np.where(under, cell(row + 1), fx)
+    sc = np.where(under, 0.30 + 0.25 * (1 - fy), np.clip(1.05 - np.abs(fx) * 1.1 - 0.35 * np.abs(fy - 0.45), 0, 1))
+    edge = np.where(under, 1 - _smooth(tip, 1.0, 1.35), _smooth(tip, 0.84, 1.0))
     on = 1 - _smooth(rho + 0.05 * np.cos(phi * 9) + 0.05 * (1 - one), 0.38, 0.72)      # scaled flesh well out into the fin: it began as a bare sheet against the scaled tail (build 3769)
     c = np.array(colour, np.float32); r0 = np.array(root if root is not None else colour, np.float32)
     out = _smooth(rho, 0.2, 0.62)[..., None]
@@ -101,7 +107,7 @@ def fin(path_col, colour, w=1024, h=1024, rays=24, root=None, path_nor=None, see
     far = _smooth(rho, 0.75, 1.08)[..., None]
     mem = base * (0.96 + mott[..., None]) + 0.10 * far         # the membrane pales where it thins
     rgb = mem * (1 - 0.42 * (ray * joints * (1 - on))[..., None])      # rays are darker and solid
-    rgb = rgb * (1 - on[..., None]) + (base * (0.74 + 0.42 * sc[..., None]) * (1 - 0.28 * edge[..., None])) * on[..., None]
+    rgb = rgb * (1 - on[..., None]) + (base * (0.58 + 0.42 * sc[..., None]) * (1 - 0.42 * edge[..., None])) * on[..., None]
     # All the see-through is in this picture, none in the material's color: a material at 0.78 let the end of the tail show
     # through the root of the fin as a dark V (build 3769).
     alpha = 0.99 - 0.64 * _smooth(rho, 0.46, 0.98)
@@ -111,7 +117,7 @@ def fin(path_col, colour, w=1024, h=1024, rays=24, root=None, path_nor=None, see
     short = 1.085 - 0.035 * np.abs(np.sin((g + wob) * np.pi * 2)) - 0.02 * rng.random(rays + 3)[np.clip(np.floor(g), 0, rays + 2).astype(int)]
     alpha = alpha * np.maximum(1 - _smooth(rho, short - 0.03, short), ray * (1 - _smooth(rho, 1.07, 1.1)))
     # the root fades in over the end of the tail, scale by scale, so no cuff shows where the fin begins
-    alpha = alpha * _smooth(rho + 0.03 * sc, 0.155, 0.25)
+    alpha = alpha * _smooth(rho + 0.03 * sc, 0.165, 0.205)
     Image.fromarray((np.dstack([np.clip(rgb, 0, 1), np.clip(alpha, 0, 1)]) * 255).astype(np.uint8), 'RGBA').save(path_col)
     if path_nor:
         hh = 0.9 * ray * (1 - on) * (1 - 0.4 * far[..., 0]) + (0.9 * sc - 0.45 * edge) * on
