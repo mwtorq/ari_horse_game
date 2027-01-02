@@ -1708,6 +1708,7 @@ Use those only for testing a branch.
   - The stall doors of the City Horse Market, the Equestrian Center and the City Arena are welded steel frames around upright boards with round bars and a card holder, and the stall beside a place to stay has a braced timber gate (B1984).
   - The box stalls of those city stables have straw on the floor, a rope hay net, a bucket of water on a hook and string-tied bales, and folded wool blankets hang over bars on some stall fronts (B1984).
   - The hay barn and hay wagons of the City Horse Market carry soft-cornered bales tied with string, each a little different from the next (B1984).
+  - The market's paddocks have half-eaten round bales in galvanized ring feeders with hay dropped around them, and a lumpy muck heap of damp straw with a fork in it stands by the farrier's shed (B1984).
   - The wooden water troughs in the towns, at the barns and in the desert are built from separate weathered boards with corner posts, bolted iron straps, dark still water and a ragged green line where it sits (B1984).
 - **Barn wings:** Mark's Equipment sells two, each with four more stalls (B1852).
   - The first costs 1,500 coins from level 5, leans on the side of the barn and has stalls 7 to 10.
