@@ -7246,7 +7246,7 @@ def c_sawmill():
     for k in range(3 * teeth):
         q = (k + 1) % (3 * teeth)
         fs += [m.bm.faces.new((hub[0], disc[0][q], disc[0][k])), m.bm.faces.new((hub[1], disc[1][k], disc[1][q])), m.bm.faces.new((disc[0][k], disc[0][q], disc[1][q], disc[1][k]))]
-    m._tag(fs, "t_blade")
+    m._tag(fs, "t_saw")
     for f in fs:                                                                  # ground in circles, rusty in the middle (make_mill_tex.py)
         m.own_uv[f] = {v: (0.5 + 0.54 * v.co.x, 0.5 + 0.54 * (v.co.z - 1.0)) for v in f.verts}
     m.cyl("t_iron", (0, 0.5, 1.0), 0.16, 0.26, sides=12, rot=rx_)                 # its arbor and collar

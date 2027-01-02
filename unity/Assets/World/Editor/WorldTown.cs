@@ -243,7 +243,8 @@ namespace World.EditorTools
             { "t_lichenrock", new Spec(Tex + "lichen_rock_diff.jpg", null, C(1f, 1f, 1f), 0.06f) },   // dry brook stones
             { "t_lichenrock_wet", new Spec(Tex + "lichen_rock_diff.jpg", null, C(0.50f, 0.52f, 0.47f), 0.5f) },   // the same stone below its waterline (B1984)
             { "t_wetrock", new Spec(Tex + "rock_boulder_dry_diff.jpg", Tex + "rock_boulder_dry_nor.jpg", C(0.42f, 0.46f, 0.47f), 0.42f) },   // and wet ones
-            { "t_blade", new Spec(Tex + "town_saw_diff.jpg", null, Color.white, 0.5f, 0.55f) },   // a circular saw's plate, bright from use
+            { "t_blade", new Spec(null, null, C(0.50f, 0.50f, 0.49f), 0.6f, 0.8f) },   // the bright line wheels keep clean on a rail
+            { "t_saw", new Spec(Tex + "town_saw_diff.jpg", null, Color.white, 0.5f, 0.55f) },   // a circular saw's plate, bright at the rim from use, brown at the middle (B2481, make_mill_tex.py)
             { "t_net_heap", new Spec(Tex + "town_net_diff.jpg", null, C(1f, 1f, 1f), 0.04f) },   // fishing net in a heap (Tools/world/make_net.py, B1984)
             { "t_cork", new Spec(null, null, C(0.60f, 0.43f, 0.28f), 0.05f) },                 // the floats of a net
             { "t_netcord", new Spec(null, null, C(0.33f, 0.30f, 0.24f), 0.08f) },   // tarred twine on the lobster pots
