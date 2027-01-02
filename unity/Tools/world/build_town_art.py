@@ -6788,6 +6788,173 @@ def _cloth(m, mats, at, cols, rows, thick=0.006):
         m._tag({m.bm.faces.new((f0[a][b], f0[i][j], f1[i][j], f1[a][b]))}, mats[min(len(mats) - 1, min(i, a) // cols)])
 
 
+def c_fairwagon():
+    """A concession wagon at the County Fair (B1984), its open side to -y: a cream and red board body on two rubber tires under
+    a curved tin roof, its serving hatch propped up as a striped awning over the counter, a popcorn machine, a glass crock of
+    lemonade and paper cups inside, a chalked price board, a gas bottle and a step at the back door."""
+    import random
+    import numpy as np
+    m = Mesh("FairWagon")
+    rx, ry = Matrix.Rotation(math.radians(90), 4, 'X'), Matrix.Rotation(math.radians(90), 4, 'Y')
+    L, W, lo, hi = 2.1, 1.0, 0.62, 2.55                                            # half length, half width, floor and eave
+    m.box("t_iron", (0, 0, lo - 0.09), (2 * L - 0.1, 2 * W - 0.25, 0.1))           # the chassis and the floor
+    m.box("t_wood_old_floor", (0, 0, lo - 0.01), (2 * L, 2 * W, 0.06))
+    for x in np.arange(-L + 0.07, L, 0.14).tolist():                               # upright boards: red below the counter, cream above
+        for y, top in ((-W, 1.5), (W, hi)):
+            m.box("t_red", (x, y, (lo + 1.5) / 2), (0.134, 0.035, 1.5 - lo))
+            if y > 0:
+                m.box("t_siding_cream", (x, y, (1.5 + hi) / 2), (0.134, 0.035, hi - 1.5))
+        if abs(x) > 1.5:
+            m.box("t_siding_cream", (x, -W, (1.5 + hi) / 2), (0.134, 0.035, hi - 1.5))
+    for sx in (-1, 1):
+        for y in np.arange(-W + 0.07, W, 0.14).tolist():
+            door = sx > 0 and abs(y - 0.3) < 0.36
+            m.box("t_red" if not door else "t_siding_cream", (sx * L, y, (lo + 1.5) / 2), (0.035, 0.134, 1.5 - lo))
+            m.box("t_siding_cream", (sx * L, y, (1.5 + hi) / 2), (0.035, 0.134, hi - 1.5))
+        for y in (-W, W):
+            m.box("t_trim", (sx * L, y, (lo + hi) / 2), (0.07, 0.07, hi - lo))     # corner posts
+        m.box("t_trim", (sx * (L + 0.022), 0, 1.5), (0.02, 2 * W, 0.07))
+    m.box("t_trim", (0, W + 0.022, 1.5), (2 * L, 0.02, 0.07))
+    for x in (-1.5, 1.5):
+        m.box("t_trim", (x, -W - 0.02, (1.5 + hi) / 2), (0.07, 0.03, hi - 1.5))    # the hatch's frame
+    m.box("t_trim", (0, -W - 0.02, hi - 0.06), (2 * L, 0.03, 0.14))
+    for dy in (-0.07, 0.67):                                                       # the back door's trim and its handle
+        m.box("t_trim", (L + 0.03, dy, (lo + 2.35) / 2), (0.02, 0.05, 2.35 - lo))
+    m.box("t_trim", (L + 0.03, 0.3, 2.35), (0.02, 0.79, 0.05))
+    m.cyl("t_steel", (L + 0.05, 0.02, 1.45), 0.012, 0.16, sides=12, smooth=True)
+    bar = [(-W - 0.16 + (2 * W + 0.32) * k / 12, 0.34 * math.sin(math.pi * k / 12) ** 0.8) for k in range(13)]                # the barrel roof
+    for (y0, z0), (y1, z1) in zip(bar, bar[1:]):
+        m.beam("t_galv_old", (0, y0, hi + z0), (0, y1, hi + z1 + 0.0001), 2 * L + 0.24, 0.025)
+    for sx in (-1, 1):                                                             # its ends boarded in
+        m.poly("t_siding_cream", [(sx * L, y, hi + z - 0.012) for y, z in (bar[1:-1] if sx > 0 else bar[1:-1][::-1])])
+        m.poly("t_siding_cream", [(sx * (L - 0.03), y, hi + z - 0.012) for y, z in (bar[1:-1] if sx < 0 else bar[1:-1][::-1])])
+    m.cyl("t_galv", (-1.2, 0.4, hi + 0.22), 0.07, 0.42, sides=20, smooth=True)     # the popcorn machine's flue and its cap
+    m.cyl("t_galv", (-1.2, 0.4, hi + 0.66), 0.13, 0.07, sides=20, r1=0.02, smooth=True)
+    def awning(u, v):                                                              # the hatch propped up: striped cloth on its frame
+        x = -1.55 + 3.1 * u
+        return (x, -W - 0.05 - 1.15 * v, hi - 0.12 - 0.42 * v - 0.035 * math.sin(math.pi * v) * (1 + 0.4 * math.sin(x * 5.0)))
+    _cloth(m, ["t_red" if k % 2 == 0 else "t_canvas" for k in range(10)], awning, 4, 5)
+    def frill(u, v):
+        a = awning(u, 1.0)
+        return (a[0], a[1] - 0.012 * math.sin(a[0] * 11.0) * v, a[2] - v * (0.1 + 0.09 * abs(math.sin(math.pi * u * 10))))
+    _cloth(m, ["t_red" if k % 2 == 0 else "t_canvas" for k in range(10)], frill, 8, 2)
+    for x in (-1.52, 1.52):
+        m.beam("t_iron", (x, -W - 0.02, 1.62), (x, -W - 1.17, hi - 0.56), 0.022)
+        m.beam("t_iron", (x, -W - 0.05, hi - 0.14), (x, -W - 1.19, hi - 0.56), 0.022)
+    m.cyl("t_iron", (-1.53, -W - 1.19, hi - 0.555), 0.012, 3.06, sides=12, rot=ry, smooth=True)
+    m.box("t_wood", (0, -W - 0.17, 1.515), (3.1, 0.42, 0.045))                     # the counter and its brackets
+    for x in (-1.3, 0, 1.3):
+        m.beam("t_iron", (x, -W - 0.02, 1.22), (x, -W - 0.33, 1.49), 0.025)
+    m.box("t_wood_old", (0, W - 0.2, 1.9), (3.6, 0.3, 0.03))                       # a shelf on the back wall, stacked cups and tins on it
+    for k in range(9):
+        x = -1.6 + 0.16 * k + (0.9 if k > 4 else 0.0)
+        for q in range(3 + k % 3):
+            m.cyl("t_white" if k % 2 else "t_red", (x, W - 0.2, 1.917 + 0.045 * q), 0.036, 0.1, sides=20, r1=0.048, smooth=True)
+    for k in range(4):
+        m.cyl(("t_galv", "t_blue", "t_galv", "t_green")[k], (-0.1 + 0.2 * k, W - 0.2, 1.915), 0.08, 0.2, sides=24, smooth=True)
+    m.box("t_wood_old", (0, -0.55, 1.3), (3.9, 0.5, 0.05))                         # the work table inside
+    px, py = -0.95, -0.55                                                          # the popcorn machine: red base and hood, glass sides, corn heaped in it
+    m.box("t_red", (px, py, 1.37), (0.62, 0.42, 0.1))
+    m.box("t_red", (px, py, 2.07), (0.66, 0.46, 0.09))
+    m.box("t_paint_yellow", (px, py - 0.232, 2.07), (0.5, 0.008, 0.055))
+    for sx in (-1, 1):
+        for sy in (-1, 1):
+            m.cyl("t_steel", (px + sx * 0.29, py + sy * 0.19, 1.42), 0.013, 0.61, sides=12, smooth=True)
+    for sy in (-1, 1):
+        m.box("t_pane", (px, py + sy * 0.19, 1.72), (0.56, 0.006, 0.6))
+    for sx in (-1, 1):
+        m.box("t_pane", (px + sx * 0.29, py, 1.72), (0.006, 0.36, 0.6))
+    _round(m, "t_steel", (px + 0.06, py, 1.8), [(0.05, 0.0), (0.1, 0.02), (0.115, 0.08), (0.11, 0.14)], sides=20, lid="t_steel")
+    m.cyl("t_steel", (px + 0.06, py, 1.94), 0.008, 0.1, sides=8)
+    rnd = random.Random(77)
+    _heap_ = [(rnd.uniform(-0.25, 0.25), rnd.uniform(-0.16, 0.16)) for _ in range(90)]
+    for hx, hy in _heap_:                                                          # popped corn
+        z = 1.43 + max(0.0, 0.17 - 0.33 * abs(hx + 0.05) - 0.2 * abs(hy)) * rnd.uniform(0.5, 1.0)
+        _ball(m, "t_canvas" if rnd.random() < 0.75 else "t_crust", (px + hx, py + hy, z), rnd.uniform(0.018, 0.028), seg=6)
+    lx, ly = 0.55, -W - 0.16                                                       # a glass crock of lemonade on the counter, cups and striped bags beside it
+    _round(m, "t_paint_yellow", (lx, ly, 1.56), [(0.1, 0.0), (0.118, 0.03), (0.118, 0.2)], sides=28, lid="t_paint_yellow")
+    _round(m, "t_pane", (lx, ly, 1.545), [(0.105, 0.0), (0.127, 0.03), (0.127, 0.3), (0.1, 0.34)], sides=28)
+    m.cyl("t_steel", (lx, ly, 1.885), 0.104, 0.02, sides=28, r1=0.09, smooth=True)
+    _ball(m, "t_steel", (lx, ly, 1.92), 0.018, seg=12)
+    m.cyl("t_steel", (lx, ly - 0.12, 1.6), 0.012, 0.06, sides=12, rot=rx, smooth=True)
+    for k in range(3):
+        for q in range(4 - k):
+            m.cyl("t_white", (lx + 0.3 + 0.11 * k, ly + 0.03, 1.54 + 0.035 * q), 0.03, 0.095, sides=20, r1=0.041, smooth=True)
+    for k in range(4):
+        bx = -0.55 + 0.17 * k
+        m.box("t_canvas", (bx, ly, 1.62), (0.11, 0.07, 0.16), rot=(0, 0, 0.1 * (k - 1.5)))
+        for q in (-0.033, 0.0, 0.033):
+            m.box("t_red", (bx + q, ly, 1.62), (0.014, 0.0725, 0.158), rot=(0, 0, 0.1 * (k - 1.5)))
+        for q in range(7):
+            _ball(m, "t_canvas", (bx + rnd.uniform(-0.04, 0.04), ly + rnd.uniform(-0.02, 0.02), 1.705 + rnd.uniform(0, 0.02)), 0.02, seg=6)
+    m.box("t_green", (0, -W - 0.035, 1.06), (2.9, 0.02, 0.46))                     # the painted sign under the counter
+    m.box("t_paint_yellow", (0, -W - 0.03, 1.06), (2.98, 0.018, 0.54))
+    m.text("t_canvas", "Popcorn & Lemonade", (0, -W - 0.0465, 1.06), 0.27)
+    for y in (-W + 0.02, W - 0.02):                                                # tires under round mudguards
+        s_ = -1 if y < 0 else 1
+        m.cyl("g_black", (0.1, y + 0.09, 0.33), 0.325, 0.18, sides=36, rot=rx, smooth=True)
+        m.cyl("t_steel", (0.1, y + (0.1 if s_ > 0 else -0.085), 0.33), 0.17, 0.012, sides=28, rot=rx, smooth=True)
+        m.cyl("t_iron", (0.1, y + (0.115 if s_ > 0 else -0.09), 0.33), 0.055, 0.03, sides=20, rot=rx, smooth=True)
+        arc = [(0.1 + 0.41 * math.cos(math.pi * k / 12), 0.33 + 0.37 * math.sin(math.pi * k / 12)) for k in range(13)]
+        for (x0, z0), (x1, z1) in zip(arc, arc[1:]):
+            m.beam("t_iron", (x0, y, z0), (x1, y, z1), 0.25, 0.018)
+    m.beam("t_iron", (-L, 0.45, lo - 0.1), (-L - 1.15, 0, 0.46), 0.07)             # the drawbar on its jack
+    m.beam("t_iron", (-L, -0.45, lo - 0.1), (-L - 1.15, 0, 0.46), 0.07)
+    m.cyl("t_iron", (-L - 1.0, 0, 0.03), 0.028, 0.75, sides=16, smooth=True)
+    m.cyl("t_iron", (-L - 1.0, 0, 0.0), 0.11, 0.03, sides=20, smooth=True)
+    _round(m, "t_white", (-L - 0.42, 0.0, 0.56), [(0.1, 0.0), (0.15, 0.04), (0.155, 0.12), (0.155, 0.42), (0.12, 0.5), (0.05, 0.53)], sides=28, lid="t_steel")
+    m.cyl("t_steel", (-L - 0.42, 0.0, 1.08), 0.03, 0.07, sides=16, smooth=True)    # a gas bottle on the drawbar
+    m.box("t_iron", (-L - 0.42, 0, 0.53), (0.4, 0.7, 0.03))
+    for x, y in ((-L + 0.15, -W + 0.15), (-L + 0.15, W - 0.15), (L - 0.15, -W + 0.15), (L - 0.15, W - 0.15)):
+        m.cyl("t_iron", (x, y, 0.03), 0.03, lo - 0.1, sides=16, smooth=True)       # corner jacks on wood blocks
+        m.box("t_wood_old", (x, y, 0.01), (0.26, 0.26, 0.07), rot=(0, 0, 0.2 * x))
+    for k in range(2):                                                             # steps to the back door
+        m.box("t_wood_old", (L + 0.5 - 0.24 * k, 0.3, 0.18 + 0.2 * k), (0.28, 0.66, 0.04))
+        for dy in (-0.28, 0.28):
+            m.box("t_wood_old", (L + 0.5 - 0.24 * k, 0.3 + dy, 0.08 + 0.1 * k), (0.24, 0.04, 0.17 + 0.2 * k))
+    m.box("g_black", (1.83, -W - 0.05, 1.98), (0.44, 0.02, 0.66))                  # the chalked price board
+    m.box("t_wood_old", (1.83, -W - 0.045, 1.98), (0.5, 0.018, 0.72))
+    for k, words in enumerate(("TODAY", "Popcorn 2", "Lemonade 1", "Apples 1")):
+        m.text("t_canvas", words, (1.83, -W - 0.0615, 2.2 - 0.145 * k), 0.085 if k else 0.1)
+    return m.finish()
+
+
+def c_fairlights():
+    """A string of lamps and pennants over the County Fair's walk (B1984): two peeled poles 11 m apart along y, guyed back with
+    rope, a cord that sags between them with a bulb every 70 cm, and cloth pennants on a line under it."""
+    m = Mesh("FairLights")
+    from mathutils import noise
+    S_ = 5.5
+    for s_ in (-1, 1):
+        y = s_ * S_
+        m.cyl("t_wood_old", (0, y, -0.15), 0.075, 4.5, sides=20, r1=0.05, smooth=True)
+        m.cyl("t_iron", (0, y, 4.33), 0.056, 0.03, sides=20, smooth=True)
+        m.beam("t_rope", (0, y, 4.1), (0.15, y + s_ * 1.5, 0.05), 0.02)
+        m.beam("t_wood_old", (0.15, y + s_ * 1.46, 0.3), (0.15, y + s_ * 1.58, -0.12), 0.05)
+    lamp = lambda v: (0.03 * math.sin(v * 9), -S_ + 2 * S_ * v, 4.2 - 0.62 * 4 * v * (1 - v))
+    flag = lambda v: (0.02, -S_ + 2 * S_ * v, 3.82 - 0.5 * 4 * v * (1 - v))
+    m.rope([lamp(k / 32) for k in range(33)], 0.009, sides=6)
+    m.rope([flag(k / 32) for k in range(33)], 0.007, sides=6)
+    for k in range(1, 16):
+        x, y, z = lamp(k / 16)
+        m.cyl("g_black", (x, y, z - 0.07), 0.021, 0.07, sides=12, smooth=True)     # the socket and its bulb
+        _ball(m, "lamp_bulb", (x, y, z - 0.105), 0.042, seg=14)
+    cols = ("t_red", "t_canvas", "t_blue", "t_paint_yellow", "t_green")
+    for k in range(27):                                                            # three-cornered flags, each turned a little by the air
+        v0 = (k + 0.62) / 28
+        a, b = Vector(flag(v0)), Vector(flag(v0 + 0.022))
+        turn = 0.13 * noise.noise(Vector((k * 0.7, 3.0, 1.0)))
+        mid = (a + b) / 2
+        tip = mid + Vector((turn * 1.4, 0.02 * math.sin(k * 2.3), -0.30))
+        half = (a + b + tip * 1.0) / 3 + Vector((turn * 0.35, 0, 0))
+        for side in (1, -1):
+            o = Vector((0.003 * side, 0, 0))
+            for p, q in ((a, b), (b, tip), (tip, a)):
+                tri = [p + o, q + o, half + o]
+                m.poly(cols[k % 5], tri if side > 0 else tri[::-1])
+    return m.finish()
+
+
 def c_fairtent():
     """A stall at the County Fair: iron poles and guy ropes, a striped canvas roof with a scalloped valance, a counter
     with a cloth skirt, jars, pies and a cash box on it, crates behind and bunting across the front (B1984)."""
@@ -8385,7 +8552,7 @@ def c_wagonwreck():
 
 COUNTRY_MODELS = [("DesertStreet", lambda: desert_street("DesertStreet")), ("DesertStreetX", lambda: desert_street("DesertStreetX", False)), ("Lighthouse", c_lighthouse),
                   ("CoveredBridge", c_coveredbridge), ("LogPile", c_logpile), ("Sawmill", c_sawmill),
-                  ("MountainHut", c_mountainhut), ("FairTent", c_fairtent), ("XcLog", c_xclog), ("XcBrush", c_xcbrush),
+                  ("MountainHut", c_mountainhut), ("FairTent", c_fairtent), ("FairWagon", c_fairwagon), ("FairLights", c_fairlights), ("XcLog", c_xclog), ("XcBrush", c_xcbrush),
                   ("LookoutTower", c_lookout), ("RailStation", c_railstation), ("RailTrack", c_railtrack),
                   # more for the mesa, tundra and desert (B750)
                   ("RockArch", c_rockarch), ("Hoodoo", c_hoodoo), ("CanyonWall", c_canyonwall), ("RedBoulders", c_redboulders), ("RedSlab", c_redslab), ("Cairn", c_cairn), ("Waterfall", c_waterfall), ("Igloo", c_igloo),
