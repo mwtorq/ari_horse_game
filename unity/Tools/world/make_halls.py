@@ -141,7 +141,7 @@ def flagstone():
             cuts.append((x, W))
             x += W
         for x, W in cuts:
-            tone = np.array((178, 162, 138), np.float32) * (0.88 + 0.2 * rng.random()) + rng.normal(0, 3, 3)
+            tone = np.array((178, 162, 138), np.float32) * (0.88 + 0.2 * rng.random()) + rng.normal(0, 3, 3).mean() + np.array((1.0, 0.0, -1.0)) * rng.normal(0, 1)          # B2364: shades of one stone (linear color turned the tints pink and green)
             ys, xs = np.arange(y + 4, y + H - 4) % n, np.arange(x + 4, x + W - 4) % n
             edge = np.minimum(np.minimum(np.arange(H - 8), np.arange(H - 8)[::-1])[:, None], np.minimum(np.arange(W - 8), np.arange(W - 8)[::-1])[None])
             out[np.ix_(ys, xs)] = tone * (0.86 + 0.14 * np.clip(edge / 9, 0, 1))[..., None] + noise[np.ix_(ys, xs)][..., None]
