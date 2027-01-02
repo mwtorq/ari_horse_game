@@ -2108,7 +2108,8 @@ namespace World.EditorTools
             var grates = Grates();
             for (int i = 0; i + 4 < trees.Length; i += 5)
             {
-                bool on = InGrate(grates, trees[i], trees[i + 1]);       // a street tree stands there instead (B1836)
+                bool on = InGrate(grates, trees[i], trees[i + 1])        // a street tree stands there instead (B1836)
+                    || CityLife.EditorTools.CityLawnParks.OnCentralPaving(trees[i], trees[i + 1]);      // or a walk (B2273)
                 foreach (var p in lots)
                 {
                     if (Mathf.Abs(trees[i] - p.x) > 90f || Mathf.Abs(trees[i + 1] - p.z) > 90f) continue;

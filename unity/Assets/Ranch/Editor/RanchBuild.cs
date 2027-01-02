@@ -29,6 +29,7 @@ namespace Ranch.EditorTools
                 Directory.CreateDirectory(output);
                 File.WriteAllText(Path.Combine(output, "stills-only.txt"), "This run was asked for stills only, so no Xcode project was made.\n");
                 Debug.Log("[Ranch] stills only: no Xcode project made");
+                World.EditorTools.SceneChecks.EndStillsRun();
                 return;
             }
             ConfigurePlayer();
