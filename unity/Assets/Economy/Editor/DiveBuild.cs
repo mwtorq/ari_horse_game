@@ -73,7 +73,17 @@ namespace Economy.EditorTools
 
                 var rng = new System.Random(1524 + i);
                 var taken = new List<Vector3> { new Vector3(cx, 1.6f, cz), new Vector3(cx - 6f, 2.2f, cz + 7f) };        // x, radius, z of everything set down, and room for the visitor
-                DiveProp("MerBoulder1", new Vector3(cx, bed - 0.12f, cz), 40f * i, 1.2f, root, true);
+                // An old concrete block with a ring and chain, which the rope is tied to (B1984: it ran into a bare boulder).
+                if (DiveProp("DiveMooring", new Vector3(cx, bed, cz), 40f * i, 1f, life, true))
+                {
+                    var block = life.GetChild(life.childCount - 1);
+                    block.rotation = Quaternion.FromToRotation(Vector3.up, Normal(cx, cz)) * block.rotation;
+                    for (int k = 0; k < 5; k++)                 // grass grows thick in its lee
+                    {
+                        float a = (1.4f + 0.75f * k) + i, d = 0.68f + 0.12f * (k % 3), gx = cx + Mathf.Cos(a) * d, gz = cz + Mathf.Sin(a) * d;
+                        DiveProp(k == 2 ? "DiveRubble" : "SeaMeadow", new Vector3(gx, Ground(gx, gz), gz), 74f * k, 0.5f, life, false);
+                    }
+                }
 
                 bool Free(float x, float z, float r)
                 {
@@ -136,12 +146,31 @@ namespace Economy.EditorTools
                         if (Patch(SmallReef[k % SmallReef.Length], mid.x + (float)Math.Cos(a) * d, mid.z + (float)Math.Sin(a) * d, 0.8f + 0.7f * (float)rng.NextDouble())) props++;
                     }
                 }
+                // The big rocks stand in broken reef and grass, and not on the sand with a hard edge. Their own dice, so the
+                // rest of the site keeps its places.
+                var feet = new System.Random(8400 + i);
+                void Foot(Vector3 mid, float size)
+                {
+                    int n = 5 + Mathf.RoundToInt(size);
+                    for (int k = 0; k < n; k++)
+                    {
+                        double a = (k + 0.7 * feet.NextDouble()) * Math.PI * 2 / n;
+                        float d = size * (0.62f + 0.34f * (float)feet.NextDouble()), x = mid.x + (float)Math.Cos(a) * d, z = mid.z + (float)Math.Sin(a) * d;
+                        string what = k % 3 == 2 ? "SeaMeadow" : "SeaOutcrop";
+                        if (TerrainAt(x, z) == null || Slope(x, z) > 30f) continue;
+                        if (!DiveProp(what, new Vector3(x, Ground(x, z) - (what == "SeaOutcrop" ? 0.06f : 0f), z), 360f * (float)feet.NextDouble(), 0.55f + 0.45f * (float)feet.NextDouble(), life, false)) continue;
+                        var t = life.GetChild(life.childCount - 1);
+                        t.rotation = Quaternion.FromToRotation(Vector3.up, Normal(x, z)) * t.rotation;
+                        props++;
+                    }
+                }
                 for (int g = 0; g < 6; g++)
                 {
                     if (!Find(9f, 30f, 4.2f, out Vector3 mid)) continue;
                     float big = 1.7f + 1.6f * (float)rng.NextDouble();
                     // every other one a head of the sea city's branching coral instead of a bare rock (B1984)
                     if (DiveProp(g % 2 == 0 ? "MerBoulder1" : "Coral", mid - Vector3.up * (g % 2 == 0 ? 0.25f : 0.05f), (float)rng.NextDouble() * 360f, g % 2 == 0 ? big : 0.62f * big, g % 2 == 0 ? root : life, true)) props++;
+                    if (g % 2 == 0) Foot(mid, big);
                     int round = 7 + rng.Next(4);
                     for (int k = 0; k < 9; k++)                 // small life close round the rock, and rubble that has fallen off it
                     {

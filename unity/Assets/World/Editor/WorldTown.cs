@@ -129,6 +129,8 @@ namespace World.EditorTools
             { "t_veneer_dark", new Spec(Tex + "town_veneer_diff.jpg", null, C(0.60f, 0.53f, 0.49f), 0.3f) },
             { "t_wood_old", new Spec(Tex + "town_wood_diff.jpg", Tex + "town_wood_nor.jpg", C(0.92f, 0.90f, 0.88f)) },
             { "t_wood_gray", new Spec(Tex + "town_wood_gray_diff.jpg", Tex + "town_wood_gray_nor.jpg", Color.white, 0.02f) },   // B1984: sun-silvered boards (piers, boardwalks, boats, mine sheds, the winery's upper story); they drew the orange floor boards (make_gray_planks.py)
+            { "t_logpeel", new Spec(Tex + "town_peeled_log_diff.jpg", Tex + "town_peeled_log_nor.jpg", Color.white, 0.03f) },   // a log cabin's weathered logs, no board joints on them (B2512, make_peeled_log.py)
+            { "t_wood_aged", new Spec(Tex + "town_wood_gray_diff.jpg", Tex + "town_wood_gray_nor.jpg", C(1.00f, 0.80f, 0.61f), 0.06f) },   // boards gone brown indoors with smoke and hands (B2512)
             // B1984: the same boards laid as a room's floor, at about half the board width (builder UVS), and a plain cast bronze
             { "t_wood_floor", new Spec(Tex + "town_wood_diff.jpg", Tex + "town_wood_nor.jpg", C(1.14f, 1.10f, 1.06f)) },   // B2319, as below
             { "t_floorboards", new Spec(Tex + "town_wood_diff.jpg", Tex + "town_wood_nor.jpg", C(0.86f, 0.82f, 0.78f), 0.02f) },   // Ridge rooms: boards at half the width of t_wood, duller (B1984)
@@ -171,6 +173,7 @@ namespace World.EditorTools
             { "t_clock", new Spec(Tex + "town_clock_diff.png", null, Color.white, 0.2f) },
             { "t_art", new Spec(Tex + "town_art_diff.png", null, Color.white, 0.12f) },          // B1452: paintings and globe map
             { "t_transit", new Spec(Tex + "town_transit_diff.jpg", null, Color.white, 0.12f) },    // B1693: departures board, route map, newspapers
+            { "t_garment", new Spec(Tex + "town_garment_diff.jpg", null, Color.white, 0.03f) },          // B2507: woven cloth with shaded folds on the stores' clothes (Tools/world/make_garment_tex.py)
             { "t_toybox", new Spec(Tex + "town_toybox_diff.jpg", null, Color.white, 0.3f) },          // B2425: printed fronts of boxed toys (Tools/world/make_toy_boxes.py)
             { "t_mallprint", new Spec(Tex + "town_mallprints_diff.jpg", null, Color.white, 0.2f) },   // B1699: the mall's phone and sports pictures
             { "t_sportball", new Spec(Tex + "town_mallprints_diff.jpg", null, Color.white, 0.22f) },  // and its balls
@@ -193,6 +196,8 @@ namespace World.EditorTools
             { "t_concrete_floor", new Spec(Tex + "town_concrete_floor_diff.jpg", null, Color.white, 0.4f) },    // B2115: the expo hall's and the fire station's polished concrete
             { "t_tile_green", new Spec(Tex + "town_tile_glazed_diff.jpg", null, C(0.20f, 0.44f, 0.37f), 0.6f) },    // B2115: glazed tiles of the bus hall's lower walls (they were the sea city's mosaic)
             { "t_tile_white", new Spec(Tex + "town_tile_glazed_diff.jpg", null, C(1f, 0.99f, 0.95f), 0.6f) },    // and the fire station's
+            { "t_tile_blue", new Spec(Tex + "town_tile_glazed_diff.jpg", null, C(0.20f, 0.30f, 0.47f), 0.55f) },    // B2506: the lower walls of the Sports Center and the Science Center
+            { "t_tile_red", new Spec(Tex + "town_tile_glazed_diff.jpg", null, C(0.58f, 0.18f, 0.155f), 0.55f) },
             { "t_granite", new Spec(Tex + "town_granite_diff.jpg", null, Color.white, 0.6f) },    // B2110: a bar's polished top (make_surface_tex.py; 1 m to a tile)
             { "t_marble_slate", new Spec(Tex + "town_marble_slate_diff.jpg", null, Color.white, 0.5f) },    // B1712: the Downtown Office Tower's floor
             { "t_filmposter", new Spec(Tex + "town_filmposter_diff.jpg", null, Color.white, 0.1f) },
@@ -336,6 +341,7 @@ namespace World.EditorTools
             { "t_menhir", new Spec(Tex + "rock_boulder_dry_diff.jpg", Tex + "rock_boulder_dry_nor.jpg", C(0.95f, 0.94f, 0.91f), 0.06f) },
             { "r_rock07", new Spec(Tex + "rock_07_diff.jpg", Tex + "rock_07_nor.jpg", C(0.86f, 0.86f, 0.84f), 0.08f) },
             { "r_rock09", new Spec(Tex + "rock_09_diff.jpg", Tex + "rock_09_nor.jpg", C(0.86f, 0.86f, 0.84f), 0.08f) },
+            { "t_rootsoil", new Spec(RanchTex + "garden_soil_diff.jpg", RanchTex + "garden_soil_nor.jpg", C(0.86f, 0.80f, 0.74f), 0.03f) },   // soil held in the roots of a fallen bank tree (B1984)
             { "t_driftwood", new Spec(Tex + "town_timber_diff.jpg", Tex + "town_timber_nor.jpg", C(0.86f, 0.83f, 0.78f), 0.04f) },
             { "c_driftwood", new Spec(Tex + "driftwood_diff.jpg", Tex + "driftwood_nor.jpg", C(0.94f, 0.92f, 0.88f), 0.06f) },   // B1984: the beaches' logs, sea-worn gray (build_driftwood.py)
             { "t_dunegrass", new Spec(null, null, C(0.56f, 0.58f, 0.34f), 0.05f) },
@@ -833,6 +839,7 @@ namespace World.EditorTools
             var parent = new GameObject("Places").transform;
             parent.SetParent(holder, false);
             int placed = 0, missing = 0;
+            leaned = airBefore = airAfter = 0;
             var poolsAt = file.props.Where(q => ModelWater.TryGetValue(q.m, out var w) && w.poolsFlat != null && w.poolsFlat.Length > 0).Select(q => new Vector3(q.x, q.r, q.z)).ToList();
             foreach (var p in file.props)
             {
@@ -846,6 +853,7 @@ namespace World.EditorTools
                 if (p.s != null && p.s.Length == 3) h.localScale = new Vector3(p.s[0], p.s[1], p.s[2]);
                 var inst = (GameObject)PrefabUtility.InstantiatePrefab(prefab, h);
                 inst.transform.localPosition = Vector3.zero;
+                LieOnSlope(h, p.m, prefab);                              // B2519: stones and plants follow the slope
                 if (p.c >= 0) ApplySign(inst, p.c);
                 if (p.m == "Grandstand") AddStandCrowd(inst, p, file.props);     // B1984: people on the benches at polo and the rodeo
                 AddColliders(inst, p.col, p.m);
@@ -871,6 +879,8 @@ namespace World.EditorTools
                         GameObjectUtility.SetStaticEditorFlags(r.gameObject, StaticEditorFlags.BatchingStatic);
                 placed++;
             }
+
+            Debug.Log($"[World] lying with the slope: {leaned} stones and plants; with more than 0.3 m of air under one side: {airBefore} before, {airAfter} now");
 
             try { PlaceStreetTrees(holder); }
             catch (Exception e) { Debug.LogError("[World] street trees failed: " + e); }
@@ -2134,7 +2144,7 @@ namespace World.EditorTools
         /// <summary>The share of the screen under which a small, much-placed prop is not drawn (B2072), or 0 for every other model.</summary>
         static float SmallCull(string model) =>
             model == "FenceRail" || model == "FenceRailPost" ? 0.008f : model == "PicketFence" ? 0.006f : model == "XcLog" ? 0.01f : model == "DuneGrass" ? 0.004f : model == "FernPatch" ? 0.012f : model == "DeadFall" ? 0.01f : model == "SnowRocks" ? 0.008f : model == "CanyonGrass" ? 0.006f : model == "RedBoulders" || model == "RedSlab" ? 0.006f :
-            model == "ReedBed" ? 0.030f : model == "BankGravel" ? 0.03f : model == "LilyPads" ? 0.014f : model == "PondLog" ? 0.008f : model == "CampTripod" ? 0.012f : model == "ShellScatter" ? 0.02f : model == "BankWillow" || model == "BankWillowBare" ? 0.015f : model == "PalmYoung" ? 0.008f : model == "PicnicSpread" ? 0.006f : model == "Bramble" ? 0.014f : model == "LaundryLine" ? 0.01f : 0f;   // the river's banks and the oasis grove (B1984)
+            model == "ReedBed" ? 0.030f : model == "BankGravel" ? 0.03f : model == "LilyPads" ? 0.014f : model == "PondLog" || model == "RiverSnag" ? 0.008f : model == "CampTripod" ? 0.012f : model == "ShellScatter" ? 0.02f : model == "BankWillow" || model == "BankWillowBare" ? 0.015f : model == "PalmYoung" ? 0.008f : model == "PicnicSpread" ? 0.006f : model == "Bramble" ? 0.014f : model == "LaundryLine" ? 0.01f : 0f;   // the river's banks and the oasis grove (B1984)
 
         /// <summary>A stand of kelp 11 m tall (B1984): its full blades while it is over 30% of the screen high, about 35 m, then the
         /// light copy Kelp_Far (build_mer_life.py), and nothing under 4%, where the murk has swallowed it. Coral heads work the same way.</summary>

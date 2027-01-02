@@ -561,10 +561,8 @@ namespace CityLife.EditorTools
             Vector3 sb = SandAt;
             Frame(sb, 1.3f, 1.08f, 0.15f, 0.14f, 0f, 3f);
             kit.Add(root, "Timber", timber);
-            kit.Grid(sb + new Vector3(0f, 0.12f, 0f), 2.3f, 1.86f, 23, 18, (x, z) =>
-                0.05f * Mathf.PerlinNoise(x * 2.2f + 7f, z * 2.2f) + 0.07f * Mathf.Exp(-((x - 0.5f) * (x - 0.5f) + (z + 0.2f) * (z + 0.2f)) * 6f)
-                - 0.05f * Mathf.Exp(-((x + 0.4f) * (x + 0.4f) + (z - 0.3f) * (z - 0.3f)) * 10f), 1.2f);
-            SandToys(kit, root, sb, sand);
+            kit.Grid(sb + new Vector3(0f, 0.12f, 0f), 2.3f, 1.86f, 23, 18, (x, z) => SandHigh(x, z) - 0.12f, 1.2f);
+            var shovel = SandToys(kit, root, sb, sand);
 
             // ---- swing set: a beam carried in a cast fitting at the top of each pair of legs (B2219: it hung 15 cm above bent
             // ones), legs set in the ground, cross braces with end collars, hanger clamps.
@@ -607,6 +605,9 @@ namespace CityLife.EditorTools
             kit.Add(root, "SwingFeet", galv);
 
             var play = root.gameObject.AddComponent<CityPlay>();
+            play.digShovel = shovel;
+            play.digAt = sb + new Vector3(DigKnees.x, SandHigh(DigKnees.x, DigKnees.y), DigKnees.y);
+            play.digWay = DigWay;
             var swings = new List<Transform>(); var seats = new List<Transform>();
             foreach (float x in new[] { -0.8f, 0.8f })
             {
@@ -1049,8 +1050,17 @@ namespace CityLife.EditorTools
             kit.Sweep(new List<Vector3> { c + Vector3.up * (rise - 0.03f), c + Vector3.up * (rise + 0.03f) }, Circle(0.06f, 14), Vector3.forward, true);
         }
 
-        /// <summary>What the children left in the sand (B2219): a pail, a shovel and two castles turned out of the pail.</summary>
-        static void SandToys(Kit kit, Transform root, Vector3 sb, Material sand)
+        // Where the child who digs kneels (B2511), from the sandbox's middle: the knees' middle and the way they face, toward the dip,
+        // which is 39 cm ahead of the knees, with the pail beside it on their right.
+        static readonly Vector2 DigKnees = new Vector2(-0.112f, 0.034f);
+        static readonly Vector3 DigWay = new Vector3(-0.8f, 0f, 0.6f);
+
+        /// <summary>How high the sand lies at a place in the sandbox (m over the chips): low mounds, and a dip where a child digs.</summary>
+        static float SandHigh(float x, float z) => 0.12f + 0.05f * Mathf.PerlinNoise(x * 2.2f + 7f, z * 2.2f)
+            + 0.07f * Mathf.Exp(-((x - 0.85f) * (x - 0.85f) + (z - 0.25f) * (z - 0.25f)) * 6f) - 0.05f * Mathf.Exp(-((x + 0.4f) * (x + 0.4f) + (z - 0.3f) * (z - 0.3f)) * 10f);
+
+        /// <summary>What the children play with in the sand (B2219): a pail, two castles turned out of it, and the shovel, whose place and turn CityPlay sets.</summary>
+        static Transform SandToys(Kit kit, Transform root, Vector3 sb, Material sand)
         {
             void Cone(Vector3 foot, float r0, float r1, float high, int sides, bool open)
             {
@@ -1086,19 +1096,25 @@ namespace CityLife.EditorTools
             Cone(sb + new Vector3(0.72f, 0.125f, -0.62f), 0.1f, 0.072f, 0.16f, 18, false);
             Cone(sb + new Vector3(0.96f, 0.125f, -0.5f), 0.1f, 0.074f, 0.145f, 18, false);
             kit.Add(root, "Sand", sand);
-            Vector3 pail = sb + new Vector3(-0.82f, 0.135f, 0.58f);
+            Vector2 by = DigKnees + new Vector2(DigWay.z, -DigWay.x) * 0.30f + new Vector2(DigWay.x, DigWay.z) * 0.33f;
+            Vector3 pail = sb + new Vector3(by.x, SandHigh(by.x, by.y) - 0.008f, by.y);
             Cone(pail, 0.07f, 0.095f, 0.16f, 20, true);
             kit.Ring(pail + Vector3.up * 0.16f, Vector3.up, Vector3.right, 0.096f, 0.096f, 0.006f, 20, 6);
             var handle = new List<Vector3>();
             for (int i = 0; i <= 10; i++) { float a = i * Mathf.PI / 10f; handle.Add(pail + new Vector3(Mathf.Cos(a) * 0.1f, 0.152f + Mathf.Sin(a) * 0.045f, Mathf.Sin(a) * 0.09f)); }
             kit.Tube(handle, 0.004f, 6);
             kit.Add(root, "SandPail", Mat("PailRed", new Color(0.72f, 0.16f, 0.12f), 0.42f));
-            // The shovel lies with its blade in the sand.
-            Vector3 sh = sb + new Vector3(-0.72f, 0.185f, -0.42f), sd = new Vector3(0.62f, -0.1f, -0.75f).normalized;
+            // The shovel: from the end of its handle along +z to the blade's tip, the blade's hollow side up.
+            var shovel = new GameObject("DigShovel").transform;
+            shovel.SetParent(root, false);
+            shovel.localPosition = sb + new Vector3(-0.72f, 0.185f, -0.42f);
+            shovel.localRotation = Quaternion.LookRotation(new Vector3(0.62f, -0.1f, -0.75f));
+            Vector3 sh = Vector3.zero, sd = Vector3.forward;
             kit.Tube(Line(sh, sh + sd * 0.16f), 0.009f, 8);
             kit.Tube(Line(sh + Vector3.Cross(Vector3.up, sd) * 0.03f, sh - Vector3.Cross(Vector3.up, sd) * 0.03f), 0.009f, 8);
-            kit.Sweep(Line(sh + sd * 0.15f, sh + sd * 0.27f), RoundRect(0.075f, 0.01f, 0.004f, 2), Vector3.up, true);
-            kit.Add(root, "SandShovel", Mat("ShovelBlue", new Color(0.16f, 0.42f, 0.66f), 0.42f));
+            kit.Sweep(Line(sh + sd * 0.15f, sh + sd * CityPlay.ShovelLong), RoundRect(0.075f, 0.01f, 0.004f, 2), Vector3.up, true);
+            kit.Add(shovel, "SandShovel", Mat("ShovelBlue", new Color(0.16f, 0.42f, 0.66f), 0.42f));
+            return shovel;
         }
 
         /// <summary>The chute's closed section: the inner surface lip to lip, then a 15 mm shell back underneath.</summary>
