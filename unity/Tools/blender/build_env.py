@@ -449,7 +449,7 @@ barn = m.finish()
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import straw_bed
 straw_bed.lay(barn, straw_bed.barn_beds())
-import stall_boards, barn_shell, hay_bales, hung_gear
+import stall_boards, barn_shell, hay_bales, hung_gear, stall_gate
 stall_boards.dress(barn)
 barn_shell.shell(barn)
 hay_bales.bales(barn)
@@ -459,21 +459,12 @@ with open(os.path.join(ART, "..", "Data", "barn_leanto.json"), "w") as f:
     _json.dump(_lean, f, indent=1)
 clear()
 
-# Stall gate: a framed, braced leaf on two strap hinges. The hinge is at the origin and the closed leaf runs
+# Stall gate: a framed, braced leaf on two strap hinges (stall_gate.py). The hinge is at the origin and the closed leaf runs
 # along -Y (Unity +Z) across the stall opening; RanchGate swings it about the hinge.
 g = Mesh("StallGate")
-g0, g1 = 0.08, 1.36                                   # leaf start and end along the opening
-for z in (0.32, 1.38):
-    g.box("porch_wood", (0, -(g0 + g1) / 2, z), (0.05, g1 - g0, 0.12))
-for gy_ in (g0 + 0.06, g1 - 0.06):
-    g.box("porch_wood", (0, -gy_, 0.85), (0.05, 0.12, 1.18))
-g.box("porch_wood", (0.03, -(g0 + g1) / 2, 0.85), (0.03, g1 - g0 - 0.2, 0.96))                      # boards
-g.beam("porch_wood", (-0.03, -(g0 + 0.1), 0.36), (-0.03, -(g1 - 0.1), 1.34), 0.04, 0.1)             # brace
-for z in (0.45, 1.25):
-    g.box("metal_dark", (-0.035, -(g0 + 0.14), z), (0.02, 0.4, 0.05))                               # strap hinges
-g.box("metal_dark", (-0.04, -(g1 - 0.1), 0.95), (0.03, 0.16, 0.04))                                 # latch
+g.box("stall_boards", (0, -0.72, 0.85), (0.05, 1.28, 1.18))       # stand-in: stall_gate.py makes the frame, boards and irons
 g = g.finish()
-stall_boards.dress(g)
+stall_gate.dress(g)
 export([g], "StallGate")
 clear()
 
