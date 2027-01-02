@@ -117,7 +117,7 @@ def weed(m, rnd, at, r, n=4, top=None):
     import mer_room_art as soft
     for k in range(n):
         a = math.tau * (k + rnd.uniform(0.1, 0.9)) / n
-        soft.grass(m, "m_seagrass", (at[0] + r * math.cos(a), at[1] + r * math.sin(a), at[2] + 0.0), rnd, n=9, h=rnd.uniform(0.28, 0.5), spread=0.09)
+        soft.grass(m, "m_seagrass", (at[0] + r * math.cos(a), at[1] + r * math.sin(a), at[2] + 0.0), rnd, n=rnd.randint(16, 24), h=rnd.uniform(0.25, 0.62), spread=rnd.uniform(0.10, 0.2), wide=0.014)     # many narrow blades: nine broad ones read as a cut-out paper plant (build 3769)
     if top:
         for k in range(2):
             a = rnd.uniform(0, math.tau)
