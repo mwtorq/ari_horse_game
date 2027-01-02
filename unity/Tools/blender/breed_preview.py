@@ -363,6 +363,14 @@ def follow_hide(o, was, moved, only=None):
         v.co = inv @ (p + sum((moved[i] * k for (_, i, _), k in zip(near, w)), Vector()) / sum(w))
 
 
+REAR = float(os.environ.get("REAR", "0.3"))
+def HAUNCH(nm, u):
+    """How much of the breed's width a hind leg's outer side takes, and how little of the thick legs' sideways growth."""
+    A, B, F = json.loads(os.environ.get("HIP", "[0.5, 0.75, 1.0]"))
+    if "Thing" in nm: return A + (B - A) * u, F
+    if "Calf" in nm: x = min(1, u / 0.8); x = 1 - x * x * (3 - 2 * x); return B * x, F * x
+    return 0.0, 0.0
+
 def shape_mesh(o, arm, b, R):
     BODY, NECKB, LEGB = R['body'], R['neck'], R['legs']
     """Breed body shape: wider/deeper barrel, thicker neck and legs. Pushes each vertex away from the bones
@@ -411,11 +419,18 @@ def shape_mesh(o, arm, b, R):
                     tz = np.clip((p[2] - mid) / half, -1, 1); tx = min(1.0, abs(p[0]) / max_side)
                     ty = min(1.0, max(0.0, (-p[1] - rear) / blen))
                     ends = 1 - 0.7 * sstep((ty - 0.6) / 0.4) - 0.4 * sstep((0.25 - ty) / 0.25)
-                    lat *= 1 - 0.65 * tz * tz; vert *= (1 - 0.55 * tx * tx) * ends
+                    lat *= (1 - 0.65 * tz * tz) * (1 - REAR * sstep((0.35 - ty) / 0.3)); vert *= (1 - 0.55 * tx * tx) * ends
                 d += g.weight * ((k - 1) * lat + (deep - 1) * vert)
             else:
                 off = off - np.dot(off, ax) / max(L, 1e-9) * ax
+                hip, flat = HAUNCH(nm, u)
+                off[0] *= 1 - flat
                 d += g.weight * (k - 1) * off
+                # A wide breed is wide through the thigh as well, easing out toward the hock (B1984): with only the barrel
+                # widened, the hips of a Clydesdale stood out as a corner over narrow thighs.
+                if hip > 0 and wide != 1:
+                    outer = np.sign(p[0]) * (p[0] - q[0])
+                    d[0] += g.weight * (wide - 1) * hip * sstep(outer / (0.2 * max_side)) * p[0]
         v.co = inv @ (mw @ v.co + __import__("mathutils").Vector(d))
 
 # A newborn's numbers, the same as Backlog/Scripts/FoalBuild.cs (bones, model scale) and Breeds/Editor/FoalShape.cs
@@ -481,43 +496,88 @@ def foal_shape(o, arm, R):
 
 FEATHER_BONES = ("orearm", "Hand", "Toe", "HorseLink", "Foot")   # Paint rig: fore and hind cannon, pastern, hoof
 
+FEATHER_DENSITY = 5400    # strands to a square meter of leg
+def sstep01(x): x = min(1.0, max(0.0, x)); return x * x * (3 - 2 * x)
+
 def feathers(o, arm, b, _hair):
-    """Feathering: long hair on the lower legs of the heavy breeds (B481). Hair cards hang from the coat around and
-    behind the fetlock down over the hoof, skinned like the coat under them. Same maths as BreedSetup.Feathers."""
+    """Feathering: long hair on the lower legs of the heavy breeds (B481, redrawn for B1984). Fine strands root all over the
+    back and sides of the cannon and fetlock, fall down over the joint to the top of the hoof without going into the leg, and draw
+    together into locks. Same maths as BreedSetup.Feathers."""
     f = b.get("feather", 0.0)
     if f <= 0: return None
-    mw = o.matrix_world
+    mw = o.matrix_world; rot = mw.to_3x3()
     gname = {g.index: g.name for g in o.vertex_groups}
-    me = o.data; me.calc_loop_triangles() if hasattr(me, "calc_loop_triangles") else None
-    top = 0.10 + 0.20 * f; drop = 0.05 + 0.06 * f; reach = 0.012 + 0.025 * f; width = 0.009; floor_h = 0.06
+    me = o.data; me.calc_loop_triangles()
+    top = 0.12 + 0.20 * f; length = 0.075 + 0.105 * f; floor_h = 0.05
     vuv = {}
     uvd = me.uv_layers.active.data
     for l in me.loops: vuv.setdefault(l.vertex_index, tuple(uvd[l.index].uv))
-    verts, faces, uvs, groups = [], [], [], []
     rng = np.random.default_rng(7)
+    low, groups_of = set(), {}
     for v in me.vertices:
         gs = [(gname[g.group], g.weight) for g in v.groups if g.weight > 1e-3]
         if not gs or not any(k in max(gs, key=lambda x: x[1])[0] for k in FEATHER_BONES): continue
-        pw = mw @ v.co
-        if not (0.08 < pw.z < top): continue
-        n = (mw.to_3x3() @ v.normal).normalized(); n.z = 0
-        if n.length < 0.2: continue
-        n.normalize()
-        back = n.y            # +Y is behind the horse
-        if back < -0.2 or rng.random() > 0.35 + 0.65 * max(0.0, back): continue
-        back = max(0.0, back)
-        t = n.cross(Vector((0, 0, 1))).normalized() * width * (0.7 + 0.6 * rng.random())
-        root = pw - n * 0.003
-        tip_h = max(floor_h, pw.z - drop * (0.6 + 0.6 * rng.random()))
-        tip = Vector((pw.x, pw.y, tip_h)) + n * reach * (0.5 + 0.8 * back + 0.3 * rng.random())
-        mid = (root + tip) * 0.5 + n * reach * 0.25
-        i = len(verts)
-        verts += [root - t, root + t, mid - t * 0.8, mid + t * 0.8, tip - t * 0.15, tip + t * 0.15]
-        faces += [(i, i + 1, i + 3, i + 2), (i + 2, i + 3, i + 5, i + 4)]
-        uvs += [vuv.get(v.index, (0.5, 0.5))] * 6   # the coat's color under the hair: white socks, white feathers
-        groups += [gs] * 6
+        if (mw @ v.co).z > top + 0.08: continue
+        low.add(v.index); groups_of[v.index] = gs
+    idx = np.array(sorted(low)); P = np.array([mw @ me.vertices[i].co for i in idx]); N = np.array([(rot @ me.vertices[i].normal).normalized() for i in idx])
+    leg = (P[:, 0] > 0).astype(int) * 2 + (P[:, 1] > 0.5 * (P[:, 1].min() + P[:, 1].max())).astype(int)
+    at = {int(i): k for k, i in enumerate(idx)}
+    verts, faces, uvs, groups, norms = [], [], [], [], []
+    roots = []
+    for t in me.loop_triangles:
+        if not all(i in low for i in t.vertices): continue
+        q = [at[i] for i in t.vertices]; a, bb, c = P[q]
+        area = 0.5 * np.linalg.norm(np.cross(bb - a, c - a)); n = N[q].sum(0); n[2] = 0
+        if np.linalg.norm(n) < 0.3: continue
+        n /= np.linalg.norm(n); behind = n[1]          # +Y is behind the horse
+        want = area * FEATHER_DENSITY * (0.10 + 0.90 * sstep01((behind + 0.55) / 1.0))
+        for _ in range(int(want + rng.random())):
+            u, w = rng.random(), rng.random()
+            if u + w > 1: u, w = 1 - u, 1 - w
+            r = a + u * (bb - a) + w * (c - a)
+            if 0.075 < r[2] < top - 0.05 * rng.random() * f: roots.append((r, n, behind, q[int(rng.integers(3))], leg[q[0]]))
+    # Each strand falls on its own, then leans toward the lock it belongs to.
+    STEPS = 4; paths = []
+    for r, n, behind, vi, lg in roots:
+        L = length * (0.50 + 0.65 * rng.random()) * (0.5 + 0.5 * sstep01((behind + 0.6) / 1.2))
+        L = min(L, r[2] - floor_h * (0.8 + 0.5 * rng.random()))        # the hooves stay clear
+        on = np.nonzero(leg == lg)[0]; sway = np.cross(n, (0, 0, 1)) * (rng.random() - 0.5) * 0.22
+        p = r - n * 0.002; line = [p]; near = [vi]
+        for s in range(1, STEPS + 1):
+            out = (0.34, 0.20, 0.05, -0.02)[s - 1] * (0.6 + 0.5 * max(0.0, behind))
+            d = np.array([n[0] * out, n[1] * out, -1.0]) + sway; d /= np.linalg.norm(d)
+            p = p + d * L / STEPS
+            if p[2] < floor_h: p[2] = floor_h + 0.15 * (p[2] - floor_h)
+            k = on[np.argmin(((P[on] - p) ** 2).sum(1))]
+            gap = np.dot(p - P[k], N[k]); need = 0.003 + 0.002 * s * (0.4 + 0.6 * max(0, behind))
+            if gap < need: p = p + N[k] * (need - gap)
+            line.append(p); near.append(int(k))
+        paths.append((line, near, n, vi, lg))
+    for lg in range(4):
+        mine = [i for i, x in enumerate(paths) if x[4] == lg]
+        if not mine: continue
+        heads = [mine[int(i)] for i in rng.choice(len(mine), max(1, len(mine) // 8), replace=False)]
+        H = np.array([paths[h][0][2] for h in heads])
+        for i in mine:
+            h = heads[int(np.argmin(((H - paths[i][0][2]) ** 2).sum(1)))]
+            if h == i: continue
+            for s, pull in ((2, .10), (3, .28), (4, .50)):
+                g = paths[h][0][s] - paths[i][0][s]; g = np.array([g[0], g[1], 0.25 * g[2]])
+                paths[i][0][s] = paths[i][0][s] + g * pull
+    for line, near, n, vi, lg in paths:
+        side = np.cross(n, (0, 0, 1)); w = 0.0028 * (0.75 + 0.5 * rng.random())
+        lean = n + side * (rng.random() - 0.5) * 0.9; lean /= np.linalg.norm(lean)
+        i = len(verts); root = idx[vi]
+        for s, p in enumerate(line):
+            ww = w * (0.8, 1.0, 0.95, 0.7, 0.12)[s]
+            verts += [p - side * ww, p + side * ww]; uvs += [vuv.get(int(root), (.5, .5))] * 2; norms += [tuple(lean)] * 2
+            a, c = dict(groups_of[int(root)]), dict(groups_of[int(idx[near[s]])]); m = (0, .15, .35, .5, .5)[s]
+            groups += [[(k, a.get(k, 0) * (1 - m) + c.get(k, 0) * m) for k in set(a) | set(c)]] * 2
+            if s: faces.append((i + 2 * s - 2, i + 2 * s - 1, i + 2 * s + 1, i + 2 * s))
     if not verts: return None
     m = bpy.data.meshes.new("Feathers"); m.from_pydata([tuple(x) for x in verts], [], faces); m.update()
+    for poly in m.polygons: poly.use_smooth = True
+    m.normals_split_custom_set_from_vertices(norms)
     uvl = m.uv_layers.new()
     for poly in m.polygons:
         for li in poly.loop_indices: uvl.data[li].uv = uvs[m.loops[li].vertex_index]
@@ -528,7 +588,7 @@ def feathers(o, arm, b, _hair):
             g = ob.vertex_groups.get(nm) or ob.vertex_groups.new(name=nm); g.add([vi], w, 'REPLACE')
     md = ob.modifiers.new("arm", 'ARMATURE'); md.object = arm
     ob.data.materials.append(o.material_slots[0].material)
-    print("feathers", b.get("name"), len(faces), "cards")
+    print("feathers", b.get("name"), len(faces) // 4, "strands")
     return ob
 
 LIE = dict(roll=10, gap=0.065, barrel=0.22, legroom=0.05,
