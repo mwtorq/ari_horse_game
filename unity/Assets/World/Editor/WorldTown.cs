@@ -204,7 +204,7 @@ namespace World.EditorTools
             { "t_tile_green", new Spec(Tex + "town_tile_glazed_diff.jpg", null, C(0.20f, 0.44f, 0.37f), 0.6f) },    // B2115: glazed tiles of the bus hall's lower walls (they were the sea city's mosaic)
             { "t_tile_white", new Spec(Tex + "town_tile_glazed_diff.jpg", null, C(1f, 0.99f, 0.95f), 0.6f) },    // and the fire station's
             { "t_tile_blue", new Spec(Tex + "town_tile_glazed_diff.jpg", null, C(0.20f, 0.30f, 0.47f), 0.55f) },    // B2506: the lower walls of the Sports Center and the Science Center
-            { "t_tile_red", new Spec(Tex + "town_tile_glazed_diff.jpg", null, C(0.58f, 0.18f, 0.155f), 0.55f) },
+            { "t_tile_red", new Spec(Tex + "town_tile_glazed_diff.jpg", null, C(0.50f, 0.225f, 0.19f), 0.5f) },
             { "t_tile_sage", new Spec(Tex + "town_tile_glazed_diff.jpg", null, C(0.56f, 0.64f, 0.545f), 0.5f) },    // B2526: the hospital's lower walls
             { "t_concrete_pale", new Spec(Tex + "city_concrete_diff.jpg", Tex + "city_concrete_nor.jpg", C(1.58f, 1.62f, 1.84f), 0.08f) },    // B2525: the parking garage's painted decks and beams
             { "t_granite", new Spec(Tex + "town_granite_diff.jpg", null, Color.white, 0.6f) },    // B2110: a bar's polished top (make_surface_tex.py; 1 m to a tile)
@@ -225,6 +225,9 @@ namespace World.EditorTools
             { "t_posters", new Spec(Tex + "town_posters_diff.jpg", null, Color.white, 0.12f) },    // B1657: printed posters
             { "t_books", new Spec(Tex + "town_books_diff.jpg", null, Color.white, 0.12f) },        // B1655: rows of book spines
             { "t_persian", new Spec(Tex + "town_persian_diff.jpg", null, Color.white, 0.04f) },     // B2256: woven hall carpets (make_carpet_tex.py)
+            { "t_weave_brown", new Spec(Tex + "town_carpet_weave_diff.png", null, C(0.30f, 0.205f, 0.155f), 0.05f) },   // B2562: carpet borders
+            { "t_weave_gold", new Spec(Tex + "town_carpet_weave_diff.png", null, C(0.66f, 0.52f, 0.28f), 0.05f) },
+            { "t_packs", new Spec(Tex + "town_packs_diff.jpg", null, Color.white, 0.2f) },        // B2561: printed packages and tins on the halls' shelves (Tools/world/make_market_tex.py)
             { "t_weave_red", new Spec(Tex + "town_carpet_weave_diff.png", null, C(0.42f, 0.135f, 0.125f), 0.05f) },     // B1460: runner fields
             { "t_weave_blue", new Spec(Tex + "town_carpet_weave_diff.png", null, C(0.20f, 0.265f, 0.43f), 0.05f) },
             { "t_weave_green", new Spec(Tex + "town_carpet_weave_diff.png", null, C(0.16f, 0.325f, 0.19f), 0.05f) },
@@ -340,8 +343,17 @@ namespace World.EditorTools
             { "t_driedfish", new Spec(Tex + "town_driedfish_diff.jpg", null, Color.white, 0.08f) },   // split cod on the harbors' racks (B2489, make_dried_fish.py)
             { "t_adobe_bricks", new Spec(Tex + "town_adobe_bricks_diff.jpg", Tex + "town_adobe_bricks_nor.jpg", Color.white, 0.03f) },   // mud bricks where a desert home's plaster fell (B2492, make_adobe_wear.py)
             { "t_wallstain", new Spec(Tex + "town_wallstain.png", null, new Color(1f, 1f, 1f, 0.98f), 0f) },   // rain runs and splashed earth on its walls, see-through
-            { "t_canvas_red", new Spec(Tex + "town_canvas_diff.jpg", null, C(0.57f, 0.10f, 0.095f), 0.05f) },   // dyed canvas: the fair tents' red stripes were house paint (B2483)
+            { "t_canvas_red", new Spec(Tex + "town_canvas_diff.jpg", null, C(0.56f, 0.165f, 0.145f), 0.05f) },   // dyed canvas: the fair tents' red stripes were house paint (B2483)
             { "t_lumber", new Spec(Tex + "town_lumber_diff.jpg", Tex + "town_wood_gray_nor.jpg", Color.white, 0.05f) },   // fresh-sawn pine (B2481, make_mill_tex.py)
+            { "t_canvas_green", new Spec(Tex + "town_canvas_diff.jpg", null, C(0.24f, 0.40f, 0.28f), 0.05f) },   // B2544: the Market Hall's striped awnings
+            { "t_canvas_blue", new Spec(Tex + "town_canvas_diff.jpg", null, C(0.25f, 0.36f, 0.54f), 0.05f) },
+            { "t_canvas_gold", new Spec(Tex + "town_canvas_diff.jpg", null, C(0.86f, 0.68f, 0.42f), 0.05f) },
+            { "t_stall_red", new Spec(Tex + "town_paint_worn_diff.jpg", Tex + "town_wood_gray_nor.jpg", C(0.58f, 0.25f, 0.21f), 0.10f) },   // B2544: painted boards, worn at the edges
+            { "t_stall_green", new Spec(Tex + "town_paint_worn_diff.jpg", Tex + "town_wood_gray_nor.jpg", C(0.30f, 0.46f, 0.34f), 0.10f) },
+            { "t_stall_yellow", new Spec(Tex + "town_paint_worn_diff.jpg", Tex + "town_wood_gray_nor.jpg", C(0.86f, 0.73f, 0.48f), 0.10f) },
+            { "t_stall_blue", new Spec(Tex + "town_paint_worn_diff.jpg", Tex + "town_wood_gray_nor.jpg", C(0.32f, 0.46f, 0.60f), 0.10f) },
+            { "t_market", new Spec(Tex + "town_market_diff.jpg", null, Color.white, 0.22f) },     // B2544: fruit, bread, cheese and fish (Tools/world/make_market_tex.py)
+            { "t_bottles", new Spec(Tex + "town_bottles_diff.jpg", null, Color.white, 0.72f) },   // B2545: the bars' bottles, glass and label in one picture
             { "t_canvas", new Spec(Tex + "town_canvas_diff.jpg", null, C(1f, 1f, 1f), 0.05f) },
             { "t_canvas_old", new Spec(Tex + "sail_cloth_diff.jpg", null, C(0.95f, 0.87f, 0.73f), 0.05f) },                                              // weathered tent canvas (B1984)
             { "t_paint_yellow", new Spec(null, null, C(0.84f, 0.63f, 0.12f), 0.12f) },   // road and floor markings, matte
@@ -882,6 +894,7 @@ namespace World.EditorTools
                     try { global::Ranch.EditorTools.RanchSceneBuilder.BuildFarmHouseInside(h); }
                     catch (Exception e) { Debug.LogError("[World] farmhouse rooms failed: " + e); }
                 }
+                if (p.m == "ranch:Barn" || p.m == "ranch:House") PaintFarm(h, p, file.props);      // B1984: six farms, six paints
                 if (p.m.StartsWith("CaveSystem")) LightCave(inst.transform);
                 if (p.m == "Bison")
                 {
@@ -1244,6 +1257,13 @@ namespace World.EditorTools
                     if (wall) m.SetFloat("_Smoothness", 0.2f);
                     if (key == "t_lake_ice") m.SetFloat("_Smoothness", 0.45f);   // without its mask the whole lake would shine like glass
                 }
+            }
+            if (key == "c_fac_glass" || key == "c_fac_mirror")
+            {
+                // The glass towers mirror the houses across the street and the sky (B2553).
+                var tower = Shader.Find("World/CityGlass");
+                if (tower != null && !ShaderUtil.ShaderHasError(tower)) m.shader = tower;
+                else Debug.LogWarning("[World] glass towers FAIL: the World/CityGlass shader did not compile");
             }
             if (key == "t_lake_ice")
             {

@@ -30,3 +30,13 @@
 | B2537 | Glass cases in the city jeweler's, bakery and cafe stand on plain boxes | built, not yet seen in Unity: framed cabinets |
 | B2538 | The farrier store's cartons are blank tan boxes | built, not yet seen in Unity: printed cartons, two to a pile, by size |
 | B2539 | Every vase in the gift shop and the jeweler's is blank white | built, not yet seen in Unity: pots in four shapes and four glazes |
+| B2544 | The Market Hall's stalls are flat paint and plain colored balls | built, not yet seen in Unity: worn painted boards, sagging striped canvas, slates with prices, and real-looking fruit, vegetables, bread, cheese, fish, meat, spices and honey |
+| B2545 | The bottles behind the bars are one flat color each | built, not yet seen in Unity: glass with its liquid, a paper label and a foil cap in the tavern, the Crown Hotel and the Concert Hall |
+| B2546 | The City Aquarium's entrance hall is bare paint, and the stone waves in its floor are hidden under the floor | built, not yet seen in Unity: glazed tile on the lower walls, the waves raised into view and white fins under the ceiling |
+| B2555 | The City Aquarium's two side galleries have a bare dark ceiling and a plain floor beside the new entrance hall | built, not yet seen in Unity: the hall's white fins, blue tile and floor waves run on into both galleries |
+| B2556 | The park cafe's syrups and cookies are plain colored tubes | built, not yet seen in Unity: glass bottles with paper labels, and stacked cookies in the jars |
+| B2561 | Shelves in the city's gift shops, cafes and lobbies hold plain colored blocks and tubes | built, not yet seen in Unity: twelve printed packages, labeled tins and glass bottles, in rows of one kind |
+| B2562 | Plain carpets and runners in the city have borders that look like boards and brass | built, not yet seen in Unity: woven brown borders with a woven gold line |
+| B2563 | Shoes and boots in the department store are flat house-paint colors | built, not yet seen in Unity: oxblood, saddle leather and canvas |
+| B2564 | The arena cafe's lower wall is a pure red | built, not yet seen in Unity: a duller brick-red glazed tile |
+| B2566 | Tomatoes, peppers, lemons, SALE signs and toys in the shops are neon | built, not yet seen in Unity: the shop goods, garden plants, seed packet and stadium seat pictures have duller paints |

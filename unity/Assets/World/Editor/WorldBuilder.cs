@@ -1067,6 +1067,11 @@ namespace World.EditorTools
             return t;
         }
 
+        /// <summary>A whole number of repeats in a 600 m tile. Unity counts a layer's repeats from each tile's own corner: at 16 m the
+        /// rock came out at 37 and a half, so its picture jumped by half along every tile's edge, a straight line across the
+        /// mountains (B1984, build 3770, world-new-ice-lake). Grass and meadow were a third to a half off as well.</summary>
+        static Vector2 LayerTile(float tile) => Vector2.one * (600f / Mathf.Round(600f / tile));
+
         static TerrainLayer MakeLayer(string key)
         {
             var art = LayerArt[key];
@@ -1074,7 +1079,7 @@ namespace World.EditorTools
             {
                 diffuseTexture = AssetDatabase.LoadAssetAtPath<Texture2D>(art.diff),
                 normalMapTexture = AssetDatabase.LoadAssetAtPath<Texture2D>(art.nor),
-                tileSize = new Vector2(art.tile, art.tile),
+                tileSize = LayerTile(art.tile),
                 normalScale = key == "sand" ? 0.25f : key == "beach" ? 0.4f : key == SeaBed ? 0.35f : key == "snow" ? 0.5f : 1f,   // soft sand and snow, not cracked mud
                 // Matte ground. In URP a diffuse texture with an alpha channel locks this to 1 and takes the smoothness
                 // from that alpha (prep_world_textures.py writes 0.03 to 0.12 there), so this value only matters without alpha.
@@ -1754,6 +1759,7 @@ namespace World.EditorTools
                     ("world-mer-spire-inside", new Vector2(-2300.0f, 2550.4f), new Vector2(-2300.0f, 2554.0f), 1.6f),
                     ("world-mer-spire-upstairs", new Vector2(-2300.0f, 2550.9f), new Vector2(-2300.0f, 2553.6f), 5.7f),
                     ("world-mer-dome-door", new Vector2(-2316.5f, 2490.5f), new Vector2(-2326.0f, 2485.0f), 1.8f),
+                    ("world-mer-theater-seats", new Vector2(-2234.6f, 2565.4f), new Vector2(-2243.4f, 2556.6f), 4.2f),   // from the audience: the one below sees only the shell's back
                     ("world-mer-theater", new Vector2(-2257.6f, 2542.4f), new Vector2(-2243.4f, 2556.6f), 4f),
                     ("world-mer-stables", new Vector2(-2345.3f, 2454.7f), new Vector2(-2356.6f, 2443.4f), 2.5f),
                     ("world-mer-wreck", new Vector2(-2248.4f, 2448.4f), new Vector2(-2237.8f, 2437.8f), 3f),

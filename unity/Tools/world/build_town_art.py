@@ -795,6 +795,7 @@ def export(obs, name, smooth=False):
                              apply_scale_options='FBX_SCALE_ALL', bake_space_transform=True,
                              object_types={'MESH', 'EMPTY'}, mesh_smooth_type='EDGE' if smooth else 'FACE', use_mesh_modifiers=True,
                              path_mode='STRIP', embed_textures=False, add_leaf_bones=False)
+    sys.path.insert(0, os.path.normpath(os.path.join(os.path.dirname(os.path.abspath(__file__)), "../blender"))); import turn_faces; turn_faces.after(os.path.join(MODELS, name + ".fbx"), sheets=name == "Sleigh")   # no face left pointing inward (B2565)
     tris = sum(sum(len(p.vertices) - 2 for p in o.data.polygons) for o in obs if o.type == 'MESH')
     print("RESULT model", name, "tris", tris)
 
@@ -6019,10 +6020,15 @@ def _city_trim(m, facade, w, d, z0, floors, low, mid=False):
         for side, L in sides:
             n = int(round(L / BAY))
             for k in range(1, n):
-                put("t_white", side, -L / 2 + k * BAY, 0.10, (z0 + top) / 2, 0.07, top - z0 - 0.4)
+                put("t_white", side, -L / 2 + k * BAY, 0.10, (z0 + top) / 2, 0.07, top - z0)
+            # the glass stands on a metal sill along the top of the stone, and the bars stand on it (B2554)
+            put("t_white", side, 0, 0.15, z0 + 0.06, L + (0.30 if side.endswith("y") else -0.05), 0.12)
             if low:
                 for f in range(1, 4):
                     put("t_white", side, 0, 0.06, z0 + f * BAY - 0.04, L + (0.11 if side.endswith("y") else -0.05), 0.08)
+        for sx in (-1, 1):
+            for sy in (-1, 1):
+                m.box("t_white", (sx * w / 2, sy * d / 2, (z0 + top) / 2), (0.14, 0.14, top - z0))
         return
     wf, hf = CITY_WINDOW[facade]
     ww, foot = wf * BAY, BAY * (1 - (1 - hf) * 0.42 - hf)                  # the window's width, and its foot above the floor line
@@ -12080,22 +12086,42 @@ def _cattail(m, x, y, h_, lx, ly, stalk="g_leaf"):
     turned("t_dunegrass", [(l_, 0.0036), (l_ + 0.05, 0.0042), (l_ + 0.14 * size, 0.0008)], 4)
 
 
+def _shoot(m, rnd, x, y, h, n, mat="t_reed", w=(0.018, 0.03), segs=3, z=0.0):
+    """One shoot of reed or cattail: n leaves that come up together from one foot and part in a flat fan, the outer ones
+    shorter and lower, one now and then folded over (B1984, build 3770: each leaf stood alone out of bare ground)."""
+    plane = rnd.uniform(0, math.pi)
+    for k in range(n):
+        side = -1 if k % 2 else 1
+        out = (k // 2 + 0.5) / max(1, n / 2)                                       # 0 in the middle of the fan, 1 at its edge
+        old = out > 0.6 and rnd.random() < 0.4
+        face = plane + (0 if side > 0 else math.pi) + rnd.uniform(-0.35, 0.35)
+        _reed_blade(m, "t_dunegrass" if old else mat, x + math.cos(face) * 0.012 * k, y + math.sin(face) * 0.012 * k, h * (1.0 - 0.42 * out) * rnd.uniform(0.86, 1.08),
+                    rnd.uniform(*w), face, 0.02 + 0.24 * out * rnd.uniform(0.6, 1.3),
+                    rnd.uniform(1.9, 2.6) if rnd.random() < 0.12 else rnd.uniform(0.15, 0.6) + 0.5 * out, rnd.uniform(-0.6, 0.6), segs=segs, z=z)
+
+
+def _reed_mat(m, rnd, spots, n, spread, z=lambda y: 0.0):
+    """Last year's leaves round the foot of a reed bed: straw, broken over and lying every way, with short new green among it."""
+    for k in range(n):
+        x, y = spots[k % len(spots)]
+        x, y, green = x + rnd.gauss(0, spread), y + rnd.gauss(0, spread), rnd.random() < 0.25
+        _flat_blade(m, "t_reed" if green else "t_dunegrass", x, y, rnd.uniform(0.2, 0.45) if green else rnd.uniform(0.3, 0.75), rnd.uniform(0.014, 0.026), rnd.uniform(0, 2 * math.pi),
+                    rnd.uniform(0.1, 0.6) if green else rnd.uniform(0.5, 1.2), rnd.uniform(0.4, 1.0), rnd.uniform(-0.8, 0.8), segs=2, z=z(y) - 0.02)
+
+
 def c_cattails():
     """A clump of cattails for a pond's edge: long green leaves that arch over, a few dry straw ones low down, and brown
     seed heads on round stalks."""
     import random as _r
     rng = _r.Random(1117)
     m = Mesh("Cattails")
-    for k in range(46):
-        a_, r_ = rng.uniform(0, 6.283), 0.42 * math.sqrt(rng.random())
-        dry = k % 7 == 0
-        out = a_ + rng.uniform(-0.9, 0.9)                                         # leaves lean out from the middle of the clump
-        _reed_blade(m, "t_dunegrass" if dry else "t_reed", r_ * math.cos(a_), r_ * math.sin(a_),
-                    rng.uniform(0.6, 1.0) if dry else rng.uniform(1.15, 1.95), rng.uniform(0.02, 0.032), out,
-                    0.03 + 0.22 * r_ * rng.uniform(0.4, 1.6), rng.uniform(0.9, 1.7) if dry else rng.uniform(0.15, 0.85), rng.uniform(-0.8, 0.8))
-    for k in range(7):
-        a_, r_ = rng.uniform(0, 6.283), 0.38 * math.sqrt(rng.random())
-        _cattail(m, r_ * math.cos(a_), r_ * math.sin(a_), rng.uniform(1.3, 1.95), rng.uniform(-0.1, 0.1), rng.uniform(-0.1, 0.1), stalk="t_reed")
+    spots = [(r_ * math.cos(a_), r_ * math.sin(a_)) for a_, r_ in ((rng.uniform(0, 6.283), 0.44 * math.sqrt(rng.random())) for _ in range(13))]
+    for x, y in spots:
+        _shoot(m, rng, x, y, rng.uniform(1.25, 1.95), rng.randint(3, 5), w=(0.02, 0.032))
+    for k in range(7):                                                            # a stalk comes up in the middle of its own leaves
+        x, y = spots[k]
+        _cattail(m, x, y, rng.uniform(1.3, 1.95), rng.uniform(-0.1, 0.1), rng.uniform(-0.1, 0.1), stalk="t_reed")
+    _reed_mat(m, rng, spots, 90, 0.11)
     return m.finish()
 
 
@@ -13210,7 +13236,7 @@ def c_pologoal():
         m.beam("t_rope", (-0.02, -0.166, 0.36 + 0.3 * k), (0.02, -0.166, 0.44 + 0.3 * k), 0.008)
     for z in (0.31, 1.40, 2.30, 2.96):
         m.cyl("t_wood", (0, 0, z), 0.166, 0.025, sides=28)
-    return m.finish()
+    return m.finish(recalc=False)                                            # every face to the side it is seen from: the game draws only its front
 
 
 def c_pololines():
@@ -13272,17 +13298,15 @@ def c_reeds():
     rnd = random.Random(1201)
     m = Mesh("Reeds")
     tufts = [(rnd.uniform(0, 2 * math.pi), 0.62 * math.sqrt(rnd.random())) for _ in range(8)]         # they come up in tufts, not evenly
-    for k in range(50):
+    spots = []
+    for k in range(15):
         ta, tr = tufts[k % 8]
-        px, py = tr * math.cos(ta) + rnd.gauss(0, 0.07), tr * math.sin(ta) + rnd.gauss(0, 0.07)
-        a, rr = math.atan2(py, px), math.hypot(px, py)
-        dry = k % 11 == 5
-        _reed_blade(m, "t_dunegrass" if dry else "t_reed", rr * math.cos(a), rr * math.sin(a),
-                    rnd.uniform(0.6, 1.0) if dry else rnd.uniform(1.0, 2.0), rnd.uniform(0.018, 0.03), a + rnd.uniform(-1.2, 1.2),
-                    0.03 + 0.16 * rr * rnd.uniform(0.3, 1.6), rnd.uniform(0.8, 1.6) if dry else rnd.uniform(0.1, 0.8), rnd.uniform(-0.8, 0.8))
+        spots.append((tr * math.cos(ta) + rnd.gauss(0, 0.08), tr * math.sin(ta) + rnd.gauss(0, 0.08)))
+        _shoot(m, rnd, *spots[-1], rnd.uniform(1.1, 2.0), rnd.randint(3, 4))
     for k in range(6):
-        a = rnd.uniform(0, 2 * math.pi); rr = rnd.uniform(0.1, 0.6)
-        _cattail(m, rr * math.cos(a), rr * math.sin(a), rnd.uniform(1.25, 1.75), rnd.uniform(-0.1, 0.1), rnd.uniform(-0.1, 0.1), stalk="t_reed")
+        x, y = spots[k * 2]
+        _cattail(m, x, y, rnd.uniform(1.25, 1.75), rnd.uniform(-0.1, 0.1), rnd.uniform(-0.1, 0.1), stalk="t_reed")
+    _reed_mat(m, rnd, spots, 110, 0.12)
     return m.finish()
 
 
@@ -13297,13 +13321,12 @@ def c_reedbed():
     rnd = random.Random(1985)
     m = Mesh("ReedBed")
     tufts = [(-3.3 + 6.6 * (k + rnd.uniform(0.1, 0.9)) / 15, rnd.uniform(-0.75, 0.3)) for k in range(15)]
-    for k in range(160):
+    for k in range(45):
         tx, ty = tufts[k % 15]
         px, py = tx + rnd.gauss(0, 0.17), ty + rnd.gauss(0, 0.12)
-        dry = k % 9 == 4
-        end = 1.0 - 0.45 * (abs(px) / 3.5) ** 2                                   # lower toward both ends, so the bed tails off
-        _reed_blade(m, "t_dunegrass" if dry else "t_reed", px, py, (rnd.uniform(0.6, 1.0) if dry else rnd.uniform(1.0, 2.0)) * end, rnd.uniform(0.028, 0.046),
-                    rnd.uniform(0, 2 * math.pi), rnd.uniform(0.02, 0.2), rnd.uniform(0.8, 1.6) if dry else rnd.uniform(0.1, 0.8), rnd.uniform(-0.8, 0.8), segs=3, z=BANK_SLOPE * py)
+        end = 1.0 - 0.45 * min(1.0, abs(px) / 3.5) ** 2                           # lower toward both ends, so the bed tails off
+        _shoot(m, rnd, px, py, rnd.uniform(1.05, 2.0) * end, rnd.randint(3, 4), w=(0.026, 0.042), z=BANK_SLOPE * py)
+    _reed_mat(m, rnd, [(x, y + 0.2) for x, y in tufts], 110, 0.2, z=lambda y: BANK_SLOPE * y)
     for k in range(9):
         tx, ty = tufts[(k * 4) % 15]
         _cattail(m, tx + rnd.gauss(0, 0.15), ty + rnd.gauss(0, 0.1), rnd.uniform(1.2, 1.8) + BANK_SLOPE * ty, rnd.uniform(-0.12, 0.12), rnd.uniform(-0.1, 0.1), stalk="t_reed")
@@ -13549,13 +13572,19 @@ def c_reedbelt():
     farther off. Laid along the shore by reed_shores.py."""
     import random
     out = []
-    for name, tufts_n, per, segs, wide, heads in (("ReedBelt", 20, 11, 2, 1.3, 7), ("ReedBelt_Far", 20, 4, 1, 3.6, 0)):
+    for name, tufts_n, per, segs, wide, heads in (("ReedBelt", 20, 11, 2, 1.3, 6), ("ReedBelt_Far", 20, 4, 1, 3.6, 0)):
         rnd = random.Random(1984)
         m = Mesh(name)
         for k in range(tufts_n):
             tx, ty = 2.0 * (2 * (k + rnd.random()) / tufts_n - 1), 0.72 * rnd.uniform(-1, 1) * (1 - 0.35 * abs(2 * k / tufts_n - 1))
             tall = rnd.uniform(0.78, 1.12)
             tone = rnd.random()
+            if segs > 1:                                                          # close by: shoots of leaves in fans over a mat of straw
+                spots = [(tx + rnd.gauss(0, 0.15), ty + rnd.gauss(0, 0.13)) for _ in range(3)]
+                for x, y in spots:
+                    _shoot(m, rnd, x, y, tall * rnd.uniform(1.15, 1.95), rnd.randint(3, 4), "t_dunegrass" if tone > 0.66 else "t_reed", w=(0.026, 0.04), segs=segs)
+                _reed_mat(m, rnd, spots, 7, 0.13)
+                continue
             for q in range(per):
                 px, py = tx + rnd.gauss(0, 0.17), ty + rnd.gauss(0, 0.15)
                 dry = tone > 0.66 or q % 4 == 3
@@ -13786,7 +13815,7 @@ def c_rodeochutes():
             c = [Vector((x + 0.17 * math.cos(a), y - 0.07 - 0.02 * j, 1.72 + 0.20 * math.sin(a) - 0.01 * j)) for a in (math.tau * q / 12 for q in range(13))]
             for p, q in zip(c, c[1:]):
                 m.beam("t_rope", p, q, 0.022)
-    return m.finish()
+    return m.finish(recalc=False)                                            # every face to the side it is seen from: the game draws only its front
 
 
 def _tubes(m, mat, pts, r, sides=8, r1=None):
@@ -13936,7 +13965,7 @@ def c_logbench():
     m._tag(ends, "t_wood_old")
     for x in (-0.52, 0.52):
         _log(m, (x, -0.24, 0.125), (x + 0.02, 0.24, 0.125), 0.135, seed=int(x * 10) + 31, wander=0.0, taper=0.98, sides=10)
-    return m.finish()
+    return m.finish(recalc=False)                                            # every face to the side it is seen from: the game draws only its front
 
 
 def c_haystack():
@@ -14109,8 +14138,9 @@ def c_bramble(far=False):
     return ob if far else [ob, c_bramble(True)]
 
 
-def _flat_blade(m, mat, x, y, ln, w, face, lean, droop, twist=0.0, segs=3, z=-0.05):
-    """One grass blade as a single bent sheet, narrowing to a point; its material is drawn from both sides."""
+def _flat_blade(m, mat, x, y, ln, w, face, lean, droop, twist=0.0, segs=3, z=-0.05, tip_mat=None):
+    """One grass blade as a single bent sheet, narrowing to a point; its material is drawn from both sides. With tip_mat its
+    last stretch has dried."""
     f, p, ang, rows = Vector((math.cos(face), math.sin(face), 0)), Vector((x, y, z)), lean, []
     for k in range(segs):
         t = k / segs
@@ -14120,7 +14150,8 @@ def _flat_blade(m, mat, x, y, ln, w, face, lean, droop, twist=0.0, segs=3, z=-0.
         p = p + (f * math.sin(ang) + Vector((0, 0, math.cos(ang)))) * (ln / segs)
         ang += droop * (0.25 + 1.5 * t) / segs
     tip = m.bm.verts.new(p)
-    m._tag({m.bm.faces.new((a_[0], a_[1], b_[1], b_[0])) for a_, b_ in zip(rows, rows[1:])} | {m.bm.faces.new((rows[-1][0], rows[-1][1], tip))}, mat)
+    m._tag({m.bm.faces.new((a_[0], a_[1], b_[1], b_[0])) for a_, b_ in zip(rows, rows[1:])}, mat)
+    m._tag({m.bm.faces.new((rows[-1][0], rows[-1][1], tip))}, tip_mat or mat)
 
 
 def _sky_lit(ob, up=1.0):
@@ -14139,7 +14170,8 @@ def _sky_lit(ob, up=1.0):
 def c_marram():
     """A clump of marram on a beach, about 2 m across: tufts of thin arching blades leaning with the sea wind, gray green with
     last year's straw between, and small runners around them (B1984; laid by shore_life.py), with a light copy of fewer,
-    broader blades for farther off."""
+    broader blades for farther off. The blades are a centimeter wide or less, and many have dried at the tip: twice as wide and in
+    one color they read as cut paper beside the path (B1984, build 3770)."""
     import random
     out = []
     for name, full in (("MarramClump", True), ("MarramClump_Far", False)):
@@ -14147,12 +14179,23 @@ def c_marram():
         m = Mesh(name)
         tufts = [(0.0, 0.0, 1.0)] + [(rnd.gauss(0, 0.5), rnd.gauss(0, 0.4), rnd.uniform(0.6, 0.95)) for _ in range(6)] + [(rnd.uniform(-1.1, 1.1), rnd.uniform(-0.9, 0.9), rnd.uniform(0.32, 0.5)) for _ in range(6)]
         for tx, ty, big in tufts:
-            for k in range(int(10 + 30 * big) if full else int(3 + 5 * big)):
+            for k in range(int(10 + 36 * big) if full else int(3 + 5 * big)):
                 a = rnd.uniform(0, 2 * math.pi)
                 r = 0.16 * big * math.sqrt(rnd.random())
                 lean = 0.10 + 1.9 * r
-                _flat_blade(m, "t_bunchgrass" if rnd.random() < 0.34 else "t_dunegrass", tx + r * math.cos(a), ty + r * math.sin(a), big * rnd.uniform(0.5, 1.0),
-                            rnd.uniform(0.011, 0.019) if full else rnd.uniform(0.05, 0.075), a * 0.75 + rnd.uniform(-0.8, 0.8), lean, rnd.uniform(0.6, 1.7), rnd.uniform(-0.7, 0.7), segs=3 if full else 2)
+                dry = rnd.random() < 0.30
+                _flat_blade(m, "t_bunchgrass" if dry else "t_dunegrass", tx + r * math.cos(a), ty + r * math.sin(a), big * rnd.uniform(0.5, 1.0),
+                            rnd.uniform(0.006, 0.011) if full else rnd.uniform(0.05, 0.075), a * 0.75 + rnd.uniform(-0.8, 0.8), lean, rnd.uniform(0.6, 1.7), rnd.uniform(-0.7, 0.7), segs=3 if full else 2,
+                            tip_mat="t_bunchgrass" if full and rnd.random() < 0.55 else None)
+        for tx, ty, big in tufts[:5] if full else ():                                # its flower spikes, straw by summer's end, over the blades
+            for k in range(rnd.randint(1, 3)):
+                a, h = rnd.uniform(0, 2 * math.pi), big * rnd.uniform(0.85, 1.12)
+                foot = Vector((tx + 0.07 * math.cos(a), ty + 0.07 * math.sin(a), -0.03))
+                neck = foot + Vector((0.16 * h * math.cos(a), 0.16 * h * math.sin(a), h * 0.80))
+                top = neck + Vector((0.08 * h * math.cos(a), 0.08 * h * math.sin(a), h * 0.2))
+                _sprig(m, ["t_bunchgrass"], foot, neck, 0.0032, 0.0022)
+                _sprig(m, ["t_bunchgrass"], neck, neck.lerp(top, 0.3), 0.003, 0.0095)
+                _sprig(m, ["t_bunchgrass"], neck.lerp(top, 0.3), top, 0.0095, 0.002)
         out.append(_sky_lit(m.finish(recalc=False)))
     return out
 
@@ -15279,25 +15322,35 @@ def mer_theater():
     m = Mesh("MerTheater")
     m.cyl("m_mosaic_old", (0, 0, 0), 4.2, 0.5, sides=40)                                         # the stage
     m.cyl("m_growth", (0, 0, 0), 4.45, 0.36, sides=40)
-    m.cyl("m_stone", (0, 0, 0), 4.75, 0.2, sides=40)                                         # B1984: a lower step around the stage
     half = (math.radians(270), math.radians(70))                                               # seats round the back (+y)
+    import random
+    import mer_room_art as soft
+    cut = random.Random("theater seats")
     for k in range(4):
-        _ring(m, "m_stone" if k % 2 == 0 else "m_shell", (0, 0, 0), 6.0 + 1.3 * k, 7.3 + 1.3 * k, 0.0, 0.45 * (k + 1),
-              gap=half, segs=28)
-        _ring(m, "m_mosaic_old", (0, 0, 0), 5.97 + 1.3 * k, 6.12 + 1.3 * k, 0.45 * (k + 1) - 0.09, 0.45 * (k + 1) + 0.015,   # B1984: a tiled nosing along
-              gap=half, segs=28)                                                               # each tier's front edge
+        _ring(m, "m_growth", (0, 0, 0), 6.0 + 1.3 * k, 7.3 + 1.3 * k, 0.0, 0.45 * (k + 1) - 0.1, gap=half, segs=28)
+        a, e = half[0] + half[1], half[0] - half[1] + 2 * math.pi                              # B1984: each tier's seats are worn slabs side by side,
+        while a < e - 0.001:                                                                   # standing a little over its front (one smooth ring, before)
+            b = a + cut.uniform(0.75, 1.5) / (6.6 + 1.3 * k)
+            b = e if e - b < 0.6 / (6.6 + 1.3 * k) else b
+            soft.wedge(m, "m_shell" if cut.random() < 0.78 else "m_growth", 5.95 + 1.3 * k + cut.uniform(-0.02, 0.02), 7.31 + 1.3 * k,
+                       a + 0.0008, b - 0.0008, 0.45 * (k + 1) - 0.12, 0.45 * (k + 1) + cut.uniform(-0.012, 0.008), nose=0.024, n=2)
+            a = b
         r_ = 6.35 + 1.3 * k                                                                    # B1444: places along each tier
         n_ = int((2 * math.pi - 2 * half[1]) * r_ / 1.1)
         for i in range(n_):
             a = half[0] + half[1] + (2 * math.pi - 2 * half[1]) * (i + 0.5) / n_
             seat_at(r_ * math.cos(a), r_ * math.sin(a), 0.45 * (k + 1), -math.cos(a), -math.sin(a), 0.6, 0.6, 0.45, back=False)
-    import mer_room_art as soft
+    a = 0.0                                                                                    # B1984: a lower step of the same slabs around the stage
+    while a < 2 * math.pi - 0.001:
+        b = a + cut.uniform(0.18, 0.34)
+        b = 2 * math.pi if 2 * math.pi - b < 0.15 else b
+        soft.wedge(m, "m_shell" if cut.random() < 0.7 else "m_growth", 4.2, 4.78 + cut.uniform(-0.02, 0.02), a + 0.001, b - 0.001, -0.1, 0.2 + cut.uniform(-0.012, 0.01), nose=0.024, n=2)
+        a = b
     rim = soft.shell_wall(m, ("m_growth",) * 3, 3.75, math.radians(192), math.radians(348), 0.48, 5.3, 1.7, ribs=17, deep=0.30, foot=0.60)   # one great scallop behind the stage
     for k in range(7):                                                                         # pearls along its rim
         p = rim((k + 0.5) / 7)
         m.cyl("m_shell", (p.x, p.y, p.z - 0.12), 0.07, 0.16, sides=10, r1=0.15)
         _ball(m, "m_glow", (p.x, p.y, p.z + 0.17), 0.17)
-    import random
     stone = random.Random("theater ends")
     for sgn in (-1, 1):                                                                        # B1984: the tiers end in a wall of worn blocks that steps up with them
         a = half[0] + sgn * half[1]                                                            # (one straight ramp with a pipe along it, before)
@@ -15330,6 +15383,25 @@ def mer_theater():
         for q in range(wild.randint(4, 11)):
             p = rim.back(min(0.99, max(0.01, u + wild.gauss(0, 0.016))), min(0.97, max(0.01, v + wild.gauss(0, 0.022))))
             mer_growth.barnacle(m, wild, p - p.normalized() * 0.004, Vector((p.x, p.y, 0)).normalized(), wild.uniform(0.016, 0.046))
+    for k in range(6):                                                                         # and a few on its hollow side, toward the audience
+        u, v = wild.uniform(0.03, 0.97), 0.03 + 0.8 * wild.random() ** 1.7
+        for q in range(wild.randint(3, 6)):
+            p = rim.front(min(0.99, max(0.01, u + wild.gauss(0, 0.016))), min(0.96, max(0.01, v + wild.gauss(0, 0.02))))
+            mer_growth.barnacle(m, wild, p + p.normalized() * 0.004, -Vector((p.x, p.y, 0)).normalized(), wild.uniform(0.016, 0.044))
+    for k in range(6):
+        p = rim.front(wild.choice((0.07, 0.15, 0.24, 0.76, 0.86, 0.94)) + wild.uniform(-0.02, 0.02), wild.uniform(0.6, 0.93))
+        face = -Vector((p.x, p.y, 0)).normalized()
+        for q in range(2):
+            soft.strand(m, p + Vector((-face.y, face.x, 0)) * wild.gauss(0, 0.1) + face * 0.03, face, wild.uniform(0.4, 0.95), wild, blades=6, size=0.85)
+    for k in range(4):                                                                         # sea grass in tufts where the tiers meet, thicker at the back
+        for q in range(4):
+            a = half[0] + half[1] + 0.08 + (2 * math.pi - 2 * half[1] - 0.16) * wild.random()
+            r = 5.9 if k == 0 else 5.9 + 1.3 * k
+            soft.grass(m, "m_seagrass", (r * math.cos(a), r * math.sin(a), 0.45 * k - 0.02), wild, n=wild.randint(6, 11), h=wild.uniform(0.16, 0.36), spread=wild.uniform(0.05, 0.13), wide=0.016)
+    for k in range(3):                                                                         # shells left on the stage and on the seats
+        a, t = math.radians(wild.uniform(200, 340)), wild.randint(0, 3)
+        at = (3.1 * math.cos(a), 3.1 * math.sin(a), 0.5) if k < 1 else ((6.9 + 1.3 * t) * math.cos(-a), (6.9 + 1.3 * t) * math.sin(-a), 0.45 * (t + 1))
+        soft.scallop(m, "m_seashell", at, (math.cos(a * 3), math.sin(a * 3), 0.9), wild.uniform(0.07, 0.12), thick=0.02, ribs=7)
     for k in range(13):                                                                        # kelp that took hold on its steps and hangs down its back
         p = rim.back(wild.uniform(0.06, 0.94), wild.choice((0.47, 0.66, 0.82, 0.94)) - 0.01)
         face = Vector((p.x, p.y, 0)).normalized()
@@ -15338,13 +15410,13 @@ def mer_theater():
     for k in range(46):
         a = half[0] + half[1] + 0.1 + (2 * math.pi - 2 * half[1] - 0.2) * (k + wild.uniform(0, 0.9)) / 46
         if wild.random() < 0.75:
-            soft.grass(m, "m_seagrass", (11.4 * math.cos(a), 11.4 * math.sin(a), 0.0), wild, n=10, h=wild.uniform(0.35, 0.75), spread=0.16)
+            soft.grass(m, "m_seagrass", (11.4 * math.cos(a), 11.4 * math.sin(a), 0.0), wild, n=8, h=wild.uniform(0.35, 0.75), spread=0.16)
     for sgn in (-1, 1):                                                                        # weed and fallen stones along the foot of the end walls
         a = half[0] + sgn * half[1]
         t, n = Vector((math.cos(a), math.sin(a), 0)), Vector((math.sin(a), -math.cos(a), 0)) * sgn * -1
         for k in range(26):
             p = t * wild.uniform(5.7, 11.3) - n * wild.choice((0.24, 0.3, 0.42))
-            soft.grass(m, "m_seagrass", (p.x, p.y, 0.0), wild, n=13, h=wild.uniform(0.2, 0.62), spread=wild.uniform(0.08, 0.2), wide=0.016)
+            soft.grass(m, "m_seagrass", (p.x, p.y, 0.0), wild, n=10, h=wild.uniform(0.2, 0.62), spread=wild.uniform(0.08, 0.2), wide=0.016)
         for k in range(7):
             p, r = t * wild.uniform(6.0, 11.2) - n * wild.uniform(0.35, 0.95), wild.uniform(0.1, 0.27)
             _slab(m, "m_reefrock", (p.x, p.y, r * 0.3), (r * 1.3, r, r * 0.7), 700 + k + 20 * sgn, sub=3, rough=0.26, freq=1.3)

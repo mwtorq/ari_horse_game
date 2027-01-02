@@ -6758,6 +6758,11 @@ namespace CityLife.EditorTools
                 var deep = Shader.Find("CityLife/BusGlassNight");               // the riders stand inside, not on the glass (B2348)
                 if (deep == null || !deep.isSupported) { Debug.LogWarning("[CityLife] bus windows at night FAIL: the CityLife/BusGlassNight shader did not compile"); deep = unlit; }
                 busGlassLit = Make("CityBus_GlassLit", deep, win, new Color(0.9f, 0.84f, 0.72f), 0f);
+                if (deep != unlit)                                              // by day too: riders in the dim, houses mirrored (B2551)
+                {
+                    busGlassDay = Make("CityBus_GlassDay", deep, win, new Color(0.25f, 0.27f, 0.27f), 0f);
+                    busGlassDay.SetFloat("_Day", 1f);
+                }
                 busSign = Make("CityBus_Sign", unlit, win, Color.white, 0f);
                 Debug.Log($"[CityLife] bus model: {busMesh.vertexCount} vertices, wheel {busWheelMesh.vertexCount}, size {busMesh.bounds.size}");
             }
@@ -7336,6 +7341,15 @@ namespace CityLife.EditorTools
             float k = cl != null && cl.nodes.Length > 0 ? cl.DayFill(cam.transform.position) : 0f;
             bool day = RenderSettings.ambientMode == UnityEngine.Rendering.AmbientMode.Trilight && !global::Style.StyleLook.On
                        && Mathf.Abs(sky.r - Ranch.RanchClock.DaySky.r) + Mathf.Abs(sky.g - Ranch.RanchClock.DaySky.g) + Mathf.Abs(sky.b - Ranch.RanchClock.DaySky.b) < 0.02f;      // RanchSceneBuilder's day
+            float red = cam != null ? Ranch.RanchClock.RedLand(cam.transform.position) : 0f;       // the red canyon's own day light (B1984)
+            var mist = cam != null ? UnityEngine.Object.FindFirstObjectByType<global::World.ForestMist>() : null;
+            float wood = mist != null ? mist.Under(cam.transform.position) : 0f;                        // and the deep wood's
+            if (day && k <= 0f && red + wood > 0f)
+            {
+                Ranch.RanchClock.MoreFill(Ranch.RanchClock.RedDaySky, Ranch.RanchClock.RedDaySide, Ranch.RanchClock.RedDayGround, red);
+                Ranch.RanchClock.MoreFill(Ranch.RanchClock.WoodDaySky, Ranch.RanchClock.WoodDaySide, Ranch.RanchClock.WoodDayGround, wood);
+                return () => { RenderSettings.ambientSkyColor = sky; RenderSettings.ambientEquatorColor = side; RenderSettings.ambientGroundColor = ground; };
+            }
             if (k <= 0f || !day) return () => { };
             RenderSettings.ambientSkyColor = sky * Color.Lerp(Color.white, Ranch.RanchClock.StreetDaySky, k);
             RenderSettings.ambientEquatorColor = side * Color.Lerp(Color.white, Ranch.RanchClock.StreetDaySide, k);
