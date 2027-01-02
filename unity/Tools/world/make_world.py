@@ -4289,6 +4289,7 @@ subprocess.run([sys.executable, "-I", os.path.join(os.path.dirname(os.path.abspa
 subprocess.run([sys.executable, "-I", os.path.join(os.path.dirname(os.path.abspath(__file__)), "open_country.py"), OUT], check=True)
 subprocess.run([sys.executable, "-I", os.path.join(os.path.dirname(os.path.abspath(__file__)), "clear_views.py"), OUT], check=True)
 subprocess.run([sys.executable, "-I", os.path.join(os.path.dirname(os.path.abspath(__file__)), "farm_lanes.py"), OUT], check=True)
+subprocess.run([sys.executable, "-I", os.path.join(os.path.dirname(os.path.abspath(__file__)), "barn_yards.py"), OUT], check=True)
 subprocess.run([sys.executable, "-I", os.path.join(os.path.dirname(os.path.abspath(__file__)), "harbor_boats.py"), OUT], check=True)
 subprocess.run([sys.executable, "-I", os.path.join(os.path.dirname(os.path.abspath(__file__)), "street_ends.py"), OUT], check=True)
 subprocess.run([sys.executable, "-I", os.path.join(os.path.dirname(os.path.abspath(__file__)), "sea_way.py"), OUT], check=True)
