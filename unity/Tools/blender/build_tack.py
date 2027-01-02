@@ -724,33 +724,8 @@ Image.fromarray(np.clip(base_ * (1 - st[..., None]) + np.array([186, 160, 118.0]
 
 normal(hgt, 2.2, os.path.join(TEX, "tack_quilt_nor.png"))
 # Blanket: bands run down the sides; x is along the horse (0.91 m, one repeat), y down the side (0.25 m a repeat).
-BW, BH = 1024, 256
-C = {"rust": (138, 58, 36), "cream": (214, 196, 160), "coal": (44, 40, 42), "gold": (190, 138, 62), "sage": (92, 112, 92)}
-bands_ = [("coal", .03), ("cream", .012), ("rust", .06), ("cream", .012), ("coal", .022), ("Z:cream:rust", .085), ("coal", .022), ("gold", .03), ("cream", .012), ("sage", .05), ("cream", .012)]
-half = sum(w for _, w in bands_); rest = .5 - half
-bands_ += [("D:rust:cream", rest)]
-full = bands_ + [(n, w) for n, w in reversed(bands_)]
-im = np.zeros((BH, BW, 3)); x0 = 0.0
-u = (np.arange(BW) + .5) / BW; v = (np.arange(BH) + .5) / BH
-for name, w in full:
-    sel = np.where((u >= x0) & (u < x0 + w + 1e-9))[0]
-    f = (u[sel] - x0) / w
-    if name[0] in "ZD" and ":" in name:
-        _, c1, c2 = name.split(":")
-        steps = 6
-        tri = np.abs((v * (2 if name[0] == "Z" else 3)) % 1 - .5) * 2
-        tri = np.round(tri * steps) / steps
-        if name[0] == "Z": m_ = np.abs(f[None] - (.2 + .6 * tri[:, None])) < .17
-        else:
-            g = f if x0 < .5 else 1 - f
-            m_ = g[None] > 1 - tri[:, None] * .9
-            if x0 > .5: pass
-        im[:, sel] = np.where(m_[..., None], C[c2], C[c1])
-    else: im[:, sel] = C[name]
-    x0 += w
-weave = .86 + .14 * (np.sin(v * BH * math.pi / 2)[:, None] * .5 + .5) * (.75 + .25 * np.sign(np.sin(u * BW * math.pi / 3))[None])
-im = im * weave[..., None] * (1 + rng.normal(0, .035, (BH, BW, 1)))
-Image.fromarray(np.clip(im, 0, 255).astype(np.uint8)).save(os.path.join(TEX, "tack_blanket_diff.png"))
+import subprocess
+subprocess.run([sys.executable, os.path.join(os.path.dirname(os.path.abspath(__file__)), "paint_saddle_blanket.py"), TEX], check=True)
 
 # ------------------------------------------------------------------ preview
 if PREVIEW:

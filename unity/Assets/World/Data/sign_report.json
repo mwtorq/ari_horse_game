@@ -309,7 +309,7 @@
    "hgt": 0.24,
    "turned": false,
    "blocked": false,
-   "contrast": 7.19
+   "contrast": 6.89
   },
   {
    "model": "LM_Cinema",
@@ -319,7 +319,7 @@
    "hgt": 0.24,
    "turned": false,
    "blocked": false,
-   "contrast": 7.19
+   "contrast": 6.89
   },
   {
    "model": "LM_Cinema",
@@ -329,7 +329,7 @@
    "hgt": 0.24,
    "turned": false,
    "blocked": false,
-   "contrast": 7.19
+   "contrast": 6.89
   },
   {
    "model": "LM_Cinema",
@@ -339,7 +339,7 @@
    "hgt": 0.24,
    "turned": false,
    "blocked": false,
-   "contrast": 7.19
+   "contrast": 6.89
   },
   {
    "model": "LM_Cinema",
@@ -348,7 +348,7 @@
    "back": "t_red",
    "hgt": 1.05,
    "turned": false,
-   "contrast": 7.48
+   "contrast": 7.57
   },
   {
    "model": "LM_Cinema",
@@ -408,7 +408,7 @@
    "hgt": 0.26,
    "turned": false,
    "blocked": false,
-   "contrast": 9.35
+   "contrast": 7.04
   },
   {
    "model": "LM_Cinema",
@@ -438,7 +438,7 @@
    "hgt": 0.22,
    "turned": false,
    "blocked": false,
-   "contrast": 6.92
+   "contrast": 7.0
   },
   {
    "model": "LM_CityArena",
@@ -774,11 +774,11 @@
    "model": "LM_DowntownTower",
    "text": "ONE DOWNTOWN",
    "ink": "g_gold",
-   "back": "t_wood_old",
+   "back": "g_black",
    "hgt": 0.62,
    "turned": false,
    "blocked": false,
-   "contrast": 4.93
+   "contrast": 10.58
   },
   {
    "model": "LM_FerrisWheel",
@@ -808,7 +808,7 @@
    "hgt": 0.26,
    "turned": false,
    "blocked": false,
-   "contrast": 9.35
+   "contrast": 7.04
   },
   {
    "model": "LM_GlassTower",
@@ -818,7 +818,7 @@
    "hgt": 0.62,
    "turned": false,
    "blocked": false,
-   "contrast": 8.04
+   "contrast": 7.51
   },
   {
    "model": "LM_GlassTower",
@@ -1268,27 +1268,27 @@
    "hgt": 2.2,
    "turned": false,
    "blocked": false,
-   "contrast": 4.55
+   "contrast": 4.61
   },
   {
    "model": "LM_HotelTower",
    "text": "CROWN HOTEL",
    "ink": "g_gold",
-   "back": "t_wood_old",
+   "back": "g_black",
    "hgt": 0.4,
    "turned": false,
    "blocked": false,
-   "contrast": 4.93
+   "contrast": 10.58
   },
   {
    "model": "LM_HotelTower",
    "text": "DINING ROOM",
    "ink": "g_gold",
-   "back": "t_wood_old",
+   "back": "g_black",
    "hgt": 0.28,
    "turned": false,
    "blocked": false,
-   "contrast": 4.93
+   "contrast": 10.58
   },
   {
    "model": "LM_HotelTower",
@@ -1298,7 +1298,7 @@
    "hgt": 0.28,
    "turned": false,
    "blocked": false,
-   "contrast": 4.82
+   "contrast": 4.87
   },
   {
    "model": "LM_IceRink",
@@ -1328,17 +1328,17 @@
    "hgt": 1.1,
    "turned": false,
    "blocked": false,
-   "contrast": 8.04
+   "contrast": 7.51
   },
   {
    "model": "LM_IceRink",
    "text": "SKATE RENTAL",
    "ink": "g_gold",
-   "back": "t_wood_old",
+   "back": "g_black",
    "hgt": 0.32,
    "turned": false,
    "blocked": false,
-   "contrast": 4.93
+   "contrast": 10.58
   },
   {
    "model": "LM_IceRink",
@@ -1348,7 +1348,7 @@
    "hgt": 0.26,
    "turned": false,
    "blocked": false,
-   "contrast": 8.04
+   "contrast": 7.51
   },
   {
    "model": "LM_IceRink",
@@ -1768,7 +1768,7 @@
    "hgt": 0.26,
    "turned": false,
    "blocked": false,
-   "contrast": 9.35
+   "contrast": 7.04
   },
   {
    "model": "LM_Skyscraper",
@@ -1784,11 +1784,11 @@
    "model": "LM_Skyscraper",
    "text": "LIBERTY TOWER",
    "ink": "g_gold",
-   "back": "t_wood_old",
+   "back": "g_black",
    "hgt": 0.62,
    "turned": false,
    "blocked": false,
-   "contrast": 4.93
+   "contrast": 10.58
   },
   {
    "model": "LM_SportsCenter",
@@ -2818,7 +2818,7 @@
    "hgt": 1.45,
    "turned": false,
    "blocked": false,
-   "contrast": 8.04
+   "contrast": 7.51
   },
   {
    "model": "LmHospital",
@@ -2828,7 +2828,7 @@
    "hgt": 0.62,
    "turned": false,
    "blocked": false,
-   "contrast": 6.92
+   "contrast": 7.0
   },
   {
    "model": "LmHospital",
@@ -2838,7 +2838,7 @@
    "hgt": 0.22,
    "turned": false,
    "blocked": false,
-   "contrast": 8.04
+   "contrast": 7.51
   },
   {
    "model": "LmHospital",
@@ -2848,7 +2848,7 @@
    "hgt": 0.42,
    "turned": false,
    "blocked": false,
-   "contrast": 8.04
+   "contrast": 7.51
   },
   {
    "model": "LmHospital",
@@ -2858,7 +2858,7 @@
    "hgt": 0.24,
    "turned": false,
    "blocked": false,
-   "contrast": 5.92
+   "contrast": 7.01
   },
   {
    "model": "LmHospital",
@@ -2868,7 +2868,7 @@
    "hgt": 0.26,
    "turned": true,
    "blocked": false,
-   "contrast": 8.04
+   "contrast": 7.51
   },
   {
    "model": "LmHospital",
@@ -2878,7 +2878,7 @@
    "hgt": 0.22,
    "turned": false,
    "blocked": false,
-   "contrast": 8.04
+   "contrast": 7.51
   },
   {
    "model": "LmHospital",
@@ -2888,7 +2888,7 @@
    "hgt": 0.26,
    "turned": false,
    "blocked": false,
-   "contrast": 9.35
+   "contrast": 7.04
   },
   {
    "model": "LmHospital",
@@ -2898,7 +2898,7 @@
    "hgt": 0.24,
    "turned": false,
    "blocked": false,
-   "contrast": 8.04
+   "contrast": 7.51
   },
   {
    "model": "LmLanternGate",
@@ -4366,7 +4366,7 @@
    "hgt": 0.5,
    "turned": false,
    "blocked": false,
-   "contrast": 9.35
+   "contrast": 7.04
   },
   {
    "model": "LmUniversity",
@@ -4376,7 +4376,7 @@
    "hgt": 0.22,
    "turned": false,
    "blocked": false,
-   "contrast": 6.92
+   "contrast": 7.0
   },
   {
    "model": "LmWaterTower",
