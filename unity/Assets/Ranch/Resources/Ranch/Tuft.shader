@@ -99,16 +99,16 @@ Shader "Ranch/Tuft"
             static half3 tuftTone = half3(1.0h, 1.0h, 1.0h);
             static half tuftLeaf = 1.0h;             // the place's chance, 0 to 1: under 0.67 its lawn has no fallen leaf
 
-
             half4 TuftPBR(InputData inputData, SurfaceData surfaceData)
             {
                 // Fall's tufts have leaves painted among the blades (leaves_in_grass.py, B2334), nearly twice as red as green, which
-                // grass never is. Every tuft with one looked like confetti, so two places in three get it back as straw, and the others
-                // have it from dry brown to gold.
+                // grass never is. Every tuft with one looked like confetti, so two places in three go without (repainted as straw it
+                // showed as dark spots on a frosty morning), and the others have it from dry brown to gold.
                 half leaf = step(tuftLeaf, 0.995h) * step(1.5h * surfaceData.albedo.g, surfaceData.albedo.r);
+                clip(tuftLeaf < 0.67h ? 0.5h - leaf : 1.0h);
                 half level = dot(surfaceData.albedo, half3(0.3h, 0.59h, 0.11h));
-                surfaceData.albedo = lerp(surfaceData.albedo, level * (tuftLeaf < 0.67h ? half3(1.20h, 1.02h, 0.45h)
-                    : lerp(half3(1.55h, 0.85h, 0.42h), half3(2.8h, 1.7h, 0.45h), (tuftLeaf - 0.67h) * 3.0h)), leaf) * tuftTone;
+                surfaceData.albedo = lerp(surfaceData.albedo, level * lerp(half3(1.55h, 0.85h, 0.42h), half3(2.8h, 1.7h, 0.45h),
+                    saturate((tuftLeaf - 0.67h) * 3.0h)), leaf) * tuftTone;
                 return UniversalFragmentPBR(inputData, surfaceData);
             }
             #define UniversalFragmentPBR TuftPBR
