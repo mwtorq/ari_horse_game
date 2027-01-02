@@ -29,6 +29,7 @@ namespace Ranch
         }
 
         RanchHorse horse;
+        Backlog.FoalBuild foal;
         Leg[] legs;
         float weight;
         const float MaxUp = 0.32f, MaxDown = 0.3f;
@@ -40,6 +41,7 @@ namespace Ranch
             if (ik == null) ik = horseObject.AddComponent<RanchHoofIK>();
             if (ik.legs == null) ik.Find();
             if (ik.legs == null) return false;
+            ik.foal = horseObject.GetComponent<Backlog.FoalBuild>();
             ik.SeatHooves();
             ik.Solve(1f, 1f, true);
             return true;
@@ -75,7 +77,7 @@ namespace Ranch
 
         float Footing(Leg l, float height, bool still)
         {
-            float sole = l.sole * transform.lossyScale.y;
+            float sole = l.sole * transform.lossyScale.y * (foal != null ? foal.Legs : 1f);       // a foal's hooves grow with its legs
             // A still has only the one frame: a hoof well off the ground is in its stride and is left there.
             if (still) return height > sole + 0.06f ? 0f : Mathf.Clamp(sole - height, -FootDown, FootUp);
             return Mathf.Clamp(sole - l.floor, -FootDown, FootUp);
@@ -84,6 +86,7 @@ namespace Ranch
         void Find()
         {
             horse = GetComponent<RanchHorse>();
+            foal = GetComponent<Backlog.FoalBuild>();
             var root = horse != null && horse.model != null ? horse.model : transform;
             var found = new System.Collections.Generic.List<Leg>();
             foreach (var t in root.GetComponentsInChildren<Transform>(true))
