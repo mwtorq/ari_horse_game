@@ -12789,16 +12789,19 @@ def c_bankwillowbare():
     return c_bankwillow(bare=True)
 
 
-def c_bankwillow(bare=False):
+def c_bankwillow(bare=False, far=False):
     """A willow bush for a river bank, about 2.9 m high and 3.8 m across: thin stems from one foot, arching out every way,
     with leafy twigs hanging and standing off them (B1984). The twigs are cut-out cards (t_willowleaf, make_willow_tex.py)
     that take the light of the whole bush, not of each flat card: single leaves cut from sheets read as a few big dark
-    blades (build 3770), and took four times the triangles."""
+    blades (build 3770), and took four times the triangles.
+    The light copy for far off (`far`, BankWillow_Far; the 3 GB iPad, Jan 2, 2027) is the same bush: every stem as two long
+    spikes, and about half the twigs, broader by as much as the missing ones covered, so its outline and its color stay."""
     import random
     rnd = random.Random(1986)
     bm = bmesh.new()
     uv, soft = bm.loops.layers.uv.new("UVMap"), bm.verts.layers.float_vector.new("soft")
     mid = Vector((0, 0, 0.75))
+    count = [0]
 
     def light(p):
         """The bush's own round side at p, a little toward the sky."""
@@ -12807,10 +12810,24 @@ def c_bankwillow(bare=False):
 
     def twig(p, d, ln, w, droop, mat=1):
         """A card hanging from p in the direction d, in two lengths, the second bent down; its picture starts at p."""
+        count[0] += 1
+        keep = not far or count[0] % (2 if bare else 5) in ((1,) if bare else (0, 2, 3))      # the light copy: every other twig, or three sprays in five, drawn broader
         if bare:                                                                  # a thin twig in place of the leaves
-            o, e = d.orthogonal().normalized(), (d + Vector((0, 0, 0.35))).normalized()
+            o, e, tall = d.orthogonal().normalized(), (d + Vector((0, 0, 0.35))).normalized(), rnd.uniform(0.7, 1.1)
+            if far:                                                               # a flat sliver seen from both sides
+                if keep:
+                    o = o * 0.0072
+                    for s_ in (o, -o):
+                        vs = [bm.verts.new(c) for c in (p - s_, p + s_, p + e * ln * tall)]
+                        for v in vs:
+                            v[soft] = (e.cross(s_).normalized() + light(p) * 0.6).normalized()
+                        f = bm.faces.new(vs)
+                        f.material_index, f.smooth = 0, True
+                        for l, c in zip(f.loops, ((0, 0), (0.33, 0), (0.17, 0.5))):
+                            l[uv].uv = c
+                return
             foot = [bm.verts.new(p + (Matrix.Rotation(h, 3, d) @ o) * 0.006) for h in (0, 2.0944, 4.18879)]
-            top = bm.verts.new(p + e * ln * rnd.uniform(0.7, 1.1))
+            top = bm.verts.new(p + e * ln * tall)
             for v in foot:
                 v[soft] = (v.co - p).normalized()
             top[soft] = e
@@ -12825,7 +12842,15 @@ def c_bankwillow(bare=False):
         u0, flip = rnd.randrange(4) * 0.25, rnd.random() < 0.5
         ua, ub = (u0 + 0.246, u0 + 0.004) if flip else (u0 + 0.004, u0 + 0.246)
         rows, q, e = [], p, d
+        if not keep:
+            return
+        if far:
+            x = x * 1.38
         for k in range(3):
+            if far and k == 1:                                                    # one length, straight from the foot to the tip
+                q = q + e * ln * 0.5
+                e = (e + Vector((0, 0, -droop))).normalized()
+                continue
             if q.z < 0.03:
                 q = Vector((q.x, q.y, 0.03))
             rows.append([bm.verts.new(q - x), bm.verts.new(q + x)])
@@ -12833,6 +12858,12 @@ def c_bankwillow(bare=False):
                 v[soft] = light(v.co)
             q = q + e * ln * 0.5
             e = (e + Vector((0, 0, -droop))).normalized()
+        if far:
+            f = bm.faces.new((rows[0][0], rows[0][1], rows[1][1], rows[1][0]))
+            f.material_index, f.smooth = mat, True
+            for l, c in zip(f.loops, ((ua, 1), (ub, 1), (ub, 0), (ua, 0))):
+                l[uv].uv = c
+            return
         for k in range(2):
             f = bm.faces.new((rows[k][0], rows[k][1], rows[k + 1][1], rows[k + 1][0]))
             f.material_index, f.smooth = mat, True
@@ -12854,16 +12885,25 @@ def c_bankwillow(bare=False):
             dr = d * math.cos(el) + Vector((0, 0, math.sin(el)))
             o1 = dr.cross(side).normalized()
             r_ = 0.017 * (1 - 0.8 * u)
-            now = [bm.verts.new(p + (side * math.cos(h) + o1 * math.sin(h)) * r_) for h in (0, 2.0944, 4.18879)]
-            for v in now:
+            if far and j not in (0, 2, n):                                         # the light copy's stem: two lengths, not five
+                now = None
+            else:
+                now = [bm.verts.new(p + (side * math.cos(h) + o1 * math.sin(h)) * r_) for h in (0, 2.0944, 4.18879)]
+            for v in now or ():
                 v[soft] = (v.co - p).normalized()
-            if ring:
+            if far and j == n:
+                for h in range(3):                                                # the stem ends in a point
+                    f = bm.faces.new((ring[h], ring[(h + 1) % 3], now[h]))
+                    f.material_index, f.smooth = 0, True
+                    for l, c in zip(f.loops, ((h / 3, 0.4), ((h + 1) / 3, 0.4), (h / 3, 1))):
+                        l[uv].uv = c
+            elif ring and now:
                 for h in range(3):
                     f = bm.faces.new((ring[h], ring[(h + 1) % 3], now[(h + 1) % 3], now[h]))
                     f.material_index, f.smooth = 0, True
                     for l, c in zip(f.loops, ((h / 3, u - 0.2), ((h + 1) / 3, u - 0.2), ((h + 1) / 3, u), (h / 3, u))):
                         l[uv].uv = c
-            ring = now
+            ring = now or ring
             if j:
                 for h in range(3 if u < 0.5 else 4):                               # twigs off both sides, more toward the tip
                     sgn = 1 if h % 2 else -1
@@ -12874,7 +12914,7 @@ def c_bankwillow(bare=False):
             p = p + dr * (ln / n)
     order = [v[soft].copy() for v in bm.verts]
     bm.verts.layers.float_vector.remove(soft)
-    name = "BankWillowBare" if bare else "BankWillow"
+    name = ("BankWillowBare" if bare else "BankWillow") + ("_Far" if far else "")
     me = bpy.data.meshes.new(name)
     bm.to_mesh(me)
     bm.free()
@@ -12883,7 +12923,7 @@ def c_bankwillow(bare=False):
     me.normals_split_custom_set([order[l.vertex_index] for l in me.loops])
     ob = bpy.data.objects.new(name, me)
     bpy.context.scene.collection.objects.link(ob)
-    return ob
+    return ob if far else [ob, c_bankwillow(bare, True)]
 
 
 def c_reedswinter():
@@ -13471,17 +13511,23 @@ def c_laundryline():
     return m.finish(recalc=False)
 
 
-def c_bramble():
+def c_bramble(far=False):
     """A wild blackberry thicket about 2.8 m across and 1.2 m high, for which the homestead is named (B1984): canes that
     climb out of one crown and arch down to the ground every way, each with leaves in threes and clusters of berries,
-    red and black together."""
+    red and black together. The light copy for far off (`far`, Bramble_Far; the 3 GB iPad, Jan 2, 2027) keeps every cane, in
+    three flat lengths, each group of three leaves as one broad leaf, and a cluster of berries as one drop."""
     import random
     rnd = random.Random(33)
-    m = Mesh("Bramble")
+    m = Mesh("Bramble_Far" if far else "Bramble")
 
     def leaf(p, d, L_):
         side = d.cross(Vector((rnd.uniform(-0.5, 0.5), rnd.uniform(-0.5, 0.5), 1))).normalized()
         up = side.cross(d).normalized()
+        if far:
+            w = side * L_ * 0.56
+            m.poly("t_brambleleaf", [p, p + d * L_ * 0.55 - w + up * 0.1 * L_, p + d * L_ - up * L_ * 0.2])
+            m.poly("t_brambleleaf", [p, p + d * L_ - up * L_ * 0.2, p + d * L_ * 0.55 + w + up * 0.1 * L_])
+            return
         for s_, t in ((0, 1.0), (-1, 0.8), (1, 0.8)):                              # three leaflets, the middle one longest
             dr = (d + side * s_ * 1.1).normalized()
             w = (side * (1 - abs(s_) * 0.3) - d * s_ * 0.75).normalized() * L_ * 0.3 * t
@@ -13498,10 +13544,17 @@ def c_bramble():
         p = d * 0.55 * t_ * rnd.uniform(0.6, 1.1)
         ln, hi = 0.35 + 0.75 * t_ * rnd.uniform(0.8, 1.25), rnd.uniform(0.95, 1.3) * (1.05 - 0.35 * t_)
         prev, n = p, 6
+        last = p
         for j in range(1, n + 1):
             u = j / n
             q = p + d * ln * u ** 1.25 + Vector((0, 0, hi * (math.sin(math.pi * min(1.0, 0.12 + 0.80 * u)) ** 0.8 - 0.25 * (1 - u))))
-            m.beam("t_cane", prev, q, 0.013 * (1.2 - 0.6 * u), 0.013 * (1.2 - 0.6 * u))
+            if not far:
+                m.beam("t_cane", prev, q, 0.013 * (1.2 - 0.6 * u), 0.013 * (1.2 - 0.6 * u))
+            elif j % 2 == 0:                                                       # a strip seen from both sides
+                x = (q - last).cross(Vector((0, 0, 1)))
+                x = (x if x.length > 1e-4 else Vector((d.y, -d.x, 0))).normalized() * 0.008 * (1.2 - 0.6 * u)
+                m.poly("t_cane", [last - x, last + x, q + x, q - x])
+                last = q
             dr = (q - prev).normalized()
             for h in range(3):
                 c = prev.lerp(q, (h + rnd.random()) / 3)
@@ -13510,12 +13563,20 @@ def c_bramble():
             if j > 3 and rnd.random() < 0.34:                                      # berries hang in the outer half
                 for h in range(4):
                     c = q + Vector((rnd.uniform(-0.05, 0.05), rnd.uniform(-0.05, 0.05), rnd.uniform(-0.09, -0.02)))
+                    if far:
+                        red = rnd.random() < 0.4
+                        if h % 2:
+                            v4 = [c + Vector(t_) * 0.03 for t_ in ((0, 0, 0.9), (0.8, 0, -0.5), (-0.4, 0.7, -0.5), (-0.4, -0.7, -0.5))]
+                            for t_ in ((0, 1, 2), (0, 2, 3), (0, 3, 1)):
+                                m.poly("t_red" if red else "t_berry", [v4[x_] for x_ in t_])
+                        continue
                     r = bmesh.ops.create_icosphere(m.bm, subdivisions=1, radius=0.013)
                     for v_ in r["verts"]:
                         v_.co += c
                     m._tag(list({f for v_ in r["verts"] for f in v_.link_faces}), "t_red" if rnd.random() < 0.4 else "t_berry")
             prev = q
-    return m.finish(recalc=False)
+    ob = m.finish(recalc=False)
+    return ob if far else [ob, c_bramble(True)]
 
 
 def _flat_blade(m, mat, x, y, ln, w, face, lean, droop, twist=0.0, segs=3, z=-0.05):
