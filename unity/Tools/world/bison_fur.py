@@ -39,21 +39,25 @@ def sheet(path, seed=1984):
     for k in range(TILES):
         # Matted curls (B1984): strands that start at their own heights, so no straight root edge shows, kink as wool does and end
         # loose. Each lock has its own shade and each strand its own, or the tuft is one smooth wedge, a wood chip on a hide.
-        locks = [(rng.uniform(0.15, 0.85), rng.uniform(0.60, 0.95), rng.uniform(-0.14, 0.14), rng.uniform(0.80, 1.16), rng.uniform(0, 6.28), rng.uniform(1.5, 2.6)) for _ in range(9)]
+        # Build 3770: nine locks as wide as the card ran into one solid board with straight sides. Now each tuft is seven or eight
+        # thin locks side by side, close at the root and apart below, every one its own length, twisting as it hangs.
+        n = 7 + k % 2
+        locks = [((i + 0.5 + rng.uniform(-0.3, 0.3)) / n * 0.70 + 0.15, rng.uniform(0.50, 0.97) * (1 - 0.30 * abs((i + 0.5) / n * 2 - 1) ** 2), rng.uniform(-0.16, 0.16),
+                  rng.uniform(0.74, 1.18), rng.uniform(0, 6.28), rng.uniform(1.3, 2.4)) for i in range(n)]
         strands = []
-        for s in range(820):
+        for s in range(900):
             lk = locks[rng.integers(len(locks))]
             strands.append((rng.random(), lk, lk[1] * rng.uniform(0.60, 1.06), rng.normal(0, 1)))
         strands.sort(key=lambda q: q[0])
         for depth, (lx, _, lean, tone, lph, lfr), ln, off in strands:
             ph, am, fr = lph + rng.normal(0, 0.5), rng.uniform(0.018, 0.045), lfr + rng.normal(0, 0.25)
-            t0 = 0.38 * rng.random()
+            t0 = min(0.6, 0.36 * rng.random() + 0.42 * abs(lx + 0.06 * off - 0.5) ** 1.5 / 0.35 + abs(0.05 * rng.normal()))      # the root edge is a ragged arch, never a straight cut
             pts = []
             for q in range(49):
                 t = t0 + (1 - t0) * q / 48
-                spread = 0.085 * max(0.0, 1 - t) ** 0.55 + 0.020                   # a lock narrows but never to a needle
-                x = lx + lean * t * t + off * spread + am * math.sin(ph + t * fr * 6.28) * (0.35 + t)
-                x = 0.03 + 0.94 * min(max(x, 0), 1)
+                spread = 0.050 * max(0.0, 1 - t) ** 0.8 + 0.013 * (1 + 0.5 * math.sin(lph + t * 9))      # a lock narrows, swelling where its curl turns to the light
+                x = lx + lean * t * t + off * spread + 0.026 * math.sin(lph + t * lfr * 6.28) * t + 0.5 * am * math.sin(ph + t * fr * 6.28) * (0.35 + t)
+                x = min(max(x, 0.02), 0.98)
                 pts.append(((k + x) * cw, t * min(ln, 0.98) * H * S))
             g = tone * (0.42 + 0.74 * depth ** 0.8 + rng.uniform(-0.16, 0.16))
             warm = rng.uniform(-0.05, 0.05)

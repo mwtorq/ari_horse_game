@@ -367,14 +367,14 @@ for _sx in (-1, 1):
 def zones(p):
     fwd, z, ax = -p[:, 1], p[:, 2], p[:, 0]
     wool = smooth(-0.40, 0.22, fwd) * smooth(0.28, 0.5, z)
-    base = np.array([0.41, 0.285, 0.19])
-    cape = np.array([0.53, 0.375, 0.245])
+    base = np.array([0.345, 0.248, 0.178])
+    cape = np.array([0.50, 0.372, 0.26])
     dark = np.array([0.25, 0.17, 0.118])
     c = base[None] * (1 - wool[:, None]) + cape[None] * wool[:, None]
     ridge = smooth(0.95, 1.35, z) * (1 - wool)
     c = c * (1 - 0.18 * ridge[:, None])                       # a darker line along the back
-    low = 1 - smooth(0.62, 0.95, z + 0.05 * np.sin(fwd * 11))  # the wool darkens toward the chest and the forelegs
-    c = c * (1 - (0.62 * low * wool)[:, None]) + dark[None] * (0.62 * low * wool)[:, None]
+    low = 1 - smooth(0.66, 1.16, z + 0.05 * np.sin(fwd * 11))  # the wool darkens toward the chest and the forelegs
+    c = c * (1 - (0.88 * low * wool)[:, None]) + dark[None] * (0.88 * low * wool)[:, None]
     leg = 1 - smooth(0.3, 0.55, z)
     hd = smooth(0.66, 0.9, fwd + 0.05 * np.sin(z * 9))
     k = np.maximum(leg * 0.85, hd * 0.9)[:, None]
@@ -430,7 +430,7 @@ for fc in spots:
     if hw_ > 0.5 and (not mop and not beard or ear_w(c) > 0.05):
         continue                                             # cheeks, eyes and muzzle stay bare
     chaps = c.z < 0.80 + 0.11 * math.sin(c.y * 23 + 2 * math.sin(c.y * 9)) and -0.1 < -c.y < 0.72 and not beard and hw_ < 0.5
-    hem = w < 0.8 and c.z < 1.1 and not beard and not chaps   # higher up, tufts standing off the back read as scraps
+    hem = w < 0.8 and c.z < 0.90 and not beard and not chaps   # higher up, tufts standing off the back read as scraps
     if not (beard or chaps or mop or hem):
         continue                                             # on the open flank the painted curls do the work: cards there read as feathers or chips
     if w < 0.4 or crowded(c, 0.036 if beard else 0.030 if chaps else 0.04 if mop else 0.05):
@@ -460,7 +460,7 @@ for fc in spots:
     else:
         p2 += Vector((0, 0, -0.03))
     col_ = zones(np.array([[abs(c.x - HEAD0[0]), c.y, c.z]]))[0][0]
-    tile = int(np.argmin(((bison_fur.SHADES * 1.0 - col_) ** 2).sum(1) + rng.uniform(0, 0.006, 4))); tile = max(tile, 2) if chaps and c.z < 0.8 else tile; flip = rng.random() < 0.5
+    tile = int(np.argmin(((bison_fur.SHADES * 1.0 - col_) ** 2).sum(1) + rng.uniform(0, 0.006, 4))); tile = max(tile, 2) if (chaps or hem) and c.z < 0.92 else tile; flip = rng.random() < 0.5
     u0, u1 = (tile + 0.02) / bison_fur.TILES, (tile + 0.98) / bison_fur.TILES
     if flip:
         u0, u1 = u1, u0

@@ -45,11 +45,33 @@ def scales(path_col, path_nor, top, bottom, belly, w=512, h=1024, across=34, row
     jitter = rng.random((rows + 2, across + 2)).astype(np.float32)
     j = jitter[row.astype(int) % (rows + 2), col.astype(int) % (across + 2)]
     top = np.array(top, np.float32); bottom = np.array(bottom, np.float32); belly = np.array(belly, np.float32)
-    grad = _smooth(v, 0.05, 0.95)[..., None]
+    # A living fish's markings (B2050: one even color with an airbrushed band read as printed cloth). Each scale has one color, taken
+    # at its own middle: a dark back with a ragged edge, darker clouds and freckles down the flanks, and a pearly scale here and there.
+    cu, cv = ((col + 0.5 - 0.5 * (row % 2)) / across) % 1.0, (row + 0.6) / rows
+    wave = np.random.default_rng(1000 + seed)
+
+    def clouds(lo, hi, n=14):                       # soft noise that runs on round the tail, with waves of lo to hi across it
+        out = np.zeros_like(cu)
+        for _ in range(n):
+            k = wave.uniform(lo, hi); a = wave.uniform(0, 2 * np.pi)
+            out += np.cos(2 * np.pi * (round(k * np.cos(a)) * cu + 1.9 * k * np.sin(a) * cv) + wave.uniform(0, 6.28))
+        return out / np.sqrt(n / 2)
+    broad, fine = clouds(1.5, 4), clouds(6, 13)
+    flank = np.abs(cu - 0.5) * 2                    # 0 down the front, 1 down the back
+    saddle = _smooth(flank + 0.10 * broad + 0.05 * fine + 0.05 * (j - 0.5), 0.60, 0.96)
+    cloud = _smooth(broad + 0.45 * fine, 0.55, 1.9) * _smooth(flank, 0.22, 0.5) * (1 - 0.5 * saddle)
+    odd = rng.random((rows + 2, across + 2)).astype(np.float32)[row.astype(int) % (rows + 2), col.astype(int) % (across + 2)]
+    freckle = (odd < 0.02 + 0.15 * _smooth(fine, 0.4, 1.7)) * _smooth(flank, 0.3, 0.6)
+    pearl = (odd > 0.95) * (1 - saddle) * (1 - _smooth(cv, 0.55, 0.8))
+    grad = _smooth(cv + 0.045 * fine, 0.05, 0.95)[..., None]
     base = top * (1 - grad) + bottom * grad
-    front = np.exp(-((u - 0.5) / 0.16) ** 2)[..., None]   # belly band
+    front = np.exp(-((cu - 0.5) / (0.165 + 0.025 * broad.clip(-1.5, 1.5))) ** 2)[..., None]   # belly band
     front = front * (1 - _smooth(v, 0.66, 0.86))[..., None]      # the pale belly ends above the fin: its root, dark all round, sat on it like a cuff
     base = base * (1 - 0.55 * front) + belly * 0.55 * front
+    dark = np.maximum(np.maximum(0.44 * saddle, 0.34 * cloud), 0.38 * freckle)[..., None] * (1 - 0.7 * _smooth(cv, 0.82, 0.97))[..., None]      # the last scales stay the fluke's color
+    base = base * (1 - dark) + bottom * 0.25 * dark
+    base = base * (1 - 0.20 * pearl[..., None]) + (belly * 0.7 + 0.3) * 0.20 * pearl[..., None]
+    base = base * (1.10 + 0.20 * (odd - 0.5))[..., None]
     shade = (0.72 + 0.38 * hgt + 0.10 * (j - 0.5))[..., None] * (1 - 0.3 * rim[..., None])
     # iridescent sheen: a little hue shift across each scale
     sheen = (0.06 * np.sin(fx * 6.0 + j * 6.28))[..., None] * np.array([-0.4, 0.6, 1.0], np.float32)

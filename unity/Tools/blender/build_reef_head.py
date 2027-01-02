@@ -5,7 +5,7 @@ Run after build_dive.py (pip bpy 4.2 works):  python3 -I Tools/blender/build_ree
 
 Writes Assets/Economy/Art/Models/DiveReef1.fbx and DiveReef2.fbx from the single corals build_dive.py made, lightened, on
 a rock modeled here from noise, with lumpy bush corals and tufts of algae that are also modeled here. The rock wears its own
-skin, dive_reefrock (pink crust algae, olive turf and pale worn stone), painted here and added to dive_materials.json.
+skin, dive_reefrock (pink crust algae, olive turf and worn stone), made from scanned rock by Tools/world/make_reefrock_tex.py and added to dive_materials.json here.
 Economy/Editor/DiveBuild.cs places them.
 Axes: Blender z up; the origin is on the sand, and the rock goes 0.5 m under it.
 """
@@ -31,46 +31,8 @@ UP = Vector((0, 0, 1))
 CORALS = {"DiveBrainCoral": 0.26, "DiveStaghorn": 0.30, "DiveTableCoral": 0.55, "DiveSponge": 0.45, "DiveSeaFan": 1.0}
 
 
-def reef_skin(size=1024):
-    """The living skin of a reef rock, one tile to 1.5 m, with its relief: nothing but noise, so it is free to ship."""
-    rng = np.random.default_rng(1984)
-    fy, fx = np.meshgrid(np.fft.fftfreq(size) * size, np.fft.rfftfreq(size) * size, indexing="ij")
-    k = np.hypot(fx, fy)
-
-    def band(lo, hi):                                                         # tiling noise with waves between lo and hi a tile
-        f = np.fft.rfft2(rng.normal(size=(size, size))) * np.exp(-((np.log(np.maximum(k, 1e-3)) - math.log(math.sqrt(lo * hi))) / (0.5 * math.log(hi / lo) + 1e-6)) ** 2)
-        f[0, 0] = 0
-        g = np.fft.irfft2(f, s=(size, size))
-        return g / g.std()
-
-    def cells(n):                                                             # distance to the nearest point, n points across
-        jx, jy = rng.random((n, n)), rng.random((n, n))
-        v, u = np.mgrid[0:size, 0:size] / size * n
-        best = np.full((size, size), 9.0)
-        for a in (-1, 0, 1):
-            for b in (-1, 0, 1):
-                cu, cv = np.floor(u) + a, np.floor(v) + b
-                iu, iv = cu.astype(int) % n, cv.astype(int) % n
-                best = np.minimum(best, np.hypot(u - cu - jx[iv, iu], v - cv - jy[iv, iu]))
-        return best
-    step = lambda x, a, b: np.clip((x - a) / (b - a), 0, 1) ** 2 * (3 - 2 * np.clip((x - a) / (b - a), 0, 1))
-    broad, mid, fine = band(2, 5), band(7, 22), band(60, 200)
-    pits, polyps = cells(46), cells(110)
-    pink = step(broad + 0.55 * mid + 0.2 * fine, -0.1, 1.5)
-    turf = step(-broad + 0.5 * mid + 0.3 * fine, -0.1, 1.5)
-    warm = step(band(3, 9) + 0.4 * mid, 0.8, 2.0) * (1 - turf)
-    col = np.ones((size, size, 3)) * (0.50, 0.47, 0.40)
-    for w, c in ((pink, (0.52, 0.36, 0.39)), (warm, (0.58, 0.44, 0.28)), (turf, (0.31, 0.31, 0.20))):
-        col = col * (1 - w[..., None]) + np.array(c) * w[..., None]
-    hole = step(pits, 0.34, 0.10) * (1 - 0.6 * turf) * (band(4, 10) > -0.2)
-    dots = step(polyps, 0.45, 0.15) * np.maximum(pink, warm)
-    col *= (1 + 0.10 * mid + 0.09 * fine - 0.50 * hole + 0.22 * dots)[..., None]
-    h = 0.5 * mid + 0.35 * fine * (1 + turf) - 2.4 * hole + 0.9 * dots + 0.5 * pink
-    gx, gy = np.roll(h, -1, 1) - np.roll(h, 1, 1), np.roll(h, -1, 0) - np.roll(h, 1, 0)
-    n = np.dstack([-gx * 0.55, gy * 0.55, np.ones_like(h)])
-    n /= np.linalg.norm(n, axis=2, keepdims=True)
-    for name, a in (("diff", np.clip(col, 0, 1)), ("nor", n * 0.5 + 0.5)):
-        Image.fromarray((a * 255).astype(np.uint8)).save(os.path.join(ASSETS, "Economy", "Art", "Textures", f"dive_reefrock_{name}.jpg"), quality=88)
+def reef_skin():
+    """The reef rock's material; its pictures are Tools/world/make_reefrock_tex.py's."""
     path = os.path.join(ASSETS, "Economy", "Art", "dive_materials.json")
     spec = json.load(open(path))
     spec["materials"] = [m for m in spec["materials"] if m["name"] != "dive_reefrock"]
