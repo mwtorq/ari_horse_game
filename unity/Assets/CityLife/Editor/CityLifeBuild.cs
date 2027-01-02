@@ -237,6 +237,7 @@ namespace CityLife.EditorTools
             Debug.Log($"[CityLife] traffic signals: {Signals(cl, life.transform)} poles at the crossings, each with its lamps in step with the lights the cars obey");
             Debug.Log($"[CityLife] street lamps between the corners: {MidBlockLamps(cl, life.transform)}");
             Debug.Log($"[CityLife] shop window light: {ShopSpill(cl, life.transform, data.props)} patches on the sidewalks after dark");
+            Debug.Log($"[CityLife] roof warning lights: {RoofLights(cl, life.transform, world, data.props)}");
             int props = StreetProps(cl, life.transform);
             Debug.Log($"[CityLife] sidewalk benches: {SidewalkBenches(cl, life.transform)} benches, each with a planter beside it");
             Debug.Log($"[CityLife] sidewalk variety: {SidewalkVariety(cl, life.transform)} bike racks and cafe tables");
@@ -2235,6 +2236,10 @@ namespace CityLife.EditorTools
             { "CityTower1", new Vector2Int(8, 8) }, { "CityTower2", new Vector2Int(6, 6) }, { "CityTower3", new Vector2Int(8, 6) },
         };
 
+        /// <summary>What the shop behind a window sells: 1 clothes, 2 things for the home, 0 food and books (B2230).</summary>
+        static int Sells(string model, int side, int window, int windows) =>
+            (model.Sum(ch => (int)ch) + side + (side == 0 || side == 3 ? windows - 1 - window : window)) % 3;
+
         /// <summary>
         /// What stands in the shop windows of the plain city buildings (B2175): kitchen goods, travel and books, clothes on
         /// stands, and things for the home (Tools/city/build_window_displays.py), in place of the plain boxes, green cones and
@@ -2256,8 +2261,6 @@ namespace CityLife.EditorTools
             var spots = new List<Vector3>(); var yaws = new List<float>(); var sorts = new List<int>();
             // What a shop has in its windows follows what it sells (B2193): 1 clothes, 2 things for the home, 0 the rest. Each window has a
             // shop of its own (B2230), worked out as build_town_art.shop_window does; on sides 0 and 3 it counts the windows from the other end.
-            int Sells(string model, int side, int window, int windows) =>
-                (model.Sum(ch => (int)ch) + side + (side == 0 || side == 3 ? windows - 1 - window : window)) % 3;
             int Shows(string kind) => kind.Contains("Clothes") ? 1 : kind.EndsWith("Home") ? 2 : 0;
             foreach (var p in props)
             {
@@ -2368,6 +2371,7 @@ namespace CityLife.EditorTools
             var hits = new RaycastHit[32];
             int made = 0;
             var signs = new List<(Vector3 at, Quaternion rot)>(); var awnings = new List<(Vector3 at, Quaternion rot)>();
+            var neon = new List<(Vector3 at, Quaternion rot, int sells)>();
             foreach (var p in props)
             {
                 if (p.m == null || !ShopBays.TryGetValue(p.m, out var bays)) continue;
@@ -2392,6 +2396,7 @@ namespace CityLife.EditorTools
                         }
                         if (!paved || blocked) continue;
                         // The name boards on the three sides without awnings get lamps (B2443).
+                        neon.Add((new Vector3(p.x, p.y, p.z) + o * (face - 0.33f) + a * (-along * 0.5f + Bay + w * 2f * Bay), rot, Sells(p.m, side, w, n)));
                         (side > 0 ? signs : awnings).Add((new Vector3(p.x, p.y, p.z) + o * (face - 0.02f) + a * (-along * 0.5f + Bay + w * 2f * Bay), rot));
                         var key = new Vector2Int(Mathf.FloorToInt((foot.x - cl.center.x) / 222f), Mathf.FloorToInt((foot.z - cl.center.y) / 222f));
                         if (!chunks.TryGetValue(key, out var k)) chunks[key] = k = (new List<Vector3>(), new List<Vector2>(), new List<int>());
@@ -2428,7 +2433,138 @@ namespace CityLife.EditorTools
             }
             cl.nightGlows = cl.nightGlows.Concat(glows).ToArray();
             Debug.Log($"[CityLife] lamps over the shop signs: {SignLamps(cl, holder, signs, awnings)}");
+            Debug.Log($"[CityLife] neon signs: {Neon(cl, holder, neon)}");
             return made;
+        }
+
+        /// <summary>Red warning lights for aircraft on every city building of 60 m and more (B2494): one on the tip of a spire or a mast, or one
+        /// on each corner of the highest roof, found on the building's own model. One mesh for the whole city, drawn by CityLife/LampGlare
+        /// from dusk to dawn. The night skyline was all window light.</summary>
+        static string RoofLights(CityLife cl, Transform root, Transform world, Prop[] props)
+        {
+            if (glareMat == null)
+            {
+                var shader = Shader.Find("CityLife/LampGlare");
+                if (shader == null || !shader.isSupported) { Debug.LogWarning("[CityLife] roof warning lights FAIL: the CityLife/LampGlare shader did not compile"); return "none"; }
+                glareMat = new Material(shader) { name = "CityCar_LampGlare" };
+            }
+            var standing = world.gameObject.scene.GetRootGameObjects().SelectMany(g => g.GetComponentsInChildren<Transform>(true)).Where(t => cl.InCity(t.position)).ToLookup(t => t.name);
+            var v = new List<Vector3>(); var n = new List<Vector3>(); var uv = new List<Vector2>(); var kind = new List<Vector2>(); var tri = new List<int>();
+            int towers = 0, lamps = 0;
+            foreach (var p in props)
+            {
+                if (p.m == null || !(p.m.StartsWith("City") || p.m.StartsWith("LM_") || p.m.StartsWith("Lm"))) continue;
+                var at = standing[p.m].FirstOrDefault(t => Mathf.Abs(t.position.x - p.x) < 1f && Mathf.Abs(t.position.z - p.z) < 1f);
+                if (at == null) continue;
+                var parts = at.GetComponentsInChildren<MeshRenderer>(true).Where(r => r.bounds.max.y > cl.walkY + 60f).Select(r => r.GetComponent<MeshFilter>()).Where(f => f != null && f.sharedMesh != null).ToArray();
+                if (parts.Length == 0) continue;
+                float top = parts.Max(f => f.GetComponent<MeshRenderer>().bounds.max.y);
+                var high = new List<Vector3>();
+                foreach (var f in parts)
+                {
+                    var m = f.transform.localToWorldMatrix;
+                    foreach (var q in f.sharedMesh.vertices) { var w = m.MultiplyPoint3x4(q); if (w.y > top - 3f) high.Add(w); }
+                }
+                if (high.Count == 0) continue;
+                top = high.Max(q => q.y);                                            // the model's own top: a turned part's box can stand over it
+                high.RemoveAll(q => q.y < top - 0.25f);
+                if (top < cl.walkY + 60f) continue;
+                var mid = new Vector3(high.Average(q => q.x), top, high.Average(q => q.z));
+                var spots = new List<Vector3>();
+                if (high.Max(q => CityLife.Flat(q - mid).magnitude) < 1.6f) spots.Add(mid);
+                else
+                    foreach (var way in new[] { new Vector3(1f, 0f, 1f), new Vector3(1f, 0f, -1f), new Vector3(-1f, 0f, -1f), new Vector3(-1f, 0f, 1f) })
+                    {
+                        var out_ = Quaternion.Euler(0f, p.r, 0f) * way;
+                        var corner = high.OrderByDescending(q => Vector3.Dot(q - mid, out_)).First();
+                        corner += CityLife.Flat(mid - corner).normalized * 0.15f;                            // on the wall's top, not past its edge
+                        if (!spots.Any(q => CityLife.Flat(q - corner).sqrMagnitude < 4f)) spots.Add(corner);
+                    }
+                towers++;
+                foreach (var spot in spots)
+                {
+                    int k = v.Count;
+                    foreach (var c in new[] { new Vector2(-1f, -1f), new Vector2(-1f, 1f), new Vector2(1f, 1f), new Vector2(1f, -1f) })
+                    { v.Add(spot + Vector3.up * 0.12f); n.Add(Vector3.up); uv.Add(c); kind.Add(new Vector2(0.9f, 5f)); }
+                    tri.AddRange(new[] { k, k + 1, k + 2, k, k + 2, k + 3 });
+                    lamps++;
+                }
+            }
+            if (lamps == 0) { Debug.LogWarning("[CityLife] roof warning lights FAIL: no building of 60 m found"); return "none"; }
+            var mesh = new Mesh { name = "City_RoofLights" };
+            mesh.SetVertices(v); mesh.SetNormals(n); mesh.SetUVs(0, uv); mesh.SetUVs(1, kind); mesh.SetTriangles(tri, 0);
+            mesh.RecalculateBounds();
+            var box = mesh.bounds; box.Expand(30f); mesh.bounds = box;                 // the shader spreads each lamp's points out
+            var go = new GameObject("NightGlow") { layer = 2 };
+            go.transform.SetParent(root, false);
+            go.transform.position = Vector3.zero;
+            go.AddComponent<MeshFilter>().sharedMesh = mesh;
+            var mr = go.AddComponent<MeshRenderer>();
+            mr.sharedMaterial = glareMat;
+            mr.shadowCastingMode = UnityEngine.Rendering.ShadowCastingMode.Off;
+            mr.receiveShadows = false;
+            mr.lightProbeUsage = UnityEngine.Rendering.LightProbeUsage.Off;
+            mr.reflectionProbeUsage = UnityEngine.Rendering.ReflectionProbeUsage.Off;
+            go.SetActive(false);
+            cl.nightGlows = cl.nightGlows.Append(go).ToArray();
+            return $"{lamps} on {towers} buildings of 60 m and more";
+        }
+
+        /// <summary>A neon sign in about one shop window in three (B2493, Tools/city/make_neon.py), 6 cm behind the middle pane: a coffee cup or a
+        /// horseshoe where food and books are sold, a boot or a hat for clothes, a horseshoe for the home. One mesh for each 222 m of the
+        /// city, on from dusk to dawn, drawn by CityLife/Neon.</summary>
+        static string Neon(CityLife cl, Transform holder, List<(Vector3 at, Quaternion rot, int sells)> windows)
+        {
+            var shader = Shader.Find("CityLife/Neon");
+            var picture = AssetDatabase.LoadAssetAtPath<Texture2D>("Assets/CityLife/Art/Neon_Signs.png");
+            if (shader == null || !shader.isSupported || picture == null) { Debug.LogWarning("[CityLife] neon signs FAIL: the CityLife/Neon shader or Neon_Signs.png is missing"); return "none"; }
+            var mat = new Material(shader) { name = "City_Neon" };
+            mat.SetTexture("_BaseMap", picture);
+            // the cells of the picture: 0 horseshoe, 1 boot above, 2 hat, 3 cup below
+            var choice = new[] { new[] { 3, 3, 0 }, new[] { 1, 2, 1 }, new[] { 0, 0, 3 } };
+            var rnd = new System.Random(2493);
+            var chunks = new Dictionary<Vector2Int, (List<Vector3> v, List<Vector2> uv, List<Vector2> power, List<int> t)>();
+            int made = 0;
+            foreach (var (at, rot, sells) in windows)
+            {
+                double pick = rnd.NextDouble(); int which = rnd.Next(3); float power = 0.75f + 0.25f * (float)rnd.NextDouble(), up = 1.74f + 0.12f * (float)rnd.NextDouble();
+                if (pick > 0.34) continue;
+                int cell = choice[sells][which];
+                var key = new Vector2Int(Mathf.FloorToInt((at.x - cl.center.x) / 222f), Mathf.FloorToInt((at.z - cl.center.y) / 222f));
+                if (!chunks.TryGetValue(key, out var k)) chunks[key] = k = (new List<Vector3>(), new List<Vector2>(), new List<Vector2>(), new List<int>());
+                const float Half = 0.38f;                                            // the tubes fill about two thirds of it, the halo the rest
+                // seen from the street the picture's left is the wall's own right
+                Vector3 left = rot * Vector3.right * Half, c = at + Vector3.up * up;
+                float u0 = cell % 2 * 0.5f + 0.002f, u1 = u0 + 0.496f, v0 = (cell < 2 ? 0.5f : 0f) + 0.002f, v1 = v0 + 0.496f;
+                int first = k.v.Count;
+                k.v.Add(c + left - Vector3.up * Half); k.uv.Add(new Vector2(u0, v0));
+                k.v.Add(c + left + Vector3.up * Half); k.uv.Add(new Vector2(u0, v1));
+                k.v.Add(c - left + Vector3.up * Half); k.uv.Add(new Vector2(u1, v1));
+                k.v.Add(c - left - Vector3.up * Half); k.uv.Add(new Vector2(u1, v0));
+                for (int q = 0; q < 4; q++) k.power.Add(new Vector2(power, 0f));
+                k.t.AddRange(new[] { first, first + 1, first + 2, first, first + 2, first + 3 });      // clockwise seen from the street
+                made++;
+            }
+            var glows = new List<GameObject>();
+            foreach (var kv in chunks)
+            {
+                var mesh = new Mesh { name = "City_Neon_" + kv.Key.x + "_" + kv.Key.y };
+                mesh.SetVertices(kv.Value.v); mesh.SetUVs(0, kv.Value.uv); mesh.SetUVs(1, kv.Value.power); mesh.SetTriangles(kv.Value.t, 0);
+                mesh.RecalculateBounds();
+                var go = new GameObject("NightGlow") { layer = 2 };
+                go.transform.SetParent(holder, false);
+                go.AddComponent<MeshFilter>().sharedMesh = mesh;
+                var r = go.AddComponent<MeshRenderer>();
+                r.sharedMaterial = mat;
+                r.shadowCastingMode = UnityEngine.Rendering.ShadowCastingMode.Off;
+                r.receiveShadows = false;
+                r.lightProbeUsage = UnityEngine.Rendering.LightProbeUsage.Off;
+                r.reflectionProbeUsage = UnityEngine.Rendering.ReflectionProbeUsage.Off;
+                go.SetActive(false);
+                glows.Add(go);
+            }
+            cl.nightGlows = cl.nightGlows.Concat(glows).ToArray();
+            return $"{made} of {windows.Count} shop windows, {glows.Count} meshes";
         }
 
         /// <summary>Three small lamps on curved arms over the name board of each shop window (B2443), on the sides of the plain city
