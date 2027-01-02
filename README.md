@@ -2414,6 +2414,7 @@ Use those only for testing a branch.
   - People rest on the city's benches during the same hours: along the sidewalks, in the parks and around the Central Park fountain (B2351).
     - Some lean back, some lean forward with their hands together, and some lay an arm along the top of the bench.
     - Each sits at one end, so the other end is free for you.
+    - Nobody new sits down on a bench or at a sidewalk cafe while it rains or snows (B2356).
   - Two benches on a brick strip face the city playground, where grown-ups sit and watch the children (B2351).
   - Their canvas sags between the ribs, its edge hangs in soft folds, and daylight shows through it from below (B2232).
   - City bicycles in four colors, with baskets and leather saddles, stand at many of the racks (B2120).
