@@ -15400,27 +15400,7 @@ def lm_courthouse_in(m):
     # still run 51701679494): a smooth robe that flares to the plinth, shoulders, a head with a gold blindfold, one
     # arm raised with brass scales and the other holding a sword point down
     jz = Z + 1.26
-    prof = [(0.0, 0.42), (0.1, 0.4), (0.5, 0.33), (0.95, 0.26), (1.2, 0.22), (1.45, 0.27), (1.6, 0.25), (1.7, 0.1),
-            (1.78, 0.07), (1.84, 0.12), (1.98, 0.13), (2.1, 0.1), (2.16, 0.0)]
-    fine = []
-    for (h0, r0), (h1, r1) in zip(prof, prof[1:]):
-        for q in range(3):
-            t = q / 3
-            fine.append((h0 + (h1 - h0) * t, r0 + (r1 - r0) * (1 - math.cos(math.pi * t)) / 2))
-    fine.append(prof[-1])
-    smooth_lathe(m, "t_white", [(Vector((0, 6.0, jz + h)), r) for h, r in fine], sides=28)
-    m.cyl("g_gold", (0, 6.0, jz + 1.95), 0.135, 0.05, sides=20)                   # blindfold
-    rod(m, "t_white", (0.22, 6.0, jz + 1.55), (0.42, 6.0, jz + 1.95), 0.06, 0.05, sides=10)    # raised arm
-    rod(m, "t_white", (0.42, 6.0, jz + 1.95), (0.46, 6.0, jz + 2.3), 0.05, 0.04, sides=10)
-    rod(m, "g_gold", (0.46, 6.0, jz + 2.32), (0.46, 6.0, jz + 2.42), 0.012, 0.012, sides=6)
-    m.box("g_gold", (0.46, 6.0, jz + 2.42), (0.9, 0.03, 0.03))                    # the beam of the scales
-    for e in (-1, 1):
-        for q in (-1, 1):
-            rod(m, "g_gold", (0.46 + e * 0.43, 6.0, jz + 2.42), (0.46 + e * 0.43 + q * 0.1, 6.0, jz + 2.12), 0.005, 0.005, sides=4)
-        m.cyl("g_gold", (0.46 + e * 0.43, 6.0, jz + 2.08), 0.13, 0.04, sides=16, r1=0.1)   # pans
-    rod(m, "t_white", (-0.22, 6.0, jz + 1.55), (-0.32, 6.0, jz + 1.05), 0.06, 0.05, sides=10)  # lowered arm
-    rod(m, "g_gold", (-0.34, 6.0, jz + 1.2), (-0.34, 6.0, jz + 0.1), 0.025, 0.006, sides=6)    # sword blade
-    m.box("g_gold", (-0.34, 6.0, jz + 1.08), (0.04, 0.22, 0.03))                  # its cross guard
+    justice(m, 0.0, 6.0, jz)
     m.box("t_wood_old", (0, 6.0, Z + 0.05), (1.75, 1.75, 0.1))                    # plinth foot
     m.box("g_gold", (0, 6.0 - 0.81, Z + 0.7), (0.8, 0.01, 0.2))
     text(m, "JUSTICE", 0, 6.0 - 0.82, Z + 0.7, 0.11, "g_black", depth=0.005)
@@ -15754,6 +15734,142 @@ def ball(m, mat, x, y, z, r, sides=16):
     n = max(5, sides // 2)
     rings = [((x, y, z - r * math.cos(math.pi * k / n)), max(0.01 * r, r * math.sin(math.pi * k / n))) for k in range(n + 1)]
     smooth_lathe(m, mat, rings, sides=sides)
+
+
+def draped(m, mat, rings, at, sides=60, ex=1.0, ey=1.0, fold=None, hem=None):
+    """Hanging cloth (B2293): a smooth lathe through [(height, radius)] pulled into folds. fold(a, h) scales the radius and
+    hem(a) lifts the lowest ring, a = the angle around the body."""
+    x, y, z = at
+    vs = m.lathe(mat, [((0, 0, h), r) for h, r in rings], sides=sides, tip=False)
+    low = min(h for h, r in rings)
+    for v in vs:
+        a, h = math.atan2(v.co.y, v.co.x), v.co.z
+        k = fold(a, h) if fold else 1.0
+        v.co = Vector((x + v.co.x * k * ex, y + v.co.y * k * ey, z + h + (hem(a) if hem and h < low + 0.001 else 0.0)))
+    for f in {f for v in vs for f in v.link_faces}:
+        if len(f.verts) <= 4:
+            f.smooth = True
+
+
+def justice(m, x, y, z):
+    """The marble Justice of the courthouse lobby, facing -y (B2293): a pleated gown with an overfold and a sash, a face under
+    a tied blindfold, pinned-up hair, and bent arms with hands. She was a smooth cone with a ball for a head."""
+    W = "t_white"
+    gown = [(0.0, 0.40), (0.03, 0.415), (0.2, 0.385), (0.45, 0.345), (0.7, 0.305), (0.92, 0.272), (1.12, 0.235), (1.22, 0.245), (1.34, 0.268),
+            (1.44, 0.262), (1.52, 0.245), (1.575, 0.2), (1.61, 0.13), (1.635, 0.082), (1.68, 0.066), (1.76, 0.064)]
+    def at_h(h):
+        for (h0, r0), (h1, r1) in zip(gown, gown[1:]):
+            if h <= h1:
+                return r0 + (r1 - r0) * (h - h0) / (h1 - h0)
+        return gown[-1][1]
+    def pleat(a, h):
+        w = math.cos(11 * a + 1.4 * math.sin(2 * a + 0.5) + 0.7 * h)
+        return 1 + (0.06 + 0.1 * max(0.0, 1 - h / 1.15) if h < 1.15 else (0.018 if h < 1.55 else 0.0)) * (abs(w) ** 0.7 * (1 if w > 0 else -1))
+    draped(m, W, gown, (x, y, z), sides=88, ex=1.1, ey=0.86, fold=pleat)
+    draped(m, W, [(1.15, 0.24), (1.1, 0.268), (1.0, 0.3), (0.86, 0.33), (0.86, 0.3)], (x, y, z), sides=88, ex=1.1, ey=0.88,
+           fold=lambda a, h: 1 + 0.42 * (1.16 - h) * math.cos(13 * a + 1.1 * math.sin(3 * a)), hem=lambda a: 0.035 * math.cos(6.5 * a) + 0.03 * math.sin(a))
+    def loop(mat, pts, r, sides=8):
+        for p, q in zip(pts, pts[1:] + pts[:1]):
+            rod(m, mat, p, q, r, sides=sides)
+    ring = [2 * math.pi * k / 28 for k in range(28)]
+    loop("g_gold", [(x + 0.265 * math.cos(a), y + 0.21 * math.sin(a), z + 1.145) for a in ring], 0.013)                      # the cord at her waist
+    for k in range(4):                                                                                                    # a sash from shoulder to hip
+        pts = []
+        for a in ring:
+            h = 1.345 - 0.2 * math.cos(a) - 0.036 * k
+            r = at_h(h) + 0.006 + 0.005 * (k % 2)
+            pts.append((x + 1.1 * r * math.cos(a), y + 0.88 * r * math.sin(a), z + h))
+        loop(W, pts, 0.024)
+    # the head: an oval, a brow and a nose, lips and a chin, waves of hair drawn back into a knot
+    hz = z + 1.855
+    def oval(mat, c, rx, ry, rz, n=9, sides=22):
+        vs = m.lathe(mat, [((0, 0, -math.cos(math.pi * k / n)), max(0.02, math.sin(math.pi * k / n))) for k in range(n + 1)], sides=sides, tip=False)
+        for v in vs:
+            v.co = Vector((c[0] + v.co.x * rx, c[1] + v.co.y * ry, c[2] + v.co.z * rz))
+        for f in {f for v in vs for f in v.link_faces}:
+            f.smooth = True
+    oval(W, (x, y, hz), 0.098, 0.118, 0.142)
+    oval(W, (x, y - 0.062, hz - 0.085), 0.05, 0.055, 0.045)                                   # chin and jaw
+    rod(m, W, (x, y - 0.117, hz + 0.02), (x, y - 0.137, hz - 0.03), 0.009, 0.015, sides=8)     # nose
+    for e, hh in ((0.0, -0.062), (0.0, -0.074)):
+        rod(m, W, (x - 0.024, y - 0.112, hz + hh), (x + 0.024, y - 0.112, hz + hh), 0.0065, sides=6)
+    vs = m.lathe(W, [((0, 0, h), r) for h, r in ((0.03, 0.1), (0.055, 0.115), (0.085, 0.108), (0.115, 0.084), (0.14, 0.05), (0.152, 0.008))], sides=44, tip=False)
+    for v in vs:                                                                              # the hair, higher over the forehead than at the nape
+        a, k = math.atan2(v.co.y, v.co.x), 1 + 0.05 * math.cos(15 * math.atan2(v.co.y, v.co.x))
+        v.co = Vector((x + v.co.x * k * 0.98, y + 0.012 + v.co.y * k * 1.14, hz + v.co.z - 0.05 * max(0.0, math.sin(a)) * (1 if v.co.z < 0.06 else 0)))
+    for f in {f for v in vs for f in v.link_faces}:
+        f.smooth = True
+    oval(W, (x, y + 0.145, hz + 0.02), 0.055, 0.05, 0.055)
+    vs = m.lathe("g_gold", [((0, 0, h), r) for h, r in ((-0.005, 0.099), (0.0, 0.106), (0.045, 0.106), (0.05, 0.099))], sides=30, tip=False)
+    for v in vs:
+        v.co = Vector((x + v.co.x, y + v.co.y * 1.17, hz + v.co.z))
+    for e in (-1, 1):                                                                         # the blindfold's tied ends
+        m.beam("g_gold", (x + e * 0.015, y + 0.128, hz + 0.01), (x + e * 0.06, y + 0.17, hz - 0.16), 0.022)
+    # arms: a short gathered sleeve, upper arm, elbow, forearm, palm and fingers
+    def arm(p, e, h, grip):
+        p, e, h = Vector(p), Vector(e), Vector(h)
+        rod(m, W, p, p + (e - p) * 0.62, 0.088, 0.078, sides=14)
+        for k in range(7):
+            a = 2 * math.pi * k / 7
+            o = (e - p).normalized().orthogonal().normalized()
+            o = Matrix.Rotation(a, 3, (e - p).normalized()) @ o
+            rod(m, W, p + o * 0.07, p + (e - p) * 0.68 + o * 0.076, 0.016, 0.02, sides=6)
+        rod(m, W, p, e, 0.06, 0.046, sides=14)
+        oval(W, p, 0.085, 0.085, 0.08, n=7, sides=14)
+        oval(W, e, 0.048, 0.048, 0.048, n=7, sides=14)
+        rod(m, W, e, h, 0.046, 0.028, sides=14)
+        d = (h - e).normalized()
+        c = h + d * 0.045
+        oval(W, c, 0.036, 0.036, 0.046, n=7, sides=14)
+        for k in range(4):
+            f = c + Vector(grip) * (k - 1.5) * 0.019
+            rod(m, W, f + Vector((0.03, -0.012, 0)), f + Vector((-0.012, -0.04, 0.004)), 0.0095, sides=6)
+            rod(m, W, f + Vector((-0.012, -0.04, 0.004)), f + Vector((-0.034, -0.014, 0)), 0.0095, 0.008, sides=6)
+    arm((x + 0.245, y, z + 1.5), (x + 0.45, y - 0.06, z + 1.7), (x + 0.53, y - 0.05, z + 2.02), (0, 0, 1))
+    hx, hy = x + 0.53, y - 0.06
+    rod(m, "g_gold", (hx, hy, z + 1.99), (hx, hy, z + 2.42), 0.011, sides=8)                       # the staff, beam and pans of the scales
+    rod(m, "g_gold", (hx - 0.35, hy, z + 2.42), (hx + 0.35, hy, z + 2.42), 0.012, sides=8)
+    oval("g_gold", (hx, hy, z + 2.445), 0.026, 0.026, 0.03, n=7, sides=12)
+    for e in (-1, 1):
+        px = hx + e * 0.34
+        for k in range(3):
+            a = 2 * math.pi * k / 3 + 0.5
+            rod(m, "g_gold", (px, hy, z + 2.41), (px + 0.115 * math.cos(a), hy + 0.115 * math.sin(a), z + 2.115), 0.003, sides=4)
+        smooth_lathe(m, "g_gold", [((px, hy, z + 2.080), 0.05), ((px, hy, z + 2.090), 0.09), ((px, hy, z + 2.115), 0.122), ((px, hy, z + 2.120), 0.122), ((px, hy, z + 2.100), 0.0)], sides=22)
+    sx, sy = x - 0.33, y - 0.37                                                                # the sword stands on the plinth, clear of the gown
+    arm((x - 0.245, y, z + 1.5), (x - 0.38, y - 0.05, z + 1.22), (x - 0.335, y - 0.3, z + 1.12), (0, 0, 1))
+    m.box("g_gold", (sx, sy, z + 0.5), (0.045, 0.012, 1.0))
+    m.box("g_gold", (sx, sy, z + 1.01), (0.24, 0.028, 0.032))
+    rod(m, "g_gold", (sx, sy, z + 1.02), (sx, sy, z + 1.2), 0.014, sides=10)
+    oval("g_gold", (sx, sy, z + 1.215), 0.026, 0.026, 0.026, n=7, sides=12)
+    for e in (-1, 1):                                                                         # her toes at the hem
+        oval(W, (x + e * 0.11, y - 0.35, z + 0.025), 0.045, 0.1, 0.035, n=7, sides=14)
+
+
+def stair_side(m, x0, sx, y, z, run, h, land):
+    """The open side of a masonry stair facing -y (B2293): a base, a sloping molding under the steps, and raised panels that grow
+    with the climb. x0 = the foot, sx = the way it rises, run x h = the flight, land = the landing's length past the top."""
+    def plate(mat, pts, t):
+        a = [m.bm.verts.new((x0 + sx * u, y + 0.01, z + v)) for u, v in pts]
+        b_ = [m.bm.verts.new((x0 + sx * u, y - t, z + v)) for u, v in pts]
+        n = len(pts)
+        o = 1 if sx > 0 else -1
+        fs = [b_[::o], a[::-o]] + [[a[i], a[(i + 1) % n], b_[(i + 1) % n], b_[i]][::o] for i in range(n)]
+        m._tag([m.bm.faces.new(f) for f in fs], mat)
+    k = h / run
+    plate("t_trim", [(0, 0), (run + land, 0), (run + land, 0.14), (0.14 / k, 0.14)], 0.03)
+    plate("t_trim", [(0.34 / k, 0.14), (run, h - 0.2), (run + land, h - 0.2), (run + land, h - 0.03), (run + 0.02, h - 0.03), (0.17 / k, 0.14)], 0.025)
+    def bay(a, c, flat=False):
+        for inset, t, mat in ((0.0, 0.012, "t_trim"), (0.06, 0.024, "t_plaster")):
+            u0, u1 = a + inset, c - inset
+            top = (lambda u: h - 0.36 - inset) if flat else (lambda u: u * k - 0.36 - inset * 1.25)
+            plate(mat, [(u0, 0.26 + inset), (u1, 0.26 + inset), (u1, top(u1)), (u0, max(0.265 + inset, top(u0)))], t)
+    n = 3
+    a0 = 0.72 / k
+    for q in range(n):
+        wd = (run - 0.06 - a0) / n
+        bay(a0 + q * wd + 0.05, a0 + (q + 1) * wd - 0.05)
+    bay(run + 0.06, run + land - 0.08, True)
 
 
 def lounger(m, x, y, z, cloth):
@@ -19338,6 +19454,9 @@ def city_hall_in(m):
     for sx in (-1, 1):
         stair(m, sx * 1.97, SY, F, F + 2.4, w=2.0, axis='x', sgn=sx, mat="t_plaster", rail="g_gold")
         m.box("t_plaster", (sx * 6.36, SY, F + 1.2), (0.98, 2.0, 2.4))
+        stair_side(m, sx * 1.97, sx, SY - 1.0, F, 3.9, 2.4, 0.98)                              # B2293: the stairs' sides were blank sheets
+        for q in range(13):                                                                     # a marble nosing on every step
+            m.box("t_trim", (sx * (1.97 + q * 0.3 + 0.135), SY - 0.01, F + (q + 1) * 2.4 / 13 - 0.016), (0.33, 2.06, 0.038))
         m.box("g_gold", (sx * 6.36, SY - 0.94, F + 3.4), (0.98, 0.06, 0.06))                   # the landing's guard rail
         for q in range(3):
             m.box("g_gold", (sx * (5.95 + q * 0.4), SY - 0.94, F + 2.88), (0.03, 0.03, 0.96))
