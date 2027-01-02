@@ -335,6 +335,158 @@
     0.164,
     0.237
    ]
+  },
+  {
+   "model": "H_rubber_boots",
+   "size": [
+    0.29,
+    0.266,
+    0.373
+   ]
+  },
+  {
+   "model": "H_fishermans_hat",
+   "size": [
+    0.324,
+    0.35,
+    0.124
+   ]
+  },
+  {
+   "model": "H_jug_01",
+   "size": [
+    0.276,
+    0.168,
+    0.211
+   ]
+  },
+  {
+   "model": "H_wooden_cutting_board",
+   "size": [
+    0.451,
+    0.246,
+    0.042
+   ]
+  },
+  {
+   "model": "H_wooden_spoon",
+   "size": [
+    0.087,
+    0.278,
+    0.025
+   ]
+  },
+  {
+   "model": "H_croissant",
+   "size": [
+    0.2,
+    0.075,
+    0.062
+   ]
+  },
+  {
+   "model": "H_wicker_basket_01",
+   "size": [
+    0.384,
+    0.293,
+    0.119
+   ]
+  },
+  {
+   "model": "H_potted_plant_04",
+   "size": [
+    0.168,
+    0.185,
+    0.268
+   ]
+  },
+  {
+   "model": "H_standing_picture_frame_01",
+   "size": [
+    0.1,
+    0.2,
+    0.25
+   ]
+  },
+  {
+   "model": "H_vintage_electric_kettle",
+   "size": [
+    0.321,
+    0.248,
+    0.306
+   ]
+  },
+  {
+   "model": "H_brass_pan_01",
+   "size": [
+    0.191,
+    0.45,
+    0.052
+   ]
+  },
+  {
+   "model": "H_shelf_books",
+   "size": [
+    1.241,
+    0.31,
+    1.824
+   ]
+  },
+  {
+   "model": "H_hall_coats",
+   "size": [
+    0.971,
+    0.241,
+    1.246
+   ]
+  },
+  {
+   "model": "H_lead_rope",
+   "size": [
+    0.248,
+    0.081,
+    0.665
+   ]
+  },
+  {
+   "model": "H_work_boots",
+   "size": [
+    0.766,
+    0.281,
+    0.265
+   ]
+  },
+  {
+   "model": "H_bread_board",
+   "size": [
+    0.451,
+    0.274,
+    0.078
+   ]
+  },
+  {
+   "model": "H_spoon_jug",
+   "size": [
+    0.276,
+    0.168,
+    0.292
+   ]
+  },
+  {
+   "model": "H_dish_towel",
+   "size": [
+    0.31,
+    0.088,
+    0.343
+   ]
+  },
+  {
+   "model": "H_mud_coat",
+   "size": [
+    0.644,
+    0.239,
+    0.932
+   ]
   }
  ]
 }

@@ -1688,6 +1688,10 @@ Use those only for testing a branch.
   - An open house door keeps you far enough off that a backpack never goes into it (B1970).
   - Jumping beside a wall, your knee and arms pull in instead of going into the wall (B1972).
   - The mudroom has two pairs of leather boots on the shelf under its bench, and tall green rubber boots beside it.
+  - The kitchen has painted cabinets with paneled doors and drawers, a deep white sink with a bridge faucet and a towel over its front, and a bread board, a jug of spoons, a kettle and a potted plant on the worktop (B2505).
+  - A brass pan hangs on the kitchen wall, and the woven rugs have knotted fringes.
+  - The living room bookshelf is filled with cloth and leather books beside a framed photo.
+  - A long wool coat and a hat hang in the hall, and a barn coat and a lead rope hang in the mudroom.
   - The mudroom has its own door to the outside on the west end of the house, with a stoop, steps and a lantern (B1929).
   - Its board ceiling sits a hand's width and more above the door and windows, with wall above each one, and its two beams run across the room clear of them (B2002).
   - Its ceiling is painted boards with three beams, and the doorway into it is trimmed in wood on both sides and no longer flickers (B1927, B1928).
