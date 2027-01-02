@@ -16,7 +16,7 @@ namespace Ranch.EditorTools
     /// </summary>
     public static class ShotDepth
     {
-        static readonly float[] Steps = { 1.5f, 0.8f, 0.4f, 0.2f };
+        static readonly float[] Steps = { 4f, 2.5f, 1.5f, 0.8f, 0.4f, 0.2f };
         static RenderTexture small;
         static Texture2D read;
         static Camera held;
