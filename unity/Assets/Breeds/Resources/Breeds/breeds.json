@@ -1690,7 +1690,7 @@
         {
           "name": "Pinto",
           "source": "",
-          "texture": "Ranch/Art/Textures/horse_coat_diff.jpg",
+          "texture": "Breeds/Art/Textures/horse_coat_pinto_gypsyvanner.jpg",
           "tint": [
             1,
             1,
@@ -1704,8 +1704,8 @@
         },
         {
           "name": "Black pinto",
-          "source": "horse_coat_piebald.jpg",
-          "texture": "Ranch/Art/Textures/horse_coat_piebald.jpg",
+          "source": "",
+          "texture": "Breeds/Art/Textures/horse_coat_pinto_gypsyvanner_black.jpg",
           "tint": [
             1,
             1,

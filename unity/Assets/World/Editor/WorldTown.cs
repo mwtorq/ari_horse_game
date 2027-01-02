@@ -448,6 +448,7 @@ namespace World.EditorTools
             { "t_vinefall", new Spec(Tex + "vine_leaf_fall_atlas.png", null, C(0.80f, 0.72f, 0.60f), 0.05f) },      // fallen leaves in the alleys: cut out, shown only in fall (World.VineSeasons)
             { "t_vinealley", new Spec(Tex + "vine_alley_atlas.png", null, C(1f, 1f, 1f), 0.03f) },     // the alley between two vine rows: wheel rut and mowed strip, cut out (Tools/world/vine_alley.py)
             { "t_vinecore", new Spec(null, null, C(0.21f, 0.40f, 0.14f), 0.08f) },                  // the dark hedge inside them
+            { "t_vinecore_far", new Spec(null, null, C(0.33f, 0.45f, 0.15f), 0.08f) },              // and in the rows' far copies, where it stands for most of the leaves: the field drew as a dark slab from the air (B2433)
             { "t_grape", new Spec(null, null, C(0.27f, 0.14f, 0.33f), 0.4f) },                    // Ridge Vineyard bunches (B1021)
             { "t_vinegrape", new Spec(null, null, C(0.24f, 0.12f, 0.29f), 0.45f) },               // the same on the vine: only there in summer and fall (B1685)
             { "t_sunflower", new Spec(Tex + "town_sunflower_diff.png", null, C(1f, 1f, 1f), 0.10f) },       // Sunflower Fields, whole plants on one picture (B1984, Tools/world/make_sunflower_sheet.py)
@@ -494,6 +495,8 @@ namespace World.EditorTools
             { "quarry_wall", new Spec(Tex + "quarry_wall_diff.jpg", Tex + "cave_wall_nor.jpg", C(0.96f, 0.95f, 0.92f), 0.06f) },   // its own repeating rock picture (B1923): rock_face_01 is a scan's sheet of pieces and smeared on every face
             { "desert_wall", new Spec(Tex + "quarry_wall_diff.jpg", Tex + "cave_wall_nor.jpg", C(0.99f, 0.85f, 0.69f), 0.05f) },   // the Canyon Cave's mouth: the same beds as tan sandstone, like the hill it opens in (B1984: gray in the sand)
             { "t_quarryface", new Spec(Tex + "town_quarry_diff.jpg", Tex + "town_quarry_nor.jpg", C(1f, 1f, 1f), 0.05f) },   // the benches' cut faces (make_quarry_face.py, B1984)
+            { "t_quarryface_new", new Spec(Tex + "town_quarry_diff.jpg", Tex + "town_quarry_nor.jpg", C(1.05f, 1.035f, 1.0f), 0.05f) },   // cut lately, deep in the pit
+            { "t_quarryface_gray", new Spec(Tex + "town_quarry_diff.jpg", Tex + "town_quarry_nor.jpg", C(0.91f, 0.915f, 0.895f), 0.05f) },   // long in the weather, high on the wall
             { "t_quarryface_old", new Spec(Tex + "town_quarry_old_diff.jpg", Tex + "town_quarry_nor.jpg", C(1f, 1f, 1f), 0.05f) },   // faces cut long ago, stained by the weather
             { "t_quarrytop", new Spec(Tex + "town_quarry_top_diff.jpg", "Assets/World/Art/Textures/world_rock_nor.jpg", C(1f, 1f, 1f), 0.05f) },   // the blocks' tops: the floors' dust and chips (WorldQuarryStone), so no slab stands out of the ground
             { "t_sawn", new Spec(Tex + "rock_boulder_dry_diff.jpg", Tex + "rock_boulder_dry_nor.jpg", C(1.05f, 1.09f, 1.12f), 0.05f) },          // sawn blocks: the quarry's own stone (B1984; a small painted picture drew them as flat green slabs)
@@ -882,6 +885,7 @@ namespace World.EditorTools
             var vines = holder.gameObject.AddComponent<VineSeasons>();
             vines.leaf = Mat("t_vineleaf");
             vines.core = Mat("t_vinecore");
+            vines.coreFar = Mat("t_vinecore_far");
             vines.grape = Mat("t_vinegrape");
             vines.fallen = Mat("t_vinefall");
             vines.fallLeaf = AssetDatabase.LoadAssetAtPath<Texture2D>(Tex + "vine_leaf_fall_atlas.png");
@@ -1213,7 +1217,7 @@ namespace World.EditorTools
                 m.renderQueue = (int)UnityEngine.Rendering.RenderQueue.AlphaTest;
             }
             if (key == "t_vinefall") m.SetFloat("_Cutoff", 1.1f);   // clipped away until World.VineSeasons shows the fallen leaves in fall
-            if (key == "t_vinecore" || key == "t_vinegrape")   // solid, but World.VineSeasons can clip them away for the bare winter vines (B1685)
+            if (key == "t_vinecore" || key == "t_vinecore_far" || key == "t_vinegrape")   // solid, but World.VineSeasons can clip them away for the bare winter vines (B1685)
             {
                 m.SetFloat("_AlphaClip", 1f);
                 m.SetFloat("_Cutoff", 0f);

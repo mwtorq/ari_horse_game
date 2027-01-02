@@ -11,6 +11,7 @@ namespace World
     public class VineSeasons : MonoBehaviour
     {
         public Material leaf, core, grape;
+        public Material coreFar;              // the middle of the rows' far copies, as light as the leaves it stands for
         public Material fallen;               // fallen leaves in the alleys: there only in fall
         public Texture2D fallLeaf;
 
@@ -21,7 +22,7 @@ namespace World
 
         bool kept;
         Texture leafMap;
-        Color leafColor, coreColor;
+        Color leafColor, coreColor, coreFarColor;
         float leafCut, wanted;
         int shown = -1;
         float checkAt;
@@ -49,6 +50,7 @@ namespace World
                 leafColor = leaf.GetColor(BaseColor);
                 leafCut = leaf.GetFloat(Cutoff);
                 coreColor = core.GetColor(BaseColor);
+                if (coreFar != null) coreFarColor = coreFar.GetColor(BaseColor);
             }
             shown = (int)s;
             bool spring = s == Rider.Seasons.Season.Spring, fall = s == Rider.Seasons.Season.Fall, winter = s == Rider.Seasons.Season.Winter;
@@ -58,6 +60,11 @@ namespace World
             leaf.SetFloat(Cutoff, wanted);
             core.SetColor(BaseColor, fall ? new Color(0.27f, 0.17f, 0.05f) : coreColor);
             core.SetFloat(Cutoff, winter || spring ? Hidden : 0f);               // young vines are still thin: no dark middle
+            if (coreFar != null)
+            {
+                coreFar.SetColor(BaseColor, fall ? new Color(0.45f, 0.29f, 0.09f) : spring ? coreFarColor * new Color(1.14f, 1.175f, 0.95f) : coreFarColor);
+                coreFar.SetFloat(Cutoff, winter || spring ? Hidden : 0f);
+            }
             grape.SetFloat(Cutoff, spring || winter ? Hidden : 0f);
             if (fallen != null) fallen.SetFloat(Cutoff, fall ? 0.45f : Hidden);
         }
@@ -70,6 +77,7 @@ namespace World
             shown = -1;
             if (leaf != null) { leaf.SetTexture(BaseMap, leafMap); leaf.SetColor(BaseColor, leafColor); leaf.SetFloat(Cutoff, leafCut); }
             if (core != null) { core.SetColor(BaseColor, coreColor); core.SetFloat(Cutoff, 0f); }
+            if (coreFar != null) { coreFar.SetColor(BaseColor, coreFarColor); coreFar.SetFloat(Cutoff, 0f); }
             if (grape != null) grape.SetFloat(Cutoff, 0f);
             if (fallen != null) fallen.SetFloat(Cutoff, Hidden);
         }
