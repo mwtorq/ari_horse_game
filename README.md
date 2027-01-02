@@ -888,6 +888,7 @@ Each sport has a venue out in the countryside, with a host:
   - Ponds lie still and mirror the trees and the open sky, with patches of ripples where a breeze crosses them, and stones at the waterline are dark and wet below it.
   - Low bars of cobbles, pebbles and drift sticks lie along Fern River's waterline and by the Old Stone Bridge.
   - Fern River glides in long smooth reaches that mirror the trees, between banks of dark earth and sedge with sand bars here and there.
+  - The brooks have the same dark earth banks.
   - Clumps of tall sedge stand along every river, brook and pond at the waterline and hang over it, with gaps of open bank between, and no grass grows under the water.
   - Ponds and lakes have coves, points and muddy rims.
   - In winter the ponds and Mirror Lake freeze over while the creeks and rivers keep running, and a horse can still drink there (it breaks the ice); the desert oasis and the canyon pools never freeze.
@@ -1850,6 +1851,8 @@ Use those only for testing a branch.
   - The mare lies down in the straw, the newborn is there behind her on the straw, and it finds its feet on the third try and goes to nurse.
   - A lying horse of any breed rests its folded legs and its belly in the straw, which is darker where its body and legs keep the light off it.
   - Horses and foals standing in a stall have soft shade under their hooves where they meet the straw.
+  - The barn's stalls are built of flat sawn boards on square posts, with a cap rail along the top and gates of the same wood.
+  - Every stall has a black water bucket hanging by its wire handle from a hook.
   - Out on the grass and the lanes, the ground right under a horse's body is shaded too, so it stands in the lawn and not on top of it (B2391).
   - Out of doors too, every horse and person near you stands in soft shade, under each hoof and shoe and under a horse's belly, so nobody looks as if they hang over the grass.
   - If you sleep through it, the foal is standing beside its mother in the morning.
@@ -2788,6 +2791,7 @@ Use those only for testing a branch.
   - Its faces are pale cut stone in beds, with seams, drill marks and water streaks, and broken gray rock lies below them (B2333).
   - Its benches are long drilled faces of real cut stone with fine joints and seepage stains (B2355).
   - Each face shows broad split planes, level beds, drill lines and dark cracks (B2454).
+  - The pit's walls stand clean from top to bottom, with no points of ground poking through the stone (B2460).
   - The top of the quarry's wall runs down evenly with the hill, and the edge of the pit is bare dusty stone (B2429).
   - Fresh stone deep in the pit is paler than the weathered wall above, and broken stone lies at the feet of the faces (B2429).
   - The gallery's entrance, the waiting blocks and the derrick's load are chipped, hand-split stone.

@@ -909,7 +909,7 @@ if stone:
     if cells:
         open(sp, "wb").write(zlib.compress(np.ascontiguousarray(splat).tobytes(), 9))
     print("seabed life: the road's verge at the Old Stone Bridge, %d cells changed" % cells)
-# Fern River's banks are earth, not a beach (B1984, build 3770): pale sand ran along both sides of it like a resort's shore. The
+# The river's and the brooks' banks are earth, not a beach (B1984, build 3770): pale sand ran along both sides of Fern River like a resort's shore, and along Pine Brook. The
 # sand stays as bars here and there; the rest is dark earth with the twigs and leaves the water leaves behind. Its mouth keeps its beach.
 sp = os.path.join(OUT, "splat.bin")
 raw = zlib.decompress(open(sp, "rb").read())
@@ -918,7 +918,7 @@ splat = np.frombuffer(raw, np.uint8).reshape(S, S, 10).copy()
 DS, earth = 2 * HALF / S, 0
 for rv in data.get("rivers", []):
     f = np.array(rv["flat"], np.float64).reshape(-1, 4)
-    if len(f) < 3 or np.hypot(np.diff(f[:, 0]), np.diff(f[:, 2])).sum() < 400 or np.median(f[:, 3]) < 7.5:
+    if len(f) < 3 or np.hypot(np.diff(f[:, 0]), np.diff(f[:, 2])).sum() < 400:
         continue
     near_ = set()
     for x, y, z, w in f[f[:, 1] > 2.5]:
@@ -930,9 +930,11 @@ for rv in data.get("rivers", []):
     for i, j in near_:
         x, z = (j + 0.5) * DS - HALF, (i + 0.5) * DS - HALF
         bar = math.sin(x * 0.071 + 1.3 * math.sin(z * 0.043)) * math.sin(z * 0.083 + 1.1 * math.sin(x * 0.037))       # where the river drops its sand
-        bar = 0.10 + 0.55 * min(1.0, max(0.0, bar * 2.2 - 0.5))
+        bar = 0.06 + 0.30 * min(1.0, max(0.0, bar * 2.2 - 0.5))
         cell = splat[i, j].astype(int)
         bare = cell[2] + cell[4] + cell[6]
+        if cell[5] > 30 or cell[7] > 60 or cell[8] > 30 or cell[9] > 30:                             # not in the desert, on rock or in the snow
+            continue
         if bare < 30 or cell[2] + cell[6] < 0.3 * bare or np.hypot(lanes[:, 0] - x, lanes[:, 1] - z).min() < 8:          # lawn, the woods' own floor, roads and fords
             continue
         new = cell.copy()                                               # a quarter dirt: less and ferns grow there, more keeps the sedge away
@@ -943,5 +945,5 @@ for rv in data.get("rivers", []):
             earth += 1
 if earth:
     open(sp, "wb").write(zlib.compress(np.ascontiguousarray(splat).tobytes(), 9))
-print("seabed life: brown earth on Fern River's banks, %d cells changed" % earth)
+print("seabed life: dark earth on the banks of the river and the brooks, %d cells changed" % earth)
 print("seabed life: %d props added, %d left out %s" % (added, len(skipped), skipped))

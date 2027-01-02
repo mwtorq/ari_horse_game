@@ -583,6 +583,40 @@
    "instancing": false
   },
   {
+   "name": "stall_boards",
+   "base": "Textures/stall_boards_diff.jpg",
+   "normal": "Textures/stall_boards_nor.jpg",
+   "metallicGloss": "",
+   "occlusion": "",
+   "color": [
+    1,
+    1,
+    1
+   ],
+   "smoothness": 0.12,
+   "metallic": 0.0,
+   "cull": "back",
+   "alphaClip": 0.0,
+   "instancing": false
+  },
+  {
+   "name": "stall_bucket",
+   "base": "",
+   "normal": "",
+   "metallicGloss": "",
+   "occlusion": "",
+   "color": [
+    0.055,
+    0.062,
+    0.07
+   ],
+   "smoothness": 0.35,
+   "metallic": 0.0,
+   "cull": "back",
+   "alphaClip": 0.0,
+   "instancing": false
+  },
+  {
    "name": "hay_twine",
    "base": "",
    "normal": "",
