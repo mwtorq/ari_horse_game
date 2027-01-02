@@ -1,2 +1,0 @@
-## backlog: Open
-| B2318 | Fall meadows keep green patches, and tree crowns have boughs of light and dark | built, not yet seen in Unity | Ridge Vineyard thread | 2027-01-01 | Part of B1984, from build 3769 (run 53220983199), `season-overlook-fall` and `season-horse-fall`: a fall field was one even straw from fence to fence, and the sunny side of a crown one even light, like a ball of felt. Everyday look; the bright look's fall tufts get only the light and dark of the patches. |
