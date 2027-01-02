@@ -2281,6 +2281,20 @@ def tower_lobby(m, name, W, D, H, doors, outer="c_concrete", inner="t_wall_gray"
         m.box("t_wood_old", (sxx, sy_, 0.28), (0.45, 0.45, 0.56))                      # side table
         m.cyl("g_gold", (sxx, sy_, 0.56), 0.05, 0.38, sides=10)                        # lamp stem
         m.cyl("lamp_bulb", (sxx, sy_, 0.94), 0.17, 0.26, sides=16)                     # lit shade
+    if not narrow and not hotel:                                                       # B2292: the other side of the hall was an empty floor
+        gx, gy = -(RX - 2.9), y0 + 4.6
+        carpet(m, gx + 0.35, gy, 0.0, 3.8, 4.4, 1)
+        fringe(m, gx + 0.35, gy, 0.0, 3.8, 4.4)
+        sofa(m, gx - 0.6, gy, 0.0, rot=math.pi / 2, w=2.4, mat="g_leather")
+        for e in (-1, 1):
+            sofa(m, gx + 1.45, gy + e * 0.85, 0.0, rot=-math.pi / 2, w=1.05, mat="g_leather")
+            m.box("t_wood_old", (gx - 0.6, gy + e * 1.65, 0.28), (0.45, 0.45, 0.56))
+            m.cyl("g_gold", (gx - 0.6, gy + e * 1.65, 0.56), 0.05, 0.38, sides=10)
+            m.cyl("lamp_bulb", (gx - 0.6, gy + e * 1.65, 0.94), 0.17, 0.26, sides=16)
+        table(m, gx + 0.45, gy, 0.0, w=0.7, d=1.3, h=0.42, top="t_wood_old", legs="t_wood_old")
+        m.cyl("g_gold", (gx + 0.45, gy - 0.3, 0.42), 0.13, 0.07, sides=16)
+        for q, mt in enumerate(("t_blue", "t_trim")):
+            m.box(mt, (gx + 0.45, gy + 0.32, 0.437 + 0.035 * q), (0.22, 0.3 - 0.03 * q, 0.034), rot=(0, 0, 0.12 * q))
     for sx in (-1, 1):
         plant(m, sx * (RX - 1.0), y0 + 1.2, 0.0, 1.3)
         plant(m, sx * (cw / 2 + 1.0), ccy - cd / 2 + 0.6, 0.0, 1.1)
@@ -2339,6 +2353,7 @@ def tower_lobby(m, name, W, D, H, doors, outer="c_concrete", inner="t_wall_gray"
             m.box("t_wood", (xm, y1 - 1.6, 0.55), (xb - xa - 1.5, 0.8, 1.1))
             shop_point("Lobby Cafe", xm, y1 - 3.4, 0.0, (xb - xa) / 2 - 0.6, 1.4)      # B1597
             m.box("t_plaster", (xm, y1 - 1.65, 1.13), (xb - xa - 1.4, 0.95, 0.06))
+            counter_front(m, xm, y1 - 2.0, 0.0, xb - xa - 1.5, 1.1)                 # B2292
             shelves(m, xm, y1 - 0.3, 1.2, w=xb - xa - 2.0, h=1.4, axis='x', seed=seed + 3, n=3)
             espresso_machine(m, xm - 1.0, y1 - 1.6, 1.16)
             for q in range(3):                                            # cakes on stands
@@ -2397,6 +2412,7 @@ def tower_lobby(m, name, W, D, H, doors, outer="c_concrete", inner="t_wall_gray"
                 m.cyl("t_iron", (xb - 2.4, y0 + (y1 - y0) * 0.25 + 0.6 + k * 1.2, 0.0), 0.04, 0.75, sides=6)
                 m.cyl("g_leather", (xb - 2.4, y0 + (y1 - y0) * 0.25 + 0.6 + k * 1.2, 0.75), 0.2, 0.06, sides=10)
             for k in range(3):
+                carpet(m, xa + 1.9, y0 + 3.0 + k * 4.0, -0.012, 2.5, 3.2, 1)                 # B2292: a woven rug under each table
                 sofa(m, xa + 1.0, y0 + 3.0 + k * 4.0, 0.0, rot=math.pi / 2, w=2.0, mat="g_leather")
                 table(m, xa + 2.2, y0 + 3.0 + k * 4.0, 0.0, w=0.8, d=0.8, h=0.5, top="t_wood_old", legs="t_wood_old")
                 for e, mt in ((-0.2, "t_pane"), (0.18, "t_pane")):                         # two tumblers on coasters and a bowl (B2110)
@@ -3958,6 +3974,7 @@ def dept_store(m):
             dress_figure(m, side * 9.0, -16.0 + k * 3.0, 0.0, -side * 0.35, ("dress", "coat", "dress")[k] if side < 0 else ("suit", "coat", "suit")[k],
                          ("t_red", "g_tan", "t_plaster_rose")[k] if side < 0 else ("t_blue", "g_tan", "t_canvas")[k],
                          ("g_black", "g_cream", "g_gold")[k] if side < 0 else ("t_blue", "g_leather", "g_tan")[k])
+        runner(m, side * 14.6, -9.5, 0.0, 10.4, 11.4, field="t_red" if side < 0 else "t_green", axis='x', motif=False)      # B2292: the clothes stood on bare stone
         rx = side * 14.6                                                  # the shoe salon (left) and the hat department (right)
         runner(m, rx, 5.4, 0.0, 9.0, 5.6, field="t_blue" if side < 0 else "t_green", axis='x', motif=False)
         for e in (-1, 1):
@@ -14180,6 +14197,15 @@ class MallShop:
                 self.box(trim, self.D / 2, v * 0.99, 1.1, self.D, 0.05, 0.06)
         self.box(wall, self.D - 0.02, 0, 2.5, 0.024, 2 * self.H, 4.95)
         self.box(dado or trim, self.D - 0.045, 0, 0.55 if dado else 0.1, 0.03, 2 * self.H, 1.05 if dado else 0.14)
+        # B2292: raised panels on the lower walls, a baseboard, and a two-step crown under the ceiling (flat painted sheets met the ceiling bare)
+        for side in (-1, 1):
+            if dado:
+                dado_panels(self.m, dado, self.at(self.D / 2, 0)[0], self.at(0, side * (self.H - 0.033))[1], self.D - 0.1, self.z + 0.16, self.z + 1.06, -side * math.pi / 2, step=1.2)
+                self.box("t_wood_old" if dado != "t_white" else "t_trim", self.D / 2, side * (self.H - 0.045), 0.1, self.D, 0.04, 0.14)
+            self.box("t_trim", self.D / 2, side * (self.H - 0.07), 4.86, self.D, 0.12, 0.16)
+            self.box("t_trim", self.D / 2, side * (self.H - 0.045), 4.74, self.D, 0.07, 0.06)
+        self.box("t_trim", self.D - 0.09, 0, 4.86, 0.12, 2 * self.H - 0.1, 0.16)
+        self.box("t_trim", self.D - 0.065, 0, 4.74, 0.07, 2 * self.H - 0.1, 0.06)
         (xa, ya, za), (xb, yb, zb) = self.at(0, -self.H, 0.04), self.at(self.D, self.H, 4.95)
         room_corners(self.m, min(xa, xb), max(xa, xb), min(ya, yb), max(ya, yb), za, zb, skin=0.05,
                      edges="ns" + ("e" if xb > xa else "w"))                                       # B2150
@@ -14343,12 +14369,9 @@ def mall_toys(S):
         for q in range(25):
             S.box("t_trim", 0.35 + q * 0.775, sheet, 2.13, 0.06, 0.03, 2.0)
         S.box("t_trim", S.D / 2, side * (S.H - 0.05), 3.17, S.D, 0.06, 0.1)
-        S.box("t_trim", S.D / 2, side * (S.H - 0.07), 4.86, S.D, 0.12, 0.16)
-        S.box("t_trim", S.D / 2, side * (S.H - 0.05), 4.74, S.D, 0.07, 0.06)
         for q in range(6):
             poster(S.m, S.at(1.9 + q * 3.1, 0)[0], S.at(0, side * (S.H - 0.02))[1], 3.97, "fair", q + (side > 0), h=1.15, axis='x', sgn=-side)
     S.box("t_trim", S.D - 0.06, 0, 3.17, 0.06, 2 * S.H - 0.1, 0.1)
-    S.box("t_trim", S.D - 0.08, 0, 4.86, 0.12, 2 * S.H - 0.1, 0.16)
     for q in range(8):
         S.box("t_trim", S.D - 0.05, -2.7 + q * 0.772, 2.13, 0.03, 0.06, 2.0)
     for q in range(2):

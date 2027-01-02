@@ -471,6 +471,7 @@ Each sport has a venue out in the countryside, with a host:
   - The Sports Center has padded walls around the court, and the parking garage has a ribbed concrete ceiling with pipes and strip lights.
   - The Science Center's exhibits stand on oak and steel drums, and the hospital ward has handrails and a nurses' duty board.
   - Inside doorways have wooden casings, and the bars and counters have paneled fronts.
+  - Westgate Mall's shops have paneled lower walls and ceiling moldings, the department store's clothes stand on bordered carpets, and Liberty Tower's lobby has a second group of sofas you can sit on.
   - The city's grand halls have woven Persian carpets in red, blue or green, and the Police Station has a polished terrazzo floor and a tiled cell.
   - The Opera House and the Concert Hall have dark red padded leather doors, and the hospital has an oak reception wall.
   - The University's Great Hall has long tables laid for dinner, and the TV Tower's shop has a spinner of printed postcards.
