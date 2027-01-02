@@ -827,6 +827,9 @@ namespace Jobs.EditorTools
                     }
                     string state = a.riding && anim.HasState(0, Animator.StringToHash("RideSit")) ? "RideSit" : anim.HasState(0, Animator.StringToHash("Idle")) ? "Idle" : null;
                     float t0 = (0.25f + 0.31f * k++) % 1f;
+                    // The kitten sits up at the start of her grooming clip; a quarter in she crouches with a paw lifted to
+                    // her mouth, which read as a hunched lump on the sidewalk (build 3770).
+                    if (anim.runtimeAnimatorController.name.Contains("BarnCat")) t0 = 0.03f;
                     if (state != null) anim.Play(state, 0, t0); else anim.Play(0, 0, t0);
                     if (anim.layerCount > 1 && state == "Idle") { anim.SetLayerWeight(1, 0f); anim.Play("Idle", 1, t0); }
                     anim.Update(0f); anim.Update(0f);

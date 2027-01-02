@@ -335,7 +335,7 @@ namespace World.EditorTools
             { "t_gingham", new Spec(null, null, C(0.76f, 0.47f, 0.43f), 0.05f) },    // the half-tone squares of a red checked picnic cloth (B1984)
             { "t_crust", new Spec(null, null, C(0.62f, 0.38f, 0.17f), 0.08f) },      // the crust of a loaf
             { "t_reed", new Spec(null, null, C(0.43f, 0.53f, 0.25f), 0.06f) },       // reeds, sedge and cattail leaves: duller than g_leaf (B1984)
-            { "t_willow", new Spec(null, null, C(0.37f, 0.46f, 0.23f), 0.10f) },     // a river bank willow's leaves, gray-green
+            { "t_willowleaf", new Spec(Tex + "willow_twig_atlas.png", null, C(1.15f, 1.15f, 1.05f), 0.08f) },     // leafy twigs of the willows along the water, cut out (B1984, Tools/world/make_willow_tex.py)
             // shop interiors (B172)
             { "t_winglass", new Spec(Tex + "town_window_glass_diff.jpg", null, Color.white, 0.72f) },   // B1599: landmark windows (Tools/world/make_window_glass.py)
             { "t_pane", new Spec(null, null, new Color(0.75f, 0.85f, 0.9f, 0.22f), 0.9f) },
@@ -494,6 +494,7 @@ namespace World.EditorTools
             { "desert_wall", new Spec(Tex + "quarry_wall_diff.jpg", Tex + "cave_wall_nor.jpg", C(0.99f, 0.85f, 0.69f), 0.05f) },   // the Canyon Cave's mouth: the same beds as tan sandstone, like the hill it opens in (B1984: gray in the sand)
             { "t_quarryface", new Spec(Tex + "town_quarry_diff.jpg", Tex + "town_quarry_nor.jpg", C(1f, 1f, 1f), 0.05f) },   // the benches' cut faces (make_quarry_face.py, B1984)
             { "t_quarryface_old", new Spec(Tex + "town_quarry_old_diff.jpg", Tex + "town_quarry_nor.jpg", C(1f, 1f, 1f), 0.05f) },   // faces cut long ago, stained by the weather
+            { "t_quarrytop", new Spec(Tex + "town_quarry_top_diff.jpg", "Assets/World/Art/Textures/world_rock_nor.jpg", C(1f, 1f, 1f), 0.05f) },   // the blocks' tops: the floors' dust and chips (WorldQuarryStone), so no slab stands out of the ground
             { "t_sawn", new Spec(Tex + "rock_boulder_dry_diff.jpg", Tex + "rock_boulder_dry_nor.jpg", C(1.05f, 1.09f, 1.12f), 0.05f) },          // sawn blocks: the quarry's own stone (B1984; a small painted picture drew them as flat green slabs)
             { "t_sawn_old", new Spec(Tex + "rock_boulder_dry_diff.jpg", Tex + "rock_boulder_dry_nor.jpg", C(0.91f, 0.945f, 0.95f), 0.05f) },
             { "quarry_loose", new Spec(Tex + "rock_boulder_dry_diff.jpg", Tex + "rock_boulder_dry_nor.jpg", C(0.98f, 1.02f, 1.04f), 0.05f) },    // waste rock by the faces (B2333), the gray of WorldQuarryStone
@@ -1174,7 +1175,7 @@ namespace World.EditorTools
                 }
                 else Debug.LogWarning("[World] town texture missing: " + Tex + "lake_ice_grain.jpg");
             }
-            if (key == "t_vineleaf" || key == "t_shrubleaf" || key == "t_vinefall" || key == "t_vinealley" || key == "weeds_dry_turf" || key == "x_hair" || key == "b_bisonhair" || key == "b_bisonfur" || key == "garden_plants" || key == "t_woodfern")
+            if (key == "t_vineleaf" || key == "t_shrubleaf" || key == "t_willowleaf" || key == "t_vinefall" || key == "t_vinealley" || key == "weeds_dry_turf" || key == "x_hair" || key == "b_bisonhair" || key == "b_bisonfur" || key == "garden_plants" || key == "t_woodfern")
             {
                 m.SetFloat("_Cull", 0f);                     // leaf cards seen from both sides, cut out on the atlas alpha
                 m.doubleSidedGI = true;
@@ -1216,7 +1217,7 @@ namespace World.EditorTools
                 m.SetFloat("_Cutoff", 0f);
                 m.EnableKeyword("_ALPHATEST_ON");
             }
-            if (key == "m_kelp" || key == "t_kelpblade" || key == "m_kelpleaf" || key == "m_seagrass" || key == "t_dunegrass" || key == "t_brambleleaf" || key == "t_sunleaf" || key == "t_sunflower" || key == "t_petal" || key == "t_bunchgrass" || key == "t_fern" || key == "t_ruingrass" || key == "t_palmleaf" || key == "t_datepalm" || key == "t_palmdry" || key == "t_willow")
+            if (key == "m_kelp" || key == "t_kelpblade" || key == "m_kelpleaf" || key == "m_seagrass" || key == "t_dunegrass" || key == "t_brambleleaf" || key == "t_sunleaf" || key == "t_sunflower" || key == "t_petal" || key == "t_bunchgrass" || key == "t_fern" || key == "t_ruingrass" || key == "t_palmleaf" || key == "t_datepalm" || key == "t_palmdry")
             {
                 m.SetFloat("_Cull", 0f);                     // blades are single sheets, seen from both sides
                 m.doubleSidedGI = true;

@@ -33,6 +33,7 @@ TOWER_ONLY = "--clock-only" in argv          # only the clock tower with its sta
 BENCH_ONLY = "--bench-only" in argv          # only the park bench (B2225)
 LOOKOUT_ONLY = "--lookout-only" in argv      # only the lookout tower with its stairs (B1689)
 SEABED_ONLY = "--seabed-only" in argv        # only the old sea bed's models (B1113-B1119)          # only the chapel, winery, vines and stones on the east ridge (ridge_art.py, B1020)
+QUARRY_ONLY = "--quarry-only" in argv        # only the Old Quarry's benches (quarry_bench.py)
 argv = [a for a in argv if not a.startswith("--")]
 PH, DATA, ART = argv[0], argv[1], argv[2]
 GOODS_SRC = argv[3] if len(argv) > 3 else None
@@ -48,7 +49,7 @@ FONT = os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "..", "Ass
 SIGN_FONT = FONT                   # road, street and place signs use the game font (B700); shop boards: sign_styles.py (B1190)
 
 # meters per texture repeat for planar UVs
-UVS = {"quarry_loose": 0.6, "t_quarryface": 10.0, "t_quarryface_old": 10.0, "t_sawn": 2.0, "t_sawn_old": 2.0, "t_whitebrick": 2.4, "t_redpaintbrick": 2.4, "t_redboard": 1.2, "t_redboard_pale": 1.2, "t_lake_ice": 200.0, "t_galv_old": 3.0, "t_ballast": 2.0, "g_clay": 0.6, "t_salt": 1.5, "Garden_Lawn_turf": 4.0, "t_smokepuff": 1.0, "g_embers": 0.35, "t_menhir": 2.2, "t_stained": 1.0, "cave_floor": 3.0, "cave_wall": 3.0, "t_plaster": 3.0, "t_plaster_ochre": 3.0, "t_plaster_rose": 3.0, "t_earth": 3.0, "t_adobe_rose": 3.0, "t_timber": 1.2, "t_roof_clay": 2.2,
+UVS = {"quarry_loose": 0.6, "t_quarryface": 10.0, "t_quarryface_old": 10.0, "t_quarrytop": 16.0, "t_sawn": 2.0, "t_sawn_old": 2.0, "t_whitebrick": 2.4, "t_redpaintbrick": 2.4, "t_redboard": 1.2, "t_redboard_pale": 1.2, "t_lake_ice": 200.0, "t_galv_old": 3.0, "t_ballast": 2.0, "g_clay": 0.6, "t_salt": 1.5, "Garden_Lawn_turf": 4.0, "t_smokepuff": 1.0, "g_embers": 0.35, "t_menhir": 2.2, "t_stained": 1.0, "cave_floor": 3.0, "cave_wall": 3.0, "t_plaster": 3.0, "t_plaster_ochre": 3.0, "t_plaster_rose": 3.0, "t_earth": 3.0, "t_adobe_rose": 3.0, "t_timber": 1.2, "t_roof_clay": 2.2,
        "t_roof_slate": 2.2, "t_stone": 3.0, "t_cobble": 3.0, "t_wood": 2.0, "t_floorboards": 0.95, "t_wood_floor": 1.1, "t_wood_old_floor": 1.1, "t_rug_rust": 0.6, "t_rug_blue": 0.6, "t_wood_old": 2.0, "t_wood_gray": 2.0, "t_white": 2.0, "t_snow": 3.0,
        "t_corr": 2.5, "t_corr_old": 2.5, "t_siding": 1.2, "t_siding_sage": 1.2, "t_siding_blue": 1.2, "t_siding_cream": 1.2,
        "t_beam_dark": 9.0, "t_lawn": 3.0, "t_lawn_dark": 3.0, "t_vinealley": 1.0, "t_savanna": 4.0, "t_wall_sage": 3.0, "t_wall_butter": 3.0, "t_wall_blue": 3.0, "t_wall_rose": 3.0, "t_wall_gray": 3.0, "t_floor_check": 1.2, "t_ceiling": 3.0, "t_floor_wear": 2.0,
@@ -11361,35 +11362,86 @@ def c_reedbed():
 
 
 def c_bankwillow():
-    """A willow bush for a river bank, about 3 m high and 3.6 m across: thin stems from one foot, arching out every way
-    with narrow leaves hanging along them (B1984). The leaves are single sheets that show both sides."""
+    """A willow bush for a river bank, about 2.9 m high and 3.8 m across: thin stems from one foot, arching out every way,
+    with leafy twigs hanging and standing off them (B1984). The twigs are cut-out cards (t_willowleaf, make_willow_tex.py)
+    that take the light of the whole bush, not of each flat card: single leaves cut from sheets read as a few big dark
+    blades (build 3770), and took four times the triangles."""
     import random
     rnd = random.Random(1986)
-    m = Mesh("BankWillow")
-    for k in range(40):
-        a = 2.39996 * k + rnd.uniform(-0.2, 0.2)
-        t_ = math.sqrt((k + 0.5) / 40)                                             # 0 upright in the middle, 1 low at the edge
-        up, ln = 1.53 - 0.75 * t_, rnd.uniform(2.3, 3.3) * (1.0 - 0.2 * t_)
+    bm = bmesh.new()
+    uv, soft = bm.loops.layers.uv.new("UVMap"), bm.verts.layers.float_vector.new("soft")
+    mid = Vector((0, 0, 0.75))
+
+    def light(p):
+        """The bush's own round side at p, a little toward the sky."""
+        n = Vector(((p.x - mid.x) / 1.9, (p.y - mid.y) / 1.9, (p.z - mid.z) / 1.7))
+        return (n.normalized() + Vector((0, 0, 0.45))).normalized()
+
+    def twig(p, d, ln, w, droop, mat=1):
+        """A card hanging from p in the direction d, in two lengths, the second bent down; its picture starts at p."""
+        x = d.cross(Vector((rnd.uniform(-1, 1), rnd.uniform(-1, 1), rnd.uniform(-0.3, 1.0))))
+        x = (x if x.length > 1e-3 else d.orthogonal()).normalized() * w * 0.5
+        u0, flip = rnd.randrange(4) * 0.25, rnd.random() < 0.5
+        ua, ub = (u0 + 0.246, u0 + 0.004) if flip else (u0 + 0.004, u0 + 0.246)
+        rows, q, e = [], p, d
+        for k in range(3):
+            if q.z < 0.03:
+                q = Vector((q.x, q.y, 0.03))
+            rows.append([bm.verts.new(q - x), bm.verts.new(q + x)])
+            for v in rows[-1]:
+                v[soft] = light(v.co)
+            q = q + e * ln * 0.5
+            e = (e + Vector((0, 0, -droop))).normalized()
+        for k in range(2):
+            f = bm.faces.new((rows[k][0], rows[k][1], rows[k + 1][1], rows[k + 1][0]))
+            f.material_index, f.smooth = mat, True
+            for l, c in zip(f.loops, ((ua, 1 - k * 0.5), (ub, 1 - k * 0.5), (ub, 0.5 - k * 0.5), (ua, 0.5 - k * 0.5))):
+                l[uv].uv = c
+
+    stems = 30
+    for k in range(stems):
+        a = 2.39996 * k + rnd.uniform(-0.25, 0.25)
+        t_ = ((k + 0.5) / stems) ** 0.75                                           # 0 upright in the middle, 1 low at the edge
+        up, ln = 1.5 - 0.62 * t_, rnd.uniform(2.0, 2.7) * (1.0 - 0.18 * t_)
         d = Vector((math.cos(a), math.sin(a), 0))
         side = Vector((-math.sin(a), math.cos(a), 0))
         p = d * 0.22 * t_ + Vector((0, 0, -0.1))
-        n = 6
-        for j in range(n):
+        ring, n = None, 5
+        for j in range(n + 1):
             u = j / n
-            el = up - (0.35 + 0.8 * t_) * u ** 1.4
+            el = up - (0.3 + 0.75 * t_) * u ** 1.5
             dr = d * math.cos(el) + Vector((0, 0, math.sin(el)))
-            q = p + dr * (ln / n)
-            m.beam("t_bark" if u < 0.3 else "t_willow", p, q, 0.026 * (1 - 0.75 * u), 0.026 * (1 - 0.75 * u))
+            o1 = dr.cross(side).normalized()
+            r_ = 0.017 * (1 - 0.8 * u)
+            now = [bm.verts.new(p + (side * math.cos(h) + o1 * math.sin(h)) * r_) for h in (0, 2.0944, 4.18879)]
+            for v in now:
+                v[soft] = (v.co - p).normalized()
+            if ring:
+                for h in range(3):
+                    f = bm.faces.new((ring[h], ring[(h + 1) % 3], now[(h + 1) % 3], now[h]))
+                    f.material_index, f.smooth = 0, True
+                    for l, c in zip(f.loops, ((h / 3, u - 0.2), ((h + 1) / 3, u - 0.2), ((h + 1) / 3, u), (h / 3, u))):
+                        l[uv].uv = c
+            ring = now
             if j:
-                for h in range(7):
-                    c = p.lerp(q, (h + rnd.random()) / 7)
+                for h in range(3 if u < 0.5 else 4):                               # twigs off both sides, more toward the tip
                     sgn = 1 if h % 2 else -1
-                    out = (dr * rnd.uniform(0.3, 0.9) + side * sgn * rnd.uniform(0.4, 1.0) + Vector((0, 0, rnd.uniform(-0.6, 0.25)))).normalized()
-                    L_ = rnd.uniform(0.24, 0.42)
-                    w_ = out.cross(Vector((rnd.uniform(-1, 1), rnd.uniform(-1, 1), 1.2))).normalized() * L_ * 0.15
-                    m.poly("t_willow", [c, c + out * L_ * 0.4 + w_, c + out * L_, c + out * L_ * 0.4 - w_])
-            p = q
-    return m.finish()
+                    out = (dr * rnd.uniform(0.5, 1.1) + side * sgn * rnd.uniform(0.25, 0.9) + Vector((0, 0, rnd.uniform(-0.5, 0.3)))).normalized()
+                    twig(p - dr * rnd.uniform(0, ln / n), out, rnd.uniform(0.5, 0.84), rnd.uniform(0.21, 0.3), rnd.uniform(0.2, 0.7))
+                if j == n:
+                    twig(p - dr * 0.05, dr, rnd.uniform(0.45, 0.7), 0.23, 0.5)     # the stem runs out in leaves
+            p = p + dr * (ln / n)
+    order = [v[soft].copy() for v in bm.verts]
+    bm.verts.layers.float_vector.remove(soft)
+    me = bpy.data.meshes.new("BankWillow")
+    bm.to_mesh(me)
+    bm.free()
+    for mat in ("t_bark", "t_willowleaf"):
+        me.materials.append(bpy.data.materials.get(mat) or bpy.data.materials.new(mat))
+    me.normals_split_custom_set([order[l.vertex_index] for l in me.loops])
+    ob = bpy.data.objects.new("BankWillow", me)
+    bpy.context.scene.collection.objects.link(ob)
+    return ob
 
 
 def c_reedbelt():
@@ -14610,6 +14662,12 @@ def main():
         bpy.ops.wm.read_factory_settings(use_empty=True)
         clear()
         export([c_lookout()], "LookoutTower", smooth=False)
+        return
+    if QUARRY_ONLY:                         # no textures or props needed
+        bpy.ops.wm.read_factory_settings(use_empty=True)
+        for q in range(4):
+            clear()
+            export([_quarrybench(q)], "QuarryBench%d" % (q + 1), smooth=False)
         return
     if SEABED_ONLY:                         # only the old sea bed's new models (B1113-B1119) and the sign sheet
         sign_atlas(json.load(open(os.path.join(DATA, "props.json")))["signs"])
