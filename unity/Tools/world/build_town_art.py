@@ -16097,36 +16097,15 @@ COUNTRY_MODELS += LODGING_MODELS             # a full or --country-only build ma
 
 
 def water_trough():
-    """A plank horse trough on legs with water in it (B520), 2.0 x 0.6 m.
-    (B1984, build 3766: solid slabs with iron bars through them read as a planter box.) Three boards to a side with a
-    dark seam between them, the sides leaning out a little, a cap board round the rim, iron straps wrapped round the
-    outside only, corner posts standing proud, and the water a hand's width below the rim."""
+    """A wooden horse trough on legs with water in it (B520), 2.0 x 0.7 m, built from separate boards by
+    Tools/blender/town_trough.py (B1984); run that alone to remake only this model."""
+    sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "blender"))
+    import town_trough
     m = Mesh("WaterTrough")
-    L, W, H = 2.0, 0.62, 0.62
-    m.box("t_wood_old", (0, 0, 0.16), (L - 0.04, W - 0.06, 0.05))                          # the floor
-    lean = math.radians(4)
-    for sgn in (-1, 1):
-        for k in range(3):                                                                # side boards, a seam between each
-            z = 0.185 + 0.071 + k * 0.142
-            m.box("t_wood_old" if k != 1 else "t_wood", (0, sgn * (W / 2 - 0.05 + (z - 0.185) * math.tan(lean)), z),
-                  (L - 0.1, 0.045, 0.138), rot=(sgn * lean, 0, 0))
-        for k in range(3):                                                                # end boards
-            z = 0.185 + 0.071 + k * 0.142
-            m.box("t_wood_old" if k != 1 else "t_wood", (sgn * (L / 2 - 0.07), 0, z), (0.045, W - 0.08, 0.138))
-        m.box("t_wood", (0, sgn * (W / 2 - 0.02), H + 0.0), (L + 0.04, 0.09, 0.035))   # cap boards
-        m.box("t_wood", (sgn * (L / 2 - 0.04), 0, H + 0.0), (0.09, W + 0.08, 0.035))
-        for y in (-1, 1):                                                                  # corner posts down to the ground
-            m.box("t_wood_old", (sgn * (L / 2 - 0.05), y * (W / 2 - 0.02), H / 2), (0.08, 0.08, H))
-    for x in (-0.55, 0.55):                                                               # iron straps round the outside
-        for sgn in (-1, 1):
-            m.box("t_iron", (x, sgn * (W / 2 - 0.006), 0.4), (0.05, 0.008, 0.42), rot=(sgn * lean, 0, 0))
-        m.box("t_iron", (x, 0, 0.131), (0.05, W - 0.02, 0.008))
-    m.box("t_water", (0, 0, H - 0.1), (L - 0.16, W - 0.08, 0.02))
-    for sgn in (-1, 1):                                                                   # a green line where the water sits
-        m.box("t_moss", (0, sgn * (W / 2 - 0.051), H - 0.085), (L - 0.16, 0.004, 0.03))
-        m.box("t_moss", (sgn * (L / 2 - 0.096), 0, H - 0.085), (0.004, W - 0.16, 0.03))
-    m.cyl("t_wood", (L / 2 - 0.02, 0, 0.27), 0.025, 0.05, sides=10, rot=Matrix.Rotation(math.radians(90), 4, 'Y'))   # the drain bung in one end
-    return m.finish()
+    m.box("t_stallframe", (0, 0, 0.3), (2.0, 0.6, 0.6))                                       # stand-in
+    ob = m.finish()
+    town_trough.dress(ob)
+    return ob
 
 
 def bench():
