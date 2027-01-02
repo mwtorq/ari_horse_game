@@ -639,7 +639,7 @@ namespace CityLife.EditorTools
         static CityCar[] BuildCars(Transform root)
         {
             brakeCars = 0; turnCars = 0; int driven = 0;
-            poolMesh = null; poolMat = null;
+            poolMesh = null; poolMat = null; glareMat = null;
             var list = new List<CityCar>();
             for (int k = 0; k < CarPool; k++)
             {
@@ -844,8 +844,61 @@ namespace CityLife.EditorTools
                 pr.receiveShadows = false;
                 pr.lightProbeUsage = UnityEngine.Rendering.LightProbeUsage.Off;
             }
+            Glare(root, c, bus);
             root.gameObject.SetActive(false);
             return root.gameObject;
+        }
+
+        static Material glareMat;
+
+        /// <summary>The halo an eye sees around lit lamps (B2408), one mesh for the four of a car or bus, drawn by
+        /// CityLife/LampGlare. A car's lamps are where its lit lenses are, a bus's where BusBeams and its tail lamps are.</summary>
+        static void Glare(Transform root, Vector3 c, bool bus)
+        {
+            if (glareMat == null)
+            {
+                var shader = Shader.Find("CityLife/LampGlare");
+                if (shader == null || !shader.isSupported) { Debug.LogWarning("[CityLife] lamp glare FAIL: the CityLife/LampGlare shader did not compile"); return; }
+                glareMat = new Material(shader) { name = "CityCar_LampGlare" };
+            }
+            var lamps = new List<(Vector3 at, bool red)>();
+            if (bus)
+                foreach (float side in new[] { -1f, 1f }) { lamps.Add((c + new Vector3(side * 0.72f, 0.99f, 6.04f), false)); lamps.Add((c + new Vector3(side * 0.99f, 1.27f, -6.03f), true)); }
+            else
+                foreach (var mf in root.GetComponentsInChildren<MeshFilter>(true))
+                {
+                    bool red = mf.name == "TailLamps";
+                    if (!red && mf.name != "HeadLamps") continue;
+                    foreach (bool left in new[] { true, false })
+                    {
+                        var own = mf.sharedMesh.vertices.Where(q => q.x < c.x == left).ToArray();
+                        if (own.Length == 0) continue;
+                        // across from the middle of the glass, as far out as the glass goes
+                        lamps.Add((new Vector3(own.Average(q => q.x), own.Average(q => q.y), red ? own.Min(q => q.z) : own.Max(q => q.z)), red));
+                    }
+                }
+            if (lamps.Count == 0) { Debug.LogWarning($"[CityLife] lamp glare FAIL: no lamps on {root.parent.name}"); return; }
+            var v = new List<Vector3>(); var n = new List<Vector3>(); var uv = new List<Vector2>(); var kind = new List<Vector2>(); var t = new List<int>();
+            foreach (var (at, red) in lamps)
+            {
+                int k = v.Count;
+                foreach (var corner in new[] { new Vector2(-1f, -1f), new Vector2(-1f, 1f), new Vector2(1f, 1f), new Vector2(1f, -1f) })
+                { v.Add(at); n.Add(red ? Vector3.back : Vector3.forward); uv.Add(corner); kind.Add(new Vector2(red ? 0.38f : 0.62f, red ? 1f : 0f)); }
+                t.AddRange(new[] { k, k + 1, k + 2, k, k + 2, k + 3 });
+            }
+            var mesh = new Mesh { name = "LampGlare" };
+            mesh.SetVertices(v); mesh.SetNormals(n); mesh.SetUVs(0, uv); mesh.SetUVs(1, kind); mesh.SetTriangles(t, 0);
+            mesh.RecalculateBounds();
+            var box = mesh.bounds; box.Expand(2.5f); mesh.bounds = box;                 // the shader spreads each lamp's points out
+            var go = new GameObject("LampGlare") { layer = 2 };
+            go.transform.SetParent(root, false);
+            go.AddComponent<MeshFilter>().sharedMesh = mesh;
+            var r = go.AddComponent<MeshRenderer>();
+            r.sharedMaterial = glareMat;
+            r.shadowCastingMode = UnityEngine.Rendering.ShadowCastingMode.Off;
+            r.receiveShadows = false;
+            r.lightProbeUsage = UnityEngine.Rendering.LightProbeUsage.Off;
+            r.reflectionProbeUsage = UnityEngine.Rendering.ReflectionProbeUsage.Off;
         }
 
         /// <summary>A copy of the car's headlamp or tail lamp glass, 3 mm off it, drawn bright in the lamp picture itself.</summary>

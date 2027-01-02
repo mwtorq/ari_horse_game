@@ -608,6 +608,7 @@ Each sport has a venue out in the countryside, with a host:
   - The Courthouse's great hall has framed portraits of past judges where blank canvases hung, a molded band halfway up its tall walls and two flags by the back wall.
   - The Public Library's circulation desk has raised wood panels in dark molded frames on a dark kick, a top rail and a brass LOANS plate, and the reading-room clock has a dark rim and hour marks.
   - The Fire Station's engines carry their names, ENGINE ONE, ENGINE TWO and LADDER ONE, across their cab fronts, with round chrome headlamps and black corner trims.
+  - After dark the headlights of cars and buses coming toward you glare with a soft halo, and their tail lights glow red (B2408).
   - The University is entered through a stone gatehouse with a great arch in the shape of a horseshoe, between two stair turrets under a steep slate gable with a round window.
   - The University's quad is a real college court: brick ranges with stone-framed leaded windows, some of them lit, buttresses, oak doors, a mowed lawn, lamps and benches along the stone walks, and a tower clock with hands.
   - City halls and shops are lit warmly and evenly from the inside, day and night, where the gray outdoor light once left them dim and nearly black after dark.
