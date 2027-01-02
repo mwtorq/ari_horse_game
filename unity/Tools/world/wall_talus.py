@@ -87,7 +87,7 @@ for w in walls:
         if c[PATH] > 50 or tilt > 1.9:
             continue
         low = min(H(x + 1.3 * size * u, z + 1.3 * size * v) for u, v in ((0, 0), (1, 0), (-1, 0), (0, 1), (0, -1)))
-        new.append({"m": m, "x": round(x, 2), "y": round(low - 0.08 * size, 2), "z": round(z, 2), "r": round(rng.uniform(0, 360), 1), "s": [round(size, 3)] * 3, "col": int(size > 0.7), "c": -12})
+        new.append({"m": m, "x": round(x, 2), "y": round(low - 0.08 * size, 2), "z": round(z, 2), "r": round(rng.uniform(0, 360), 1), "s": [round(size, 3)] * 3, "col": 2 if size > 0.7 else 0, "c": -12})
 green = [GRASS, MEADOW, FIELD, FOREST, SAND]
 cells = np.argwhere(fan > 0.02)
 c = S[cells[:, 0], cells[:, 1]].astype(int)

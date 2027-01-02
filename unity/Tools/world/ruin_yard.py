@@ -70,7 +70,7 @@ def put(m, x, z, s, size, off, sink):
     if any(math.hypot(x - p["x"], z - p["z"]) < size + p["_"] for p in new):
         return False
     low = min(ground(x + u * size * 0.7, z + v * size * 0.7) for u, v in ((0, 0), (1, 0), (-1, 0), (0, 1), (0, -1)))
-    new.append({"m": m, "x": round(x, 2), "y": round(low - sink * s, 3), "z": round(z, 2), "r": round(rng.uniform(0, 360), 1), "s": [round(s, 3)] * 3, "col": 1 if m == "RuinRubble" else 0, "c": -14, "_": size})
+    new.append({"m": m, "x": round(x, 2), "y": round(low - sink * s, 3), "z": round(z, 2), "r": round(rng.uniform(0, 360), 1), "s": [round(s, 3)] * 3, "col": 2 if m == "RuinRubble" else 0, "c": -14, "_": size})
     return True
 
 
