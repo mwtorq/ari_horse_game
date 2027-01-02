@@ -162,7 +162,8 @@ namespace World.EditorTools
             for (float along = 7f; along <= 34f; along += 1.5f)
                 for (float outw = -6f; outw <= 14f; outw += 2f)
                     foreach (float side in new[] { 1f, -1f })
-                        tries.Add((along + Mathf.Abs(outw - 1f) * 0.6f, door + r * side * along + f * outw, side));
+                        tries.Add((along + Mathf.Abs(outw - 1f) * 0.6f + (along < 8.9f ? 500f : 0f), door + r * side * along + f * outw, side));
+            // (nearer than 8.9 m the rail, 5.2 m back toward the door, stood across half of the front path: only where nothing else fits, B1984)
             // a built-up corner (the city's hotels and the horse market): look further, across the frontage and back
             for (float along = 0f; along <= 60f; along += 2f)
                 for (float outw = -30f; outw <= 34f; outw += 2f)

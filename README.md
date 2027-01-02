@@ -214,6 +214,9 @@ The car comes up the country lane, you step out into the yard, and the game is y
   - A forelock falls from between the ears over the forehead, longer on the breeds with long manes.
   - Horses' eyes are a dark, soft brown with a level oval pupil and shade under the upper lid.
   - Each horse's eye stays under its brow as it looks around.
+  - Long dark eyelashes hang from the upper lid and blink with it.
+  - A few long whiskers grow from the lips, chin and nostrils.
+  - The neck, hocks, knees and face are rounded, with no hard line of shade down the throat.
   - The Fjord's mane stands up thick from the whole length of its neck, cut in a curve and longest in the middle.
   - Nostrils are dark inside on every coat, white faces and grays too.
   - Blazes and white faces end in short white hairs that lie down the face, with pink skin showing at the nose.
@@ -246,6 +249,7 @@ The car comes up the country lane, you step out into the yard, and the game is y
   - At the buck it plants its front feet, drops its head low before the kick and keeps it low until it lands, and throws its hindquarters up as both hind legs, gathered together, kick out behind with the hooves up near hip height.
 - When you go to bed, at home, at an inn or in camp, every horse of yours is put in its stall for the night, pasture horses too; away from home, the horse you have with you stays by you.
 - Every place you can stay the night, from the homesteads and camps to the city hotels, has a hitching rail and a timber box stall by its door.
+  - The rail stands clear of the front path wherever there is room for it (B1984).
 - When you take a bed with your horse along, you choose: tie it out at the rail for free, or pay 10 to 20 coins more for the stall, where it is fed, watered and brushed overnight.
 - In the morning it is still there, tied at the rail or looking out over the stall's hinged gate, which swings open when you lead it out.
 
@@ -817,6 +821,7 @@ Each sport has a venue out in the countryside, with a host:
   - Its turf is mowed short, without the tall clumps and wildflowers of the meadow around it, and worn to earth in both goal mouths and at the center spot.
   - The rodeo arena and its pens are bare, trodden earth, and so is the cattle camp's pen.
   - Three of the drovers' horses stand and graze loose in the cattle camp's pen, and a fourth waits saddled at its rail.
+  - Every campfire in the open country has an iron tripod with a stew pot over it, and a coffee pot and tin cups on a block beside the stones (B1984).
   - Three log seats stand around the camp's fire, and you can sit on each of them.
   - The ground is worn bare around every trough, wind pump, fire ring and hitching rail at these places, with trodden lines between them.
   - The bison carry a mane over the hump, a longer beard and dried mud up their lower legs.
@@ -884,6 +889,12 @@ Each sport has a venue out in the countryside, with a host:
   - Pale sandy washes cross the floor of the red canyons.
   - At Hidden Falls moss follows the wet ledges and ferns hang beside the water.
   - Mesa Tank is a working stock pond with a windpump, a stone tank, a salt lick and ground trampled by stock.
+  - Snowmelt Pond is frozen along its shore, with a shelf of broken ice around open water, last summer's dead reeds and bare willows.
+  - Juniper Junction has a freight yard behind its station, with a loaded wagon, barrels, cordwood, a hitching rail, a trough and shade trees.
+  - Juniper Pond's shore greens along the water with sedge, bunch grass and willows.
+  - The Polo Field is mowed in bands, and its chalk lines run uneven, as a line marker leaves them.
+  - Line Camp, Red Bluffs, Hawk Ridge and the Wild Flats have split-log benches you can sit on.
+  - Barn lanterns with a flame behind glass light the Gem Mine, the caves, the desert homes, the rail station and the camp tents.
   - Piers, boardwalks, rowboats, fishing boats and the old mine sheds have sun-silvered gray boards.
 - The Ridge vines stand inside a post-and-wire fence with a gate.
   - Your horse wades in and drinks at any of them
@@ -2584,6 +2595,7 @@ Use those only for testing a branch.
     - By day a bus's windows keep the sky's reflection and a faint view of the seats and riders inside on its shaded side too (B2086).
     - The side windows show clear glass all the way along, with seams between the body panels and road dirt low on the sides and behind the wheels (B2108).
     - Buses and cars have soft shade under them on the road (B2108).
+    - People and horses in the city have soft shade where each foot and hoof meets the ground, even where a building keeps the sun off.
     - The road is dark right under them and a softer ring of shade lies beside them, so they stand on the street in a tower's shadow too (B2321).
   - Each car blinks at its own beat, 90 times a minute, and only the amber lenses light, while the brakes light only the red ones.
   - After dark, city cars and buses throw a soft pool of headlight on the road ahead of them (B2059).

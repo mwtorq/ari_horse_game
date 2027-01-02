@@ -507,6 +507,21 @@ if main is not None and len(main["flat"]) > 2000:
                                   "s": [big, big, round(rv_.uniform(0.85, 1.15), 2)], "col": 0, "c": -1, "life": "seabed"})
                     bars += 1
                 run += rv_.uniform(14, 44) if wide else rv_.uniform(0, 6)
+# A stew pot on its tripod over every campfire of the open country, with the coffee beside it (B1984). Not where the cooking
+# side of the ring is already taken.
+fires = 0
+for p in [q for q in props if q["m"] == "Campfire"]:
+    sz = p["s"][0]
+    near_ = [q for q in props if q is not p and abs(q["x"] - p["x"]) < 4 and abs(q["z"] - p["z"]) < 4]
+    for turn in range(0, 360, 30):
+        w_ = math.radians(turn)                                                # the block stands 1.16 m out, at (-0.98, 0.62) of the model turned by w_ (Unity mirrors x)
+        bx, bz = -0.98 * math.cos(w_) + 0.62 * math.sin(w_), 0.98 * math.sin(w_) + 0.62 * math.cos(w_)
+        spots = [(p["x"] + k * bx, p["z"] + k * bz) for k in (1.0, 1.35)]
+        if all(math.hypot(q["x"] - x, q["z"] - z) > 1.15 for q in near_ for x, z in spots) and abs(ground(*spots[0]) - p["y"]) < 0.12:
+            props.append({"m": "CampTripod", "x": p["x"], "y": round(p["y"], 3), "z": p["z"], "r": float(turn), "s": [1, 1, 1], "col": 0, "c": -1, "life": "seabed"})
+            fires += 1
+            break
+print(f"seabed_life: {fires} stew pots over the campfires")
 # The ponds' open water (B1984): bare from bank to bank. Two drifts of water lilies lie in each pond's shallows and an old
 # tree has fallen in from one bank. Not in the desert or the snow country, where neither grows.
 rl, lilies, sunk = random.Random(2701), 0, 0

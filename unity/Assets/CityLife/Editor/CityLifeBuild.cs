@@ -273,6 +273,15 @@ namespace CityLife.EditorTools
             cl.bikes = CityBikeBuild.Make(life.transform, BikeColors());
             CafeGuests(cl, life.transform, world);
             int kids = PlayKids(world);
+            var footShade = Shader.Find("CityLife/FootShade");
+            if (footShade != null && footShade.isSupported)
+            {
+                var feet = new GameObject("City feet").AddComponent<CityFeet>();
+                feet.transform.SetParent(life.transform, false);
+                feet.life = cl;
+                feet.shade = new Material(footShade) { name = "City_FootShade" };
+            }
+            else Debug.LogWarning("[CityLife] shade under feet FAIL: the CityLife/FootShade shader did not compile");
             int moved = OffTheStreets(cl);
             BusRideShots.Check(cl);
             Debug.Log($"[CityLife] street map: {blocks.Count} blocks, {cl.nodes.Length} crossings, {cl.segA.Length} streets ({greenStreets} of them round the {Green.Count} parks and canal blocks{(greenStreets < Green.Count * 2 ? " (FAIL: most should be open)" : "")}, {blockedStreets} streets blocked by buildings or joined blocks), " +
@@ -7017,7 +7026,10 @@ namespace CityLife.EditorTools
         {
             string path = Path.Combine(dir, name);
             if (!Ranch.EditorTools.ShotFilter.Draw(path)) return;
+            var feet = UnityEngine.Object.FindFirstObjectByType<CityFeet>(FindObjectsInactive.Include);
+            if (feet != null) feet.Pose(cam.transform.position);               // the shade under everyone's feet (B2451)
             render(cam, path);
+            if (feet != null) feet.Clear();
             Debug.Log("[CityLife] still " + name);
         }
 

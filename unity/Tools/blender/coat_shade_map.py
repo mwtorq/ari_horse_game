@@ -13,5 +13,8 @@ for model, name in (("paint", "horse_coat_ao"), ("akhal", "akhal_coat_ao")):
     i = nd.distance_transform_edt(nd.binary_dilation(a < 6, iterations=1), return_distances=False, return_indices=True)      # no texel baked there
     a = nd.gaussian_filter(a[i[0], i[1]], 2.5)
     t = np.clip((a - 25) / 110, 0, 1); a = .42 + .58 * t * t * (3 - 2 * t)
+    if model == "paint":                                    # the inside of a nostril sees no sky, and the lashes take their color there
+        deep = Image.open(os.path.join(HERE, "data", "paint_coat_nostrils.png")).convert("L"); full = Image.new("L", (4096, 4096)); full.paste(deep, (3200, 60))
+        d = nd.maximum_filter(np.asarray(full.resize(a.shape[::-1], Image.BOX), np.float32), 3) / 183; d = np.clip((d - .25) / .5, 0, 1); a = a * (1 - .92 * d)
     p = "Assets/Ranch/Art/Textures/%s.png" % name
     Image.fromarray((a * 255 + .5).astype(np.uint8)).save(p, optimize=True); print(p, "mean %.2f" % a.mean(), "below .6: %.0f%%" % (100 * (a < .6).mean()))
