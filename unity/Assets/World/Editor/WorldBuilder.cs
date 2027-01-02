@@ -3054,6 +3054,7 @@ namespace World.EditorTools
             global::Ranch.EditorTools.ShotDepth.Steady(cam);                       // B2261
             var canvas = global::Ranch.EditorTools.ShotMemory.Canvas(cam, width, height);
             var street = CityLife.EditorTools.CityLifeBuild.StreetLight(cam);      // the day fill among the city's buildings (B2132)
+            global::Ranch.EditorTools.ShotMemory.MatchFill();
             for (int pass = 0; pass < 2; pass++)
             {
                 var request = new RenderPipeline.StandardRequest { destination = canvas };
