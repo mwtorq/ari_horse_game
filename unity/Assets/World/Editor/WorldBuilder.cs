@@ -2005,6 +2005,8 @@ namespace World.EditorTools
                     ("world-seabed-sunflowers-close", new Vector2(-998.9f, -217.0f), new Vector2(-1006.0f, -213.5f), 1.9f),      // the flowers themselves, from the alley (B1984); they face east
                     ("world-seabed-blackberry", new Vector2(-2800.0f, 3854.0f), new Vector2(-2798.0f, 3876.0f), 1.9f),
                     ("world-seabed-hawk", new Vector2(-3873.0f, 3946.0f), new Vector2(-3852.0f, 3934.0f), 2.2f),   // nearer the tower and its camp
+                    ("world-seabed-hawk-waymark", new Vector2(-3846.0f, 3929.0f), new Vector2(-3840.0f, 3922.0f), 1.8f),   // the stacked stones up close (B1984)
+                    ("world-seabed-flats", new Vector2(-2990.0f, 446.0f), new Vector2(-2974.0f, 466.0f), 1.8f),   // Wild Horse Flats: the well, wind pump and camp, never pictured before (B1984)
                     ("world-new-igloos", new Vector2(2995.0f, -2659.0f), new Vector2(3002.0f, -2679.0f), 1.8f),   // 20 m off, not 40: the snow blocks could not be seen (build 3738)
                     ("world-new-ice-lake", new Vector2(3928.0f, -2692.0f), new Vector2(3990.0f, -2724.0f), 1.7f),   // from the shore at the ice: it stood in a hollow 3 m below the lake and saw only the bank (build 3738)
                     ("world-new-trapper", new Vector2(3850.0f, -2565.0f), new Vector2(3878.0f, -2590.0f), 2.2f),
