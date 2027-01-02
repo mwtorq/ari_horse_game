@@ -2516,6 +2516,8 @@ Use those only for testing a branch.
   - Steam drifts up from some of the manhole covers (B2390).
   - People ride bicycles along the streets by day, pedaling, leaning into turns and standing with one foot on the ground at a red light (B2392).
   - American flags hang from poles over some of the shops and stir in the wind, with the sun shining through the cloth (B2394).
+  - The city repairs its streets here and there at the curb: an open manhole behind a yellow guard, a heap of earth and a wheelbarrow stand between striped barricades and a row of cones (B2395).
+    - Two workers are there by day, one of them leaning on a shovel, and traffic passes beside them.
   - Dirt gathers in the gutters along the curbs, with an iron drain grate now and then, and the wheel paths down each lane are worn darker (B2048).
   - The sidewalks are worn by use, with trodden gum, drips, stains, grime along the curb and a paler line where people walk (B2103).
   - The cracks and tar seams in the streets are thin, broken and worn gray by tires, and the gum on the sidewalks is small and faint (B2200).

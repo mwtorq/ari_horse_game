@@ -1537,6 +1537,8 @@ namespace CityLife.EditorTools
                     }
                     if (any) sides++;
                 }
+            string repairs = CityRepairBuild.Make(cl, root, spots, yaws);      // takes two places in a row here and there, before anything else knows of them
+            Debug.Log($"[CityLife] street repairs: {repairs}");
             parking.spots = spots.ToArray();
             parking.yaws = yaws.ToArray();
 
@@ -6068,6 +6070,13 @@ namespace CityLife.EditorTools
                     }
                 }
                 PoseDogs(cl, c0, baked, hidden);
+                // The crews of the street repairs in sight (B2395).
+                foreach (var crew in cl.GetComponentsInChildren<CityCrew>())
+                {
+                    crew.Show(true);
+                    Bake(crew.digger, 0.35f, baked, hidden, "Listen");
+                    Bake(crew.other, 0.55f, baked, hidden, "Talk");
+                }
                 // The cafe's people around the crossing too: on benches, at a cafe table or a pretzel cart (B2384), until the next place needs them.
                 var around = new List<GameObject>(); var aroundSkins = new List<SkinnedMeshRenderer>();
                 var cafe = cl.GetComponentInChildren<CityCafe>(true);
@@ -6415,6 +6424,7 @@ namespace CityLife.EditorTools
                 Loose(anim);
                 var carry = anim.GetComponent<CityCarry>();
                 if (anim.TryGetComponent(out CityStroller stroller)) stroller.Place();
+                if (anim.TryGetComponent(out CityShovel shovel)) shovel.Place();
                 if (carry != null) carry.Place();   // the arm and fingers round what they carry, before the skin is baked
                 foreach (var smr in anim.GetComponentsInChildren<SkinnedMeshRenderer>())
                 {
