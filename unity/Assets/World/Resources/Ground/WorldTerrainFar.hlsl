@@ -32,10 +32,11 @@ float _WorldTuftEnd;                        // m from the eye where the grass tu
 
 // 1 on grass, green or dried to straw: little blue, and not much more red than green. 0 on dirt, sand, rock, snow and
 // the forest floor. From shares of the color, since each near pass holds only part of it.
+// The less red the color, the grayer it may be: fall's olive straw (red 1.2 of green) has as much blue as sand (1.4) has.
 half WorldGrassCover(half3 albedo)
 {
     half g = max(albedo.g, 0.0005h);
-    return smoothstep(0.58h, 0.68h, (g - albedo.b) / g) * smoothstep(1.95h, 1.7h, albedo.r / g);
+    return smoothstep(0.58h, 0.68h, (g - albedo.b) / g + 0.5h * max(0.0h, 1.45h - albedo.r / g)) * smoothstep(1.95h, 1.7h, albedo.r / g);
 }
 
 // 0 among the tufts, 1 past the last of them.

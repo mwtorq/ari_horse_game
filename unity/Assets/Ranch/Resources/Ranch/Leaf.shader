@@ -23,6 +23,7 @@ Shader "Ranch/Leaf"
         // _CTopLift has its own name: a value saved under a name Style/Leaf shares would stay on the material when the
         // style swaps its shader in (the style lifts far less). _LiftScale is shared on purpose.
         _CTopLift ("Crown tops seen from above: lift", Range(0, 3)) = 0.8
+        _CNeedle ("Needles: light let in from the ground", Range(0, 1)) = 0
         _LiftScale ("Share of the lift this material takes (far-tree cards take less)", Range(0, 1)) = 1
     }
     SubShader
@@ -49,6 +50,7 @@ Shader "Ranch/Leaf"
             half _CShadowSoft;
             half _CPuff;
             half _CFlat;
+            half _CNeedle;
         CBUFFER_END
 
         // Leaf clusters sit a little further out along their rounded normals, so each mass reads fuller.
@@ -267,6 +269,9 @@ Shader "Ranch/Leaf"
                 // summer and pure orange in fall. A real leaf has a waxy gray shine in the sun and never gets that light:
                 // the brighter it is the more it is held back, and a tenth of its color goes to a warm gray. Shade barely changes.
                 half bright = dot(lit, half3(0.2126h, 0.7152h, 0.0722h));
+                // The same color in shade too: the first stills in true (linear) color, build 3769, drew crowns with a
+                // quarter as much blue as green, lime beside the pines and pure orange in fall. Leaves have about 0.45.
+                lit = lerp(bright * half3(1.05h, 1.0h, 0.8h), lit, 0.87h);
                 // Snow on a pine's boughs is as white as the snow on the ground: only leaves are held back.
                 half leaf = 1.0h - 0.85h * smoothstep(0.5h, 0.72h, min(albedo.r, min(albedo.g, albedo.b)));
                 half sunny = saturate(bright * 4.0h);
@@ -275,10 +280,13 @@ Shader "Ranch/Leaf"
                 // A pine wood from above: sunlit boughs stand out yellow-green over deep green shade. Needles and the far
                 // pines' pictures are a third as light as leaves (`deep` is 1 on them, 0 on leaves), and lit like the
                 // leaves they came out near black: build 3748's forests read as rows of dark cutouts (B1984).
-                half deep = saturate(2.0h - dot(albedo, half3(0.2126h, 0.7152h, 0.0722h)) * 30.0h) * high * (1.0h - _CFlat);     // not on a crown's core: its darkest gaps would turn the lightest
+                half dark = saturate(2.0h - dot(albedo, half3(0.2126h, 0.7152h, 0.0722h)) * 30.0h) * (1.0h - _CFlat), deep = dark * high;     // not on a crown's core: its darkest gaps would turn the lightest
                 // A far tree's picture already holds its own light and shade, so the sun's side counts less there.
                 half even = lerp(0.9h, 0.45h, saturate(_LiftScale * 2.0h - 1.0h));
                 lit *= lerp(half3(1.0h, 1.0h, 1.0h), half3(4.6h, 3.3h, 2.3h), deep * lerp(wrap * shade, 1.0h, even));
+                // From the ground too, by half as much and in their own green: build 3769's quarry had pines at (17, 29, 14)
+                // beside leafy trees at (50, 73, 21). Spruce is darker than birch, but not black.
+                lit *= lerp(half3(1.0h, 1.0h, 1.0h), half3(2.1h, 1.95h, 1.9h), dark * (1.0h - high) * _CNeedle);
 
                 lit = MixFog(lit, i.fogFactor);
                 return half4(lit, 1.0h);
