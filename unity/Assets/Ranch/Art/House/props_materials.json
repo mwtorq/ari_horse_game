@@ -1521,6 +1521,24 @@
    "alphaClip": 0.0,
    "instancing": false,
    "alpha": 1.0
+  },
+  {
+   "name": "hp_lining",
+   "base": "House/Textures/coat_cloth_diff.jpg",
+   "normal": "",
+   "metallicGloss": "",
+   "occlusion": "",
+   "color": [
+    0.2,
+    0.14,
+    0.1
+   ],
+   "smoothness": 0.2,
+   "metallic": 0.0,
+   "cull": "back",
+   "alphaClip": 0.0,
+   "instancing": false,
+   "alpha": 1.0
   }
  ]
 }
