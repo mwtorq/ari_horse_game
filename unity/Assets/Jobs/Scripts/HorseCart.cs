@@ -83,7 +83,7 @@ namespace Jobs
             Vector3 saddle = h.seat != null ? h.transform.InverseTransformPoint(h.seat.position) : new Vector3(0f, 1.5f, 0f);
             tug = new Vector3(saddle.x, saddle.y * 0.6f, saddle.z + 0.09f);
             var smr = harness != null ? harness.GetComponent<SkinnedMeshRenderer>() : null;
-            if (smr != null && Loops(smr, out Vector3 l, out Vector3 r))
+            if (smr != null && Loops(smr, h.transform, out Vector3 l, out Vector3 r))
             {
                 tug = (l + r) * 0.5f;
                 size = Mathf.Abs(r.x - l.x) * s / (2f * TugApart);
@@ -158,14 +158,14 @@ namespace Jobs
         }
 
         /// <summary>The middle of the left and right tug loops in the horse's space: the harness's metal far out to the side.</summary>
-        bool Loops(SkinnedMeshRenderer smr, out Vector3 l, out Vector3 r)
+        internal static bool Loops(SkinnedMeshRenderer smr, Transform horse, out Vector3 l, out Vector3 r)
         {
             l = r = Vector3.zero;
-            var world = RanchRider.DrawnPoints(smr, Horse.name);
+            var world = RanchRider.DrawnPoints(smr, horse.name);
             if (world == null) return false;
             float far = 0f;
             var at = new Vector3[world.Length];
-            for (int i = 0; i < world.Length; i++) { at[i] = Horse.transform.InverseTransformPoint(world[i]); }
+            for (int i = 0; i < world.Length; i++) { at[i] = horse.InverseTransformPoint(world[i]); }
             float mid = 0f, lo = float.MaxValue, hi = float.MinValue;
             foreach (var p in at) { lo = Mathf.Min(lo, p.x); hi = Mathf.Max(hi, p.x); }
             mid = (lo + hi) * 0.5f;

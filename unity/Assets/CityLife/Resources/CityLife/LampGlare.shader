@@ -10,6 +10,7 @@ Shader "CityLife/LampGlare"
         _Head ("Headlight", Color) = (1, 0.93, 0.80, 1)
         _Tail ("Tail light", Color) = (1, 0.07, 0.035, 1)
         _Strength ("Strength", Float) = 1
+        _Sheen ("Shine on the road", Float) = 0.07
     }
     SubShader
     {
@@ -33,6 +34,7 @@ Shader "CityLife/LampGlare"
                 half4 _Head;
                 half4 _Tail;
                 float _Strength;
+                float _Sheen;
             CBUFFER_END
 
             struct Attributes { float4 positionOS : POSITION; float3 normalOS : NORMAL; float2 uv : TEXCOORD0; float2 kind : TEXCOORD1; };
@@ -70,6 +72,86 @@ Shader "CityLife/LampGlare"
                 float glow = 0.95 * exp(-r2 * 42.0) + 0.20 * exp(-r2 * 9.0) * edge + 0.050 * edge * edge * edge;
                 half3 c = i.color * glow;
                 c = MixFogColor(c, half3(0, 0, 0), i.fog);
+                return half4(c, 1.0);
+            }
+            ENDHLSL
+        }
+
+        // The lamp's shine on the asphalt: a long soft streak on the road from under the lamp toward you.
+        Pass
+        {
+            Name "Sheen"
+            Tags { "LightMode" = "SRPDefaultUnlit" }
+            Blend One One
+            ZWrite Off
+            ZTest LEqual
+            Cull Off
+            Offset -1, -1
+
+            HLSLPROGRAM
+            #pragma vertex vert
+            #pragma fragment frag
+            #pragma multi_compile_fog
+            #include "Packages/com.unity.render-pipelines.universal/ShaderLibrary/Core.hlsl"
+
+            CBUFFER_START(UnityPerMaterial)
+                half4 _Head;
+                half4 _Tail;
+                float _Strength;
+                float _Sheen;
+            CBUFFER_END
+
+
+            float _Overcast;               // 1 in rain and snow (Ranch.RanchClock): a wet street shines more
+
+            struct Attributes { float4 positionOS : POSITION; float3 normalOS : NORMAL; float2 uv : TEXCOORD0; float2 kind : TEXCOORD1; };
+            struct Varyings { float4 positionCS : SV_POSITION; float4 streak : TEXCOORD0; half3 color : TEXCOORD1; float3 ground : TEXCOORD2; };
+
+            Varyings vert(Attributes v)
+            {
+                Varyings o;
+                float3 lamp = TransformObjectToWorld(v.positionOS.xyz);
+                float3 shines = normalize(TransformObjectToWorldDir(v.normalOS));
+                float road = TransformObjectToWorld(float3(0.0, 0.0, 0.0)).y;     // a car stands on its own origin
+                float3 away = normalize(_WorldSpaceCameraPos - lamp);
+                float facing = saturate(dot(shines, away)), red = v.kind.y;
+                float much = _Sheen * (1.0 + 2.5 * saturate(_Overcast)) * lerp(0.15 * smoothstep(0.05, 0.6, facing) + 0.85 * pow(facing, 6.0), 0.7 * smoothstep(0.05, 0.9, facing), red);
+                half3 color = (half3)lerp(_Head.rgb, _Tail.rgb, red);
+                // Where a mirror would show the lamp, and how the rough stones draw that out along the line of sight (B2428).
+                float high = max(lamp.y - road, 0.1), eye = max(_WorldSpaceCameraPos.y - road, 0.1);
+                float2 to = _WorldSpaceCameraPos.xz - lamp.xz;
+                float far = max(length(to), 0.1);
+                to /= far;
+                float mirror = far * high / (high + eye);
+                float run = min(far * 0.92, mirror * 3.5);
+                float along = v.uv.y * 0.5 + 0.5, out_ = run * along;
+                float wide = 0.10 + (far - out_) * 0.016;                   // as wide to the eye all the way
+                float2 at = lamp.xz + to * out_ + float2(-to.y, to.x) * (v.uv.x * wide);
+                // asphalt shines only at a low angle
+                float low = 1.0 - saturate((high + eye) / sqrt(far * far + (high + eye) * (high + eye)) * 1.6);
+                much *= low * low * saturate((90.0 - far) / 30.0);
+                o.ground = float3(at, 0.0);
+                float3 p = float3(at.x, road + 0.035, at.y);
+                o.positionCS = much > 0.0005 ? TransformWorldToHClip(p) : float4(2.0, 2.0, 2.0, 1.0);
+                o.ground.z = ComputeFogFactor(o.positionCS.z);
+                o.streak = float4(v.uv.x * wide, wide, out_ / mirror, along);
+                o.color = color * (half)much;
+                return o;
+            }
+
+            half4 frag(Varyings i) : SV_Target
+            {
+                float across = i.streak.x / max(i.streak.y, 1e-4);
+                float l = log(max(i.streak.z, 0.02));
+                float shape = exp(-across * across * 5.0) * saturate(1.0 - across * across) * exp(-l * l * 1.1) * saturate((1.0 - i.streak.w) * 5.0);
+                // the stones catch it one by one close by, and melt together farther off
+                float2 cell = i.ground.xy * 55.0;
+                float2 id = floor(cell);
+                float stone = frac(sin(dot(id - 512.0 * floor(id / 512.0), float2(12.9898, 78.233))) * 43758.5453);
+                float fine = saturate(1.4 - 1.6 * max(fwidth(cell.x), fwidth(cell.y)));
+                shape *= lerp(1.0, 0.35 + 1.9 * stone * stone, fine);
+                half3 c = i.color * (half)shape;
+                c = MixFogColor(c, half3(0, 0, 0), i.ground.z);
                 return half4(c, 1.0);
             }
             ENDHLSL
