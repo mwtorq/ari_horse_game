@@ -449,6 +449,8 @@ barn = m.finish()
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import straw_bed
 straw_bed.lay(barn, straw_bed.barn_beds())
+import stall_boards
+stall_boards.dress(barn)
 export([barn], "Barn")
 with open(os.path.join(ART, "..", "Data", "barn_leanto.json"), "w") as f:
     _json.dump(_lean, f, indent=1)
@@ -467,7 +469,9 @@ g.beam("porch_wood", (-0.03, -(g0 + 0.1), 0.36), (-0.03, -(g1 - 0.1), 1.34), 0.0
 for z in (0.45, 1.25):
     g.box("metal_dark", (-0.035, -(g0 + 0.14), z), (0.02, 0.4, 0.05))                               # strap hinges
 g.box("metal_dark", (-0.04, -(g1 - 0.1), 0.95), (0.03, 0.16, 0.04))                                 # latch
-export([g.finish()], "StallGate")
+g = g.finish()
+stall_boards.dress(g)
+export([g], "StallGate")
 clear()
 
 # The house (walk-in, with rooms) is built by build_house.py.
