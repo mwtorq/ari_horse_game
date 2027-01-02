@@ -1114,6 +1114,7 @@ Each sport has a venue out in the countryside, with a host:
   - City walkers hold their coffee in front of them with their fingers and thumb around the cup, and carry bags and briefcases by the handles.
   - Now and then someone with a coffee lifts it for a sip, tipping the cup to their lips and lowering it again as they walk.
   - Their fingertips close too, round a cup, a bag's handles, the bus's poles and the playground's chains (B2315).
+  - Everyone blinks, has a small smile of their own, and moves their mouth while they talk; children at play smile, and laugh on the swings and down the slide (B2509).
   - The paper shopping bags stand open with the shopping showing at the top, the briefcases are worn brown leather with stitched edges and brass catches, and the coffee cups have a lid, dark red printed bands and a ribbed cardboard sleeve with a horseshoe on it.
 - The named townsfolk have a relaxed, friendly resting face, soft brown brows, light lashes and a natural inner lip like your rider, and their hats sit cleanly with no hair poking through, with tidy hairlines, and lighter skin keeps a warm, natural tone in bright sun instead of bleaching to ivory.
 - The background townsfolk's hair stays clean in sunlight, and they wear a mix of everyday clothes, so the same outfit doesn't keep turning up;

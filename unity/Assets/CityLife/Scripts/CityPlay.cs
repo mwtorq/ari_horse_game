@@ -74,6 +74,19 @@ namespace CityLife
             if (seesaw != null) seesaw.localRotation = Quaternion.Euler(0f, 0f, seesawAmp * Mathf.Sin(t * Mathf.PI * 2f / SeesawPeriod));
         }
 
+        People.LivelyFace[] faces;
+
+        /// <summary>Children at play look it (B2509): a smile all the time, a laugh at the best moment.</summary>
+        void Mood(int i, Animator kid, float smile, float laugh)
+        {
+            if (faces == null) faces = new People.LivelyFace[7];
+            if (faces[i] == null && !kid.TryGetComponent(out faces[i])) return;
+            faces[i].smile = smile; faces[i].laugh = laugh;
+        }
+
+        /// <summary>1 now and then, 0 most of the time: no child laughs without a break.</summary>
+        static float Merry(float t, int who) => Mathf.Clamp01((Mathf.PerlinNoise(t * 0.19f, 11.3f * who + 0.5f) - 0.42f) * 6f);
+
         /// <summary>Sits each child on their seat and moves the slide child along their round, at time t.</summary>
         public void Pose(float t)
         {
@@ -87,6 +100,7 @@ namespace CityLife
                 Vector3 foot = seat.position + f * Mathf.Lerp(0.27f, 0.6f, (v + 1f) * 0.5f) - u * Mathf.Lerp(0.40f, 0.18f, (v + 1f) * 0.5f);
                 // Lean back with the legs out going forward, sit up and tuck in coming back (how a child pumps a swing).
                 float lean = Mathf.Lerp(-3f, -20f, (v + 1f) * 0.5f);
+                Mood(i, k, 0.7f + 0.25f * v, Mathf.Clamp01(v * 1.6f) * Merry(t, i));
                 const float grasp = 0.70f;                             // at the ears, elbows bent down in front: held at shoulder height they stuck out behind (B2434)
                 Sit(k, seat.position, seat.rotation,
                     foot - r * 0.09f, foot + r * 0.09f, f,
@@ -104,6 +118,7 @@ namespace CityLife
                 float side = seesaw != null ? Mathf.Sign(seesaw.InverseTransformPoint(seat.position).x) : 1f;
                 float rise = side * Mathf.Cos(t * Mathf.PI * 2f / SeesawPeriod);
                 float lean = -10f * rise;
+                Mood(2 + i, k, 0.65f + 0.3f * rise, Mathf.Clamp01(rise * 1.6f) * Merry(t, 2 + i));
                 // Feet reach down toward the ground on either side of the plank, never below it.
                 float groundY = transform.position.y + 0.11f;     // the ankle's height over the chips
                 Vector3 fl = seat.position + f * 0.3f - r * 0.2f + Vector3.down * 0.38f, fr = fl + r * 0.4f;
@@ -173,6 +188,7 @@ namespace CityLife
                 Vector3 f = tr.forward, r = tr.right;
                 // Seconds since this child's own catch; the next one comes at 2 turns.
                 float mine = i == has ? s : s + turn;
+                Mood(5 + i, k, 0.7f, Mathf.Clamp01(2f - Mathf.Abs(mine - 0.5f) * 2.5f) * Merry(t, 5 + i));      // pleased with the catch
                 bool holds = mine <= Held;
                 float low = holds ? Mathf.Clamp01((HeldAt(mine).y - 0.24f) / 0.32f) : 0f;             // 1 with the ball down between the knees
                 float waiting = Mathf.Clamp01((mine - Held) / 0.45f), reach = Mathf.Clamp01((mine - (2f * turn - 0.42f)) / 0.42f);
@@ -222,6 +238,7 @@ namespace CityLife
         {
             var k = slideKid; var tr = k.transform;
             float c = Mathf.Repeat(t, 14f);
+            Mood(4, k, c > 6f && c < 8.6f ? 0.3f : 0.75f, c > 9.9f && c < 12.2f ? 1f : 0f);          // busy on the ladder, laughing down the chute
             Vector3 bottom = transform.TransformPoint(chute[chute.Length - 1]);
             Vector3 foot = transform.TransformPoint(ladderFoot), top = transform.TransformPoint(ladderTop);
             Vector3 side = transform.right * 1.3f;

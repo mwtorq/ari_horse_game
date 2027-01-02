@@ -7520,6 +7520,8 @@ namespace CityLife.EditorTools
 
         internal static void BakeSkins(Animator anim, List<GameObject> baked, List<SkinnedMeshRenderer> hidden)
         {
+            if (anim.TryGetComponent(out People.RestingEyelids lids)) lids.ApplyNow();         // stills have no player loop to do it (B2509)
+            if (anim.TryGetComponent(out People.LivelyFace face)) face.ApplyNow();
             foreach (var smr in anim.GetComponentsInChildren<SkinnedMeshRenderer>())
             {
                 if (!smr.enabled || !smr.gameObject.activeInHierarchy || smr.sharedMesh == null) continue;
