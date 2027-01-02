@@ -12,6 +12,8 @@ import bpy, bmesh, json, math, os, sys, urllib.request
 import numpy as np
 from mathutils import Vector, Matrix
 from PIL import Image
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+import board_grain
 
 argv = sys.argv[sys.argv.index("--") + 1:] if "--" in sys.argv else sys.argv[1:]
 ART = os.path.abspath(argv[-1])
@@ -197,6 +199,7 @@ class Mesh:
         self.bm.free()
         for m in self.mats:
             me.materials.append(bpy.data.materials.get(m) or bpy.data.materials.new(m))
+        board_grain.grain(me)
         ob = bpy.data.objects.new(self.name, me)
         bpy.context.scene.collection.objects.link(ob)
         return ob

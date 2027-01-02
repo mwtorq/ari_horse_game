@@ -1556,6 +1556,7 @@ Use those only for testing a branch.
   - The old fence stands whole and only looks worn until you mend it.
 - **Walk-in ranch house:** a front door that swings open, a kitchen side door toward the barn, hall with stairs, living room with a brick fireplace, farm kitchen, mudroom, and upstairs your bedroom, Nina's old room and a bathroom.
   - The living room has sprigged wallpaper over white boards, the kitchen and the hall have the same boards, an old photograph of a mare and foal hangs in two rooms, woven rag rugs lie in the living room, kitchen and bedrooms, and your bed has a patchwork quilt.
+  - The wood grain of the ranch fences runs along every rail, post and picket, and no two boards match (B2389).
   - Its doors are paneled with three small panes at the top, crown molding runs around every room, and the ground floor windows stop below the ceiling (B2367).
   - Daylight in its rooms fades away from the windows, and corners and the floor under the furniture lie in soft shade; the farmhouses are the same.
   - The house stands on a fieldstone foundation under a roof of full-size wood shingles.

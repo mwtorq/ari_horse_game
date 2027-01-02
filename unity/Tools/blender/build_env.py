@@ -8,6 +8,8 @@ Material names are the contract with RanchSceneBuilder.cs (it assigns URP materi
 """
 import bpy, bmesh, math, os, random, sys
 from mathutils import Vector, Matrix
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+import board_grain
 
 argv = sys.argv[sys.argv.index("--") + 1:]
 ART = argv[-1]
@@ -96,6 +98,7 @@ class Mesh:
         self.bm.free()
         for m in self.mats:
             me.materials.append(bpy.data.materials.get(m) or bpy.data.materials.new(m))
+        board_grain.grain(me)
         ob = bpy.data.objects.new(self.name, me)
         bpy.context.scene.collection.objects.link(ob)
         for p in me.polygons:
