@@ -239,6 +239,8 @@ namespace World.EditorTools
             { "t_green", new Spec(Tex + "town_paint_diff.jpg", null, C(0.20f, 0.345f, 0.235f), 0.16f) },
             { "t_drum", new Spec(Tex + "town_drum_diff.jpg", null, C(1f, 1f, 1f), 0.25f, 0.15f) },   // dull blue paint chipped to rust (Tools/world/make_plain_surfaces.py, B1984)
             { "t_boatpaint", new Spec(Tex + "boat_paint_diff.jpg", null, C(1f, 1f, 1f), 0.14f) },   // the beach boats' lapped planks (Tools/world/make_boat_paint.py, B1984)
+            { "t_char", new Spec(RanchTex + "tree02_bark_diff.jpg", RanchTex + "tree02_bark_nor.jpg", C(0.115f, 0.10f, 0.095f), 0.03f) },   // burnt wood and dead coals (B2541)
+            { "t_ash", new Spec(Tex + "town_plaster_diff.jpg", null, C(0.60f, 0.59f, 0.575f), 0.01f) },   // wood ash (B2541)
             { "t_logend", new Spec(Tex + "log_end_diff.jpg", null, C(1f, 1f, 1f), 0.05f) },   // the sawn ends of logs (Tools/world/make_log_end.py, B1984)
             { "t_galv_old", new Spec(Tex + "town_galv_old_diff.jpg", null, C(1f, 1f, 1f), 0.22f, 0.3f) },   // the silos' weathered sheets
             { "t_ballast", new Spec(Tex + "town_ballast_diff.jpg", null, C(1f, 1f, 1f), 0.04f) },   // the railroad's broken stone
@@ -1214,6 +1216,9 @@ namespace World.EditorTools
                 // What a roof shows: the underside of a bed, no beds on edge (Tools/world/make_cave_roof.py).
                 m.SetTexture("_RoofMap", AssetDatabase.LoadAssetAtPath<Texture2D>(Tex + (key == "cave_wall" ? "cave_roof_diff.jpg" : "quarry_roof_diff.jpg")));
                 m.SetTexture("_RoofBump", AssetDatabase.LoadAssetAtPath<Texture2D>(Tex + "rock_boulder_dry_nor.jpg"));
+                // Where water has run down the wall (vertex color, Tools/world/build_town_art.py flowstone).
+                m.SetTexture("_FlowMap", AssetDatabase.LoadAssetAtPath<Texture2D>(Tex + "town_dripstone_diff.jpg"));
+                m.SetTexture("_FlowBump", AssetDatabase.LoadAssetAtPath<Texture2D>(Tex + "town_dripstone_nor.jpg"));
             }
             if (key == "c_roof") m.SetTextureScale("_BaseMap", new Vector2(0.5f, 0.5f));   // its picture covers 8 m; roofs are laid out at 4 m
             if (key == "c_curb") m.SetTextureScale("_BaseMap", new Vector2(2f, 2f));       // its picture covers 2 m; the blocks are laid out at 4 m
@@ -1238,6 +1243,13 @@ namespace World.EditorTools
                     if (wall) m.SetFloat("_Smoothness", 0.2f);
                     if (key == "t_lake_ice") m.SetFloat("_Smoothness", 0.45f);   // without its mask the whole lake would shine like glass
                 }
+            }
+            if (key == "c_fac_glass" || key == "c_fac_mirror")
+            {
+                // The glass towers mirror the houses across the street and the sky (B2553).
+                var tower = Shader.Find("World/CityGlass");
+                if (tower != null && !ShaderUtil.ShaderHasError(tower)) m.shader = tower;
+                else Debug.LogWarning("[World] glass towers FAIL: the World/CityGlass shader did not compile");
             }
             if (key == "t_lake_ice")
             {
@@ -1454,7 +1466,7 @@ namespace World.EditorTools
                     // screen high (about 50 to 75 m for a downtown landmark), instead of piece by piece.
                     // The village homes, the run-in shed and the desert homes have them too (Android frame rate, Jan 1, 2027;
                     // build_town_art.split_room and far_copy): 113 homes were 20 draw calls each from any distance. A home's
-                    // furniture shows while the house is over 20% of the screen high (about 45 m), its shell down to 10%.
+                    // furniture shows while the house is over 30% of the screen high (about 30 m; B2522, its rooms are finer now), its shell down to 10%.
                     // The seven Ridge farm buildings too (B2069): shell, creepers, barrels and rooms over 10% of the screen
                     // high (about 75 m), without the rooms down to 7% (about 110 m), then the far copy alone.
                     bool landmark = model.StartsWith("LM_") || model.StartsWith("Lm") || LightFar.Contains(model);
@@ -1587,7 +1599,7 @@ namespace World.EditorTools
                             wallSolid.sharedMesh = wallCore.sharedMesh;
                         }
                     }
-                    if (model == "Hoodoo" || model == "Campfire" || model == "Sunflower" || model == "ReedBelt" || model == "SaltPatch" || model == "MarramClump" || model == "Palm" || model == "RedBoulders" || model == "RedSlab") WholeFar(inst, model);   // a light far copy (B2069, B2072; the oasis grove, B1984)
+                    if (model == "Hoodoo" || model == "Campfire" || model == "Sunflower" || model == "ReedBelt" || model == "SaltPatch" || model == "MarramClump" || model == "Palm" || model == "CampTent" || model == "CampKit" || model == "CampYardKit" || model == "RedBoulders" || model == "RedSlab") WholeFar(inst, model);   // a light far copy (B2069, B2072; the oasis grove, B1984)
                     // The most-placed small props (Android frame rate, Jan 1, 2027, B2072): 1,758 fence rails, 1,049 picket
                     // fences, 618 cross-country logs and 589 tufts of dune grass were a draw call each from any distance.
                     // Each is not drawn once it is a few pixels high: a fence rail (3 m) under 0.8% of the screen, a picket
@@ -2139,9 +2151,9 @@ namespace World.EditorTools
             lg.RecalculateBounds();
         }
 
-        /// <summary>How big on screen a building's inside keeps drawing: a landmark's halls to 35% of the screen high, a home's room to 20%
+        /// <summary>How big on screen a building's inside keeps drawing: a landmark's halls to 35% of the screen high, a home's room to 30%
         /// (a generic city building has no inside: the first step only has to be above ShellShare).</summary>
-        static float InsideShare(string model) => model.StartsWith("LM_") || model.StartsWith("Lm") ? 0.35f : CityGround(model) ? 0.95f : model.StartsWith("City") ? 0.50f : RidgeFar.Contains(model) ? 0.10f : 0.20f;
+        static float InsideShare(string model) => model.StartsWith("LM_") || model.StartsWith("Lm") ? 0.35f : CityGround(model) ? 0.95f : model.StartsWith("City") ? 0.50f : RidgeFar.Contains(model) ? 0.10f : 0.30f;
 
         /// <summary>The city's flat ground blocks, 74 m across: their curb, cobble band and center line show to half the screen wide, about 130 m.</summary>
         static bool CityGround(string model) => model == "CityBlock" || model == "CityRoadSide" || model.StartsWith("CityLawn") || model.StartsWith("CityCanal");

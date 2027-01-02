@@ -6758,6 +6758,11 @@ namespace CityLife.EditorTools
                 var deep = Shader.Find("CityLife/BusGlassNight");               // the riders stand inside, not on the glass (B2348)
                 if (deep == null || !deep.isSupported) { Debug.LogWarning("[CityLife] bus windows at night FAIL: the CityLife/BusGlassNight shader did not compile"); deep = unlit; }
                 busGlassLit = Make("CityBus_GlassLit", deep, win, new Color(0.9f, 0.84f, 0.72f), 0f);
+                if (deep != unlit)                                              // by day too: riders in the dim, houses mirrored (B2551)
+                {
+                    busGlassDay = Make("CityBus_GlassDay", deep, win, new Color(0.25f, 0.27f, 0.27f), 0f);
+                    busGlassDay.SetFloat("_Day", 1f);
+                }
                 busSign = Make("CityBus_Sign", unlit, win, Color.white, 0f);
                 Debug.Log($"[CityLife] bus model: {busMesh.vertexCount} vertices, wheel {busWheelMesh.vertexCount}, size {busMesh.bounds.size}");
             }
@@ -7047,7 +7052,8 @@ namespace CityLife.EditorTools
         // park's south side): this far either way from its middle, with the grown-up off to one side of the throw.
         static readonly Vector3 CatchLine = new Vector3(0.64f, 0f, 0.768f) * 2.6f, CatchWatch = new Vector3(0.768f, 0f, -0.64f) * 3.1f;
         static readonly string[] KidBodies = { "Female_Child_01", "Male_Child_01", "Female_Child_02", "Male_Child_02" };
-        static readonly string[] ParentBodies = { "Female_Adult_02", "Male_Adult_09", "Female_Adult_15", "Male_Adult_17", "Female_Adult_17" };
+        // In long pants and flat shoes: a narrow skirt and pumps don't suit wood chips, and the one who pushes stands with a foot ahead (B2549).
+        static readonly string[] ParentBodies = { "Female_Adult_01", "Male_Adult_09", "Female_Adult_09", "Male_Adult_17", "Female_Adult_17" };
         public const string KidsRoot = "CityKids";
 
         static int PlayKids(Transform world)
