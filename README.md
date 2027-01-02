@@ -196,6 +196,7 @@ The car comes up the country lane, you step out into the yard, and the game is y
   - Up close you see the fine hair of a black coat, lying from nose to tail and down the legs.
   - A horse lying down folds its front legs under it with the knees and hooves resting in the straw, and lays both hind feet out to one side.
   - White and cream manes and tails are as pale as a white coat, with soft locks and darker hair only deep between them.
+  - White markings, grays and the Lipizzaner are one warm white that keeps its fine strokes and muscles in full sun and stays white in the shade.
   - A white neck runs from the withers to the ears in one even color, with no line across it.
   - Every other coat has fine strokes of hair too, a little deeper in the hollows and lighter over each muscle, with legs that run evenly into the body.
   - Hooves are horn, pale under a white leg, slate under a dark one and striped on spotted horses.

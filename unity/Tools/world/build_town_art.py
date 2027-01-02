@@ -48,14 +48,14 @@ FONT = os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "..", "Ass
 SIGN_FONT = FONT                   # road, street and place signs use the game font (B700); shop boards: sign_styles.py (B1190)
 
 # meters per texture repeat for planar UVs
-UVS = {"quarry_loose": 0.6, "t_sawn": 2.0, "t_sawn_old": 2.0, "t_whitebrick": 2.4, "t_redpaintbrick": 2.4, "t_redboard": 1.2, "t_redboard_pale": 1.2, "t_lake_ice": 200.0, "t_galv_old": 3.0, "t_ballast": 2.0, "g_clay": 0.6, "t_salt": 1.5, "Garden_Lawn_turf": 4.0, "t_smokepuff": 1.0, "g_embers": 0.35, "t_menhir": 2.2, "t_stained": 1.0, "cave_floor": 3.0, "cave_wall": 3.0, "t_plaster": 3.0, "t_plaster_ochre": 3.0, "t_plaster_rose": 3.0, "t_earth": 3.0, "t_adobe_rose": 3.0, "t_timber": 1.2, "t_roof_clay": 2.2,
+UVS = {"quarry_loose": 0.6, "t_quarryface": 10.0, "t_quarryface_old": 10.0, "t_sawn": 2.0, "t_sawn_old": 2.0, "t_whitebrick": 2.4, "t_redpaintbrick": 2.4, "t_redboard": 1.2, "t_redboard_pale": 1.2, "t_lake_ice": 200.0, "t_galv_old": 3.0, "t_ballast": 2.0, "g_clay": 0.6, "t_salt": 1.5, "Garden_Lawn_turf": 4.0, "t_smokepuff": 1.0, "g_embers": 0.35, "t_menhir": 2.2, "t_stained": 1.0, "cave_floor": 3.0, "cave_wall": 3.0, "t_plaster": 3.0, "t_plaster_ochre": 3.0, "t_plaster_rose": 3.0, "t_earth": 3.0, "t_adobe_rose": 3.0, "t_timber": 1.2, "t_roof_clay": 2.2,
        "t_roof_slate": 2.2, "t_stone": 3.0, "t_cobble": 3.0, "t_wood": 2.0, "t_floorboards": 0.95, "t_wood_floor": 1.1, "t_wood_old_floor": 1.1, "t_rug_rust": 0.6, "t_rug_blue": 0.6, "t_wood_old": 2.0, "t_wood_gray": 2.0, "t_white": 2.0, "t_snow": 3.0,
        "t_corr": 2.5, "t_corr_old": 2.5, "t_siding": 1.2, "t_siding_sage": 1.2, "t_siding_blue": 1.2, "t_siding_cream": 1.2,
        "t_beam_dark": 9.0, "t_lawn": 3.0, "t_lawn_dark": 3.0, "t_vinealley": 1.0, "t_savanna": 4.0, "t_wall_sage": 3.0, "t_wall_butter": 3.0, "t_wall_blue": 3.0, "t_wall_rose": 3.0, "t_wall_gray": 3.0, "t_floor_check": 1.2, "t_ceiling": 3.0, "t_floor_wear": 2.0,
        "t_siding_red": 1.2, "t_siding_yellow": 1.2, "t_siding_gray": 1.2, "t_roof_red": 2.2, "t_brick": 2.4, "t_roof_brown": 2.2, "t_roof_green": 2.2, "t_trim": 2.0, "t_sand": 4.0, "c_fac_brick": 13.6, "c_fac_concrete": 13.6,
        "c_fac_tile": 13.6, "c_fac_glass": 13.6, "c_shopinside": 5.12, "c_asphalt": 6.0, "c_patch": 6.0, "c_pave": 4.0, "c_court": 6.0, "c_concrete": 4.0, "c_stone": 4.0, "c_setts": 3.0, "c_line": 1.0, "c_roof": 4.0,
        "t_beachrock": 1.6, "t_stallboard": 1.0, "t_stallboard_new": 1.0, "t_stallframe": 2.0, "t_roof_rust": 2.0, "t_hay": 0.9, "t_bale": 1.05, "t_driftwood": 1.4, "t_rope": 1.0,
-       "m_stone": 3.0, "m_shell": 2.5, "m_column": 2.5, "m_growth": 2.5, "m_barnacle": 1.0, "m_mosaic": 3.0, "t_pooltile": 1.0, "m_kelp": 1.0, "m_coral": 1.0, "m_silk": 0.5, "m_silk_pale": 0.5, "m_silk_rose": 0.5, "m_kelpleaf": 0.6}
+       "m_stone": 3.0, "m_shell": 2.5, "m_column": 2.5, "m_growth": 2.5, "m_barnacle": 1.0, "m_mosaic": 3.0, "m_paving": 2.2, "m_paving_old": 2.2, "t_pooltile": 1.0, "m_kelp": 1.0, "m_coral": 1.0, "m_silk": 0.5, "m_silk_pale": 0.5, "m_silk_rose": 0.5, "m_kelpleaf": 0.6}
 
 
 # ------------------------------------------------------------------ textures
@@ -3477,6 +3477,10 @@ def cave_system(k):
         big = max(r_ for _c, r_ in rings)
         turns, u0 = max(1, round(6.283 * big * 0.6 / 0.8)), rs.uniform(0, 1)
         loops, along, last = [], 0.0, None
+        # B1984: as plain turned shapes they read as wooden posts. Lumps that wander around and up it, and on the thick ones
+        # the tiers of old flows: each swells toward its lower lip and is undercut there.
+        seed = Vector((rs.uniform(0, 90), rs.uniform(0, 90), rs.uniform(0, 90)))
+        tier, tall = rs.uniform(0.42, 0.62), big > 0.3
         for ri, (c_, r_) in enumerate(rings):
             along += 0.0 if last is None else (c_ - last).length
             last = c_
@@ -3486,7 +3490,12 @@ def cave_system(k):
             row = []
             for i in range(sides):
                 a_ = 6.2832 * i / sides
-                k_ = 1 + flute * math.sin(n1 * a_ + ph + 0.5 * along) + 0.6 * flute * math.sin((2 * n1 + 1) * a_ + 2 * ph - 0.4 * along) + rs.uniform(-0.03, 0.03)
+                k_ = 1 + flute * math.sin(n1 * a_ + ph + 0.5 * along) + 0.6 * flute * math.sin((2 * n1 + 1) * a_ + 2 * ph - 0.4 * along) 
+                d_ = Vector((math.cos(a_), math.sin(a_), 0.0))
+                k_ += 0.34 * noise.noise(seed + d_ * 1.1 + Vector((0, 0, c_.z * 1.25))) + 0.16 * noise.noise(seed * 2 + d_ * 2.4 + Vector((0, 0, c_.z * 3.1)))
+                if tall:
+                    w_ = (c_.z + 0.5 * noise.noise(seed + d_ * 0.9 + Vector((0, 0, c_.z * 0.3)))) / tier
+                    k_ += 0.17 * ((1 - w_ % 1.0) ** 0.7 * min(1.0, (w_ % 1.0) * 5.0) - 0.45)
                 row.append(bm.verts.new((c_.x + r_ * k_ * math.cos(a_), c_.y + r_ * k_ * math.sin(a_), c_.z)))
             loops.append((row, along))
         faces = []
@@ -3509,14 +3518,15 @@ def cave_system(k):
         for _ in range((n + 1) * 3):
             rnd.uniform(0, 1)
         sgn = -1 if down else 1
-        m_n, sd = max(7, n + 2), 14 if r > 0.16 else 9
+        m_n, sd = max(8, int(h_ / 0.17)) if r > 0.12 else max(7, n + 2), 14 if r > 0.16 else 9
         cx, cy, wob = 0.0, 0.0, rs.uniform(0, 6.283)
         rings = []
         for i in range(m_n + 1):
             f = i / m_n
             cx += (0.05 * math.cos(wob + 5 * f) + rs.uniform(-0.03, 0.03)) * r
             cy += (0.05 * math.sin(wob + 4 * f) + rs.uniform(-0.03, 0.03)) * r
-            rr = r * (0.62 * (1 - f) ** 0.62 + 0.5 * (1 - f) ** 5) * (1 + 0.1 * math.sin(wob + 17 * f) + rs.uniform(-lump, lump) * 0.5) + 0.02
+            body = 0.62 * (1 - f) ** 0.62 if down else 0.80 * (1 - f ** 2.4) ** 0.62          # what grows from the floor is stout and round-topped
+            rr = r * (body + 0.5 * (1 - f) ** 5) * (1 + 0.1 * math.sin(wob + 17 * f) + rs.uniform(-lump, lump) * 0.5) + 0.02
             rings.append((Vector((base[0] + cx, base[1] + cy, base[2] + sgn * h_ * f)), rr))
         drip(rings, sd, tip=True)
 
@@ -3670,7 +3680,7 @@ def cave_system(k):
                             rnd.uniform(0, 1)
                         # slim at the waist, spreading smoothly into the floor and the roof, with a few soft swellings
                         wob, lean = rs.uniform(0, 6.283), rs.uniform(-0.5, 0.5)
-                        nq = max(14, int(hh / 0.28))
+                        nq = max(18, int(hh / 0.15))
                         for q in range(nq + 1):
                             f = q / nq
                             up_, dn_ = hh * f, hh * (1 - f)
@@ -3679,7 +3689,13 @@ def cave_system(k):
                             rr = r * (0.56 + 0.5 * abs(f - waist) ** 1.3 + 0.95 * math.exp(-up_ / 0.42) + 0.3 * math.exp(-up_ / 1.3)
                                       + 1.0 * math.exp(-dn_ / 0.55) + 0.05 * math.sin(wob + 13 * f) + 0.04 * math.sin(2 * wob + 29 * f))
                             rings.append((Vector((px + cx, py + cy, fz - 0.3 + hh * f)), rr))
-                        drip(rings, 18, tip=False, flute=0.085)
+                        drip(rings, 20, tip=False, flute=0.085)
+                        for q in range(rs.randint(2, 4)):       # smaller ones grown together with its foot
+                            a = rs.uniform(0, 6.283)
+                            hq = rs.uniform(0.35, 1.1)
+                            kept = rnd.getstate()                  # (they draw nothing from the dice that place the rest)
+                            spire("cave_wall", (px + r * 1.35 * math.cos(a), py + r * 1.35 * math.sin(a), fz - 0.2), 0.12 + 0.11 * hq, hq + 0.2, n=4, sides=7)
+                            rnd.setstate(kept)
                         taken.append((px, py, r + 0.6))
                         n_col += 1
                 if rnd.random() < (0.42 if wide else 0.14):               # fallen blocks at the foot of the wall
@@ -4118,9 +4134,7 @@ def _quarrybench(quarter):
     import quarry_bench
     m = Mesh("QuarryBench%d" % (quarter + 1))
     quarry_bench.bench(m, quarter, random.Random(3769 + quarter), Vector)
-    ob = m.finish(recalc=False)
-    _box_uv(ob, 6.5)
-    return ob
+    return m.finish(recalc=False)
 
 
 def c_quarryblocks():
@@ -12490,6 +12504,115 @@ def giant_clam(m, z_lip, r=2.0, gape=56, folds=6):
     sheet(rows, "m_reef_rose", True)
 
 
+def mer_paving():
+    """The processional way to the plaza (B1984, build 3769: the arches and columns stood on bare sand): worn slabs laid in courses
+    between low curbs, some sunk or tipped, and sand drifted over a good part of them. 60 m long, along x; z = 0 is the sand."""
+    import random
+    import mer_growth
+    import mer_room_art as soft
+    rnd = random.Random("mer paving")
+    m = Mesh("MerPaving")
+    long, wide = 60.0, 3.72
+
+    def drift(x, y):                                                     # 0 clear of sand, 1 deep under it
+        a = math.sin(x * 0.31 + 1.2 * math.sin(y * 0.7)) + 0.8 * math.sin(x * 0.13 + y * 0.55 + 2.0) + 0.45 * math.sin(x * 0.9 - y * 1.1)
+        return max(0.0, min(1.0, 0.34 + 0.30 * a + 0.16 * (abs(y) / wide) ** 2))
+
+    def slab(x0, x1, y0, y1, top, tip, mat):
+        bm = m.bm
+        g = 0.012
+        xs, ys = (x0 + g, x1 - g), (y0 + g, y1 - g)
+        n = [Vector((xs[a] + rnd.uniform(-0.02, 0.02), ys[b] + rnd.uniform(-0.02, 0.02), 0)) for a, b in ((0, 0), (1, 0), (1, 1), (0, 1))]
+        mid = Vector(((x0 + x1) / 2, (y0 + y1) / 2, 0))
+        ring = []                                                        # the corners worn round and the edges worn down
+        for k in range(4):
+            a, b, c = n[k - 1], n[k], n[(k + 1) % 4]
+            r = rnd.uniform(0.03, 0.11)
+            ring += [b + (a - b).normalized() * r, b + (c - b).normalized() * r]
+        z = lambda q, d=0.0: top + tip[0] * (q.x - mid.x) + tip[1] * (q.y - mid.y) - d
+        low = [bm.verts.new((q.x, q.y, -0.16)) for q in ring]
+        rim = [bm.verts.new((q.x, q.y, z(q, 0.022))) for q in ring]
+        face = []
+        for q in ring:
+            w = q + (mid - q).normalized() * 0.035
+            face.append(bm.verts.new((w.x, w.y, z(w))))
+        fs = [bm.faces.new(face)]
+        for k in range(8):
+            j = (k + 1) % 8
+            fs += [bm.faces.new((low[k], low[j], rim[j], rim[k])), bm.faces.new((rim[k], rim[j], face[j], face[k]))]
+        m._tag(fs, mat)
+
+    piers = [(-46 + d, s * 3.0) for d in (22, 44, 66) for s in (-1, 1)]
+    weeds = []
+    x = -long / 2
+    while x < long / 2 - 0.5:
+        x1 = min(long / 2, x + rnd.uniform(0.62, 1.12))
+        y = -wide
+        while y < wide - 0.05:
+            y1 = y + rnd.uniform(0.75, 1.75)
+            if wide - y1 < 0.6:
+                y1 = wide
+            cx, cy = (x + x1) / 2, (y + y1) / 2
+            d = drift(cx, cy)
+            top = 0.075 - 0.13 * d + rnd.uniform(-0.012, 0.012)
+            if rnd.random() < 0.06:                                     # one gone, its bed full of sand
+                top = -1
+            if top > -0.02 and not any(math.hypot(cx - a, cy - b) < 0.95 for a, b in piers):
+                tip = (rnd.gauss(0, 0.008), rnd.gauss(0, 0.008)) if rnd.random() < 0.85 else (rnd.uniform(-0.05, 0.05), rnd.uniform(-0.05, 0.05))
+                slab(x, x1, y, y1, top, tip, "m_paving_old" if rnd.random() < 0.3 else "m_paving")
+                if top > 0.02 and rnd.random() < 0.13:
+                    weeds.append((x if rnd.random() < 0.5 else cx, y))
+            y = y1
+        x = x1
+    for side in (-1, 1):                                                 # the curbs, in longer blocks, some pushed out of line
+        x = -long / 2
+        while x < long / 2 - 0.4:
+            x1 = min(long / 2, x + rnd.uniform(1.1, 2.3))
+            d = drift((x + x1) / 2, side * 4.0)
+            if rnd.random() > 0.13:
+                off = side * (3.76 + (rnd.uniform(0.03, 0.14) if rnd.random() < 0.2 else 0.0))
+                slab(x, x1, min(off, off + side * 0.36), max(off, off + side * 0.36), 0.19 - 0.12 * d + rnd.uniform(-0.02, 0.02), (rnd.gauss(0, 0.012), rnd.gauss(0, 0.03)), "m_paving_old" if rnd.random() < 0.5 else "m_paving")
+                if rnd.random() < 0.6:
+                    weeds.append((rnd.uniform(x, x1), side * 4.18))
+            x = x1
+    for a, b in weeds:
+        soft.grass(m, "m_seagrass", (a, b, 0.0), rnd, n=7, h=rnd.uniform(0.14, 0.34), spread=0.10)
+    return m.finish()
+
+
+def mer_fallen():
+    """A column that came down long ago (B1984): three drums and its capital in a broken line, half sunk, with wall stones about."""
+    import random
+    import mer_growth
+    import mer_room_art as soft
+    rnd = random.Random("mer fallen")
+    m = Mesh("MerFallen")
+
+    def put(build, at, rot):
+        first = len(m.bm.verts)
+        build()
+        m.bm.verts.ensure_lookup_table()
+        bmesh.ops.transform(m.bm, matrix=Matrix.Translation(at) @ Matrix.Rotation(rot[1], 4, 'Z') @ Matrix.Rotation(rot[0], 4, 'Y'),
+                            verts=[m.bm.verts[i] for i in range(first, len(m.bm.verts))])
+    for at, long, turn, lean, r in (((-2.6, 0.1, 0.20), 1.9, 0.06, 88, 0.48), ((-0.35, 0.28, 0.16), 1.5, -0.20, 93, 0.46), ((1.65, -0.35, 0.10), 1.15, 0.62, 84, 0.45)):
+        put(lambda: _turned(m, "m_column", [(0.0, r * 0.5), (0.02, r * 0.95), (0.06, r), (long - 0.05, r * 0.97), (long, r * 0.9), (long + 0.02, r * 0.4)], sides=40, flutes=20, depth=0.045), at, (math.radians(lean), turn))
+
+    def capital():
+        rt = 0.43
+        _turned(m, "m_column", [(-0.25, rt * 0.3), (-0.22, rt), (0.06, rt * 1.08), (0.12, rt * 1.02), (0.30, rt * 1.22), (0.46, rt * 1.55), (0.52, rt * 1.62)], sides=32)
+        m.box("m_paving", (0, 0, 0.60), (rt * 3.5, rt * 3.5, 0.16))
+    put(capital, (3.55, 0.35, 0.34), (math.radians(112), 0.5))
+    for k in range(7):
+        a, d, q = rnd.uniform(0, math.tau), rnd.uniform(1.0, 2.0), rnd.uniform(0.28, 0.6)
+        m.box("m_paving_old" if k % 2 else "m_paving", (1.5 * d * math.cos(a), d * math.sin(a) + 0.4, q * 0.12), (q * rnd.uniform(1.1, 1.8), q, q * 0.7),
+              rot=(rnd.uniform(-0.3, 0.3), rnd.uniform(-0.3, 0.3), rnd.uniform(0, 3)))
+    mer_growth.barnacles(m, rnd, (-1.9, 0.1, -0.2), lambda z: 0.46, 0.6, clumps=5)
+    for k in range(16):
+        a = math.tau * (k + rnd.random()) / 16
+        soft.grass(m, "m_seagrass", (2.9 * math.cos(a), 0.95 * math.sin(a), 0.0), rnd, n=8, h=rnd.uniform(0.16, 0.42), spread=0.12)
+    return m.finish()
+
+
 def mer_plaza():
     """Mosaic disc with an open giant clam holding a glowing pearl."""
     m = Mesh("MerPlaza")
@@ -14149,7 +14272,7 @@ def export_mer():
     mer_boxes = []
     for name, fn in [("MerSpire", mer_spire), ("MerColumn", mer_column),
                      ("MerColumnBroken", lambda: mer_column(True)), ("MerArch", mer_arch), ("MerPlaza", mer_plaza),
-                     ("MerLamp", mer_lamp), ("MerStable", mer_stable),
+                     ("MerLamp", mer_lamp), ("MerPaving", mer_paving), ("MerFallen", mer_fallen), ("MerStable", mer_stable),
                      ("MerTheater", mer_theater), ("MerWreck", mer_wreck)] + \
                     [("MerDome" + k, (lambda k=k: mer_dome(k))) for k in MER_ROOMS]:
         clear()
