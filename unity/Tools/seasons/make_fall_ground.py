@@ -33,10 +33,11 @@ TONE = {
     # (build 3756, season-overlook-fall), so the pasture turned a browner tan along the line where the blades stop.
     # Build 3769, the first in linear color: all the grass drew mustard (136,117,56), so it is olive straw now, less red and with
     # more blue, as are the blades (ground_tuft_fall_atlas.png). WorldGrassCover (WorldTerrainFar.hlsl) knows it as grass by that.
-    "ranch_grass_fall": (os.path.join(R, "terrain_grass_matte.png"), 3.0, 7, (130, 120, 81), (134, 124, 76)),
-    "ranch_dry_fall": (os.path.join(R, "terrain_dry_matte.png"), 3.0, 5, (132, 120, 81), (135, 124, 76)),
-    "world_grass_fall": (os.path.join(W, "world_grass_diff.png"), 3.4, 18, (133, 123, 83), (127, 117, 71)),
-    "world_meadow_fall": (os.path.join(W, "world_meadow_diff.png"), 4.5, 26, (129, 119, 80), (124, 114, 69)),
+    # The bright look's are golder than its blades' picture, which Ranch/Tuft tints to match (B2405, build 3770: gray-khaki lawns).
+    "ranch_grass_fall": (os.path.join(R, "terrain_grass_matte.png"), 3.0, 7, (130, 120, 81), (138, 125, 71)),
+    "ranch_dry_fall": (os.path.join(R, "terrain_dry_matte.png"), 3.0, 5, (132, 120, 81), (138, 125, 71)),
+    "world_grass_fall": (os.path.join(W, "world_grass_diff.png"), 3.4, 18, (133, 123, 83), (130, 118, 66)),
+    "world_meadow_fall": (os.path.join(W, "world_meadow_diff.png"), 4.5, 26, (129, 119, 80), (127, 114, 64)),
     "world_forest_fall": (os.path.join(W, "world_forest_diff.png"), 4.0, 230, (104, 72, 41), (122, 88, 48)),
     # The ranch's dirt lane (B1984, build 3756): a few leaves blown over the photo dirt. The game multiplies the lane's
     # Nine a square meter, evenly strewn and as bright as on the tree, peppered every lane with the same spots every 3 m

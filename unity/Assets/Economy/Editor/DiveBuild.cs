@@ -401,7 +401,7 @@ namespace Economy.EditorTools
             void Under(string name, Vector3 eye, Vector3 at)
             {
                 string path = Path.Combine(dir, name + ".png");
-                if (!Ranch.EditorTools.ShotFilter.Want(path)) return;
+                if (!Ranch.EditorTools.ShotFilter.Draw(path)) return;
                 cam.transform.position = eye;
                 cam.transform.LookAt(at);
                 float near = cam.nearClipPlane, fov = cam.fieldOfView;

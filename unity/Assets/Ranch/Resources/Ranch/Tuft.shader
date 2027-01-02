@@ -115,6 +115,12 @@ Shader "Ranch/Tuft"
                 half level = dot(surfaceData.albedo, half3(0.3h, 0.59h, 0.11h));
                 surfaceData.albedo = lerp(surfaceData.albedo, level * lerp(half3(1.55h, 0.85h, 0.42h), half3(2.8h, 1.7h, 0.45h),
                     tuftLeaf.y), leaf) * tuftTone;
+                // The bright look's light and haze took the gold out of fall's straw: its lawns drew gray-khaki, blue in the shade
+                // (B2405, build 3770, style-fall-lane). Frosted blades stay white.
+                // Winter's dry grass drew violet over the snow for the same reason, more so in the shade (build 3770, style-winter-forest).
+                half straw = _TuftDrawn * smoothstep(0.75h, 0.5h, surfaceData.albedo.b / max(surfaceData.albedo.r, 0.001h));
+                surfaceData.albedo *= lerp(half3(1.0h, 1.0h, 1.0h), half3(1.05h, 1.01h, 0.87h), straw * _WorldFallGreen)
+                                    * lerp(half3(1.0h, 1.0h, 1.0h), half3(1.0h, 0.96h, 0.76h), straw * _WorldStubble);
                 return UniversalFragmentPBR(inputData, surfaceData);
             }
             #define UniversalFragmentPBR TuftPBR
@@ -123,7 +129,7 @@ Shader "Ranch/Tuft"
             struct TuftVaryings
             {
                 Varyings lit;
-                half3 tone : COLOR0;
+                centroid half3 tone : COLOR0;
                 float4 at : TEXCOORD15;      // the way from the camera to this spot, and fallen leaves
             };
 
@@ -195,7 +201,7 @@ Shader "Ranch/Tuft"
                 tuftTall = _Cutoff > 0.01h ? 0.28 : 1.0;
                 // The picture holds two rows of tufts, each from foot to tip.
                 half up = _Cutoff > 0.01h ? half(frac(i.lit.uv.y * 2.0)) : 0.5h;
-                tuftTone = i.tone * lerp(0.86h, 1.04h, smoothstep(0.1h, 0.6h, up))      /* 0.72 drew a dark line under every tuft (build 3765) */;
+                tuftTone = clamp(i.tone, 0.0h, 2.0h) * lerp(0.86h, 1.04h, smoothstep(0.1h, 0.6h, up))      /* 0.72 drew a dark line under every tuft (build 3765) */;
                 // From about 8 m off the blades are finer than the screen's dots and run together. Light and dark bundles of them,
                 // never finer than three dots, stand in for what is lost, two sizes melting into each other on the way.
                 float across = length(float2(ddx(i.lit.uv.x), ddy(i.lit.uv.x)));

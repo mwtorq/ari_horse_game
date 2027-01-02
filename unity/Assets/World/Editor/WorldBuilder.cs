@@ -1118,7 +1118,8 @@ namespace World.EditorTools
                 case "needle_cards_juniper":
                     return Leafy(Cutout("needle_cards_juniper", Art + "/Textures/world_juniper_atlas.png", 0.4f, Color.white, true));
                 case "pine_core":          // as green as the needles in shade: gray, it showed as black holes in the dark forest (B1984, build 3766)
-                    return Cutout("pine_core", null, 0f, new Color(0.05f, 0.125f, 0.062f), false);
+                    // and half as light as the needles round it: in true color 0.05, 0.125, 0.062 was a quarter, black slabs again (build 3770)
+                    return Cutout("pine_core", null, 0f, new Color(0.095f, 0.16f, 0.095f), false);
                 case "impostor":
                 {
                     // The far-tree cards take the leaf shader too (B1984, build 3748: a far pine forest seen from a
@@ -1555,9 +1556,9 @@ namespace World.EditorTools
         public static void HallFill(float hall)
         {
             if (hall <= 0f) return;
-            Color up = Color.Lerp(RenderSettings.ambientSkyColor, global::Ranch.RanchClock.HallSky, hall) * global::Style.StyleLook.SkyFill;
-            Color side = Color.Lerp(RenderSettings.ambientEquatorColor, global::Ranch.RanchClock.HallSide, hall) * global::Style.StyleLook.SideFill;
-            Color down = Color.Lerp(RenderSettings.ambientGroundColor, global::Ranch.RanchClock.HallGround, hall) * global::Style.StyleLook.GroundFill;
+            Color up = Color.Lerp(RenderSettings.ambientSkyColor, global::Ranch.RanchClock.HallSky, hall);
+            Color side = Color.Lerp(RenderSettings.ambientEquatorColor, global::Ranch.RanchClock.HallSide, hall);
+            Color down = Color.Lerp(RenderSettings.ambientGroundColor, global::Ranch.RanchClock.HallGround, hall);
             // B2306: a probe's light is used as it is, while the game turns these screen colors into real light first. Without this step
             // every hall still up to build 3769 had about half again more fill light than a phone draws.
             up = up.linear; side = side.linear; down = down.linear;
@@ -3145,7 +3146,7 @@ namespace World.EditorTools
 
         static void Render(Camera cam, string outPath, int width, int height)
         {
-            if (!global::Ranch.EditorTools.ShotFilter.Want(outPath)) return;   // only the stills this build asks for (B610)
+            if (!global::Ranch.EditorTools.ShotFilter.Draw(outPath)) return;   // only the stills this build asks for (B610)
             global::Ranch.EditorTools.ShotDepth.Steady(cam);                       // B2261
             var canvas = global::Ranch.EditorTools.ShotMemory.Canvas(cam, width, height);
             var street = CityLife.EditorTools.CityLifeBuild.StreetLight(cam);      // the day fill among the city's buildings (B2132)

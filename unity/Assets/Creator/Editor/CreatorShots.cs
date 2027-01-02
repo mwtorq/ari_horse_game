@@ -254,7 +254,7 @@ namespace Creator.EditorTools
                     for (int page = 0; page < 3; page++)
                     {
                         string path = Path.Combine(dir, $"creator-page-{new[] { "you", "horse", "names" }[page]}-{device}.png");
-                        if (!global::Ranch.EditorTools.ShotFilter.Want(path)) continue;
+                        if (!global::Ranch.EditorTools.ShotFilter.Draw(path)) continue;
                         Dress(look, st, page == 2 ? "sex=boy hair=prettyShort shirt=horseTee pants=jeanShorts shoes=shortEnglishBoots" : "sex=girl hair=pigtails hairColor=red shirt=bluePlaid pants=westernJeans shoes=longWesternBoots");
                         var d = HorseChapter.UiLook.EditorTools.HudShots.Device(device);
                         if (page == 1) st.PlaceHorse();
@@ -292,7 +292,7 @@ namespace Creator.EditorTools
 
         static void Render(Camera cam, string outPath, int width, int height)
         {
-            if (!global::Ranch.EditorTools.ShotFilter.Want(outPath)) return;   // only the stills this build asks for (B610)
+            if (!global::Ranch.EditorTools.ShotFilter.Draw(outPath)) return;   // only the stills this build asks for (B610)
             var rt = new RenderTexture(width, height, 24, RenderTextureFormat.ARGB32, RenderTextureReadWrite.sRGB);
             rt.Create();
             for (int pass = 0; pass < 2; pass++)

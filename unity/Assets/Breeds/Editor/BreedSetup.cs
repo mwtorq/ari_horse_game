@@ -1566,6 +1566,7 @@ namespace Breeds.EditorTools
                 featherMat = new Material(coat.sharedMaterial) { name = "horse_coat_feathers" };
                 featherMat.SetFloat("_Cull", (float)UnityEngine.Rendering.CullMode.Off);
                 featherMat.doubleSidedGI = true;
+                featherMat.SetFloat("_OcclusionStrength", 0f);        // the shade map is for the hide, and all strands take one point of it
                 Directory.CreateDirectory(Path.GetFullPath(Gen));
                 string mp = $"{Gen}/horse_coat_feathers.mat";
                 AssetDatabase.DeleteAsset(mp);
