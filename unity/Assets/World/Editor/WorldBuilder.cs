@@ -825,6 +825,15 @@ namespace World.EditorTools
                     g.prototypes = g.prototypes.Append(dry).ToArray();
                     g.sizes = g.sizes.Append(new Vector4(0.8f, 1.35f, 0.5f, 1.0f)).ToArray();
                 }
+                // Meadow grass in flower, knee high (Tools/world/make_seed_grass.py). Its name has "grass" but not "tuft" in it: it has
+                // its own straw picture for fall and winter (Rider.Seasons).
+                var heads = CoverTuft(g.prototypes[tallAt], null, "world_seed_grass_atlas", "meadow_seed_grass");
+                if (heads != null)
+                {
+                    g.seed = g.prototypes.Length;
+                    g.prototypes = g.prototypes.Append(heads).ToArray();
+                    g.sizes = g.sizes.Append(new Vector4(0.7f, 1.05f, 1.35f, 1.95f)).ToArray();
+                }
                 var grain = CoverTuft(g.prototypes[tallAt], "FieldGrain", "world_grain_atlas", "field_grain");
                 if (grain != null)
                 {
