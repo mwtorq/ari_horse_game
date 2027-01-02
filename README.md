@@ -961,6 +961,7 @@ Each sport has a venue out in the countryside, with a host:
 - Townsfolk, children and city crowds come and go with the time of day.
 - People walk the town and city sidewalks in natural curves with their feet planted, and neighbors stop to chat.
   - Women walk upright, with the leg that carries them nearly straight (B2325).
+  - Most people of the crowd have three sets of clothes, with every garment dyed whole (B2328).
   - Their feet, shins and arms point the way a real walker's do, standing, talking and sitting too.
   - They stand and walk with straight backs.
   - The named townsfolk's shirts and sweaters hang over their pants all the way around, with no skin showing through the cloth.
