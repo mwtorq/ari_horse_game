@@ -12,7 +12,7 @@ namespace World
     /// trees are, at the same spots, sizes and turns, with the same material, so the seasons and both looks dress
     /// them with the rest, and where a real tree gives way to one of these nothing changes. They thin out with distance
     /// and are gone by about 1,150 m, over the treetops painted on the ground (WorldFarWoods in WorldTerrainFar.hlsl).
-    /// One draw for a piece of land, or two where pines carry snow; about 200 KB a piece. Does nothing where the land's own trees are drawn further.
+    /// One draw for a piece of land, or two where pines carry snow; about 0.6 MB a piece with the copy Unity keeps to refill it. Does nothing where the land's own trees are drawn further.
     /// </summary>
     public class WorldFarTrees : MonoBehaviour
     {
@@ -69,13 +69,14 @@ namespace World
         static ushort[] tris = new ushort[0];
         float lookAt;
         int next;
+        static WorldFarTrees playing;
 
         [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.AfterSceneLoad)]
         static void Begin()
         {
             var go = new GameObject("World far trees");
             DontDestroyOnLoad(go);
-            go.AddComponent<WorldFarTrees>();
+            playing = go.AddComponent<WorldFarTrees>();
         }
 
         void LateUpdate()
@@ -120,17 +121,27 @@ namespace World
             missing.Clear();
         }
 
+        /// <summary>RanchMemory has let this piece of land go. Nothing here may keep hold of it, or it can't be freed: the treeless
+        /// pieces noted in `bare` were kept for the whole ride, one more for every stretch of desert, sea or city passed (B2042).</summary>
+        public static void Forget(TerrainData data)
+        {
+            if (playing == null || ReferenceEquals(data, null)) return;
+            playing.bare.Remove(data);
+            foreach (var kv in playing.pieces)
+                if (ReferenceEquals(kv.Value.data, data)) { playing.Drop(kv.Key); break; }
+        }
+
         /// <summary>Which pieces of land want their far trees: the ones in reach, while they are drawn. The Observation Tower
         /// has far woods of its own and stops drawing the land (WorldLookout).</summary>
         void Look(Vector3 eye, float end)
         {
             missing.Clear();
-            bool any = end > 1f && end < OnlyUnder && global::Ranch.RanchMemory.Shed < 3;
+            bool any = end > 1f && end < OnlyUnder && global::Ranch.RanchMemory.Shed < 2;           // up to 9 MB, given back at the second step
             gone.Clear();
             foreach (var kv in pieces)
                 if (!any || !Wanted(kv.Key) || kv.Key.terrainData != kv.Value.data || Gap(kv.Key, eye) > TileOut) gone.Add(kv.Key);
             foreach (var t in gone) Drop(t);
-            if (!any) { bare.Clear(); return; }
+            if (!any) { bare.Clear(); corners.Clear(); corners.TrimExcess(); return; }
             foreach (var t in Terrain.activeTerrains)
                 if (Wanted(t) && !pieces.ContainsKey(t) && !bare.Contains(t.terrainData) && Gap(t, eye) < TileIn) missing.Add(t);
             missing.Sort((a, b) => Gap(b, eye).CompareTo(Gap(a, eye)));          // the nearest is taken first, from the end
