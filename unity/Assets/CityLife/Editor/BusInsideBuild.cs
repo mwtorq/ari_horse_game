@@ -19,7 +19,7 @@ namespace CityLife.EditorTools
             mi.animationType = ModelImporterAnimationType.None;
             mi.materialImportMode = ModelImporterMaterialImportMode.None;       // BusInsideBuild gives it its materials
             mi.importTangents = assetPath.EndsWith("/Pocket_Gardens.fbx") || assetPath.EndsWith("/Curb_Trash.fbx") ? ModelImporterTangents.CalculateMikk : ModelImporterTangents.None;      // the rest need no relief
-            mi.isReadable = assetPath.EndsWith("Bus_Outside.fbx") || assetPath.EndsWith("Carry_Items.fbx") || assetPath.EndsWith("/Picnic.fbx") || assetPath.EndsWith("/Pretzel_Cart.fbx") || assetPath.EndsWith("/Stroller.fbx") || assetPath.EndsWith("/Umbrella.fbx") || assetPath.EndsWith("/Kid_Treats.fbx") || assetPath.EndsWith("/Ride_Bike.fbx") || assetPath.EndsWith("/Box_Truck.fbx") || assetPath.EndsWith("/Kick_Scooter.fbx");      // CityLifeBuild and CityCarryBuild join their parts
+            mi.isReadable = assetPath.EndsWith("Bus_Outside.fbx") || assetPath.EndsWith("Carry_Items.fbx") || assetPath.EndsWith("/Picnic.fbx") || assetPath.EndsWith("/Pretzel_Cart.fbx") || assetPath.EndsWith("/Stroller.fbx") || assetPath.EndsWith("/Umbrella.fbx") || assetPath.EndsWith("/Kid_Treats.fbx") || assetPath.EndsWith("/Ride_Bike.fbx") || assetPath.EndsWith("/Box_Truck.fbx") || assetPath.EndsWith("/Kick_Scooter.fbx") || assetPath.EndsWith("/Busker.fbx");      // CityLifeBuild and CityCarryBuild join their parts
         }
 
         void OnPreprocessTexture()

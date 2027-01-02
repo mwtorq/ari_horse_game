@@ -2577,6 +2577,7 @@ Use those only for testing a branch.
   - Whoever stops for a bus waits at the curb beside the shelter (B2198).
   - Other people wait on the benches of the bus shelters (B2383).
   - Pretzel carts stand under umbrellas on the brick squares, with a seller behind the glass case and often a customer in front (B2384).
+  - A street musician plays the guitar on a sidewalk from 10 AM to 8 PM in dry weather, with an open case for coins, and passersby stop to listen (B2536).
   - A mother and a father push a baby in a stroller along the sidewalks and over the crosswalks, and another stroller stands by the playground's benches (B2387).
   - Pigeons feed on the city's brick squares: they walk with nodding heads, peck, step aside for people, and fly off to another square when you or your horse come close (B2372).
   - Some of the people on the sidewalks walk a corgi, a Jack Russell or a Dalmatian on a leash, which trots to keep up and sits when they stop (B2379).
