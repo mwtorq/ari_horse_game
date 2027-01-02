@@ -1788,7 +1788,7 @@ ISLANDS = [             # two display tables on the shop floor; the 1.5 m aisle 
     ((2.0, -2.0), (2.0, 0.3)),        # both on the right
 ]
 WALLS = ["t_plaster", "t_wall_sage", "t_wall_butter", "t_wall_blue", "t_wall_rose", "t_plaster", "t_wall_gray"]
-WAINSCOTS = ["t_wood", "t_trim", "t_wood_old", None, "t_wood", "t_trim"]      # None = plaster to the baseboard
+WAINSCOTS = ["t_wood_floor", "t_trim", "t_wood_old_floor", None, "t_wood_floor", "t_trim"]      # None = plaster to the baseboard
 FLOORS = ["t_wood_floor", "t_wood_old_floor", "t_wood_floor", "t_floor_check", "t_wood_old_floor"]      # B2326: boards about 20 cm wide (t_wood draws them 45 cm)
 SHADES = ["t_green", "t_red", "t_white", "t_iron", "t_blue"]
 COUNTER_FRONTS = ["t_wood_old", "t_trim", "t_wood", "t_wood_old", "t_green", "t_blue"]
@@ -1851,7 +1851,7 @@ def make_layout(index, name, theme, width=9.0):
         "wallv": index % 3,                                               # how tack and clothing shops hang their walls
     }
     if theme == "feed" and lay["floor"] == "t_floor_check":
-        lay["floor"] = "t_wood_old"
+        lay["floor"] = "t_wood_old_floor"
     if width < 8.8 and lay["counter"] in ("left", "right"):          # a narrow shop has no room for a side counter
         lay["counter"] = "short" if index % 2 else "full"
     lay["x0"], lay["x1"], lay["ret"] = COUNTERS[lay["counter"]]
