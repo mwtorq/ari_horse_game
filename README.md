@@ -1363,10 +1363,10 @@ Use those only for testing a branch.
   - It steps back after five good minutes, but once a step it gave back was needed again it keeps it for the rest of the play, so the pace no longer goes up and down.
   - The first step switches on the whole Cooler setting with simpler edge smoothing, nearer details on every model and small things and real buildings only nearer by; the second also turns shadows off, and the third draws a 55% picture.
   - A glance at the menu or the map no longer keeps it from switching on.
-  - Inside, each has curtained windows, pictures on the walls, a dresser of plates, and a dressed hearth with an armchair you can sit in.
   - City street furniture (hydrants, trash cans, mailboxes, newspaper boxes) is drawn only within about 80 m.
   - The homes in the villages, the winter village and the desert village draw their furniture only within about 45 m and become a lighter copy past about 90 m, 7 draws instead of 20 (B2066).
   - Village homes have louvered shutters and porches with capped posts, brackets and lapped roofs.
+  - Inside, each has curtained windows, pictures on the walls, a dresser of plates, and a dressed hearth with an armchair you can sit in.
   - The country shops have louvered shutters, gutters and downspouts, windows over the shop on their side walls, and a locked back door with a step, a lamp and a meter.
   - Homesteads and the six big farms have yards: worn paths from the porch to the lane and the barn, shrubs along the walls, shade trees at the back and a clothesline behind about half of them.
     - The run-in sheds have the same lighter copy for far views.
