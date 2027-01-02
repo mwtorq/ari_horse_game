@@ -2446,6 +2446,7 @@ Use those only for testing a branch.
   - The slide tower, the slide, the seesaw's frame, the spring horse and the swings' legs are solid, so you ride and walk around them (B2468).
   - The playground looks used: loose gray and brown wood chips, paint chipped down to rust on the steel, a slide scuffed pale down the middle, split and weathered timbers, and bare earth under the swings and at the foot of the slide.
   - Dried mud and spatter climb the foot of the steel posts, as rain throws it up from the wood chips (B2487).
+  - Long grass stands in loose clumps along the outside of the timbers, where a mower can't reach (B2498).
   - On the lawn beside the playground, two children throw a red ball to each other.
     - Soft shade lies under the tower, slide, seesaw and posts and along the timbers (B2337).
   - Bare earth is worn into the wood chips under the swings, at the foot of the slide and ladder and at the seesaw's ends, and the lawn is trodden thin around the timbers.
