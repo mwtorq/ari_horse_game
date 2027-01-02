@@ -24,6 +24,7 @@ Shader "Ranch/Leaf"
         // style swaps its shader in (the style lifts far less). _LiftScale is shared on purpose.
         _CTopLift ("Crown tops seen from above: lift", Range(0, 3)) = 0.8
         _LiftScale ("Share of the lift this material takes (far-tree cards take less)", Range(0, 1)) = 1
+        _Snowy ("Snow on top of the boughs (the snow country's pines)", Float) = 0
     }
     SubShader
     {
@@ -49,6 +50,7 @@ Shader "Ranch/Leaf"
             half _CShadowSoft;
             half _CPuff;
             half _CFlat;
+            half _Snowy;
         CBUFFER_END
 
         // Leaf clusters sit a little further out along their rounded normals, so each mass reads fuller.
@@ -109,6 +111,19 @@ Shader "Ranch/Leaf"
             float keep = max(smoothstep(least + 0.04, least + 0.18, facing), saturate(away / 25.0 - 2.0));
             float n = LeafPatch(uv);
             clip(max(keep, step(0.5, _CFlat)) - 0.98 * n - 0.01);
+        }
+
+        // Snow lies on a bough, not under it (B1984, build 3769: the snowy pines drew as gray specks all over). Seen from
+        // below, a snowy card shows its needles; `white` comes back as the share of this spot that is snow.
+        half3 SnowOnTop(half3 albedo, float3 fromEye, out half white)
+        {
+            white = smoothstep(0.5h, 0.72h, min(albedo.r, min(albedo.g, albedo.b)));
+            if (_Snowy < 0.5h) return albedo;
+            float3 face = cross(ddx(fromEye), ddy(fromEye));
+            face *= dot(face, fromEye) > 0.0 ? -1.0 : 1.0;                   // toward the eye
+            half under = smoothstep(0.30h, -0.10h, (half)(face.y / max(length(face), 1e-12))) * white;
+            white -= under;
+            return lerp(albedo, half3(0.028h, 0.058h, 0.030h), under);
         }
 
         half4 LeafSample(float2 uv)
@@ -212,11 +227,12 @@ Shader "Ranch/Leaf"
                 UNITY_SETUP_INSTANCE_ID(i);
                 ViewCut(i.positionWS, i.positionCS);
                 EdgeOn(i.fromEye, i.uv);
-                half3 albedo = LeafSample(i.uv).rgb * _BaseColor.rgb;
+                half white;
+                half3 albedo = SnowOnTop(LeafSample(i.uv).rgb * _BaseColor.rgb, i.fromEye, white);      // snow takes none of the leaves' colors below
                 // Crown color variety (B1984): brightness and hue drift from crown to crown across a wood. Less green than
                 // before (B2221): real leaves at a distance are olive and blue-green, and far woods read as one lime.
                 half pv = i.skyPatch.a;
-                albedo *= lerp(half3(0.82h, 0.84h, 0.98h), half3(1.08h, 0.96h, 0.90h), pv);      // narrow since build 3748: the light end made cream-colored crowns
+                albedo *= lerp(lerp(half3(0.82h, 0.84h, 0.98h), half3(1.08h, 0.96h, 0.90h), pv), half3(1.0h, 1.0h, 1.0h), white);      // narrow since build 3748: the light end made cream-colored crowns
                 if (_CFlat > 0.5h)
                 {
                     // Crown gaps (B1984, build 3756): the core was URP Lit in its own shade and showed between the leaves
@@ -238,12 +254,13 @@ Shader "Ranch/Leaf"
 
                 half up = saturate(N.y * 0.5h + 0.5h);
                 half3 tint = lerp(_CShadeTint.rgb, _CTopTint.rgb, up * up * (3.0h - 2.0h * up));
+                tint = lerp(tint, half3(1.0h, 1.02h, 1.06h), white);
                 half3 ambient = i.skyPatch.rgb;
                 half3 lit = albedo * tint * (sun.color * (wrap * shade) + ambient);
 
                 // Sun shining through the leaves toward the eye.
                 half through = pow(saturate(dot(V, -sun.direction)), 3.0h) * saturate(0.6h - ndl * 0.6h) * (1.0h - _CFlat);
-                lit += albedo * half3(1.0h, 1.05h, 0.55h) * sun.color * (through * _CGlow * shade);
+                lit += albedo * half3(1.0h, 1.05h, 0.55h) * sun.color * (through * _CGlow * shade * (1.0h - white));
 
                 // Crown tops seen from above (a lookout tower, the air, a hilltop): a real canopy's sunlit top is
                 // bright and warm, about two thirds as light as the grass round it. Lit only by the wrap and the sky
@@ -258,7 +275,7 @@ Shader "Ranch/Leaf"
                 // from 0.3: the crowns' sides too, so a wood's edge is no dark rim on the grass
                 half fromAbove = seen * smoothstep(0.3h, 1.0h, up) * (1.0h - _CFlat) * _LiftScale;
                 lit *= 1.0h + _CTopLift * fromAbove * lerp(0.6h, 1.0h, shade);
-                lit *= lerp(half3(1.0h, 1.0h, 1.0h), half3(1.04h, 1.0h, 0.86h), fromAbove);
+                lit *= lerp(half3(1.0h, 1.0h, 1.0h), half3(1.04h, 1.0h, 0.86h), fromAbove * (1.0h - white));
                 // Looked down on, a gap between the leaves is the dark inside of the crown: the core shone through there as
                 // mint and bright yellow splashes (build 3765, season-overlook-summer and -fall).
                 lit *= 1.0h - 0.5h * seen * _CFlat;
@@ -268,7 +285,7 @@ Shader "Ranch/Leaf"
                 // the brighter it is the more it is held back, and a tenth of its color goes to a warm gray. Shade barely changes.
                 half bright = dot(lit, half3(0.2126h, 0.7152h, 0.0722h));
                 // Snow on a pine's boughs is as white as the snow on the ground: only leaves are held back.
-                half leaf = 1.0h - 0.85h * smoothstep(0.5h, 0.72h, min(albedo.r, min(albedo.g, albedo.b)));
+                half leaf = 1.0h - 0.85h * white;
                 half sunny = saturate(bright * 4.0h);
                 lit = lerp(lit, bright * half3(1.05h, 1.0h, 0.7h), 0.1h * sunny * leaf) / (1.0h + 0.8h * bright * leaf);
 

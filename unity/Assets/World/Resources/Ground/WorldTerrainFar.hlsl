@@ -54,11 +54,15 @@ half3 WorldTuftLook(float3 p, half wide, float2 dx, float2 dy)
 {
     // Seen from a rider's height a far field is so foreshortened that the picture blurred to one flat color (build 3765,
     // style-fall-lane): its steps stop at 5 m, so clumps of that size and up still show.
+    // Nearer than that the tufts themselves still show as specks, or a lawn went from grass to smooth felt along the line where
+    // the real tufts stop (build 3769, world-new-river). They are read by the narrow way across the picture, a little soft
+    // so they don't twinkle as you ride, and are gone by 350 m off.
+    float least = lerp(max(2.2 * min(length(dx), length(dy)), 0.02), 5.0, saturate(distance(p, _WorldSpaceCameraPos) / 350.0));
+    half tuft = SAMPLE_TEXTURE2D_LOD(_WorldFarGrain, sampler_WorldFarGrain, p.xz * (1.0 / 5.3), log2(max(least * (512.0 / 5.3), 1.0))).r * 2.0h - 1.0h;
     dx *= min(1.0, 5.0 / max(length(dx), 0.001));
     dy *= min(1.0, 5.0 / max(length(dy), 0.001));
     half clump = SAMPLE_TEXTURE2D_GRAD(_WorldFarGrain, sampler_WorldFarGrain, p.xz * (1.0 / 61.0), dx / 61.0, dy / 61.0).g * 2.0h - 1.0h;
-    half tuft = SAMPLE_TEXTURE2D_GRAD(_WorldFarGrain, sampler_WorldFarGrain, p.xz * (1.0 / 13.0), dx / 13.0, dy / 13.0).g * 2.0h - 1.0h;
-    half n = clamp((wide * 2.0h - 1.0h) * 0.7h + clump * 0.7h + tuft * 0.45h, -0.42h, 0.42h);
+    half n = clamp((wide * 2.0h - 1.0h) * 0.7h + clump * 0.7h + tuft * 0.5h, -0.45h, 0.45h);
     half3 hue = n < 0.0h ? 1.0h - n * half3(-0.12h, 0.03h, -0.06h) : 1.0h + n * half3(0.10h, 0.0h, -0.06h);
     return hue * ((1.0h + n) * WORLD_TUFT_DEEP);
 }
@@ -71,7 +75,7 @@ half4 WorldBroad(float3 p, half3 n)
     const float broad = 1.0 / 231.0;
     half4 c = SAMPLE_TEXTURE2D(_WorldFarGrain, sampler_WorldFarGrain, p.xz * broad);
     half side = smoothstep(0.86h, 0.66h, n.y);
-    bool eastward = abs(n.x) > abs(n.z);
+    bool eastward = abs(n.x) > abs(n.z) * 1.27h;     // not at exactly 45 degrees: the quarry is cut that way
     float2 q = (eastward ? p.zy : p.xy) * broad;
     float2 dx = (eastward ? ddx(p.zy) : ddx(p.xy)) * broad, dy = (eastward ? ddy(p.zy) : ddy(p.xy)) * broad;
     UNITY_BRANCH

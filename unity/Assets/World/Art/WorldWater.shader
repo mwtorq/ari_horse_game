@@ -150,6 +150,8 @@ Shader "World/Water"
                 // A pond is only a meter or two deep, so it reaches its deep color much sooner than the sea.
                 half3 body = lerp(_Shallow.rgb, _Deep.rgb, saturate(depth / lerp(16.0, 2.0, fresh))) * lightIn;
                 body = lerp(body, half3(0.20h, 0.24h, 0.17h) * lightIn, marsh * 0.85h);
+                // Looked down into, a river or a pond is olive and brown from the earth and leaves in it, not the sea's navy (build 3769).
+                body = lerp(body, half3(0.045h, 0.058h, 0.036h) * lightIn, fresh * 0.6h * saturate(depth));
                 // A brook (B1984): flag for the running-water terms below.
                 half brook = step(0.5, i.flow.x) * fresh;
                 // Ponds and rivers lie in land: a low reflected ray meets the banks, grass and trees rather than
@@ -181,8 +183,8 @@ Shader "World/Water"
                 float2 fl = float2(i.flow.y * 0.55, i.flow.x * 0.11);
                 half s1 = Ripple(fl - float2(0.0, _Time.y * 0.12)).x, s2 = Ripple(fl * float2(1.7, 1.9) + float2(0.37, -_Time.y * 0.29)).y;
                 half streak = smoothstep(0.45h, 0.85h, s1 + s2) * runs * saturate(depth * 5.0);      // B1984: fewer and fainter, they read as chalk dashes
-                col = lerp(col, half3(0.86h, 0.94h, 0.95h) * lightIn, streak * lerp(0.14h, 0.05h, wide));      // fourth pass: the streaks are a hint of current, not white dashes
-                alpha = max(alpha, streak * 0.35h);
+                col = lerp(col, half3(0.86h, 0.94h, 0.95h) * lightIn, streak * lerp(0.10h, 0.0h, wide));      // fourth pass: the streaks are a hint of current, not white dashes
+                alpha = max(alpha, streak * 0.35h * (1.0h - wide));
                 col = MixFog(col, i.fogFactor);
                 return half4(col, alpha);
             }
