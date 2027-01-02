@@ -2409,6 +2409,10 @@ Use those only for testing a branch.
   - Fire hydrants, mailboxes, trash cans, benches, cafe tables and newspaper boxes show their years on the street: faded and chipped paint, a little rust, silvered wood and dust near the pavement, with the day's front page in the newspaper box (B2134).
   - Cafe menu boards are lettered by hand in chalk with the day's dishes and prices, parking meters have a dial, a coin slot and their hours, and mailboxes and newspaper boxes carry their names on every side (B2236).
   - Canvas umbrellas in cream, green, brick red or navy shade the sidewalk cafe tables, and guests sit over their coffee at some of them from 7:30 AM to 9:30 PM (B2130).
+  - People rest on the city's benches during the same hours: along the sidewalks, in the parks and around the Central Park fountain (B2351).
+    - Some lean back, some lean forward with their hands together, and some lay an arm along the top of the bench.
+    - Each sits at one end, so the other end is free for you.
+  - Two benches on a brick strip face the city playground, where grown-ups sit and watch the children (B2351).
   - Their canvas sags between the ribs, its edge hangs in soft folds, and daylight shows through it from below (B2232).
   - City bicycles in four colors, with baskets and leather saddles, stand at many of the racks (B2120).
   - Dark suits, skirts and uniforms on the city's people show their folds, checks and pockets in the shade of the streets (B2126).

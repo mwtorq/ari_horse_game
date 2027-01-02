@@ -261,7 +261,7 @@ namespace CityLife.EditorTools
             cl.cars = pool.ToArray();
             int zones = CitySound(life.transform, center, blocks);
             cl.walkers = BuildWalkers(life.transform);
-            CafeGuests(cl, life.transform);
+            CafeGuests(cl, life.transform, world);
             int kids = PlayKids(world);
             int moved = OffTheStreets(cl);
             BusRideShots.Check(cl);
@@ -2079,6 +2079,7 @@ namespace CityLife.EditorTools
                     if (bench == null) continue;
                     // Solids that match the model: the seat (top 0.46 m), the leaning back and the two iron ends.
                     BenchSolids(bench);
+                    BenchPlaces(bench, bench.forward * -1f, 0.01f);
                     var planter = PlaceProp("Prop_Planter", 0.52f, 1.1f, pot, rot, holder, "StreetPlanter_" + made);
                     if (planter != null)
                     {
@@ -2087,7 +2088,64 @@ namespace CityLife.EditorTools
                     }
                     made++;
                 }
-            return made;
+            // Two more on the brick strip along the playground's far side (CityLawnParks.CentralPaving), facing the children (B2351).
+            int watch = 0;
+            foreach (float x in new[] { -2.5f, 1.3f })
+            {
+                Vector3 c = new Vector3(CityLawnParks.Central.x + CityLawnParks.PlayEast + x, 0f, CityLawnParks.Central.y - CityLawnParks.PlayBenches);
+                if (!Ground(ref c) || !Clear(c + Vector3.up * 0.6f, new Vector3(1.0f, 0.5f, 0.45f), Quaternion.identity)) continue;
+                var bench = PlaceProp("Prop_Bench", 0.1f, 0.2f, c, Quaternion.Euler(0f, 180f, 0f), holder, "PlayBench_" + watch);
+                if (bench == null) continue;
+                BenchSolids(bench);
+                BenchPlaces(bench, bench.forward * -1f, 0.01f);
+                watch++;
+            }
+            if (watch < 2) Debug.LogWarning($"[CityLife] sidewalk benches FAIL: {watch} of 2 benches beside the playground");
+            return made + watch;
+        }
+
+        const float BenchSeat = 0.47f;
+
+        /// <summary>The two places to sit on a bench, near its ends, facing the way its front does (B2351): for the Sit button and
+        /// for whoever rests there (CityCafe). ahead: how far the seat's middle is in front of the bench's own.</summary>
+        static void BenchPlaces(Transform bench, Vector3 front, float ahead)
+        {
+            front = CityLife.Flat(front).normalized;
+            Vector3 across = Vector3.Cross(Vector3.up, front);
+            for (int k = -1; k <= 1; k += 2)
+            {
+                var place = new GameObject("SeatSpot").transform;
+                place.SetParent(bench, false);
+                place.SetPositionAndRotation(bench.position + across * (k * 0.45f) + front * ahead + Vector3.up * BenchSeat, Quaternion.LookRotation(front, Vector3.up));
+                var spot = place.gameObject.AddComponent<global::World.SeatSpot>();
+                spot.width = 0.6f; spot.depth = 0.42f; spot.height = BenchSeat; spot.back = true; spot.model = bench;
+            }
+        }
+
+        /// <summary>The same for the world's own benches in the city: the small parks' and the ring around the Central Park fountain
+        /// (after CityLawnParks has moved them). Their backs, the high part of the model, say which way they face.</summary>
+        static int ParkBenchPlaces(CityLife cl, Transform world)
+        {
+            int n = 0;
+            foreach (var t in world.gameObject.scene.GetRootGameObjects().SelectMany(g => g.GetComponentsInChildren<Transform>(true)).Where(t => t.name == "Bench").ToList())
+            {
+                if (t.parent != null && t.parent.name.Contains("Bench") || !cl.InCity(t.position) || t.GetComponentInChildren<global::World.SeatSpot>(true) != null) continue;
+                Vector3 back = Vector3.zero, all = Vector3.zero; int high = 0, every = 0;
+                foreach (var mf in t.GetComponentsInChildren<MeshFilter>(true))
+                {
+                    if (mf.sharedMesh == null) continue;
+                    foreach (var v in mf.sharedMesh.vertices)
+                    {
+                        Vector3 p = mf.transform.TransformPoint(v) - t.position;
+                        all += p; every++;
+                        if (p.y > 0.72f) { back += p; high++; }
+                    }
+                }
+                if (high == 0) { Debug.LogWarning($"[CityLife] bench places FAIL: no back on {t.name} at {t.position}"); continue; }
+                BenchPlaces(t, all / every - back / high, 0.04f);
+                n++;
+            }
+            return n;
         }
 
         /// <summary>Solids that match the bench model: the seat (top 0.46 m), the leaning back and the two iron ends.</summary>
@@ -2300,12 +2358,15 @@ namespace CityLife.EditorTools
         }
 
         // Who sits at the cafes, used from the front (half of them on 3 GB devices).
-        static readonly string[] GuestBodies = { "Female_Adult_02", "Business_Male_02", "Business_Female_03", "Male_Adult_17", "Female_Adult_17", "Business_Female_01" };
+        static readonly string[] GuestBodies = { "Female_Adult_02", "Business_Male_02", "Female_Adult_17", "Male_Adult_17", "Business_Female_03", "Business_Female_01", "Male_Adult_09", "Female_Adult_13" };
+        static readonly string[] InSkirts = { "Female_Adult_02", "Business_Female_03" };
 
-        /// <summary>The guests at the cafe tables (B2130): a pool of six, and the chairs they may take: both at some
-        /// tables, one at others, and about a third of the tables empty.</summary>
-        static void CafeGuests(CityLife cl, Transform root)
+        /// <summary>The guests at the cafe tables (B2130) and on the benches (B2351): a pool of eight, and the places they may
+        /// take: both chairs at some tables, one at others, and about a third of the tables empty; one end of about two
+        /// benches in three, and both benches at the playground.</summary>
+        static void CafeGuests(CityLife cl, Transform root, Transform world)
         {
+            Debug.Log($"[CityLife] park benches with places to sit: {ParkBenchPlaces(cl, world)}");
             var holder = new GameObject("CafeGuests").transform;
             holder.SetParent(root, false);
             var cafe = holder.gameObject.AddComponent<CityCafe>();
@@ -2320,7 +2381,22 @@ namespace CityLife.EditorTools
                 int kind = (table * 7 + 1) % 5;                                       // 0 and 1: both chairs, 2: one, 3: the other, 4: nobody
                 if (kind <= 1 || (kind == 2 && bits[2] == "a") || (kind == 3 && bits[2] == "b")) chairs.Add(spot);
             }
+            var backs = chairs.Select(_ => Vector2.zero).ToList();
+            int tables = chairs.Count, bn = 0;
+            foreach (var bench in UnityEngine.Object.FindObjectsByType<global::World.SeatSpot>(FindObjectsInactive.Include, FindObjectsSortMode.None)
+                         .Where(s => s.height == BenchSeat && s.model != null && s.model.name.Contains("Bench") && cl.InCity(s.transform.position))
+                         .GroupBy(s => s.model).OrderBy(g => g.Key.position.x).ThenBy(g => g.Key.position.z))
+            {
+                bool play = bench.Key.name.StartsWith("PlayBench_"), own = bench.Key.name != "Bench";
+                int kind = bn++ % 3;
+                if (kind == 2 && !play) continue;
+                chairs.Add(bench.OrderBy(s => Vector3.Dot(s.transform.position - bench.Key.position, s.transform.right)).ElementAt((bn / 3) % 2));
+                backs.Add(own ? new Vector2(0.225f, 0.475f) : new Vector2(0.275f, 0.445f));       // where a hand lies on the top of each kind's back
+            }
             cafe.chairs = chairs.ToArray();
+            cafe.benchBack = backs.ToArray();
+            int onBenches = chairs.Count - tables;
+            if (onBenches == 0) Debug.LogWarning("[CityLife] cafe guests FAIL: no bench to rest on");
             var guests = new List<Animator>();
             foreach (string body in GuestBodies)
             {
@@ -2347,8 +2423,9 @@ namespace CityLife.EditorTools
                 guests.Add(an);
             }
             cafe.guests = guests.ToArray();
+            cafe.skirts = guests.Select(g => InSkirts.Any(b => g.name.EndsWith(b))).ToArray();
             if (guests.Count == 0 || chairs.Count == 0) Debug.LogWarning($"[CityLife] cafe guests FAIL: {guests.Count} guests, {chairs.Count} chairs");
-            else Debug.Log($"[CityLife] cafe guests: a pool of {guests.Count} for {chairs.Count} chairs");
+            else Debug.Log($"[CityLife] cafe guests: a pool of {guests.Count} for {tables} chairs and {onBenches} benches");
         }
 
         /// <summary>Street trees along the city sidewalks (B1986): the town's street tree (TreeStreet: a clear trunk to
@@ -5193,15 +5270,18 @@ namespace CityLife.EditorTools
                     string path = Path.Combine(dir, file);
                     if (!Ranch.EditorTools.ShotFilter.Want(path)) continue;
                     bool tables = prefix == "CafeTable_";
-                    // The cafe still shows a table with its umbrella where there is one, and guests in the chairs (B2130).
+                    // The cafe still shows a table with its umbrella where there is one, and guests in the chairs (B2130); the
+                    // bench still shows one that someone rests on (B2351).
+                    var guests = tables || prefix == "StreetBench_" ? cl.GetComponentInChildren<CityCafe>(true) : null;
+                    var rested = new HashSet<Transform>(guests != null ? guests.chairs.Where(c => c != null).Select(c => c.model) : new Transform[0]);
                     var it = all.Where(t => t.name.StartsWith(prefix)).OrderBy(t => (t.position - mid).sqrMagnitude + (tables && t.Find("CafeUmbrella") == null ? 1e7f : 0f)
-                                                                         + (prefix == "StreetRack_" && !bikesAt.Any(b => (b - t.position).sqrMagnitude < 2.5f) ? 1e7f : 0f)).FirstOrDefault();
+                                                                         + (prefix == "StreetRack_" && !bikesAt.Any(b => (b - t.position).sqrMagnitude < 2.5f) ? 1e7f : 0f)
+                                                                         + (prefix == "StreetBench_" && !rested.Contains(t) ? 1e7f : 0f)).FirstOrDefault();
                     if (it == null) { Debug.LogWarning($"[CityLife] {file}: nothing named {prefix}* to show"); continue; }
                     Vector3 f = CityLife.Flat(it.forward).normalized, r = new Vector3(f.z, 0f, -f.x);
                     cam.transform.position = it.position + f * back + r * side + Vector3.up * 1.6f;
                     cam.transform.rotation = Quaternion.LookRotation(it.position + Vector3.up * (tables ? 1.05f : 0.5f) - cam.transform.position, Vector3.up);
                     cam.fieldOfView = 55f;
-                    var guests = tables ? cl.GetComponentInChildren<CityCafe>(true) : null;
                     var baked = new List<GameObject>(); var hidden = new List<SkinnedMeshRenderer>();
                     try
                     {
@@ -5346,6 +5426,7 @@ namespace CityLife.EditorTools
             foreach (var w in cl.walkers) if (w != null) Keep(w);
             var keepPos = cam.transform.position; var keepRot = cam.transform.rotation; float keepFov = cam.fieldOfView;
             var baked = new List<GameObject>();
+            CityCafe watchers = null;
             var hidden = new List<SkinnedMeshRenderer>();
             Travelers.TravelerHorse horse = null;
             var braked = new List<GameObject>();
@@ -5595,6 +5676,12 @@ namespace CityLife.EditorTools
                     PoseCast(at, baked, hidden);          // the park cafe's people, who stood with their arms held out (build 3765)
                     Render(render, cam, dir, names[6]);
                     kids.SetActive(true);
+                    watchers = cl.GetComponentInChildren<CityCafe>(true);                    // the grown-ups on the benches (B2351)
+                    if (watchers != null)
+                    {
+                        watchers.FillAround(at);
+                        foreach (var g in watchers.guests) if (g != null && g.gameObject.activeSelf) BakeSkins(g, baked, hidden);
+                    }
                     var play = kids.GetComponentInChildren<CityPlay>(true);
                     var playing = new HashSet<Animator>();
                     if (play != null)
@@ -5632,6 +5719,7 @@ namespace CityLife.EditorTools
                 if (horse != null) { horse.Unseat(); }
                 foreach (var go in baked) if (go != null) { UnityEngine.Object.DestroyImmediate(go.GetComponent<MeshFilter>().sharedMesh); UnityEngine.Object.DestroyImmediate(go); }
                 foreach (var smr in hidden) if (smr != null) smr.enabled = true;
+                if (watchers != null) watchers.ClearAll();
                 foreach (var k in keep) { k.t.SetPositionAndRotation(k.p, k.r); k.t.gameObject.SetActive(k.on); }
                 cam.transform.SetPositionAndRotation(keepPos, keepRot);
                 cam.fieldOfView = keepFov;
