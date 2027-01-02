@@ -22348,10 +22348,11 @@ def main():
                     o.name = o.data.name = o.name.replace("_Inside_R", "_R") + "_Inside"
                 parts.append(o)
         if name == "LM_HorseMarket":                       # B1984: its stacked hay blocks become soft, tied bales
-            import town_bales
+            import town_bales, town_muck
             for o in parts:
                 if "_Far" not in o.name:
                     town_bales.soften(o)
+                    town_muck.yard(o)                          # the muck heap and the round hay feeders
         export(parts + list(res[3]() if len(res) > 3 else []), name)
         if name.startswith("Lm"):                         # the world thread's own models: only their hall lamps
             out[name] = {"m": name}
