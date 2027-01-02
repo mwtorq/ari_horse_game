@@ -92,7 +92,7 @@ namespace Breeds.EditorTools
                     var young = HairStyle(mesh, smr, tilt, FoalCut, skin, BreedMesh(skin, rig, tilt));
                     if (young != mesh) { hairSkin = smr; foalHair = young; }
                 }
-                mesh = HairStyle(mesh, smr, tilt, b);
+                mesh = HairStyle(mesh, smr, tilt, b, skin, skin != null ? BreedMesh(skin, rig, tilt) : null);
                 smr.sharedMesh = mesh;
                 smr.SetBlendShapeWeight(mesh.GetBlendShapeIndex("BreedWide"), W(b.wide));
                 smr.SetBlendShapeWeight(mesh.GetBlendShapeIndex("BreedDeep"), W(b.deep));
@@ -270,7 +270,7 @@ namespace Breeds.EditorTools
         }
 
         /// <summary>Gives every point of a piece of tack the move of the coat nearest to it, for each breed shape.</summary>
-        static void FollowHide(SkinnedMeshRenderer smr, Vector3[] verts, SkinnedMeshRenderer hide, Mesh coat, Vector3[] wide, Vector3[] deep, Vector3[] neck, Vector3[] legs, Vector3[] foal)
+        static void FollowHide(SkinnedMeshRenderer smr, Vector3[] verts, SkinnedMeshRenderer hide, Mesh coat, Vector3[] wide, Vector3[] deep, Vector3[] neck, Vector3[] legs, Vector3[] foal, bool[] only = null)
         {
             if (coat == null || coat.GetBlendShapeIndex("BreedWide") < 0) return;
             var into = smr.transform.worldToLocalMatrix * hide.transform.localToWorldMatrix;
@@ -298,6 +298,7 @@ namespace Breeds.EditorTools
             var dist = new float[Near];
             for (int v = 0; v < verts.Length; v++)
             {
+                if (only != null && !only[v]) continue;
                 for (int k = 0; k < Near; k++) { best[k] = -1; dist[k] = float.MaxValue; }
                 for (int i = 0; i < at.Length; i++)
                 {
@@ -547,6 +548,7 @@ namespace Breeds.EditorTools
             Vector3 up = smr.transform.InverseTransformDirection(tilt.up).normalized;
             Vector3 side = smr.transform.InverseTransformDirection(tilt.right).normalized;
 
+            bool[] maned = null;        // the points of a mane cut lock by lock
             var crest = new List<int>(); var crestN = new List<Vector3>(); var orig = (Vector3[])verts.Clone();
             if (pulled || grown || roached || brush || foal)
             {
@@ -591,7 +593,7 @@ namespace Breeds.EditorTools
                     }
                     foreach (var kv in topAt) { crest.Add(kv.Value); crestN.Add(segN[sg[kv.Value]]); }
                     float keep = roached ? 0.3f : 0.15f;   // under a brush, the old mane is cropped right down
-                    if (pulled || grown) PullMane(src, verts, v => dom[v] >= 0 && dom[v] < bones.Length && bones[dom[v]] != null ? bones[dom[v]].name : "", segH, segA, segN, side, pulled ? 0.55f : 1f);
+                    if (pulled || grown) maned = PullMane(src, smr, verts, weights, coat, coatMesh, v => dom[v] >= 0 && dom[v] < bones.Length && bones[dom[v]] != null ? bones[dom[v]].name : "", segH, segA, segN, side, pulled ? 0.55f : 1f);
                     for (int v = 0; v < n && !foal && !pulled && !grown; v++)
                     {
                         if (cls[v] != 1) continue;
@@ -645,6 +647,22 @@ namespace Breeds.EditorTools
             if (mesh == null) return src;
             mesh.name = src.name + "_" + mane + "_" + tailCut;
             if (!foal && !(brush && crest.Count > 2)) mesh.vertices = verts;
+            if (maned != null)
+            {
+                mesh.boneWeights = weights;
+                // In a breed's shape the mane goes where the coat under it goes, so a thick neck does not come through it.
+                var shapes = new[] { "BreedWide", "BreedDeep", "BreedNeck", "BreedLegs", FoalShape.Name };
+                var moves = new Vector3[shapes.Length][];
+                for (int i = 0; i < shapes.Length; i++)
+                {
+                    moves[i] = new Vector3[n];
+                    int at = src.GetBlendShapeIndex(shapes[i]);
+                    if (at >= 0) src.GetBlendShapeFrameVertices(at, 0, moves[i], new Vector3[n], new Vector3[n]);
+                }
+                if (coat != null && coatMesh != null) FollowHide(smr, verts, coat, coatMesh, moves[0], moves[1], moves[2], moves[3], moves[4], maned);
+                mesh.ClearBlendShapes();
+                for (int i = 0; i < shapes.Length; i++) mesh.AddBlendShapeFrame(shapes[i], 100f, moves[i], null, null);
+            }
             mesh.RecalculateBounds();
             Directory.CreateDirectory(Path.GetFullPath(Gen));
             string path = $"{Gen}/{Sanitize(key)}.asset";
@@ -661,7 +679,7 @@ namespace Breeds.EditorTools
         /// which hang partly from the head, were torn into a loose tuft, and the mane ended in a lump. Same maths as
         /// pull_mane in Tools/blender/breed_preview.py.
         /// </summary>
-        static void PullMane(Mesh src, Vector3[] verts, System.Func<int, string> bone, List<Vector3> segH, List<Vector3> segA, List<Vector3> segN, Vector3 side, float keep)
+        static bool[] PullMane(Mesh src, SkinnedMeshRenderer smr, Vector3[] verts, BoneWeight[] weights, SkinnedMeshRenderer coat, Mesh coatMesh, System.Func<int, string> bone, List<Vector3> segH, List<Vector3> segA, List<Vector3> segN, Vector3 side, float keep)
         {
             int n = verts.Length;
             // The locks: points joined by triangles, or lying on the same spot (the importer splits points at seams).
@@ -684,7 +702,7 @@ namespace Breeds.EditorTools
                 g.Add(i);
             }
             bool Is(string name, string k) => name.IndexOf(k, System.StringComparison.OrdinalIgnoreCase) >= 0;
-            var locks = new List<(List<int> v, Vector3 nrm, Vector3 root, bool neck, bool spine, float wide, Vector3 mid)>();
+            var locks = new List<(List<int> v, Vector3 nrm, Vector3 root, bool neck, bool spine, float wide, Vector3 mid, int[] top)>();
             foreach (var g in groups.Values)
             {
                 bool tail = false, neck = false, spine = false;
@@ -713,7 +731,7 @@ namespace Breeds.EditorTools
                 Vector3 root = Vector3.zero;
                 int few = Mathf.Max(1, g.Count / 6);
                 for (int i = 0; i < few; i++) root += verts[order[i]];
-                locks.Add((g, nrm, root / few, neck, spine, hi - lo, mid / g.Count));
+                locks.Add((g, nrm, root / few, neck, spine, hi - lo, mid / g.Count, order.Take(few).ToArray()));
             }
             // Along the crest, from the poll to the withers.
             Vector3 poll = Vector3.zero, end = Vector3.zero;
@@ -724,7 +742,7 @@ namespace Breeds.EditorTools
                 if (l.spine) { end += l.root; ends++; } else if (!l.neck) { poll += l.root; polls++; }
                 if (l.neck) { middle += Vector3.Dot(l.root, side); necks++; }
             }
-            if (polls == 0 || ends == 0) { Debug.LogWarning("[Breeds] pulled mane: no poll or no withers on " + src.name); return; }
+            if (polls == 0 || ends == 0) { Debug.LogWarning("[Breeds] pulled mane: no poll or no withers on " + src.name); return null; }
             middle /= necks;
             Vector3 way = (end / ends - poll / polls).normalized;
             float last = float.MinValue, first = float.MaxValue;
@@ -738,8 +756,25 @@ namespace Breeds.EditorTools
                     falls += Vector3.Dot(l.mid - l.root, side);
                 }
             float fall = Mathf.Sign(falls);             // the side the mane hangs on
+            // The coat's points and how they face, in the hair's space (both are bound to the same bones).
+            Vector3[] skinAt = null, skinN = null;
+            if (coat != null && coatMesh != null)
+                for (int i = 0; i < smr.bones.Length && skinAt == null; i++)
+                {
+                    int k = smr.bones[i] == null ? -1 : System.Array.IndexOf(coat.bones, smr.bones[i]);
+                    if (k < 0) continue;
+                    var into = src.bindposes[i].inverse * coatMesh.bindposes[k];
+                    skinAt = System.Array.ConvertAll(coatMesh.vertices, p => into.MultiplyPoint3x4(p));
+                    skinN = System.Array.ConvertAll(coatMesh.normals, p => into.MultiplyVector(p).normalized);
+                }
+            if (skinAt != null && skinN.Length != skinAt.Length) skinAt = null;
+            if (skinAt == null) Debug.LogWarning("[Breeds] pulled mane: no coat under " + src.name);
+            var maned = new bool[n];
+            foreach (var l in locks) foreach (int v in l.v) maned[v] = true;
+            int nth = -1, lifted = 0;
             foreach (var l in locks)
             {
+                nth++;
                 Vector3 nrm = l.nrm, root = l.root;
                 if (l.wide < (l.neck ? 0.07f : 0.1f) * L)
                 {
@@ -750,7 +785,7 @@ namespace Breeds.EditorTools
                         foreach (var p in w.at)
                             if ((p - l.mid).sqrMagnitude < best) { best = (p - l.mid).sqrMagnitude; nrm = w.nrm; root = w.root; }
                 }
-                float x = (last - Vector3.Dot(root, way)) / L, t = Mathf.SmoothStep(0f, 1f, x / (keep < 1f ? 0.28f : 0.75f)), k = Mathf.Clamp01(x / 0.06f);
+                float x = (last - Vector3.Dot(root, way)) / L, t = Mathf.SmoothStep(0f, 1f, x / (keep < 1f ? 0.28f : 0.75f)), k = Mathf.Clamp01((x - 0.06f) / 0.1f);
                 float down = 1f - Mathf.SmoothStep(0f, 1f, x / 0.55f);
                 float across = keep * (0.35f + 0.65f * t) * k, along = (0.3f + 0.7f * t) * k;
                 foreach (int v in l.v)
@@ -758,8 +793,76 @@ namespace Breeds.EditorTools
                     Vector3 d = verts[v] - root, flat = Vector3.Dot(d, nrm) * nrm + Vector3.Dot(d, side) * side;
                     verts[v] = root - nrm * (0.035f * L * down) + flat * across + (d - flat) * along;     // near the withers, down onto the skin
                 }
+                // The loose strand bones carry a lock's end a hand's width from its root. The shorter a lock, the more all of
+                // it goes with the bones its root hangs on.
+                float loose = Mathf.SmoothStep(0f, 1f, x / 0.75f);
+                loose *= loose * keep;
+                if (loose < 0.999f)
+                {
+                    var held = new Dictionary<int, float>();
+                    foreach (int v in l.top) Share(weights[v], 1f, held, i => !Is(smr.bones[i] != null ? smr.bones[i].name : "", "Hair"));
+                    float all = held.Values.Sum();
+                    if (all > 0f)
+                        foreach (int v in l.v)
+                        {
+                            var mix = new Dictionary<int, float>();
+                            foreach (var h in held) mix[h.Key] = h.Value / all * (1f - loose);
+                            Share(weights[v], loose, mix, i => true);
+                            weights[v] = Most(mix);
+                        }
+                }
+                // A shortened lock can cut through the neck: every point of it stays outside the coat.
+                if (skinAt == null) continue;
+                float clear = (0.004f + 0.0008f * (nth * 7 % 11)) * L;
+                foreach (int v in l.v)
+                {
+                    const int Near = 4;
+                    var best = new int[Near]; var dist = new float[Near];
+                    for (int i = 0; i < Near; i++) dist[i] = float.MaxValue;
+                    for (int i = 0; i < skinAt.Length; i++)
+                    {
+                        float d = (skinAt[i] - verts[v]).sqrMagnitude;
+                        if (d >= dist[Near - 1]) continue;
+                        int q = Near - 1;
+                        while (q > 0 && dist[q - 1] > d) { dist[q] = dist[q - 1]; best[q] = best[q - 1]; q--; }
+                        dist[q] = d; best[q] = i;
+                    }
+                    Vector3 face = Vector3.zero;
+                    float sum = 0f, over = 0f, least = 1e-8f * L * L;
+                    for (int i = 0; i < Near; i++) { float w = 1f / (dist[i] + least); face += skinN[best[i]] * w; sum += w; }
+                    face.Normalize();
+                    for (int i = 0; i < Near; i++) over += Vector3.Dot(verts[v] - skinAt[best[i]], face) / (dist[i] + least);
+                    over /= sum;
+                    if (over < clear) { verts[v] += face * (clear - over); lifted++; }
+                }
             }
-            Debug.Log($"[Breeds] pulled mane: {whole.Count} locks shortened of {locks.Count} pieces on {src.name}");
+            Debug.Log($"[Breeds] pulled mane: {whole.Count} locks shortened of {locks.Count} pieces, {lifted} points lifted off the coat on {src.name}");
+            return maned;
+        }
+
+        /// <summary>Adds a point's bone weights, times a factor, to a list by bone.</summary>
+        static void Share(BoneWeight w, float times, Dictionary<int, float> into, System.Func<int, bool> take)
+        {
+            void Add(int bone, float weight)
+            {
+                if (weight <= 0f || times <= 0f || !take(bone)) return;
+                into.TryGetValue(bone, out float had);
+                into[bone] = had + weight * times;
+            }
+            Add(w.boneIndex0, w.weight0); Add(w.boneIndex1, w.weight1); Add(w.boneIndex2, w.weight2); Add(w.boneIndex3, w.weight3);
+        }
+
+        /// <summary>The four heaviest bones of a list, as a point's weights.</summary>
+        static BoneWeight Most(Dictionary<int, float> mix)
+        {
+            var four = mix.OrderByDescending(m => m.Value).ThenBy(m => m.Key).Take(4).ToArray();
+            float all = four.Sum(m => m.Value);
+            var w = new BoneWeight();
+            if (four.Length > 0) { w.boneIndex0 = four[0].Key; w.weight0 = four[0].Value / all; }
+            if (four.Length > 1) { w.boneIndex1 = four[1].Key; w.weight1 = four[1].Value / all; }
+            if (four.Length > 2) { w.boneIndex2 = four[2].Key; w.weight2 = four[2].Value / all; }
+            if (four.Length > 3) { w.boneIndex3 = four[3].Key; w.weight3 = four[3].Value / all; }
+            return w;
         }
 
         /// <summary>
