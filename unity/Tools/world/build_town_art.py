@@ -9039,8 +9039,9 @@ def fall_water(rock):
 
     def side(s, z):
         t = 13.3 - z
-        out = 1.3 + 0.045 * t + 1.15 * max(0.0, min(1.0, (LEDGE + 0.5 - z) / 3.4)) ** 0.8
-        return s * (out + 0.10 * math.sin((0.8 + 0.13 * s) * z + 1.7 * s) + 0.07 * math.sin((2.1 + 0.5 * s) * z + 4 * s))
+        # narrow at the lip; a small ledge near the top and the big one below it each throw it wider, the two sides at their own heights
+        out = 1.15 + 0.035 * t + 0.3 * max(0.0, min(1.0, 9.6 + 0.5 * s - z)) + 0.95 * max(0.0, min(1.0, (LEDGE + 0.5 + 0.6 * s - z) / 2.2)) ** 0.8
+        return s * (out + 0.05 * math.sin(0.75 * z + 2.2 * s))
 
     for depth, part, wide in ((0.0, 0, 1.0), (0.3, 1, 1.25)):                      # the sheet, and a veil of loose threads before it
         rows = []
