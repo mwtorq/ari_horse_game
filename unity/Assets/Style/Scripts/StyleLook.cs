@@ -859,7 +859,8 @@ namespace Style
                     var paint = m.GetColor(BaseColor);
                     Color.RGBToHSV(paint, out float h, out float s, out float v);
                     // earth is not paint: packed streets and mud walls keep their everyday color, or a desert street glowed orange (B2320)
-                    bool earth = m.name.StartsWith("Town_t_street_") || m.name.StartsWith("Town_t_earth") || m.name.StartsWith("Town_t_adobe");
+                    bool earth = m.name.StartsWith("Town_t_street_") || m.name.StartsWith("Town_t_earth") || m.name.StartsWith("Town_t_adobe")
+                        || m.name.StartsWith("Town_t_water");         // nor is water: the fountains were basins of blue enamel
                     if (s > 0.08f && !earth)
                     {
                         // Saturation stays under 0.62 (0.72 before B2054): a deep red wall at full saturation sat on the edge of the color grade,

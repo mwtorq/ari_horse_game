@@ -176,6 +176,7 @@ The car comes up the country lane, you step out into the yard, and the game is y
   - In fall the far pasture keeps the straw color of the grass at your feet (B2163).
   - Fall grass is an olive straw, not mustard, and pines are a deep green you can see into, not black, beside the leafy trees (B2308).
   - Low, damp spots of a fall meadow stay green while the rest dries, and tree crowns show light and shaded boughs (B2318).
+  - Fallen leaves are caught among the blades of fall lawns, in drifts (B2334).
 
 **The ranch, from rundown to restored**
 - The farm starts in the state of the "now" photo.
@@ -1063,6 +1064,7 @@ No roof, beam, post or lamp cuts through a sign's letters any more (the horse ma
   - Its desert sand and beaches are pale, with the real grain of scanned sand, and its rivers and ponds are green-brown fresh water, not sea blue (B1984).
   - Its sky fades into the same pale haze as the far land, which starts farther off, so wide views have no hard line across them.
   - Packed dirt streets and mud walls keep their natural brown, and far trees are leaf green.
+  - Tree crowns have boughs of light and dark, each tree a little different, and fountain water is a clear gray-green.
 - Tree crowns are full sprays of real leaves, spring to fall, clouds have soft gray undersides, the grass is taller and denser with daisies, and rocks are weathered gray stone.
   - Every leafy tree you walk or ride up to is a full tree with leaf-sized leaves.
   - From a distance whole twigs in a crown catch the sun while others lie in shade, so trees across the yard still look leafy.
@@ -1161,7 +1163,8 @@ No roof, beam, post or lamp cuts through a sign's letters any more (the horse ma
   - Plaster walls have a fine trowel grain and faint weather streaks, and brick and stone walls are a calmer, less orange color.
   - Painted houses, doors and shutters are a softer, weathered blue, red or green instead of bright toy colors.
 - In the new style the sea city's domes show clean drawn blocks with no photo grit.
-- The sea city's coral grows as real reef coral: rose and ochre branching colonies with round tips, and boulder corals with winding ridges, on a natural rock.
+- The sea city's coral grows as real reef coral: rose and golden branching colonies, and boulder corals with winding ridges, on a natural rock.
+  - The branches are slim and fork toward the light, rough with tiny cups, dark at the foot and pale at the growing tips, and the boulder corals spread low over the stone.
   - Its rocks have ledges and a living skin of pink crust and olive algae, with knobby corals and tufts of weed between the branches (B1984).
   - Meadows of sea grass, all leaning with one current and with broken coral lying in them, grow around the rocks, coral and kelp between the sea city's buildings (B1984).
   - Pebbles, ribbed shells and broken coral lie scattered over the open sand.
@@ -1555,7 +1558,7 @@ Use those only for testing a branch.
   - Falling leaves drift down only beyond you, never right in front of the camera (B2009).
   - On summer evenings, and late in spring, fireflies blink low over the grass from sunset to near midnight, on dry nights and never indoors.
   - On most cold mornings late in fall, white frost lies on the grass and the ground at dawn and melts off by mid-morning.
-  - About one spring day in three brings rain showers that come and go through the day, with a slightly grayer sky while it rains.
+  - About one spring day in three brings rain showers that come and go through the day, and while rain or snow falls the sky is one gray sheet of cloud, the sun is soft and the distance gray.
   - Nothing falls indoors or under a roof.
   - In winter, and on early mornings late in fall, your breath and the breath of the horses near you puffs out in soft white clouds you can see against the snow.
   - The breath is a faint pale veil with a blue-gray underside, and it leaves a horse's nostril as a thin jet before it spreads into the cloud.
@@ -2586,6 +2589,8 @@ Use those only for testing a branch.
     - A vein is worked out for two game days, then refills.
   - Seven more ore rocks lie in the mine yard (they used to sit 850 m away, at the mine's old spot from before the world grew).
 - **The Old Quarry** can be explored on foot or on horseback, from the bottom of its pit to its highest bench.
+  - Its faces are pale cut stone in beds, with seams, drill marks and water streaks, and broken gray rock lies below them (B2333).
+  - The gallery's entrance, the waiting blocks and the derrick's load are chipped, hand-split stone.
   - A ramp winds twice around the wall of a pit 72 ft deep, past a bench half way down, under a timber derrick.
   - The yard and the pit's floor are bare stone and dust, with sawn blocks waiting to be hauled up.
   - Three haul ramps climb the stepped rock face from bench to bench, 70 ft up.

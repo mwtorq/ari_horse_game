@@ -274,7 +274,7 @@ def pendant(m, x, y, shade):
 
 # B1092: city walls are weathered (soot, rain streaks, dirt) with the copies of make_worn_tex.py
 WORN = {"t_brick": "t_brick_worn", "t_plaster": "t_plaster_worn", "c_concrete": "c_concrete_worn"}
-_ns["UVS"].update({"t_rug_rust": 0.6, "t_rug_blue": 0.6, "t_weave_red": 0.6, "t_hall_ceiling": 1.0, "t_weave_blue": 0.6, "c_plinth": _ns["UVS"]["c_concrete"], "t_brick_worn": _ns["UVS"]["t_brick"], "t_plaster_worn": _ns["UVS"]["t_plaster"],
+_ns["UVS"].update({"t_rug_rust": 0.6, "t_rug_blue": 0.6, "t_weave_red": 0.6, "t_hall_ceiling": 1.0, "t_terrazzo": 1.6, "t_weave_blue": 0.6, "c_plinth": _ns["UVS"]["c_concrete"], "t_brick_worn": _ns["UVS"]["t_brick"], "t_plaster_worn": _ns["UVS"]["t_plaster"],
                    "c_concrete_worn": _ns["UVS"]["c_concrete"]})
 SKIN = {"c_fac_brick": "t_brick_worn", "c_fac_tile": "t_plaster_worn", "c_fac_concrete": "c_concrete_worn"}
 
@@ -678,7 +678,7 @@ def shell(m, w, d, wall, accent, solid, lay):
             if abs(x) < idp / 2 - 0.5:
                 m.box("t_trim", (0, x, CEIL - 0.06), (iw - 0.2, 0.2, 0.12))
     JOINT = "t_trim"        # pale and thin: dark 12 mm joints drew a heavy grid over the floor (build 3711)
-    if theme == "hotel" or lay.get("floor") == "t_plaster":
+    if theme == "hotel" or lay.get("floor") == "t_terrazzo":
         for k in range(-int(iw / 1.8), int(iw / 1.8) + 1):
             if abs(k * 0.9) < iw / 2 - 0.1:
                 m.box(JOINT, (k * 0.9, 0, FLOOR + 0.016), (0.006, idp - 0.04, 0.012))
@@ -1581,29 +1581,29 @@ def main():
         if theme != "hotel":
             lay = {"islands": grid(theme, w, d, theme == "grocery"), "isl_fixed": True}
             if theme == "clothing":                     # B1184: pale stone floor, gray walls, no rug
-                lay.update(floor="t_plaster", wall="t_wall_gray", rug=False)
+                lay.update(floor="t_terrazzo", wall="t_wall_gray", rug=False)
             if theme == "diner":                        # B1186: keep the checkered floor, no rug
                 lay.update(rug=False)
             if theme == "vet":                          # B1185: pale floor, sage walls, no rug
-                lay.update(floor="t_plaster", wall="t_wall_sage", rug=False)
+                lay.update(floor="t_terrazzo", wall="t_wall_sage", rug=False)
             if theme == "cafe":                         # B1187: a tiled floor, no rug
                 lay.update(floor="t_floor_check", rug=False)
             if theme == "grocery":                      # B1187: no rug down the supermarket aisle; B1360: pale vinyl floor
-                lay.update(rug=False, floor="t_plaster")
+                lay.update(rug=False, floor="t_terrazzo")
             if theme == "feed":                         # B1188: sealed concrete floor, no rug
                 lay.update(floor="c_concrete", rug=False)
             if theme == "gifts":                        # B1183: oak plank floor, rose walls, no rug
-                lay.update(floor="t_wood", wall="t_wall_rose", rug=False)
+                lay.update(floor="t_wood_floor", wall="t_wall_rose", rug=False)
             if theme == "books":                        # B1182: oak plank floor, gray walls, no rug
-                lay.update(floor="t_wood", wall="t_wall_gray", rug=False)
+                lay.update(floor="t_wood_floor", wall="t_wall_gray", rug=False)
             if theme == "farrier":                      # B1100: sealed concrete floor, gray walls, no rug
                 lay.update(floor="c_concrete", wall="t_plaster", rug=False)
             if theme == "tack":                         # B1098: dark plank floor, sage walls, no rug
-                lay.update(floor="t_wood", wall="t_wall_sage", rug=False)
+                lay.update(floor="t_wood_floor", wall="t_wall_sage", rug=False)
             if theme == "bakery":                       # B1097: butter walls, no rug; B1361: warm oak floor
-                lay.update(floor="t_wood", wall="t_wall_butter", rug=False)
+                lay.update(floor="t_wood_floor", wall="t_wall_butter", rug=False)
             if theme == "jewelry":                      # B1096: a pale stone floor, blue walls, a red runner (no plaid rug)
-                lay.update(floor="t_wood", wall="t_wall_blue", shade="g_gold", rug=False)   # B1364: dark oak floor
+                lay.update(floor="t_wood_floor", wall="t_wall_blue", shade="g_gold", rug=False)   # B1364: dark oak floor
         city = {"front": front, "shell": shell, "aisles": aisles, "lay": lay, "lobby": lobby}
         clear()
         ob, cols = house("Shop_" + first, w, d, F0, WORN.get(wall, wall), "c_roof", True, accent, seed=seed, theme=theme, layout=idx, city=city)

@@ -47,8 +47,8 @@ FONT = os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "..", "Ass
 SIGN_FONT = FONT                   # road, street and place signs use the game font (B700); shop boards: sign_styles.py (B1190)
 
 # meters per texture repeat for planar UVs
-UVS = {"t_whitebrick": 2.4, "t_redpaintbrick": 2.4, "t_redboard": 1.2, "t_redboard_pale": 1.2, "t_lake_ice": 200.0, "t_galv_old": 3.0, "t_ballast": 2.0, "g_clay": 0.6, "t_salt": 1.5, "Garden_Lawn_turf": 4.0, "t_smokepuff": 1.0, "g_embers": 0.35, "t_menhir": 2.2, "t_stained": 1.0, "cave_floor": 3.0, "cave_wall": 3.0, "t_plaster": 3.0, "t_plaster_ochre": 3.0, "t_plaster_rose": 3.0, "t_earth": 3.0, "t_adobe_rose": 3.0, "t_timber": 1.2, "t_roof_clay": 2.2,
-       "t_roof_slate": 2.2, "t_stone": 3.0, "t_cobble": 3.0, "t_wood": 2.0, "t_floorboards": 0.95, "t_wood_old": 2.0, "t_wood_gray": 2.0, "t_white": 2.0, "t_snow": 3.0,
+UVS = {"quarry_loose": 0.6, "t_sawn": 2.0, "t_sawn_old": 2.0, "t_whitebrick": 2.4, "t_redpaintbrick": 2.4, "t_redboard": 1.2, "t_redboard_pale": 1.2, "t_lake_ice": 200.0, "t_galv_old": 3.0, "t_ballast": 2.0, "g_clay": 0.6, "t_salt": 1.5, "Garden_Lawn_turf": 4.0, "t_smokepuff": 1.0, "g_embers": 0.35, "t_menhir": 2.2, "t_stained": 1.0, "cave_floor": 3.0, "cave_wall": 3.0, "t_plaster": 3.0, "t_plaster_ochre": 3.0, "t_plaster_rose": 3.0, "t_earth": 3.0, "t_adobe_rose": 3.0, "t_timber": 1.2, "t_roof_clay": 2.2,
+       "t_roof_slate": 2.2, "t_stone": 3.0, "t_cobble": 3.0, "t_wood": 2.0, "t_floorboards": 0.95, "t_wood_floor": 1.1, "t_wood_old_floor": 1.1, "t_wood_old": 2.0, "t_wood_gray": 2.0, "t_white": 2.0, "t_snow": 3.0,
        "t_corr": 2.5, "t_corr_old": 2.5, "t_siding": 1.2, "t_siding_sage": 1.2, "t_siding_blue": 1.2, "t_siding_cream": 1.2,
        "t_beam_dark": 9.0, "t_lawn": 3.0, "t_lawn_dark": 3.0, "t_vinealley": 1.0, "t_savanna": 4.0, "t_wall_sage": 3.0, "t_wall_butter": 3.0, "t_wall_blue": 3.0, "t_wall_rose": 3.0, "t_wall_gray": 3.0, "t_floor_check": 1.2, "t_ceiling": 3.0, "t_floor_wear": 2.0,
        "t_siding_red": 1.2, "t_siding_yellow": 1.2, "t_siding_gray": 1.2, "t_roof_red": 2.2, "t_brick": 2.4, "t_roof_brown": 2.2, "t_roof_green": 2.2, "t_trim": 2.0, "t_sand": 4.0, "c_fac_brick": 13.6, "c_fac_concrete": 13.6,
@@ -1270,7 +1270,7 @@ def house(name, w, d, eave, wall, roof, shop=False, shutters=None, seed=0, theme
         m.box(wall, (0, 0, 0.75 + (eave - 0.75) / 2), (w, d, eave - 0.75))
     else:
         solid("t_brick", (0, 0, FLOOR / 2 - 0.2), (w + 0.12, d + 0.12, FLOOR + 0.4 - 0.02))      # footing under the floor
-        m.box(lay.get("floor", "t_wood"), (0, 0, FLOOR - 0.01), (w - 2 * WT, d - 2 * WT, 0.04))    # plank (or tile) floor
+        m.box(lay.get("floor", "t_wood_floor"), (0, 0, FLOOR - 0.01), (w - 2 * WT, d - 2 * WT, 0.04))    # plank (or tile) floor
         solid(wall, (0, 0, CEIL + (eave - CEIL) / 2), (w, d, eave - CEIL))                          # upper floor, solid
         hgt = CEIL - FLOOR
         zc = FLOOR + hgt / 2
@@ -3882,13 +3882,72 @@ def mine_works(t, L, st, rnd):
         t.box("t_iron", (rx + 0.1, hy, fl + 1.5), (0.06, 0.62, 0.07))
 
 
+def hewn(m, mat, c, s, rnd, rot=(0, 0, 0), chip=0.05, rough=0.012, step=0.45):
+    """A block of quarried stone (B2333): a box with its edges chipped off unevenly and its faces a little rough, and its own
+    piece of the stone's picture, so a wall of them reads as separate stones. Same size as Mesh.box's."""
+    def cuts(h):
+        b = min(chip, h * 0.3)
+        n = max(1, round((2 * h - 2 * b) / step))
+        return [-h] + [-h + b + (2 * h - 2 * b) * k / n for k in range(n + 1)] + [h]
+    half = [v / 2 for v in s]
+    grid = [cuts(h) for h in half]
+    M = Matrix.Translation(Vector(c)) @ Matrix.Rotation(rot[2], 4, 'Z') @ Matrix.Rotation(rot[1], 4, 'Y') @ Matrix.Rotation(rot[0], 4, 'X')
+    made, faces = {}, []
+    def corner(ijk):
+        if ijk not in made:
+            p, ends = [grid[a][ijk[a]] for a in range(3)], [a for a in range(3) if ijk[a] in (0, len(grid[a]) - 1)]
+            if len(ends) > 1:                                          # an edge: knocked back, here a little and there a lot
+                k = rnd.uniform(0.12, 0.4) if rnd.random() < 0.72 else rnd.uniform(0.5, 1.0)
+                for a in ends:
+                    p[a] -= math.copysign(min(chip, half[a] * 0.3) * k, p[a])
+            else:
+                p[ends[0]] -= math.copysign(rnd.uniform(0, rough), p[ends[0]])
+            made[ijk] = m.bm.verts.new(M @ Vector(p))
+        return made[ijk]
+    du, dv = rnd.random(), rnd.random()
+    size = UVS.get(mat, 1.0)
+    for a in range(3):
+        b, d = (a + 1) % 3, (a + 2) % 3
+        for side in (0, len(grid[a]) - 1):
+            for i in range(len(grid[b]) - 1):
+                for j in range(len(grid[d]) - 1):
+                    q = []
+                    for (x, y) in ((i, j), (i + 1, j), (i + 1, j + 1), (i, j + 1)):
+                        k = [0, 0, 0]
+                        k[a], k[b], k[d] = side, x, y
+                        q.append(tuple(k))
+                    if side == 0:
+                        q.reverse()
+                    f = m.bm.faces.new([corner(k) for k in q])
+                    u, v = (b, d) if d == 2 else (d, b) if b == 2 else (0, 1)      # upright on the sides
+                    m.own_uv[f] = {made[k]: (grid[u][k[u]] / size + du, grid[v][k[v]] / size + dv) for k in q}
+                    faces.append(f)
+    m._tag(faces, mat)
+
+
+def drill_marks(m, c, s, rnd, rot, sides=((0, -1), (1, 1)), gap=0.17):
+    """Half drill holes down the split faces of a block: short dark grooves from its top edge."""
+    M = Matrix.Translation(Vector(c)) @ Matrix.Rotation(rot, 4, 'Z')
+    for axis, sg in sides:
+        other, n = 1 - axis, int((s[1 - axis] - 0.24) / gap)
+        for k in range(n + 1):
+            long_ = rnd.uniform(0.2, 0.34) * min(1.0, s[2])
+            p = [0.0, 0.0, s[2] / 2 - 0.05 - long_ / 2]
+            p[axis], p[other] = sg * (s[axis] / 2 - 0.004), -n * gap / 2 + k * gap
+            d = [0.03, 0.03, long_]
+            d[axis] = 0.02
+            m.box("t_sawn_old", M @ Vector(p), d, rot=(0, 0, rot))
+
+
 def quarry_works(t, L, st, rnd):
     """The Old Quarry's gallery (B1679): a portal of cut stone set into the quarry face, a rock lid over the cutting behind
     it that lies level with the first bench, the mouth's own tunnel, rails with a flat car of sawn blocks, and in the
     sawing rooms stacked blocks, stone left standing in steps where it was cut out, a tripod hoist, wedges and tools.
     Model axes as in cave_system; the bench is 7 m over the floor."""
     # the portal: courses of big blocks either side of the opening (4.4 x 4.6), one great lintel, and blocks over it
+    import random
     course, y0 = 0.92, -0.35
+    chips = random.Random(2350)                                # the stones' own chance: the rooms' must stay as it is
     for r_ in range(-1, 8):
         z0 = r_ * course
         x = -7.2 + (0.0 if r_ % 2 else 0.55)
@@ -3903,16 +3962,18 @@ def quarry_works(t, L, st, rnd):
                     a = 2.3
                 else:
                     continue
-            if b - a < 0.15 or z0 + course > 7.3:
+            if b - a < 0.15:
                 continue
-            t.box("t_sawn" if rnd.random() < 0.75 else "t_sawn_old", ((a + b) / 2, y0 + 1.6 * rnd.uniform(-0.05, 0.05), z0 + course / 2),
-                  (b - a - 0.025, 1.3, course - 0.025))
+            luck, tall = (chips, 7.26 - z0) if r_ == 7 else (rnd, course)                            # the top course, lower than the rest
+            hewn(t, "t_sawn" if luck.random() < 0.75 else "t_sawn_old", ((a + b) / 2, y0 + 1.6 * luck.uniform(-0.05, 0.05), z0 + tall / 2),
+                 (b - a - 0.02, 1.3, tall - 0.02), chips, chip=0.06, rough=0.03, step=0.6)
     for (x0_, x1_, z0_, z1_) in ((-6.9, -2.35, -0.9, 7.2), (2.35, 6.9, -0.9, 7.2), (-2.4, 2.4, 5.0, 7.2)):      # solid stone behind the joints: daylight showed through them (build 3765)
         t.box("t_sawn_old", ((x0_ + x1_) / 2, y0 + 0.1, (z0_ + z1_) / 2), (x1_ - x0_, 1.0, z1_ - z0_))
-    t.box("t_sawn", (0, y0 - 0.12, 5.06), (6.2, 1.5, 0.92))                                     # the lintel
+    hewn(t, "t_sawn", (0, y0 - 0.12, 5.06), (6.2, 1.5, 0.92), chips, chip=0.07, rough=0.025, step=0.6)                                     # the lintel
     for sx in (-1, 1):                                                                             # its two bearing stones, and the jambs
-        t.box("t_sawn", (sx * 2.55, y0 - 0.1, 2.3), (0.6, 1.46, 4.62))
-        t.box("t_sawn", (sx * 2.75, y0 - 0.2, 0.2), (1.1, 1.7, 0.5))
+        for (z_, h_) in ((0.9, 1.5), (2.4, 1.5), (3.9, 1.42)):
+            hewn(t, "t_sawn", (sx * 2.55, y0 - 0.1, z_), (0.6, 1.46, h_ - 0.02), chips, chip=0.05, step=0.6)
+        hewn(t, "t_sawn", (sx * 2.75, y0 - 0.2, 0.2), (1.1, 1.7, 0.5), chips, chip=0.05, step=0.6)
     # the lid: the bench's rock over the cutting, a rough slab with its rim sunk into the ground beside it
     # Behind the cutting the next bench climbs, and the ground is open over the tunnel's first meters there, so the sky
     # showed through the hill (build 3765): the lid now climbs with it. Rows of (y, rock height at x -8, -4, 0, 4, 8).
@@ -4038,21 +4099,52 @@ def c_quarryblocks():
     m = Mesh("QuarryBlocks")
     for (x, y, z, sx, sy, sz) in ((-0.72, 0, -0.25, 1.35, 1.1, 1.05), (0.68, 0.06, -0.25, 1.3, 1.0, 1.05), (-0.1, 0.02, 0.8, 1.5, 0.95, 0.7),
                                   (0.35, 1.05, -0.25, 1.1, 0.8, 0.8), (-0.95, -0.98, -0.25, 0.8, 0.7, 0.65)):
-        m.box("t_sawn", (x, y, z + sz / 2), (sx, sy, sz - 0.01), rot=(0, 0, rnd.uniform(-0.06, 0.06)))
+        turn = rnd.uniform(-0.06, 0.06)
+        hewn(m, "t_sawn" if z < 0.5 and x < 0.6 else "t_sawn_old", (x, y, z + sz / 2), (sx, sy, sz - 0.01), rnd, rot=(0, 0, turn))
+        drill_marks(m, (x, y, z + sz / 2), (sx, sy, sz - 0.01), rnd, turn)
     for x in (-0.45, 0.3):                                             # laths between the courses
         m.box("t_wood_old", (x, 0.02, 0.8), (0.1, 1.15, 0.05))
+    return m.finish()
+
+
+def c_quarryrubble():
+    """Waste rock by a quarry face (B2333): broken angular blocks lying where they fell, in the quarry's own gray stone. As
+    wide as the BeachRock whose places it takes (brown, rounded by the sea); placed 1.9 to 3.9 times this size."""
+    import random
+    rnd = random.Random(2351)
+    m = Mesh("QuarryRubble")
+    spots = [(0.02, 0.0, 0.5), (-0.52, 0.12, 0.36), (0.55, -0.1, 0.38), (0.2, 0.46, 0.3), (-0.25, -0.44, 0.28), (0.86, 0.32, 0.17), (-0.86, -0.2, 0.18),
+             (0.5, -0.55, 0.16), (-0.5, 0.55, 0.15), (0.98, -0.3, 0.1), (-0.05, -0.72, 0.11), (-1.0, 0.25, 0.09), (0.62, 0.66, 0.12), (-0.72, -0.56, 0.1)]
+    for (x, y, r) in spots:
+        sx, sy, sz = r * rnd.uniform(0.85, 1.2), r * rnd.uniform(0.65, 0.95), r * rnd.uniform(0.6, 0.9)
+        M = Matrix.Translation((x, y, sz * 0.35)) @ Euler((rnd.uniform(-0.45, 0.45), rnd.uniform(-0.45, 0.45), rnd.uniform(0, 6.3))).to_matrix().to_4x4()
+        vs = []
+        for cx in (-1, 1):                                                 # a block with its corners broken off: three cuts at each
+            for cy in (-1, 1):
+                for cz in (-1, 1):
+                    for a in range(3):
+                        p = [cx * sx * rnd.uniform(0.86, 1.0), cy * sy * rnd.uniform(0.86, 1.0), cz * sz * rnd.uniform(0.86, 1.0)]
+                        p[a] *= rnd.uniform(0.45, 0.85)
+                        vs.append(m.bm.verts.new(M @ Vector(p)))
+        hull = bmesh.ops.convex_hull(m.bm, input=vs)
+        drop = list({g for g in hull["geom_interior"] + hull["geom_unused"] if isinstance(g, bmesh.types.BMVert)})
+        faces = [g for g in hull["geom"] if isinstance(g, bmesh.types.BMFace)]
+        m._tag(faces, "quarry_loose")
+        bmesh.ops.delete(m.bm, geom=drop, context='VERTS')
     return m.finish()
 
 
 def c_quarryderrick():
     """The quarry's timber derrick (B1679): a mast on a stone footing, stayed by two stiff legs, with its boom out over -y
     and a block of stone hanging from it, and a hand winch at the mast's foot. z = 0 is the ground."""
+    import random
+    rnd = random.Random(2350)
     m = Mesh("QuarryDerrick")
-    m.box("t_sawn", (0, 0, 0.1), (1.7, 1.7, 0.9))
+    hewn(m, "t_sawn", (0, 0, 0.1), (1.7, 1.7, 0.9), rnd)
     m.beam("t_timber", (0, 0, 0.5), (0, 0, 8.6), 0.42)
     for sx in (-1, 1):                                                 # stiff legs back to their own footings
         m.beam("t_timber", (sx * 0.1, 0.1, 8.1), (sx * 3.4, 4.6, 0.35), 0.28)
-        m.box("t_sawn", (sx * 3.4, 4.6, 0.05), (1.0, 1.0, 0.8))
+        hewn(m, "t_sawn", (sx * 3.4, 4.6, 0.05), (1.0, 1.0, 0.8), rnd)
         m.beam("t_timber", (sx * 0.15, 0.2, 0.85), (sx * 3.3, 4.4, 0.62), 0.22)
     tip = (0, -7.4, 7.0)
     m.beam("t_timber", (0, -0.2, 1.3), tip, 0.32)                       # the boom, its topping lift and the fall
@@ -4063,7 +4155,8 @@ def c_quarryderrick():
     m.box("t_iron", (0, -7.4, 3.1), (0.14, 0.14, 0.3))
     for sx in (-1, 1):
         m.beam("t_iron", (0, -7.4, 3.0), (sx * 0.55, -7.4, 2.3), 0.03)
-    m.box("t_sawn", (0, -7.4, 1.85), (1.25, 0.9, 0.9))
+    hewn(m, "t_sawn", (0, -7.4, 1.85), (1.25, 0.9, 0.9), rnd)
+    drill_marks(m, (0, -7.4, 1.85), (1.25, 0.9, 0.9), rnd, 0.0)
     for z in (2.6, 5.2, 7.8):                                          # iron bands on the mast
         m.box("t_iron", (0, 0, z), (0.48, 0.48, 0.12))
     for sx in (-1, 1):                                                 # the winch
@@ -11258,7 +11351,7 @@ def c_deadfall():
     return m.finish()
 
 
-SEABED_MODELS = [("SaltPatch", c_saltpatch), ("Sunflower", c_sunflower), ("StoneBridgeRuin", c_stonebridge), ("BrookStones", c_brookstones), ("BankGravel", c_bankgravel), ("QuarryBlocks", c_quarryblocks), ("QuarryDerrick", c_quarryderrick), ("PoloGoal", c_pologoal), ("PoloLines", c_pololines), ("PoloScore", c_poloscore), ("Reeds", c_reeds), ("ReedBelt", c_reedbelt), ("ReedBed", c_reedbed), ("BankWillow", c_bankwillow), ("CanyonGrass", c_canyongrass), ("MarramClump", c_marram), ("FernPatch", c_fernpatch), ("DeadFall", c_deadfall), ("PicnicTable", c_picnictable), ("PicnicSpread", c_picnicspread), ("HayStack", c_haystack), ("LaundryLine", c_laundryline), ("Bramble", c_bramble)]
+SEABED_MODELS = [("SaltPatch", c_saltpatch), ("Sunflower", c_sunflower), ("StoneBridgeRuin", c_stonebridge), ("BrookStones", c_brookstones), ("BankGravel", c_bankgravel), ("QuarryBlocks", c_quarryblocks), ("QuarryDerrick", c_quarryderrick), ("QuarryRubble", c_quarryrubble), ("PoloGoal", c_pologoal), ("PoloLines", c_pololines), ("PoloScore", c_poloscore), ("Reeds", c_reeds), ("ReedBelt", c_reedbelt), ("ReedBed", c_reedbed), ("BankWillow", c_bankwillow), ("CanyonGrass", c_canyongrass), ("MarramClump", c_marram), ("FernPatch", c_fernpatch), ("DeadFall", c_deadfall), ("PicnicTable", c_picnictable), ("PicnicSpread", c_picnicspread), ("HayStack", c_haystack), ("LaundryLine", c_laundryline), ("Bramble", c_bramble)]
 COUNTRY_MODELS += SEABED_MODELS
 
 # ------------------------------------------------------------------ the hidden mer-city (sea floor, reached by the cave)

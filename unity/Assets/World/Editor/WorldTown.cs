@@ -89,7 +89,7 @@ namespace World.EditorTools
             // Shop ceilings glow faintly warm, as if lit by the lamps below: a shop is one big mesh and Unity gives a
             // mesh only its few strongest lights, so beside street lamps a ceiling could go dark (Gary's did).
             { "t_ceiling", new Spec(Tex + "town_wall_diff.jpg", Tex + "town_wall_nor.png", C(1.12f, 1.17f, 1.23f), 0.06f) },      // B2214: white plaster. B2319: cooler, as it still read tan; its glow never drew in a build
-            { "t_hall_ceiling", new Spec(Tex + "town_wall_diff.jpg", null, C(0.85f, 0.84f, 0.815f)) },     // B2182: painted plaster; B2306: near white, it was held down for pictures drawn in the old color setting
+            { "t_hall_ceiling", new Spec(Tex + "town_wall_diff.jpg", null, C(1.12f, 1.15f, 1.20f)) },     // B2326: the picture is tan (0.73), so 0.85 still drew a brown ceiling. B2182: painted plaster; B2306: near white, it was held down for pictures drawn in the old color setting
             { "t_floor_check", new Spec(Tex + "town_floor_check_diff.jpg", null, C(0.86f, 0.83f, 0.80f), 0.35f) },
             // B511 wear: foot traffic from the door to the counter; the texture's alpha carries the dirt (tint alpha
             // under 0.99 makes the material see-through, like the window glass)
@@ -147,7 +147,7 @@ namespace World.EditorTools
             { "t_houseglass", new Spec(Tex + "town_house_glass_diff.jpg", Tex + "town_house_glass_nor.jpg", Color.white, 1f) },   // B2218: t_glass on the towns' houses and stores, with curtains (Tools/world/make_house_glass.py)
             { "t_iron", new Spec(Tex + "town_iron_diff.jpg", null, Color.white, 0.32f, 0.2f) },   // cast iron in old black paint (make_plain_surfaces.py, B1984): one flat near-black mirrored the sky and drew navy blue
             { "t_sea_chart", new Spec(Tex + "town_sea_chart_diff.jpg", null, Color.white, 0.06f) },   // the lighthouse keeper's chart of the coast (make_sea_chart.py)
-            { "t_water", new Spec(Tex + "town_water_diff.jpg", Tex + "town_water_nor.png", C(0.21f, 0.47f, 0.55f), 0.92f) },   // B2096: ripples; it was one flat blue
+            { "t_water", new Spec(Tex + "town_water_diff.jpg", Tex + "town_water_nor.png", C(0.25f, 0.42f, 0.45f), 0.92f) },   // B2096: ripples; it was one flat blue
             { "t_stadium_seats", new Spec(Tex + "stadium_seats_diff.jpg", null, Color.white, 0.2f) },   // B2097: the City Stadium's seats and boards
             { "t_fallwater", new Spec(Tex + "falls_mask.png", null, C(0.93f, 0.96f, 0.97f)) },                                     // the hidden waterfall's sheet, mist and foam: the World/FallWater shader (B1984)
             { "t_closed", new Spec(Tex + "town_closed_diff.png", null, Color.white, 0.1f) },     // the shops' CLOSED card (B1749, Tools/world/make_closed_sign.py)
@@ -267,8 +267,9 @@ namespace World.EditorTools
             // the city's coral heads and kelp (B1569, Tools/world/build_mer_life.py), on the dive reefs' textures; blue water
             // swallows red, so the corals give some of their own color back
             { "m_reef_rose", new Spec(DiveTex + "dive_reef_diff.jpg", DiveTex + "dive_reef_nor.jpg", C(0.97f, 0.47f, 0.42f), 0.12f, 0f, 0.46f) },
-            { "m_reef_tip", new Spec(DiveTex + "dive_reef_diff.jpg", DiveTex + "dive_reef_nor.jpg", C(1.1f, 0.82f, 0.74f), 0.12f, 0f, 0.4f) },       // the pale growing ends of the branch corals (B1984)
             { "m_reef_ochre", new Spec(DiveTex + "dive_reef_diff.jpg", DiveTex + "dive_reef_nor.jpg", C(1f, 0.62f, 0.30f), 0.12f, 0f, 0.24f) },
+            { "m_reef_stag", new Spec(Tex + "mer_staghorn_diff.jpg", Tex + "mer_staghorn_nor.jpg", C(1f, 0.66f, 0.64f), 0.12f, 0f, 0.42f) },      // the sea city's branching corals (make_staghorn_tex.py, B1984)
+            { "m_reef_staggold", new Spec(Tex + "mer_staghorn_diff.jpg", Tex + "mer_staghorn_nor.jpg", C(1f, 0.82f, 0.56f), 0.12f, 0f, 0.28f) },
             { "m_brain", new Spec(DiveTex + "dive_brain_diff.jpg", DiveTex + "dive_brain_nor.jpg", C(0.80f, 0.62f, 0.42f), 0.12f, 0f, 0.18f) },
             { "m_reefrock", new Spec(DiveTex + "dive_reefrock_diff.jpg", DiveTex + "dive_reefrock_nor.jpg", Color.white, 0.1f) },
             { "m_kelpleaf", new Spec(DiveTex + "dive_weed_diff.jpg", null, C(1.3f, 0.92f, 0.42f), 0.3f) },          // no glow: a glowing material does not sway with its stem in the bright look
@@ -482,8 +483,9 @@ namespace World.EditorTools
             { "quarry_floor", new Spec(Tex + "cave_floor_diff.jpg", Tex + "cave_floor_nor.jpg", C(0.92f, 0.92f, 0.92f), 0.05f) },     // the Old Quarry's gallery (B1679): paler stone
             { "quarry_top", new Spec("Assets/World/Art/Textures/world_rock_diff.png", "Assets/World/Art/Textures/world_rock_nor.jpg", C(1f, 1f, 1f), 0.05f) },   // the bench over its gallery: the same rock as the ground beside it (B1984)
             { "quarry_wall", new Spec(Tex + "quarry_wall_diff.jpg", Tex + "cave_wall_nor.jpg", C(0.96f, 0.95f, 0.92f), 0.06f) },   // its own repeating rock picture (B1923): rock_face_01 is a scan's sheet of pieces and smeared on every face
-            { "t_sawn", new Spec(Tex + "rock_boulder_dry_diff.jpg", Tex + "rock_boulder_dry_nor.jpg", C(0.98f, 1f, 1.02f), 0.05f) },          // sawn blocks: the quarry's own stone (B1984; a small painted picture drew them as flat green slabs)
-            { "t_sawn_old", new Spec(Tex + "rock_boulder_dry_diff.jpg", Tex + "rock_boulder_dry_nor.jpg", C(0.84f, 0.86f, 0.86f), 0.05f) },
+            { "t_sawn", new Spec(Tex + "rock_boulder_dry_diff.jpg", Tex + "rock_boulder_dry_nor.jpg", C(1.05f, 1.09f, 1.12f), 0.05f) },          // sawn blocks: the quarry's own stone (B1984; a small painted picture drew them as flat green slabs)
+            { "t_sawn_old", new Spec(Tex + "rock_boulder_dry_diff.jpg", Tex + "rock_boulder_dry_nor.jpg", C(0.91f, 0.945f, 0.95f), 0.05f) },
+            { "quarry_loose", new Spec(Tex + "rock_boulder_dry_diff.jpg", Tex + "rock_boulder_dry_nor.jpg", C(0.98f, 1.02f, 1.04f), 0.05f) },    // waste rock by the faces (B2333), the gray of WorldQuarryStone
             { "cave_water", new Spec(null, null, C(0.17f, 0.25f, 0.28f), 0.9f) },              // every cave pool and its wet brim: one material, the World/CaveWater shader (B1924)
             { "rock_face", new Spec(Tex + "quarry_wall_diff.jpg", Tex + "cave_wall_nor.jpg", C(0.78f, 0.79f, 0.80f), 0.05f) },   // the cave mouths' gray bedded rock, as gray as the hillside around it (B1984)
             { "t_redrock", new Spec(Tex + "red_sandstone_diff.jpg", Tex + "cave_wall_nor.jpg", C(0.96f, 0.96f, 0.96f), 0.05f) },   // red sandstone in level beds (Tools/world/make_red_sandstone.py, B1984): a picture that repeats; rock_face_01 is a scan's sheet of pieces and drew stripes
@@ -1408,7 +1410,7 @@ namespace World.EditorTools
                     }
                     // The sea city's coral and kelp (B1569): 150 of them, not drawn once the murk has swallowed them
                     // (on the smaller iPad a coral head 5 m tall from about 105 m, a stand of kelp from about 200 m).
-                    if (model == "Coral") Cull(inst.GetComponentInChildren<MeshRenderer>(true).gameObject, 0.028f);
+                    if (model == "Coral") KelpFar(inst, 0.22f, 0.028f);
                     if (model == "Kelp") KelpFar(inst);
                     if (model == "StreetLamp") LampStandIn(inst);                               // a light far lamp (B2042)
                     // Canyon walls (B1984): 90 stretches of bedded rock. The scanned rock is drawn while a wall is more
@@ -2019,16 +2021,16 @@ namespace World.EditorTools
             model == "ReedBed" ? 0.030f : model == "BankGravel" ? 0.03f : model == "ShellScatter" ? 0.02f : model == "BankWillow" ? 0.015f : model == "PalmYoung" ? 0.008f : model == "PicnicSpread" ? 0.006f : model == "Bramble" ? 0.014f : model == "LaundryLine" ? 0.01f : 0f;   // the river's banks and the oasis grove (B1984)
 
         /// <summary>A stand of kelp 11 m tall (B1984): its full blades while it is over 30% of the screen high, about 35 m, then the
-        /// light copy Kelp_Far (build_mer_life.py), and nothing under 4%, where the murk has swallowed it.</summary>
-        static void KelpFar(GameObject inst)
+        /// light copy Kelp_Far (build_mer_life.py), and nothing under 4%, where the murk has swallowed it. Coral heads work the same way.</summary>
+        static void KelpFar(GameObject inst, float near = 0.30f, float gone = 0.04f)
         {
             if (inst.GetComponentInChildren<LODGroup>(true) != null) return;
             var all = inst.GetComponentsInChildren<Renderer>(true);
             var far = all.Where(r => r.name.EndsWith("_Far")).ToArray();
-            if (far.Length == 0) { Cull(inst, 0.04f); return; }
+            if (far.Length == 0) { Cull(inst, gone); return; }
             var lods = inst.AddComponent<LODGroup>();
             lods.fadeMode = LODFadeMode.None;
-            lods.SetLODs(new[] { new LOD(0.30f, all.Except(far).ToArray()), new LOD(0.04f, far) });
+            lods.SetLODs(new[] { new LOD(near, all.Except(far).ToArray()), new LOD(gone, far) });
             lods.RecalculateBounds();
         }
 
@@ -2303,9 +2305,7 @@ namespace World.EditorTools
                     float turn = R(0f, 360f);
                     g.transform.localRotation = Quaternion.Euler(0f, tall ? Stream(turn) : turn, 0f);
                     g.transform.localScale = Vector3.one * (tall ? R(0.9f, 1.4f) : R(1.4f, 2.6f));
-                    var mr = g.GetComponentInChildren<MeshRenderer>(true);
-                    if (tall) KelpFar(g);
-                    else if (mr != null && mr.GetComponent<LODGroup>() == null) Cull(mr.gameObject, 0.028f);
+                    if (tall) KelpFar(g); else KelpFar(g, 0.22f, 0.028f);
                     n++;
                 }
             }
@@ -2771,7 +2771,9 @@ namespace World.EditorTools
                 var lamps = shop
                     // deeper rooms (B603) reach farther and burn a little brighter, so the back shelves and the door end
                     // are as well lit as in a 10 m shop; shallow rooms keep the 10 m values
-                    ? new[] { (new Vector3(-lampX, 2.0f, lz), LightType.Point, shopGlow, shopReach), (new Vector3(lampX, 2.0f, lz), LightType.Point, shopGlow, shopReach) }
+                    // B2327: they shine down out of their shades, like the halls' (B2306). As point lights they burned two bright patches
+                    // on the ceiling; the ceiling and upper walls have the indoor fill light (HallLight) instead.
+                    ? new[] { (new Vector3(-lampX, 2.4f, lz), LightType.Spot, shopGlow + 0.6f, shopReach), (new Vector3(lampX, 2.4f, lz), LightType.Spot, shopGlow + 0.6f, shopReach) }
                     : spire ? new[] { (new Vector3(0f, 2.6f, 0f), LightType.Point, 2.4f, 7f), (new Vector3(0f, 6.2f, 0f), LightType.Point, 2.2f, 6f) }
                     : mer ? new[] { (new Vector3(0f, 4.4f, 0f), LightType.Point, 3.4f, 11f), (new Vector3(0f, 1.9f, -2.2f), LightType.Point, 1.8f, 5f) }
                     : new[] { (new Vector3(0f, 2.3f, 0.6f), LightType.Point, 2.2f, 9f) };
@@ -2784,9 +2786,9 @@ namespace World.EditorTools
                     if (type == LightType.Spot) lampGo.transform.localRotation = Quaternion.Euler(90f, 0f, 0f);   // straight down
                     var lamp = lampGo.AddComponent<Light>();
                     lamp.type = type;
-                    if (type == LightType.Spot) { lamp.spotAngle = 150f; lamp.innerSpotAngle = 70f; }
+                    if (type == LightType.Spot) { lamp.spotAngle = 155f; lamp.innerSpotAngle = 40f; }
                     // the mer-city's rooms are lit by glowing pearls: cool sea-green, not lamp-warm (B528)
-                    lamp.color = !mer ? new Color(1f, 0.86f, 0.62f) : lampNo == 1 && !spire ? new Color(1f, 0.93f, 0.78f) : new Color(0.72f, 0.98f, 0.95f);
+                    lamp.color = shop ? new Color(1f, 0.93f, 0.82f) : !mer ? new Color(1f, 0.86f, 0.62f) : lampNo == 1 && !spire ? new Color(1f, 0.93f, 0.78f) : new Color(0.72f, 0.98f, 0.95f);
                     lampNo++;
                     if (mer) lamp.renderMode = LightRenderMode.ForcePixel;
                     lamp.intensity = intensity;

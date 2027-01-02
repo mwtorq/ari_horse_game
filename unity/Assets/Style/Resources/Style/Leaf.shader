@@ -187,6 +187,7 @@ Shader "Style/Leaf"
                 half fogFactor : TEXCOORD3;
                 half4 skyPatch : TEXCOORD4;      // rgb sky light, a crown patch: both change slowly, so once per corner
                 float3 fromEye : TEXCOORD5;
+                half mass : TEXCOORD6;           // light and dark from one bough to the next
                 UNITY_VERTEX_INPUT_INSTANCE_ID
             };
 
@@ -235,7 +236,12 @@ Shader "Style/Leaf"
                 // Worked out here and not for every pixel (B2042): leaf cards lie many deep over each other, so a
                 // crown's pixels are shaded several times each. The patches are 8 m wide and the normals are rounded.
                 half3 N = normalize(lerp(normalize(o.normalWS), half3(0.0h, -1.0h, 0.0h), _Flat));
-                o.skyPatch = half4(SampleSH(N), Patch(o.positionWS.xz * 0.12));
+                float3 foot = TransformObjectToWorld(float3(0.0, 0.0, 0.0));
+                // Half of it is the tree's own, as in the everyday look, so two crowns side by side differ and their edge shows.
+                o.skyPatch = half4(SampleSH(N), lerp(Patch(o.positionWS.xz * 0.12), DabHash(floor(foot * 2.0) * 0.37), 0.5));
+                // Boughs of light and dark, as Ranch/Leaf has them (B2332): from a town's roofs up, a crown was one smooth lime dome.
+                float3 b = (o.positionWS - foot) * 0.7 + foot * 0.13;
+                o.mass = lerp(1.0h, lerp(0.72h, 1.2h, smoothstep(0.32h, 0.68h, Dabs(b))), step(0.9h, _LiftScale) * (1.0h - _Flat));
                 return o;
             }
 
@@ -246,7 +252,7 @@ Shader "Style/Leaf"
                 EdgeOn(i.fromEye, i.uv);
                 half share;
                 half white;
-                half3 albedo = SnowOnTop(LeafSoft(i.uv, share).rgb * _BaseColor.rgb, i.fromEye, white);
+                half3 albedo = SnowOnTop(LeafSoft(i.uv, share).rgb * _BaseColor.rgb * i.mass * half3(1.10h, 0.91h, 0.88h), i.fromEye, white);      // leaves are olive green, not lime
                 float3 V = normalize(_WorldSpaceCameraPos - i.positionWS);
                 // `high` is 1 from well above the leaves, `seen` also when looking down at them; both are 0 from the ground.
                 // A bush under a rider's eyes counts as seen but not as high, so it keeps the ground's own look.

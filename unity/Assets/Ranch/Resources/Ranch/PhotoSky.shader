@@ -35,6 +35,7 @@ Shader "Ranch/Skybox/Cubemap"
             half _Night;        // 0 by day to 1 after dark: set by the day clock (Ranch.RanchClock)
             float4 _MainLightPosition;      // set by the render pipeline: the way to the sun, or after dark to the moon
             half4 _MainLightColor;
+            half _Overcast;     // 0 clear to 1 gray, while rain or snow falls: set by the day clock for both skies
             half _SkyNoHDR;     // 1 on devices that draw without HDR (3 GB phones and tablets): set by World.WorldFarGround
 
             struct appdata_t
@@ -127,6 +128,18 @@ Shader "Ranch/Skybox/Cubemap"
                 return max(lerp(sky, cloudy, cloud * 0.85), 0.0);
             }
 
+            // A gray sky (B2336): one sheet of cloud over everything, lighter low down and toward the hidden sun, with long soft
+            // folds that lie flat overhead and close up toward the horizon.
+            half3 GraySky(float3 d)
+            {
+                float2 lie = d.xz / (max(d.y, 0.0) + 0.16);
+                half folds = Noise(float3(lie * 0.9, 3.0)) * 0.55 + Noise(float3(lie * 2.3 + 7.0, 9.0)) * 0.30 + Noise(float3(lie * 5.9, 21.0)) * 0.15;
+                folds = lerp(0.5, folds, smoothstep(0.0, 0.18, d.y));
+                half toSun = saturate(dot(d, _MainLightPosition.xyz));
+                half3 gray = lerp(half3(0.33, 0.37, 0.42), half3(0.60, 0.64, 0.69), smoothstep(0.25, 0.75, folds));
+                return gray * (1.0 + 0.25 * toSun * toSun * toSun) * lerp(1.06, 0.88, saturate(d.y));
+            }
+
             fixed4 frag(v2f i) : SV_Target
             {
                 // Always the full picture: where two faces of the cube meet, the step between pixels jumps and a small mip was
@@ -143,7 +156,8 @@ Shader "Ranch/Skybox/Cubemap"
                 c *= lerp(1.0, k / m, _SkyNoHDR);
                 float3 d = normalize(i.texcoord);
                 float up = d.y;
-                if (_Night > 0.01) c += NightSky(d, photo) * smoothstep(0.35, 1.0, _Night);
+                if (_Overcast > 0.01) c = lerp(c, GraySky(d) * lerp(1.0, 0.03, _Night), _Overcast * 0.95);
+                if (_Night > 0.01) c += NightSky(d, photo) * smoothstep(0.35, 1.0, _Night) * (1.0 - 0.9 * _Overcast);
                 half haze = 1.0 - smoothstep(-0.006, 0.075, up);
                 c = lerp(c, unity_FogColor.rgb, haze);
                 return half4(c, 1);

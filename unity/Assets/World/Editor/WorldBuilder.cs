@@ -2075,7 +2075,7 @@ namespace World.EditorTools
                     // B1539: inside a hall the game swaps the sky's fill light for the hall's own (World.HallLight). Edit
                     // mode doesn't rebuild fill light from its colors, so hand the renderer a match, as RiderShots does.
                     var fillMode = RenderSettings.ambientMode; var fillProbe = RenderSettings.ambientProbe;
-                    float hall = v.name.StartsWith("world-lm-inside") ? HallLight.Measure(p) : 0f;
+                    float hall = HallLight.Measure(p);               // B2326: every room, not only the city halls: shops and homes were drawn with outdoor light
                     HallFill(hall);
                     Debug.Log($"[World] {v.name}: hall light {hall:F2}");
                     if (v.name.StartsWith("world-lm-inside-cinema"))                 // B1715: a frame of the film on each screen
@@ -2961,7 +2961,7 @@ namespace World.EditorTools
                     cam.transform.position = look.position + look.forward * 3.6f - look.right * 1.6f + Vector3.up * 1.75f;
                     cam.transform.rotation = Quaternion.LookRotation(look.position - look.forward * 1.5f - look.right * 0.4f + Vector3.up * 2.3f - cam.transform.position);
                     room.shut.SetActive(true);
-                    Render(cam, Path.Combine(dir, "world-shop-closed-" + who.Split(' ')[0].ToLowerInvariant() + ".png"), 1600, 900);
+                    Indoors(cam, Path.Combine(dir, "world-shop-closed-" + who.Split(' ')[0].ToLowerInvariant() + ".png"), 1600, 900);
                     room.shut.SetActive(false);
                 }
                 foreach (var who in new[] { "Gary", "Mary", "Frank", "Ray", "Mark", "Gus", "Bea", "Jade", "Ida", "Greta", "Diego", "Leo", "Owen", "Nora",
@@ -2977,7 +2977,7 @@ namespace World.EditorTools
                     var q = center - fwd * 4.6f + Vector3.up * (0.18f + 1.1f);
                     cam.transform.position = p;
                     cam.transform.rotation = Quaternion.LookRotation(q - p);
-                    Render(cam, Path.Combine(dir, "world-shop-inside-" + who.ToLowerInvariant() + ".png"), 1600, 900);
+                    Indoors(cam, Path.Combine(dir, "world-shop-inside-" + who.ToLowerInvariant() + ".png"), 1600, 900);
                     {
                         // B1192: close on the painted trade board over the back shelves, so its lettering can be judged
                         var fov = cam.fieldOfView;
@@ -2986,7 +2986,7 @@ namespace World.EditorTools
                         var qs = center - fwd * 5.2f + Vector3.up * (0.18f + 2.4f);
                         cam.transform.position = ps;
                         cam.transform.rotation = Quaternion.LookRotation(qs - ps);
-                        Render(cam, Path.Combine(dir, "world-shop-sign-" + who.ToLowerInvariant() + ".png"), 1600, 900);
+                        Indoors(cam, Path.Combine(dir, "world-shop-sign-" + who.ToLowerInvariant() + ".png"), 1600, 900);
                         cam.fieldOfView = fov;
                     }
                     {
@@ -2995,7 +2995,7 @@ namespace World.EditorTools
                         var qb = center + fwd * 4.5f + Vector3.up * (0.18f + 0.9f);
                         cam.transform.position = pb;
                         cam.transform.rotation = Quaternion.LookRotation(qb - pb);
-                        Render(cam, Path.Combine(dir, "world-shop-back-" + who.ToLowerInvariant() + ".png"), 1600, 900);
+                        Indoors(cam, Path.Combine(dir, "world-shop-back-" + who.ToLowerInvariant() + ".png"), 1600, 900);
                     }
                     if (who == "Gary" || who == "Mary" || who == "Bea" || who == "Nora" || who == "Hank" || who == "Hazel" || who == "Dot")
                     {
@@ -3006,12 +3006,12 @@ namespace World.EditorTools
                         var qc = center - fwd * 4.6f + right * 1.9f + Vector3.up * (0.18f + 1.3f);
                         cam.transform.position = pc;
                         cam.transform.rotation = Quaternion.LookRotation(qc - pc);
-                        Render(cam, Path.Combine(dir, "world-shop-close-" + who.ToLowerInvariant() + "-shelves.png"), 1600, 900);
+                        Indoors(cam, Path.Combine(dir, "world-shop-close-" + who.ToLowerInvariant() + "-shelves.png"), 1600, 900);
                         var pt = center + fwd * 2.4f - right * 0.3f + Vector3.up * (0.18f + 1.6f);
                         var qt = center + fwd * 0.4f + right * 3.2f + Vector3.up * (0.18f + 0.85f);
                         cam.transform.position = pt;
                         cam.transform.rotation = Quaternion.LookRotation(qt - pt);
-                        Render(cam, Path.Combine(dir, "world-shop-close-" + who.ToLowerInvariant() + "-table.png"), 1600, 900);
+                        Indoors(cam, Path.Combine(dir, "world-shop-close-" + who.ToLowerInvariant() + "-table.png"), 1600, 900);
                     }
                     if (who == "Gary" || who == "Bea" || who == "Frank" || who == "Gus" || who == "Ethan" || who == "Elise")
                     {
@@ -3023,7 +3023,7 @@ namespace World.EditorTools
                         var qf = door.position - fwd * 1.0f + frontStep * 0.6f + Vector3.up * (who == "Bea" ? 2.6f : 1.6f);
                         cam.transform.position = pf;
                         cam.transform.rotation = Quaternion.LookRotation(qf - pf);
-                        Render(cam, Path.Combine(dir, "world-shop-front-" + who.ToLowerInvariant() + ".png"), 1600, 900);
+                        Indoors(cam, Path.Combine(dir, "world-shop-front-" + who.ToLowerInvariant() + ".png"), 1600, 900);
                     }
                 }
                 {
@@ -3038,7 +3038,7 @@ namespace World.EditorTools
                         var qh = hotel.position - hf * 2.6f + Vector3.up * (0.18f + 1.0f);
                         cam.transform.position = ph;
                         cam.transform.rotation = Quaternion.LookRotation(qh - ph);
-                        Render(cam, Path.Combine(dir, "world-shop-inside-hotel.png"), 1600, 900);
+                        Indoors(cam, Path.Combine(dir, "world-shop-inside-hotel.png"), 1600, 900);
                     }
                 }
             }
@@ -3046,6 +3046,17 @@ namespace World.EditorTools
             {
                 UnityEngine.Object.DestroyImmediate(cam.gameObject);
             }
+        }
+
+                /// <summary>A shop still with the light a phone gives the room (B2326): HallLight measures it at the camera, as in the game, so a
+        /// view from the street keeps the daylight.</summary>
+        static void Indoors(Camera cam, string outPath, int width, int height)
+        {
+            var fillMode = RenderSettings.ambientMode; var fillProbe = RenderSettings.ambientProbe;
+            Physics.SyncTransforms();
+            HallFill(HallLight.Measure(cam.transform.position));
+            try { Render(cam, outPath, width, height); }
+            finally { RenderSettings.ambientMode = fillMode; RenderSettings.ambientProbe = fillProbe; }
         }
 
         static void Render(Camera cam, string outPath, int width, int height)
