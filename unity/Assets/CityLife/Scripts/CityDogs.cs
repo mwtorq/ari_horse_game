@@ -240,7 +240,7 @@ namespace CityLife
             if (!d.pet.motion.OnFeet && !(rest && far < 1.1f)) { d.pet.motion.Take("Stand"); d.speed = 0f; if (far < 2f) return; }
             float goal = rest && far < (d.speed > 0.1f ? 0.25f : 0.9f) ? 0f : Mathf.Min(3.4f, far * 2.3f);
             d.speed = Mathf.MoveTowards(d.speed, goal, (goal < d.speed ? 5f : 3.5f) * dt);
-            if (d.speed > 0.12f && far > 0.02f)
+            if ((d.speed > 0.12f || goal > 0.12f) && far > 0.02f)
             {
                 here += to / far * Mathf.Min(far, d.speed * dt);
                 Vector3 look = far > 0.3f ? to / far : CityLife.Flat(d.owner.transform.forward);
@@ -256,6 +256,7 @@ namespace CityLife
             }
             here.y = Mathf.Lerp(t.position.y, d.owner.GroundAt(here), 1f - Mathf.Exp(-12f * dt));
             t.position = here;
+            t.position -= d.pet.WayOut(d.owner.transform.position, 0.18f);                              // around the owner's legs when they turn back, not through them
         }
 
         static readonly Vector3[] line = new Vector3[Joints];
