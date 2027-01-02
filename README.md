@@ -886,6 +886,12 @@ Each sport has a venue out in the countryside, with a host:
   - Pale sandy washes cross the floor of the red canyons.
   - At Hidden Falls moss follows the wet ledges and ferns hang beside the water.
   - Mesa Tank is a working stock pond with a windpump, a stone tank, a salt lick and ground trampled by stock.
+  - Snowmelt Pond is frozen along its shore, with a shelf of broken ice around open water, last summer's dead reeds and bare willows.
+  - Juniper Junction has a freight yard behind its station, with a loaded wagon, barrels, cordwood, a hitching rail, a trough and shade trees.
+  - Juniper Pond's shore greens along the water with sedge, bunch grass and willows.
+  - The Polo Field is mown in bands, and its chalk lines run uneven, as a line marker leaves them.
+  - Line Camp, Red Bluffs, Hawk Ridge and the Wild Flats have split-log benches you can sit on.
+  - Barn lanterns with a flame behind glass light the Gem Mine, the caves, the desert homes, the rail station and the camp tents.
   - Piers, boardwalks, rowboats, fishing boats and the old mine sheds have sun-silvered gray boards.
 - The Ridge vines stand inside a post-and-wire fence with a gate.
   - Your horse wades in and drinks at any of them
