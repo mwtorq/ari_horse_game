@@ -10347,15 +10347,15 @@ def _sunflower_rows(name, far):
             for q, (r0, r1) in enumerate(zip(rings, rings[1:])):
                 for j in range(n):
                     put((r0[j], r0[(j + 1) % n], r1[(j + 1) % n], r1[j]), (STEM(j / n, hi[q]), STEM((j + 1) / n, hi[q]), STEM((j + 1) / n, hi[q + 1]), STEM(j / n, hi[q + 1]))).smooth = True
-            for q in range(10):
-                t = 0.16 + 0.074 * q
+            for q in range(12):                                                          # up to just under the head: the top quarter of the stalks stood bare (build 3769)
+                t = 0.15 + 0.064 * q
                 an = a0 + 2.4 * q
                 ln = (0.19 + 0.13 * math.sin(math.pi * min(1, t * 1.15)) + 0.06 * tone[q]) * hh / 1.9
                 if far and q % 2:
                     continue
                 c = at(t)
                 out, side = Vector((math.cos(an), math.sin(an), 0)), Vector((-math.sin(an), math.cos(an), 0))
-                dr = 0.35 + 0.75 * tone[q + 10] + (0.5 if t < 0.3 else 0)               # low leaves hang
+                dr = 0.35 + 0.75 * tone[q + 12] + (0.5 if t < 0.3 else 0)               # low leaves hang
                 st = c + out * 0.085 + Vector((0, 0, 0.035))
                 m1, tip = st + out * ln * 0.5 + Vector((0, 0, -ln * 0.16 * dr)), st + out * ln * 0.95 + Vector((0, 0, -ln * 0.72 * dr))
                 w = side * ln * 0.43
@@ -10365,12 +10365,13 @@ def _sunflower_rows(name, far):
                 face([c, st + side * 0.006, st - side * 0.006], [STEM(0.5, 0.1), STEM(0.6, 0.3), STEM(0.4, 0.3)])
                 V = lambda p: m.bm.verts.new(p)
                 v0, v1, v2, v3 = V(st), V(m1), V(m1.lerp(tip, 0.55) + Vector((0, 0, 0.012))), V(tip)
-                for sg in (-1, 1):                                                       # two halves folded along the midrib, a heart at the stalk
-                    e0 = V(st - out * ln * 0.05 + w * sg * 0.62 + Vector((0, 0, 0.03)))
-                    e1 = V(st + out * ln * 0.33 + w * sg + Vector((0, 0, 0.035 - ln * 0.08 * dr)))
-                    e2 = V(st + out * ln * 0.68 + w * sg * 0.66 + Vector((0, 0, 0.015 - ln * 0.33 * dr)))
-                    spot = {v0: LEAF(0, 0.05), v1: LEAF(0, 0.5), v2: LEAF(0, 0.77), v3: LEAF(0, 1), e0: LEAF(0.72 * sg, 0.0), e1: LEAF(sg, 0.35), e2: LEAF(0.72 * sg, 0.7)}
-                    for q_ in ((v0, e0, e1, v1), (v1, e1, e2, v2), (v2, e2, v3)):        # faces up: wound the other way the leaves were lit from below, near black (build 3766)
+                wave = 0.012 * (tone[q + 20] - 0.5)
+                for sg in (-1, 1):                                                       # two halves folded along the midrib, a heart at the stalk, round at the shoulder, drawn out to the tip
+                    edge = [V(st + out * ln * f_ + w * sg * w_ + Vector((0, 0, z_ - ln * d_ * dr + wave * sg * (1 if i_ % 2 else -1)))) for i_, (f_, w_, z_, d_) in
+                            enumerate(((-0.06, 0.55, 0.03, 0.0), (0.10, 0.93, 0.036, 0.02), (0.34, 1.0, 0.032, 0.09), (0.61, 0.74, 0.018, 0.27), (0.81, 0.36, 0.008, 0.49)))]
+                    spot = {v0: LEAF(0, 0.05), v1: LEAF(0, 0.5), v2: LEAF(0, 0.77), v3: LEAF(0, 1)}
+                    spot.update(zip(edge, (LEAF(0.55 * sg, 0.0), LEAF(0.93 * sg, 0.14), LEAF(sg, 0.36), LEAF(0.74 * sg, 0.63), LEAF(0.36 * sg, 0.84))))
+                    for q_ in ((v0, edge[0], edge[1]), (v0, edge[1], edge[2], v1), (v1, edge[2], edge[3], v2), (v2, edge[3], edge[4], v3)):      # faces up: wound the other way the leaves were lit from below, near black (build 3766)
                         put(q_[::-sg], [spot[v_] for v_ in q_[::-sg]]).smooth = True
             head = Matrix.Translation(line[-1]) @ Matrix.Rotation(turn, 4, 'Z') @ Matrix.Rotation(nod, 4, 'X')
             H = lambda x, y, z: head @ Vector((x, y, z))
