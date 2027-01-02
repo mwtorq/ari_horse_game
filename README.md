@@ -1614,6 +1614,7 @@ Use those only for testing a branch.
   - Draft and pony breeds (Clydesdale, Shire, Belgian Draft, Gypsy Vanner, Friesian, Shetland) have feathering: fine strands at the back of the leg that stop above the hoof.
   - The feathering falls in soft locks from the cannon over the fetlock, in the color of the leg it grows from, and leaves the hoof clear.
   - Seen from behind, the hips of a broad breed run smoothly into broad thighs.
+  - Black legs, manes and tails are a soft black that still shows the shape of the leg and the locks of hair.
   - The pony breeds have their own stocky build: the Shetland is short-legged, round-bellied and broad, heavier through the barrel than any riding breed, with a short, thick neck, a head in proportion and a full mane;
   - the Icelandic and Fjord are shorter-legged and deeper than the riding horses;
   - the Falabella is a true miniature, a small horse in true proportion, on a deep, round little body and short legs;

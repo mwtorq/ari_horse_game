@@ -833,7 +833,7 @@ def nest(arm, size):
         light = 1
         for c, (a, b, r, up, far) in enumerate(caps):
             d = off(p, a, b) - r
-            light *= 1 - 0.62 * (1 - sm((d + 0.12 * size) / (0.36 * size))) if c == 0 else 1 - 0.30 * (1 - sm((d + 0.01 * size) / (0.10 * size)))
+            light *= 1 - 0.62 * (1 - sm((d + 0.12 * size) / (0.36 * size))) if c == 0 else 1 - 0.42 * (1 - sm((d + 0.01 * size) / (0.10 * size)))
         return min(0.78, 1 - light)
     pts = [Vector((verts[k][0], verts[k][1], max(bed(Vector(verts[k])), verts[k][2]) + 0.006)) for k in range((nu + 1) * (nv + 1))]
     shade(pts, [(grid[i, j], grid[i + 1, j], grid[i + 1, j + 1], grid[i, j + 1]) for i in range(nu) for j in range(nv)], [dark(p) for p in pts])
