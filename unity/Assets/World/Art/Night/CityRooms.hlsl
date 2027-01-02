@@ -57,8 +57,11 @@ float3 RoomLight(float2 wall, float4 win, float3 ray, float seed, float share, f
     }
     else if (t == ty) room = r.y > 0.0 ? float3(0.95, 0.93, 0.88) : float3(0.30, 0.21, 0.14);
     else room = paint * 0.72;
-    float3 warm = lerp(float3(1.0, 0.56, 0.24), float3(1.0, 0.80, 0.55), h2 * h2);
-    float3 tone = lerp(warm, float3(0.92, 1.0, 0.94), office * (0.55 + 0.45 * h3));
+    float3 warm = lerp(float3(1.0, 0.70, 0.42), float3(1.0, 0.87, 0.68), h2);
+    warm = lerp(warm, float3(0.62, 0.76, 1.0), step(0.93, RoomHash(float3(cell.x + 53.0, cell.y + 31.0, seed + 5.0))));     // only the television on
+    // office tubes: from a soft white to a cool one, floor by floor (they were all the same greenish white, B2339)
+    float3 tube = lerp(float3(1.0, 0.90, 0.74), float3(0.90, 0.97, 1.0), floorOn);
+    float3 tone = lerp(warm, tube, office * (0.70 + 0.30 * h3));
     float3 glow = room * tone * (fall * 1.15 + 0.10);
     // ceiling lights in rows in an office
     if (office > 0.5 && t == ty && r.y > 0.0) glow += tone * step(abs(frac(hit.z * 2.2) - 0.5), 0.13) * step(abs(hit.x - 0.5), 0.32) * 1.2;
@@ -76,6 +79,8 @@ float3 RoomLight(float2 wall, float4 win, float3 ray, float seed, float share, f
     float n = win.w + 1.0;
     float bar = abs(frac(u * n + 0.5) - 0.5) / n * win.x;
     float bars = win.w > 0.5 ? saturate((bar - 0.011) / soft.x + 0.5) : 1.0;
-    float power = 0.22 + 0.72 * RoomHash(float3(cell.x + 29.0, cell.y + 13.0, seed + 19.0));
-    return glow * (pane * bars * lit * power);
+    float power = 0.62 + 0.75 * RoomHash(float3(cell.x + 29.0, cell.y + 13.0, seed + 19.0));
+    // The colors above are screen values. The game draws in true color, where they came out pale and flat, every lit room the
+    // same white card; to the power 2.2 they look as they were painted (B2339). Coverage stays as it is: it is an average.
+    return pow(max(glow * power, float3(0.0, 0.0, 0.0)), float3(2.2, 2.2, 2.2)) * (pane * bars * lit);
 }
