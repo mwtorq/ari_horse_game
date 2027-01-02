@@ -740,7 +740,14 @@ namespace World.EditorTools
                 g.prototypes = g.prototypes.Append(g.prototypes[tallAt]).ToArray();
                 g.sizes = g.sizes.Append(new Vector4(1.0f, 1.7f, 1.05f, 2.2f)).ToArray();
                 g.banks = WorldTown.RiverMiddles();
-                var grain = GrainTuft(g.prototypes[tallAt]);
+                var fern = CoverTuft(g.prototypes[tallAt], "WoodFern", "world_fern_atlas", "wood_fern");
+                if (fern != null)
+                {
+                    g.fern = g.prototypes.Length;
+                    g.prototypes = g.prototypes.Append(fern).ToArray();
+                    g.sizes = g.sizes.Append(new Vector4(0.75f, 1.2f, 0.7f, 1.1f)).ToArray();
+                }
+                var grain = CoverTuft(g.prototypes[tallAt], "FieldGrain", "world_grain_atlas", "field_grain");
                 if (grain != null)
                 {
                     g.grain = g.prototypes.Length;
@@ -762,28 +769,29 @@ namespace World.EditorTools
 
         [Serializable] class FieldFile { public RimLine[] fields; }
 
-        /// <summary>A tuft of ripe wheat (B1984, Tools/world/make_grain.py) in the grass's own material with its own picture.</summary>
-        static GameObject GrainTuft(GameObject grass)
+        /// <summary>A plant the terrain grows as it does the grass (B1984), in the grass's own material with its own picture:
+        /// ripe wheat (Tools/world/make_grain.py) and the woods' sword ferns (Tools/world/make_ferns.py).</summary>
+        static GameObject CoverTuft(GameObject grass, string model, string picture, string named)
         {
-            var src = AssetDatabase.LoadAssetAtPath<GameObject>(Art + "/Models/FieldGrain.fbx");
-            var tex = AssetDatabase.LoadAssetAtPath<Texture2D>(Art + "/Textures/world_grain_atlas.png");
+            var src = AssetDatabase.LoadAssetAtPath<GameObject>($"{Art}/Models/{model}.fbx");
+            var tex = AssetDatabase.LoadAssetAtPath<Texture2D>($"{Art}/Textures/{picture}.png");
             var blades = grass.GetComponentInChildren<MeshRenderer>(true);
             var mesh = src != null ? src.GetComponentInChildren<MeshFilter>(true) : null;
             if (mesh == null || tex == null || blades == null)
             {
-                Debug.LogError("[World] the wheat is missing: its fields stay bare");
+                Debug.LogError("[World] " + model + " is missing: it grows nowhere");
                 return null;
             }
-            var mat = new Material(blades.sharedMaterial) { name = "field_grain" };
+            var mat = new Material(blades.sharedMaterial) { name = named };
             mat.SetTexture("_BaseMap", tex);
             mat.SetColor("_BaseColor", Color.white);
-            AssetDatabase.CreateAsset(mat, $"{Gen}/Materials/field_grain.mat");
-            var go = new GameObject("FieldGrain");
+            AssetDatabase.CreateAsset(mat, $"{Gen}/Materials/{named}.mat");
+            var go = new GameObject(model);
             go.AddComponent<MeshFilter>().sharedMesh = mesh.sharedMesh;
             var r = go.AddComponent<MeshRenderer>();
             r.sharedMaterial = mat;
             r.shadowCastingMode = ShadowCastingMode.Off;
-            var prefab = PrefabUtility.SaveAsPrefabAsset(go, $"{Gen}/Prefabs/FieldGrain.prefab");
+            var prefab = PrefabUtility.SaveAsPrefabAsset(go, $"{Gen}/Prefabs/{model}.prefab");
             UnityEngine.Object.DestroyImmediate(go);
             return prefab;
         }
@@ -3057,6 +3065,7 @@ namespace World.EditorTools
             global::Ranch.EditorTools.ShotDepth.Steady(cam);                       // B2261
             var canvas = global::Ranch.EditorTools.ShotMemory.Canvas(cam, width, height);
             var street = CityLife.EditorTools.CityLifeBuild.StreetLight(cam);      // the day fill among the city's buildings (B2132)
+            global::Ranch.EditorTools.ShotMemory.MatchFill();
             for (int pass = 0; pass < 2; pass++)
             {
                 var request = new RenderPipeline.StandardRequest { destination = canvas };

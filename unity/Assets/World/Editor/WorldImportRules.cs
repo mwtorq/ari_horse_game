@@ -163,7 +163,7 @@ namespace World.EditorTools
             // B511, would keep a second, CPU copy of every mesh in memory on the device).
             mi.isReadable = assetPath.Contains("/Models/Town/") && !System.IO.Path.GetFileName(assetPath).StartsWith("Shop_")
                 && !assetPath.EndsWith("/CinemaCrowd.fbx") && !assetPath.EndsWith("/SaleCrowd.fbx") && !assetPath.EndsWith("/StandCrowd.fbx");                      // nor the cinema's audience (B1806)
-            if (assetPath.EndsWith("/FieldGrain.fbx")) mi.isReadable = true;          // the terrain plants it as it does the grass (B1984)
+            if (assetPath.EndsWith("/FieldGrain.fbx") || assetPath.EndsWith("/WoodFern.fbx")) mi.isReadable = true;          // the terrain plants it as it does the grass (B1984)
             mi.materialImportMode = ModelImporterMaterialImportMode.ImportViaMaterialDescription;
             mi.materialLocation = ModelImporterMaterialLocation.InPrefab;
             mi.animationType = ModelImporterAnimationType.None;

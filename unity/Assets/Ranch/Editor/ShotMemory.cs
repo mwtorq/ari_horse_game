@@ -19,6 +19,8 @@ namespace Ranch.EditorTools
         static readonly Dictionary<long, RenderTexture> targets = new Dictionary<long, RenderTexture>();
         static readonly Dictionary<long, RenderTexture> canvases = new Dictionary<long, RenderTexture>();
         static readonly Dictionary<long, Texture2D> readbacks = new Dictionary<long, Texture2D>();
+        static UnityEngine.Rendering.SphericalHarmonicsL2 scenesFill;   // the scene's own, put back after each still
+        static bool filled;
         static GameObject shade;             // the shade under everyone in the still being drawn
         static int shots;
 
@@ -68,6 +70,33 @@ namespace Ranch.EditorTools
             return rt;
         }
 
+        /// <summary>The fill light the game would have: it makes it anew from the three ambient colors every frame, but the editor
+        /// keeps what the scene was saved with. In build 3769 the ground at night still lay in the day's fill and glowed gray beside
+        /// dark grass (B2330). A still that sets its own fill (ambient mode Custom) keeps it. Call it last before the camera draws;
+        /// Develop puts the scene's own fill back.</summary>
+        public static void MatchFill()
+        {
+            PutFillBack();
+            if (Application.isPlaying || RenderSettings.ambientMode != UnityEngine.Rendering.AmbientMode.Trilight) return;
+            scenesFill = RenderSettings.ambientProbe;
+            Color up = RenderSettings.ambientSkyColor.linear, side = RenderSettings.ambientEquatorColor.linear, down = RenderSettings.ambientGroundColor.linear;
+            var sh = new UnityEngine.Rendering.SphericalHarmonicsL2();
+            sh.AddAmbientLight(side);
+            sh.AddDirectionalLight(Vector3.up, up - side, 0.5f);
+            sh.AddDirectionalLight(Vector3.down, down - side, 0.5f);
+            RenderSettings.ambientMode = UnityEngine.Rendering.AmbientMode.Custom;
+            RenderSettings.ambientProbe = sh;
+            filled = true;
+        }
+
+        static void PutFillBack()
+        {
+            if (!filled) return;
+            filled = false;
+            RenderSettings.ambientProbe = scenesFill;
+            RenderSettings.ambientMode = UnityEngine.Rendering.AmbientMode.Trilight;
+        }
+
         static int samples;                  // 0 until asked: samples to a pixel this machine draws the stills with
         static bool proven;
 
@@ -77,7 +106,9 @@ namespace Ranch.EditorTools
             var d = rt.descriptor;
             d.msaaSamples = Mathf.Max(1, wanted);
             samples = Mathf.Max(1, SystemInfo.GetRenderTextureSupportedMSAASampleCount(d));
-            Debug.Log($"[Ranch] stills are drawn with {samples} samples to a pixel (the game asks for {wanted})");
+            Debug.Log($"[Ranch] stills are drawn with {samples} samples to a pixel (the game asks for {wanted}), " +
+                      // Without the setting the machine's driver rounds dark colors into bands (B2323, build.yml).
+                      $"{((Environment.GetEnvironmentVariable("GALLIVM_PERF") ?? "").Contains("no_aos_sampling") ? "exact" : "ROUNDED")} color blending");
             return samples;
         }
 
@@ -101,6 +132,7 @@ namespace Ranch.EditorTools
         /// <summary>The finished still, ready to be read back: the canvas copied into the 8-bit target (sRGB on the way in).</summary>
         public static RenderTexture Develop(RenderTexture canvas)
         {
+            PutFillBack();
             if (shade != null) UnityEngine.Object.DestroyImmediate(shade);
             var rt = Target(canvas.width, canvas.height);
             if (canvas != rt) Graphics.Blit(canvas, rt);

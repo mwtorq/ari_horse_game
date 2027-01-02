@@ -8,14 +8,14 @@ namespace Rider
     /// drifting down in fall, and rain showers on some spring days (B439), so the season reads from the normal
     /// camera even where the ground is out of view. Rain uses the snowflake slots, drawn as thin streaks.
     /// One small mesh of camera-facing quads that wraps around the camera (no particle system, no per-flake
-    /// objects): 600 flakes, 900 raindrops or 60 leaves at most, cheap on the 3 GB iPad. Nothing falls while the camera is under
+    /// objects): 900 flakes, 900 raindrops or 60 leaves at most, cheap on the 3 GB iPad. Nothing falls while the camera is under
     /// a roof or below the sea surface. Drawn with the Style thread's soft-spot shader (Resources/Style/SnowPrint).
     /// Puts itself on the player beside Seasons.
     /// </summary>
     [DefaultExecutionOrder(100)]   // after Seasons has tinted the fog, so a shower can dim it a little
     public class SeasonFall : MonoBehaviour
     {
-        const int Flakes = 900, SnowFlakes = 600, Leaves = 60, Count = Flakes + Leaves;   // rain uses all 900 slots, snow 600
+        const int Flakes = 900, SnowFlakes = 900, Leaves = 60, Count = Flakes + Leaves;   // rain and snow use all 900 slots
         static readonly Vector3 Box = new Vector3(16f, 10f, 16f);     // the volume around the camera that things fall in
 
         Mesh mesh;
@@ -27,9 +27,11 @@ namespace Rider
         float roofCheckAt;
         bool underRoof;
 
+        // A mesh's colors reach the shader as they are, so they are turned into linear light first (B1984).
+        static readonly Color32 Drop = new Color32(176, 184, 196, 130).Lit(), Flake = new Color32(250, 252, 255, 235).Lit();
         static readonly Color32[] LeafCols =
         {
-            new Color32(204, 132, 44, 255), new Color32(168, 74, 32, 255), new Color32(120, 80, 42, 255), new Color32(214, 170, 60, 255)
+            new Color32(204, 132, 44, 255).Lit(), new Color32(168, 74, 32, 255).Lit(), new Color32(120, 80, 42, 255).Lit(), new Color32(214, 170, 60, 255).Lit()
         };
 
         void Start()
@@ -168,17 +170,19 @@ namespace Rider
                     // a raindrop falls fast and a little slanted by the wind
                     p += new Vector3(t * 0.9f, -t * (7f + 1.5f * Mathf.Repeat(ph, 1f)), t * 0.3f);
                     half = 0.012f;
-                    c = new Color32(176, 184, 196, 130);   // mid gray, so a streak shows on bright sky and dark trees alike
+                    c = Drop;   // mid gray, so a streak shows on bright sky and dark trees alike
                 }
                 else
                 {
                     // a snowflake drifts down with a little wobble
                     p += new Vector3(Mathf.Sin(t * 0.7f + ph) * 0.3f + t * 0.25f, -t * (0.9f + 0.4f * Mathf.Repeat(ph, 1f)), Mathf.Cos(t * 0.6f + ph) * 0.3f);
-                    half = 0.035f + 0.025f * Mathf.Repeat(ph * 7.3f, 1f);
-                    c = new Color32(250, 252, 255, 235);
+                    // 2 to 4 cm across, a clump of big wet flakes; 7 to 12 cm before, pale disks in front of a horse (build 3769)
+                    half = 0.011f + 0.008f * Mathf.Repeat(ph * 7.3f, 1f);
+                    c = Flake;
                 }
                 Vector3 w = origin + new Vector3(Wrap(p.x - origin.x, Box.x), Wrap(p.y - origin.y, Box.y), Wrap(p.z - origin.z, Box.z));
                 if (!on) half = 0f;
+                else if (!leaf && !wet) half = Mathf.Max(half, 0.0016f * (w - eye.position).magnitude);   // a far flake still covers a dot of the picture
                 // fade out near the box's edges, so the wrap-around never pops
                 Vector3 local = w - center;
                 float edge = Mathf.Clamp01(Mathf.Min(Box.x * 0.5f - Mathf.Abs(local.x), Box.z * 0.5f - Mathf.Abs(local.z), Box.y * 0.5f - Mathf.Abs(local.y)) / 2f);

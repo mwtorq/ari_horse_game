@@ -172,7 +172,15 @@ def pull_mane(o, P, dom, segs, sg, SIDE, keep=0.55):
         v, nrm, root = c[0], c[1], c[2]
         if small(c):
             at = P[v].mean(0)
-            if (at @ SIDE - mid) * fall < 0.03 * L: continue       # the short fringe along the crest, or the forelock
+            if (at @ SIDE - mid) * fall < 0.03 * L:                # the short fringe along the crest, or the forelock
+                for i in v:                                        # over the withers it sinks into the coat
+                    stands = min(1.0, max(0.0, ((last - P[i] @ way) / L - 0.10) / 0.08))
+                    if stands >= 1: continue
+                    p = Vector(P[i]); near = tree.find_n(p, 4); ws = [1 / (q * q + 1e-8) for _, _, q in near]
+                    n_ = sum((CN[k] * w for (_, k, _), w in zip(near, ws)), Vector()).normalized()
+                    out = sum((p - CP[k]).dot(n_) * w for (_, k, _), w in zip(near, ws)) / sum(ws)
+                    P[i] = np.array(p + n_ * ((1 - stands) * (-0.03 * L - max(out, 0))))
+                continue
             # A loose piece of a lock goes with the lock it lies on.
             near = min(whole, key=lambda w: float(((w[3] - at) ** 2).sum(1).min())); nrm, root = near[1], near[2]
         x = (last - root @ way) / L

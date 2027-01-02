@@ -361,6 +361,9 @@ namespace Jobs.EditorTools
                     var lent = new Dictionary<Renderer, MeshCollider>();
                     // True when something without a collider (a horse's head and neck, a prop) stands between the lens and
                     // what it looks at. Whole buildings and paving are left to the colliders; the thing worked on is not in the way.
+                    // What the work is on (set per still): only what stands there is left out of the test, so the jars on a
+                    // counter in front of you still count as in the way (build 3769: everything near your middle was left out).
+                    Vector3 workAt = Vector3.zero;
                     bool InTheWay(Vector3 from, Vector3 to)
                     {
                         Vector3 d = to - from;
@@ -379,7 +382,7 @@ namespace Jobs.EditorTools
                                 if (mc != null && mc.Raycast(ray, out RaycastHit mh, len - 0.6f)) return true;
                                 continue;
                             }
-                            if (b.SqrDistance(to) < 0.5f) continue;
+                            if (b.SqrDistance(workAt) < 0.12f) continue;
                             if (b.IntersectRay(ray, out float hit) && hit < len - 0.6f) return true;
                         }
                         return false;
@@ -455,6 +458,7 @@ namespace Jobs.EditorTools
                                 // Your head and knees in sight too, not only your middle (build 3765: at the stadium stall the jars on
                                 // the shelf hid all but your back as you bent for the box).
                                 Vector3 head = where + Vector3.up * 1.45f, knees = where + Vector3.up * 0.45f;
+                                workAt = new Vector3(look.x, where.y + g.height, look.z);
                                 foreach (var e in eyes) if (!Physics.Linecast(e, mid) && !InTheWay(e, mid) && !InTheWay(e, head) && !InTheWay(e, knees)) { eye = e; blockedB = false; break; }
                                 // Then from higher, looking down over a counter or shelf (build 3766: every eye at the stadium stall
                                 // looked through the jars, so it fell back to one that hid you to the shoulders).
