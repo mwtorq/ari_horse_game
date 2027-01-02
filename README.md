@@ -1695,6 +1695,10 @@ Use those only for testing a branch.
   - An open house door keeps you far enough off that a backpack never goes into it (B1970).
   - Jumping beside a wall, your knee and arms pull in instead of going into the wall (B1972).
   - The mudroom has two pairs of leather boots on the shelf under its bench, and tall green rubber boots beside it.
+  - The kitchen has painted cabinets with paneled doors and drawers, a deep white sink with a bridge faucet and a towel over its front, and a bread board, a jug of spoons, a kettle and a potted plant on the worktop (B2505).
+  - A brass pan hangs on the kitchen wall, and the woven rugs have knotted fringes.
+  - The living room bookshelf is filled with cloth and leather books beside a framed photo.
+  - A long wool coat and a hat hang in the hall, and a barn coat and a lead rope hang in the mudroom.
   - The mudroom has its own door to the outside on the west end of the house, with a stoop, steps and a lantern (B1929).
   - Its board ceiling sits a hand's width and more above the door and windows, with wall above each one, and its two beams run across the room clear of them (B2002).
   - Its ceiling is painted boards with three beams, and the doorway into it is trimmed in wood on both sides and no longer flickers (B1927, B1928).
@@ -2084,6 +2088,7 @@ Use those only for testing a branch.
   - **Western:** a saddle with a horn and wide fenders on a striped woven blanket, with a plain brown bridle.
   - The blanket is hand-woven wool: ribs you can see, yarns dyed a little unevenly, and edges that step by whole yarns.
   - **English:** a small, close-contact saddle with a shallow seat, knee rolls and metal irons on a quilted, piped saddle pad, with a black bridle, a flash noseband and front boots.
+    - Its stirrup irons, bit, bit rings and buckles are brushed steel against the black leather.
   - The English saddle is worn brown leather, a little darker and lighter where it is handled, with waxed stitching around the flaps, the skirts, the knee rolls and the seat.
   - Its seat sweeps up into a thin curved cantle, and two stuffed panels show under it with a gap along the horse's spine.
   - Saddles and bridles take the shape of the horse under them, so a wide Quarter Horse or draft horse no longer shows through the Western saddle's leg pieces.
