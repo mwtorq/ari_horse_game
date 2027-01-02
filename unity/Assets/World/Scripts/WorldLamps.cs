@@ -47,7 +47,7 @@ namespace World
         float[] poolShown, poolNight;       // how strong each pool was last drawn
         int[] poolLamp;                     // and for which lamp
         MaterialPropertyBlock poolTint;
-        Mesh quad;
+        Mesh quad, disc;
         int[] order;
         float[] dist;
         float nextSort;
@@ -191,8 +191,8 @@ namespace World
                 if (Application.isPlaying) Destroy(holder.gameObject); else DestroyImmediate(holder.gameObject);
             }
             holder = null;
-            DestroyNow(haloMat); DestroyNow(poolMat); DestroyNow(quad);
-            haloMat = poolMat = null; quad = null; lights = null;
+            DestroyNow(haloMat); DestroyNow(poolMat); DestroyNow(quad); DestroyNow(disc);
+            haloMat = poolMat = null; quad = disc = null; lights = null;
         }
 
         /// <summary>Lights the window glass from inside: black by day, warm lamplight once it is dark. Only touches
@@ -399,6 +399,18 @@ namespace World
             quad.uv = new[] { new Vector2(0f, 0f), new Vector2(1f, 0f), new Vector2(1f, 1f), new Vector2(0f, 1f) };
             quad.triangles = new[] { 0, 2, 1, 0, 3, 2, 0, 1, 2, 0, 2, 3 };   // both faces
             quad.RecalculateBounds();
+            // The light on the ground is round: twelve sides just outside the circle, a fifth less to paint than the square (B2453).
+            disc = new Mesh { name = "LampDisc", hideFlags = HideFlags.DontSave };
+            var rim = new Vector3[12]; var at = new Vector2[12]; var fan = new int[30];
+            for (int q = 0; q < 12; q++)
+            {
+                float turn = q * Mathf.PI / 6f, far = 0.5f / Mathf.Cos(Mathf.PI / 12f);
+                rim[q] = new Vector3(Mathf.Cos(turn) * far, Mathf.Sin(turn) * far, 0f);
+                at[q] = new Vector2(0.5f + rim[q].x, 0.5f + rim[q].y);
+                if (q < 10) { fan[q * 3] = 0; fan[q * 3 + 1] = q + 2; fan[q * 3 + 2] = q + 1; }
+            }
+            disc.vertices = rim; disc.uv = at; disc.triangles = fan;
+            disc.RecalculateBounds();
 
             haloMat = glow != null ? new Material(glow) { hideFlags = HideFlags.DontSave } : null;
             poolMat = glow != null ? new Material(glow) { hideFlags = HideFlags.DontSave } : null;
@@ -427,6 +439,7 @@ namespace World
             {
                 halos[k] = Quad("Halo", haloMat, out haloR[k]);
                 pools[k] = Quad("Pool", poolMat, out poolR[k]);
+                if (lit) pools[k].GetComponent<MeshFilter>().sharedMesh = disc;
                 pools[k].rotation = Quaternion.Euler(90f, 0f, 0f);
                 pools[k].localScale = new Vector3(19f, 19f, 19f);
                 bool has = glow != null;

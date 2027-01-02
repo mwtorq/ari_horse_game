@@ -54,7 +54,7 @@ COLORS = {
     "jersey_in": (0.1, 0.1, 0.12, 1), "jersey_navy": (0.09, 0.12, 0.3, 1), "jersey_red": (0.6, 0.09, 0.09, 1), "trim_gold": (0.86, 0.65, 0.14, 1), "trim_white": (0.86, 0.85, 0.81, 1),
     "iron": (0.13, 0.13, 0.14, 1), "stump": (0.3, 0.2, 0.12, 1), "endgrain": (0.5, 0.38, 0.24, 1),
     "bark": (0.3, 0.23, 0.16, 1), "leaf_dry": (0.34, 0.22, 0.09, 1),
-    "rubber": (0.05, 0.05, 0.05, 1), "sack": (0.78, 0.75, 0.66, 1), "saddle": (0.05, 0.045, 0.04, 1), "pad": (0.08, 0.1, 0.22, 1), "sack_print": (0.18, 0.34, 0.18, 1), "pallet": (0.55, 0.45, 0.32, 1),
+    "rubber": (0.05, 0.05, 0.05, 1), "chalkboard": (0.07, 0.09, 0.08, 1), "chalk": (0.85, 0.85, 0.8, 1), "sack": (0.78, 0.75, 0.66, 1), "saddle": (0.05, 0.045, 0.04, 1), "pad": (0.08, 0.1, 0.22, 1), "sack_print": (0.18, 0.34, 0.18, 1), "pallet": (0.55, 0.45, 0.32, 1),
     "ball_white": (0.86, 0.86, 0.84, 1), "ball_black": (0.06, 0.06, 0.07, 1), "ball_gold": (0.86, 0.66, 0.16, 1),
 }
 MATS = {}
@@ -1241,8 +1241,83 @@ def mounting_block():
     return m.done()
 
 
+FONT = os.path.join(HERE, "..", "..", "Assets", "Fonts", "Resources", "GameFont", "Signika-Bold.ttf")
+
+
+def _words(m, text, size, M, kind):
+    """Flat lettering (the game font, B700) laid into the model with the matrix M: x along the line, y up the board."""
+    cu = bpy.data.curves.new("words", 'FONT')
+    cu.body = text
+    cu.size = size
+    cu.resolution_u = 2                             # few points per curve: lettering, not a high-poly logo
+    cu.align_x = 'CENTER'
+    cu.align_y = 'CENTER'
+    try:
+        cu.font = bpy.data.fonts.load(FONT)
+    except Exception:
+        pass
+    ob = bpy.data.objects.new("words", cu)
+    bpy.context.scene.collection.objects.link(ob)
+    dg = bpy.context.evaluated_depsgraph_get()
+    me = bpy.data.meshes.new_from_object(ob.evaluated_get(dg))
+    before = set(m.bm.faces)
+    m.bm.from_mesh(me)
+    mi = m._mat(kind)
+    new = [f for f in m.bm.faces if f not in before]
+    vs = {v for f in new for v in f.verts}
+    for v in vs:
+        v.co = M @ Vector((v.co.x, v.co.y, 0.0))
+    for f in new:
+        f.material_index = mi
+    m.parts.append((new, kind, None))
+    bpy.data.objects.remove(ob)
+
+
+def pony_sign():
+    """A sandwich-board sign for the pony rides."""
+    return _sandwich("PonySign", (("PONY", 0.15, 0.78), ("RIDES", 0.15, 0.61), ("for kids", 0.075, 0.42), ("Ask Theo", 0.06, 0.27)))
+
+
+def fan_sign():
+    """The stadium fan stall's sandwich board (the stall's tents came with a fair stall's own boards)."""
+    return _sandwich("FanSign", (("FAN", 0.15, 0.78), ("SHOP", 0.15, 0.61), ("jerseys caps", 0.065, 0.44), ("signed balls", 0.065, 0.33)))
+
+
+def _sandwich(name, lines):
+    """A sandwich-board sign: two chalkboards 56 x 80 cm in wooden frames, hinged at the top and standing splayed,
+    lettered in chalk both sides. Origin on the ground under its middle; the boards face +y and -y."""
+    m = Model(name)
+    Hh, Wd, sp = 0.95, 0.31, 0.22                  # height at the hinge, half width, half the spread at the feet
+    for sy in (-1, 1):
+        tilt = math.atan2(sp, Hh)
+        up = Vector((0, -sy * math.sin(tilt), math.cos(tilt)))
+        out = Vector((0, sy * math.cos(tilt), math.sin(tilt)))
+        base = Vector((0, sy * sp, 0))
+        def at(x, h, d=0.0):
+            return base + Vector((x, 0, 0)) + up * h + out * d
+        for sx in (-1, 1):                                                          # the two legs of the frame
+            m.tube([at(sx * Wd, 0.0), at(sx * Wd, Hh / math.cos(tilt) - 0.02)], 0.018, "wood", 6, flat=(1.0, 0.6, out))
+        for h in (0.12, Hh / math.cos(tilt) - 0.04):                                # the top and bottom rails
+            m.tube([at(-Wd, h), at(Wd, h)], 0.016, "wood", 6, flat=(1.0, 0.6, out))
+        # the chalkboard in the frame
+        rows = [[at(-Wd + 0.012, h, 0.0), at(Wd - 0.012, h, 0.0), at(Wd - 0.012, h, -0.006), at(-Wd + 0.012, h, -0.006)] for h in (0.14, Hh / math.cos(tilt) - 0.06)]
+        m.loft(rows, "chalkboard", caps=True)
+        # chalk lettering on its face
+        xa = Vector((sy, 0, 0)) if sy > 0 else Vector((-1, 0, 0))
+        def M(h, d=0.0015):
+            c = at(0, h, d)
+            xx = Vector((-1, 0, 0)) if sy > 0 else Vector((1, 0, 0))
+            return Matrix(((xx.x, up.x, out.x, c.x), (xx.y, up.y, out.y, c.y), (xx.z, up.z, out.z, c.z), (0, 0, 0, 1)))
+        for text, size, h in lines:
+            _words(m, text, size, M(h), "chalk")
+    m.tube([Vector((-Wd, 0, Hh)), Vector((Wd, 0, Hh))], 0.01, "steel", 6)          # the hinge pin
+    for sx in (-1, 1):                                                              # the chain that keeps it from spreading
+        m.tube([Vector((sx * (Wd - 0.03), -sp * 0.55, 0.45)), Vector((sx * (Wd - 0.03), 0, 0.43)), Vector((sx * (Wd - 0.03), sp * 0.55, 0.45))], 0.003, "steel", 4)
+    return m.done()
+
+
 BUILDERS = [pitchfork, body_brush, hammer, rasp, bandage, bucket, hay_flake, lunch_bag, crate,
-            hay_bale, jersey_navy, jersey_red, jersey_hung_navy, jersey_hung_red, cap_navy, cap_red, ball_white, ball_gold, anvil, hay_wad, fallen_branch, feed_sacks, saddle_rack, shoeing_box, mounting_block]
+            hay_bale, jersey_navy, jersey_red, jersey_hung_navy, jersey_hung_red, cap_navy, cap_red, ball_white, ball_gold, anvil, hay_wad, fallen_branch, feed_sacks, saddle_rack, shoeing_box, mounting_block, pony_sign, fan_sign]
 os.makedirs(OUT, exist_ok=True)
 objs = []
 for b in BUILDERS:
@@ -1283,7 +1358,7 @@ if PREVIEW:
     sc.render.resolution_x, sc.render.resolution_y = 640, 480
     # How each lies or stands for its picture: rotation, and how high its origin is over the floor.
     lay = {"Pitchfork": ((90, 0, 0), 0.02), "BodyBrush": ((0, 0, 0), 0.031), "Hammer": ((90, 0, 0), 0.02), "Rasp": ((90, 0, 0), 0.016),
-           "Bandage": ((0, 0, 0), 0.029), "FallenBranch": ((0, 0, 0), 0.0), "FeedSacks": ((0, 0, 0), 0.0), "SaddleRack": ((0, 0, 0), 0.0), "ShoeingBox": ((0, 0, 0), 0.0), "MountingBlock": ((0, 0, 0), 0.0), "Bucket": ((0, 0, 0), 0.405), "HayFlake": ((0, 0, 0), 0.085), "HayWad": ((0, 0, 0), 0.075), "LunchBag": ((0, 0, 0), 0.25), "Crate": ((0, 0, 0), 0.13),
+           "Bandage": ((0, 0, 0), 0.029), "FallenBranch": ((0, 0, 0), 0.0), "FeedSacks": ((0, 0, 0), 0.0), "SaddleRack": ((0, 0, 0), 0.0), "ShoeingBox": ((0, 0, 0), 0.0), "MountingBlock": ((0, 0, 0), 0.0), "PonySign": ((0, 0, 0), 0.0), "FanSign": ((0, 0, 0), 0.0), "Bucket": ((0, 0, 0), 0.405), "HayFlake": ((0, 0, 0), 0.085), "HayWad": ((0, 0, 0), 0.075), "LunchBag": ((0, 0, 0), 0.25), "Crate": ((0, 0, 0), 0.13),
            "HayBale": ((0, 0, 0), 0.185), "FanJerseyNavy": ((0, 0, 0), 0.0), "FanJerseyRed": ((0, 0, 0), 0.0), "FanJerseyHungNavy": ((0, 0, 0), 0.8),
            "FanJerseyHungRed": ((0, 0, 0), 0.8), "FanCapNavy": ((0, 0, 0), 0.0), "FanCapRed": ((0, 0, 0), 0.0), "FanBallWhite": ((0, 0, 0), 0.11), "FanBallGold": ((0, 0, 0), 0.11), "Anvil": ((0, 0, 0), 0.0)}
     for o in objs:
