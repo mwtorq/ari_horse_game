@@ -12,11 +12,11 @@ import numpy as np
 OUT = sys.argv[1]
 at = lambda name: os.path.join(OUT, name)
 LAYERS, GRASS, MEADOW, PATH = 10, 0, 1, 2
-PLACES = {"fairground": 95, "rodeo": 85, "huntclub": 85, "picnic": 45, "cattlecamp": 65, "hawkridge": 50, "ranger": 45}
+PLACES = {"fairground": 95, "rodeo": 85, "huntclub": 85, "picnic": 45, "cattlecamp": 65, "hawkridge": 50, "ranger": 45, "windmills": 75}
 # how far out of its front people stand, how wide they tread the ground, how hard
 NODES = {"Grandstand": (6.5, 6.0, 0.72), "FairTent": (4.6, 4.2, 0.78), "CampTent": (2.6, 2.4, 0.6), "Campfire": (0, 4.2, 0.8), "PicnicTable": (0, 2.6, 0.62), "ChuckWagon": (0, 4.0, 0.6),
          "JudgeBox": (2.5, 2.6, 0.6), "WaterTrough": (0, 2.6, 0.75), "HitchRail": (0, 2.9, 0.75), "HomesteadShed": (4.2, 4.6, 0.72), "LookoutTower": (0, 4.6, 0.62),
-         "MountainHut": (6.4, 3.6, 0.62), "WindPump": (0, 3.2, 0.5), "SaltLick": (0, 2.6, 0.75), "Bench": (0.9, 1.5, 0.55)}
+         "MountainHut": (6.4, 3.6, 0.62), "WindPump": (0, 3.2, 0.5), "SaltLick": (0, 2.6, 0.75), "Windmill": (6.4, 3.8, 0.78), "Bench": (0.9, 1.5, 0.55)}
 data = json.load(open(at("props.json"), encoding="utf-8"))
 props = data["props"]
 HALF = float(data.get("half", 4500))

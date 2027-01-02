@@ -118,7 +118,7 @@ Shader "Ranch/Tuft"
             {
                 Varyings lit;
                 half3 tone : COLOR0;
-                float4 at : TEXCOORD15;      // x, z on the land, how near the last of the tufts (0 among them, 1 at the end), and fallen leaves
+                float4 at : TEXCOORD15;      // the way from the camera to this spot, and fallen leaves
             };
 
             TuftVaryings TuftVertex(Attributes input)
@@ -128,6 +128,16 @@ Shader "Ranch/Tuft"
                 // A grassed mound (cutoff 0: the wine cellar's hill, WorldTown) is this lawn's ground on a model. Its blades stand
                 // up whatever the slope, so it is lit nearer to level ground: its far side was an emerald slab (build 3769).
                 if (_Cutoff < 0.01h) input.normalOS = normalize(lerp(input.normalOS, normalize(TransformWorldToObjectDir(float3(0.0, 1.0, 0.0))), 0.6));
+                // Snow drifts over the dry grass: every clump stood clear at the same height, as if planted in rows (B2365, build
+                // 3769, season-horse-winter). The snow's low places are those of the stubble past the last tuft (WorldStubbleLook).
+                else if (_WorldStubble * _WorldFarGrainOn > 0.5h)
+                {
+                    float3 foot = TransformObjectToWorld(input.positionOS.xyz);
+                    half low = SAMPLE_TEXTURE2D_LOD(_WorldFarGrain, sampler_WorldFarGrain, foot.xz * (1.0 / 13.0), 1.0).g * 0.55h
+                             + SAMPLE_TEXTURE2D_LOD(_WorldFarGrain, sampler_WorldFarGrain, foot.xz * (1.0 / 61.0), 1.0).g * 0.45h;
+                    foot.y -= 0.19 * (1.0 - smoothstep(0.42h, 0.60h, low));
+                    input.positionOS.xyz = TransformWorldToObject(foot);
+                }
                 o.lit = LitPassVertex(input);
                 o.tone = half3(1.0h, 1.0h, 1.0h);
                 o.at = float4(0.0, 0.0, 0.0, 0.0);
@@ -140,8 +150,7 @@ Shader "Ranch/Tuft"
                     half3 look = WorldTuftLook(p, wide, float2(0.5, 0.0), float2(0.0, 0.5));
                     // Softer underfoot, the whole of it where the land past the tufts takes over. The bright look's land
                     // shows the same clumps there as light and dark alone (StyleTerrainPasses), so its tufts do too.
-                    float end = _WorldTuftEnd > 1.0 ? _WorldTuftEnd : 80.0;
-                    o.at = float4(p.xz, saturate((distance(p, _WorldSpaceCameraPos) / end - 0.55) / 0.42), WorldLeafFall(p.xz));
+                    o.at = float4(p - _WorldSpaceCameraPos, WorldLeafFall(p.xz));
                     look = lerp(look, dot(look, half3(0.3h, 0.59h, 0.11h)).xxx, _TuftDrawn);
                     o.tone = lerp(half3(1.0h, 1.0h, 1.0h), look, lerp(0.7h, 1.0h, past));
                 }
@@ -158,16 +167,29 @@ Shader "Ranch/Tuft"
             {
                 // The tufts used to stop all together along a ruler-straight line across the land (B1984, build 3766, the
                 // fall overlook and Saltmarsh). They now thin out in ragged patches over the last third of the way.
-                if (i.at.z > 0.0 && _Cutoff > 0.01h)
+                float away = length(i.at.xyz);
+                float2 land = i.at.xz + _WorldSpaceCameraPos.xz;
+                half last = half(saturate((away / (_WorldTuftEnd > 1.0 ? _WorldTuftEnd : 80.0) - 0.55) / 0.42));       // 0 among the tufts, 1 at the last of them
+                if (last > 0.0h && _Cutoff > 0.01h)
                 {
-                    half patch = SAMPLE_TEXTURE2D_LOD(_WorldFarGrain, sampler_WorldFarGrain, i.at.xy * (1.0 / 13.0), 1.0).g * 0.5h
-                               + SAMPLE_TEXTURE2D_LOD(_WorldFarGrain, sampler_WorldFarGrain, i.at.xy * (1.0 / 61.0), 1.0).g * 0.5h;
-                    clip(saturate((patch - 0.5h) * 2.2h + 0.5h) + 0.02h - half(i.at.z) * 1.03h);
+                    half patch = SAMPLE_TEXTURE2D_LOD(_WorldFarGrain, sampler_WorldFarGrain, land * (1.0 / 13.0), 1.0).g * 0.5h
+                               + SAMPLE_TEXTURE2D_LOD(_WorldFarGrain, sampler_WorldFarGrain, land * (1.0 / 61.0), 1.0).g * 0.5h;
+                    clip(saturate((patch - 0.5h) * 2.2h + 0.5h) + 0.02h - last * 1.03h);
+                }
+                // A tuft is a few flat cards, and one seen nearly from its edge squeezed all its blades into a green plank standing
+                // in the lawn (B2361, build 3769, season-horse-summer). It now loses blades one by one as it turns, and is
+                // gone before it is a plank; the tuft's other cards face you then. Near you only: far off a card is a few dots.
+                float3 face = cross(ddx(i.at.xyz), ddy(i.at.xyz));      // outside the test: a slope between pixels is undefined inside one on some phones
+                if (away > 0.0 && away < 25.0 && _Cutoff > 0.01h)
+                {
+                    half facing = half(abs(dot(face, i.at.xyz)) / max(length(face) * away, 1e-12));
+                    half blade = half(frac(sin(floor(i.lit.uv.x * 90.0) * 12.99) * 437.58));
+                    clip(max(smoothstep(0.10h, 0.38h, facing), half(saturate(away * 0.1 - 1.5))) - 0.96h * blade - 0.02h);
                 }
                 // The picture holds two rows of tufts, each from foot to tip.
                 half up = _Cutoff > 0.01h ? half(frac(i.lit.uv.y * 2.0)) : 0.5h;
                 tuftTone = i.tone * lerp(0.86h, 1.04h, smoothstep(0.1h, 0.6h, up))      /* 0.72 drew a dark line under every tuft (build 3765) */;
-                float2 place = floor(i.at.xy / 1.3);
+                float2 place = floor(land / 1.3);
                 half chance = half(frac(sin(dot(place, float2(12.99, 78.23))) * 437.58));
                 tuftLeaf = _Cutoff > 0.01h && i.lit.uv.y > 0.5 ? half2(chance < 0.2h + 0.65h * half(i.at.w) ? 1.0h : -1.0h, frac(chance * 7.3h)) : half2(0.0h, 0.0h);
                 LitPassFragment(i.lit, outColor

@@ -178,6 +178,8 @@ The car comes up the country lane, you step out into the yard, and the game is y
   - Low, damp spots of a fall meadow stay green while the rest dries, and tree crowns show light and shaded boughs (B2318).
   - Fallen leaves are caught among the blades of fall lawns, in drifts (B2334).
   - They lie thick under the trees and few out in the open, and the grass under far trees turns rust and gold (B2352).
+  - On the ranch's dirt lanes a few dry brown leaves lie in loose drifts (B2363).
+  - In winter snow drifts bury some of the dry grass and leave the rest standing in patches (B2365).
   - Spring rain falls in thin, faint streaks (B2358).
   - Trees in full flower are white and pale pink, up close and on the far hills (B2359).
   - On a frosty fall morning cool white rime lies on the tips of the grass (B2349).
@@ -200,6 +202,9 @@ The car comes up the country lane, you step out into the yard, and the game is y
   - A horse lying down folds its front legs under it with the knees and hooves resting in the straw, and lays both hind feet out to one side.
   - White and cream manes and tails are as pale as a white coat, with soft locks and darker hair only deep between them.
   - White markings, grays and the Lipizzaner are one warm white that keeps its fine strokes and muscles in full sun and stays white in the shade.
+  - Along the top of the neck the mane is one even line of fine hair combed over to its side, so it also looks right from the far side.
+  - A forelock falls from between the ears over the forehead, longer on the breeds with long manes.
+  - Horses' eyes are a dark, soft brown with a level oval pupil and shade under the upper lid.
   - A white neck runs from the withers to the ears in one even color, with no line across it.
   - Every other coat has fine strokes of hair too, a little deeper in the hollows and lighter over each muscle, with legs that run evenly into the body.
   - Hooves are horn, pale under a white leg, slate under a dark one and striped on spotted horses.
@@ -788,6 +793,7 @@ Each sport has a venue out in the countryside, with a host:
 - **lit windows at night**: after dark the windows of the houses and shops glow warm, as if lamps were on inside, so a town at night is never just black between the street lamps
 - **city walls with real windows**: the windows of the city's apartment houses and office towers sit back in the wall, with frames, stone sills and a course of bricks on end above them (B2117)
   - Brick walls in the city and the towns have sound, even courses, with no rows of pits that come back every few steps (B2166).
+  - The towns' and shops' brick is the red-brown of real fired brick instead of orange (B2360).
   - Curtains, blinds, plants and ceiling lights show behind the glass, and the glass mirrors the sky and the roofs across the street.
   - Blinds hang at different heights from window to window and stay pale by day, so neighboring windows rarely look alike (B2269).
   - In the bright look the city walls show the same brick, concrete, tile and glass as the everyday look, in warmer, lighter colors (B2145).
@@ -888,6 +894,8 @@ Each sport has a venue out in the countryside, with a host:
   - Its shed has boards, rafters, paned windows and patched rusty iron, and flared ore tubs on spoked wheels stand on real rails with spiked ties.
   - Farm silos are seamed, rust-streaked steel with a caged ladder, desert yuccas have pointed leaves and seed pods, and the stones in the brooks are lichened or wet and dark.
   - The Trapper’s Cabin and Mountain Hut have a braided rag rug woven in narrow bands (B1984).
+  - Trapper’s Cabin has snow on both roofs, icicles, stacked firewood, a shed and a sleigh, and the Mountain Hut has firewood and a hitching rail (B2366).
+  - The Three Windmills have a wagon, oak barrels, a trough and ground worn to their doors (B2366).
   - At Ridge Vineyard the vines stand in tilled, mottled soil, and the ground is worn to dirt at the farm’s doors with wheel tracks between the barn, the winery and the vines (B1984).
 - in the **tundra**, a trail of cairns from the Winter Village to an igloo camp, the Aurora Lookout, and a **frozen lake** with ice-fishing huts and a trapper's cabin you can walk into (up two low porch steps and through a wide door to log walls inside, a fireplace with embers, a bunk, a table, a braided rug, window curtains, herbs drying from the beam, snowshoes, pelts and traps on the wall;
   - the same log cabin stands at Mountain Hut, the Ranger Station and Line Camp)
@@ -1086,6 +1094,7 @@ No roof, beam, post or lamp cuts through a sign's letters any more (the horse ma
   - Grass ends in loose, uneven blades beside paths and yards.
   - In the ranch yard the grass starts right at the dirt, first as single tufts and then as full lawn.
   - Flowering bushes carry blossoms with veined petals in loose clusters in both looks, and the bright look's grass has fine blades with daisies, pinks and gold wildflowers on thin stems.
+  - Near your feet grass clumps thin out blade by blade as they turn side-on, so none stands in the lawn as a flat green plank (B2361).
   - In the everyday look, wildflowers on thin stems have real petals: pinks, daisies, gold and purple in spring and summer, asters and brown seed heads in fall, and dry seed heads in the frost.
   - Seen from above (a lookout, the air, a hilltop), the sunlit tops of the crowns are lighter and warmer, so forests no longer read as dark patches on the grass (B1984).
   - Crowns vary from one to the next across a wood, some lighter and yellower, some darker and bluer, and a wood's edge no longer shows a dark rim against the grass from above.
@@ -2482,6 +2491,7 @@ Use those only for testing a branch.
   - Benches, planters, bike racks, hydrants, trash cans, cafe tables and walking people have soft shade where they meet the paving, in the sun and in the shade of the buildings (B2103).
     - The wheel paths stay a faint dark wear at any distance and thin out toward each crossing (B2082).
     - They are about a meter wide with soft edges, and oil darkens the middle of the lane where cars wait at a crossing (B2335).
+    - The asphalt is a plain weathered gray, no longer bluish (B2357).
   - The crosswalk paint is worn: grimy at the edges, cracked, smeared dark where tires run and worn through to the asphalt under the wheel paths (B2017).
     - It wears off in fine flecks that follow the stones of the road, most in the wheel paths, and the street's own asphalt shows through (B2278).
   - The buses and shelters are solid from every side, with round wheel arches and wheels set at the edge of the body.
@@ -2501,6 +2511,7 @@ Use those only for testing a branch.
     - The grab bars and the corners of the seats are smoothly rounded, even the ones right in front of you in the window seat (B2149).
     - The seats' gray shells curve smoothly over the top, lit evenly all the way around (B2266).
     - The seat cloth's woven diamonds are sharp up close, and the poles and grab handles are shaded smoothly all the way around (B2202).
+    - The seat cloth's woven diamonds keep their shape on the sides of the cushions too (B2362).
   - The bus has a real inside: rows of blue seats with gray shells, yellow poles, hanging straps, ceiling lights, picture cards over the framed windows, two doors, a route map and a lit sign at the front.
   - A driver sits at the wheel, and up to eleven riders sit on the seats or stand holding a strap (fewer on 3 GB devices).
   - At night the inside is lit by its warm ceiling lights alone.
@@ -2574,7 +2585,9 @@ Use those only for testing a branch.
 - **Winter village and desert village**: a snow-roofed village at the end of the tundra road with Greta's General Store, and an adobe village on the desert sand with Diego's Trading Post.
   - Each has homes you can enter, people living there, and is an unnamed map marker until you visit.
   - Both are laid out along streets like the small towns: the winter village's homes face one snowy street, with the store and a campfire common halfway.
+  - Deep soft snow lies over the shingles of Winter Village's roofs, with icicles on the eaves (B2366).
   - In the desert village a packed dirt main street runs on from the road, with a cross street halfway and lamps at the intersection.
+  - Its streets run out into the sand instead of stopping, and no yard wall blocks a side street (B2366).
   - Its streets are one sheet of earth that thins out over the sand, edged with single field stones and worn by wheels and hooves.
   - Its homes are earthen, with rounded corners, flat roofs, round roof beams that poke through the walls, painted shutters and a pole shade over the porch, and some have a second story with a roof terrace and a ladder.
     - The streets are packed earth a shade darker than the sand, with ragged edges, two broken wheel ruts, hoof-worn patches and wandering, broken rows of edging stones, and the cross street ends at the last lots.
@@ -2735,6 +2748,7 @@ Use those only for testing a branch.
     - One great ribbed scallop, with pearls along its rim, curves behind the Shell Theater's stage, and a low wall with a scroll closes each end of the seats.
     - The Kelp Stables have a vaulted roof of scale tiles between rounded ribs, a scallop in each end and over the front, curved stall walls with posts, fresh kelp in the troughs and strands of kelp hanging from the front.
   - **The Sunken Ship** is the *Sea Mare*, a big wooden sailing ship that broke in two, with a carved horse at her bow, torn sails, cannons, a crow's nest and her anchor on the sand.
+  - Sand has drifted over the barrels, crates and cannons that fell from her, and sea grass, broken shell and small corals grow along her sides.
     - She has lain there a long time: weed hangs from her sides, coral, sponges and sea fans grow on her, and her gold trim has tarnished.
     - Her planks are crusted with barnacles, stony growth and turf weed.
     - Swim in through the break or the hole in her side and explore the cargo hold, the decks, the captain's cabin and the bow store.

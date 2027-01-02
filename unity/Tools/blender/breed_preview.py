@@ -36,6 +36,13 @@ def material(name, base_override=None, tint=(1,1,1)):
         mix.inputs["Factor"].default_value = 1; mix.inputs[7].default_value = (*(c ** 2.2 for c in tint), 1)      # Unity reads a tint as sRGB
         nt.links.new(t.outputs["Color"], mix.inputs[6]); nt.links.new(mix.outputs[2], p.inputs["Base Color"])
         if spec.get("alphaClip", 0) > 0: nt.links.new(t.outputs["Alpha"], p.inputs["Alpha"])
+        if spec.get("tile", 0) > 0:
+            at = nt.nodes.new("ShaderNodeUVMap"); big = nt.nodes.new("ShaderNodeMapping"); big.inputs["Scale"].default_value = (spec["tile"],) * 3
+            nt.links.new(at.outputs[0], big.inputs[0]); nt.links.new(big.outputs[0], t.inputs[0])
+            if spec.get("occlusion"):       # the sky in the eye, held back by the lids
+                o = nt.nodes.new("ShaderNodeTexImage"); o.image = img(spec["occlusion"], True); nt.links.new(big.outputs[0], o.inputs[0])
+                half = nt.nodes.new("ShaderNodeMath"); half.operation = 'MULTIPLY'; half.inputs[1].default_value = 0.5
+                nt.links.new(o.outputs["Color"], half.inputs[0]); nt.links.new(half.outputs[0], p.inputs["Specular IOR Level"])
         if spec.get("alphaClip"):
             c = nt.nodes.new("ShaderNodeMath"); c.operation = 'GREATER_THAN'; c.inputs[1].default_value = spec["alphaClip"]
             nt.links.new(t.outputs["Alpha"], c.inputs[0]); nt.links.new(c.outputs[0], p.inputs["Alpha"])
@@ -100,7 +107,9 @@ def hair_style(o, b, arm):
                     key[bk] = (hn[i], hs[i], i)
                 key.setdefault(("v", i), bk)
             crest = [(P[v[2]].copy(), segs[sg[v[2]]][3], v[2]) for kk, v in key.items() if kk[0] != "v"]
-            if mane in ("pulled", "grown"): pull_mane(o, P, dom, segs, sg, SIDE, 0.55 if mane == "pulled" else 1.0)
+            if mane in ("pulled", "grown"):
+                pull_mane(o, P, dom, segs, sg, SIDE, 0.55 if mane == "pulled" else 1.0)
+                extra_ = comb_over(o, arm)
             for i in m if mane not in ("pulled", "grown") else ():
                 top, stop, _ = key[key[("v", i)]]
                 keep = 0.3 if mane == "roached" else 0.15
@@ -123,6 +132,7 @@ def hair_style(o, b, arm):
                 P[i, 0] = cx[bi[i]] + (P[i, 0] - cx[bi[i]]) * f; P[i, 1] = cy[bi[i]] + (P[i, 1] - cy[bi[i]]) * f
     for v, p in zip(o.data.vertices, P): v.co = inv @ Vector(tuple(p))
     print("hair style", b.get("name"), mane, tail)
+    if mane in ("pulled", "grown") and len(m) and segs: return extra_
     if mane == "brush" and len(m) and segs:
         return brush(o, arm, crest, gname)
     if mane == "foal" and len(m) and segs:
@@ -168,6 +178,7 @@ def pull_mane(o, P, dom, segs, sg, SIDE, keep=0.55):
     for i, p in enumerate(CP): tree.insert(p, i)
     tree.balance()
     MANE[o.name] = {int(i) for c in cut for i in c[0]}
+    COMB[o.name] = (P, cut, segs, SIDE, way, last, L, mid, fall, CP, CN, tree, hide, keep)
     for nth, c in enumerate(cut):
         v, nrm, root = c[0], c[1], c[2]
         if small(c):
@@ -211,6 +222,121 @@ def pull_mane(o, P, dom, segs, sg, SIDE, keep=0.55):
             n_ = sum((CN[k] * w for (_, k, _), w in zip(near, ws)), Vector()).normalized()
             out = sum((at - CP[k]).dot(n_) * w for (_, k, _), w in zip(near, ws)) / sum(ws)
             if out < clear: P[i] = np.array(at + n_ * (clear - out))
+
+
+COMB = {}
+
+
+def comb_over(o, arm):
+    """The top of the mane (B1984): from the side the mane does not hang on, the crest was a row of blunt slabs, the
+    tops of its locks. They are brought down to one even line, and fine hair rooted on the far side of the crest is
+    combed over them. Same maths as BreedSetup.CombOver."""
+    P, cut, segs, SIDE, way, last, L, mid, fall, CP, CN, tree, coat, keep = COMB.pop(o.name)
+    cg = {g.index: g.name for g in coat.vertex_groups}; known = {g.name for g in o.vertex_groups}
+    hold = [sum(x.weight for x in v.groups if cg.get(x.group) in known) > 0.5 for v in coat.data.vertices]      # not the ears: the hair has none of their bones
+    from mathutils import kdtree
+    tree = kdtree.KDTree(sum(hold)); [tree.insert(CP[i], i) for i in range(len(CP)) if hold[i]]; tree.balance()
+    CPe = np.array([tuple(p) for p in CP]); CPa = CPe[hold]; up_ = lambda p: segs[min(range(len(segs)), key=lambda k: float(np.sum((p - segs[k][0] - segs[k][1] * min(1, max(0, float((p - segs[k][0]) @ segs[k][1]) / segs[k][2]))) ** 2)))][3]
+    first = last - L; S = 60; skin, ups, who = [], [], []
+    roots = np.array([c[2] for c in cut if c[3]]); rs = (last - roots @ way) / L
+    for q in range(S + 1):
+        x = 0.08 + 0.92 * q / S; near = np.argsort(np.abs(rs - x))[:8]; b = roots[near].mean(0)
+        b = b + way * (last - x * L - b @ way) + SIDE * (mid - b @ SIDE); nrm = up_(b); a = way - nrm * (way @ nrm); a /= np.linalg.norm(a)
+        D = CPa - b; u, w = np.abs(D @ a), np.abs(D @ SIDE); h = D @ nrm
+        for r in (0.03, 0.05, 0.08):
+            ok = np.where((u < r * L) & (w < r * L) & (np.abs(h) < 0.2 * L))[0]
+            if len(ok): break
+        k = ok[int(np.argmax(h[ok]))] if len(ok) else -1
+        skin.append(b + nrm * (h[k] if k >= 0 else 0)); ups.append(nrm); who.append(int(k))
+    skin, ups = np.array(skin), np.array(ups)
+    def even(v, n):
+        for _ in range(n): w = v.copy(); w[1:-1] = (v[:-2] + v[1:-1] + v[2:]) / 3; v = w
+        return v
+    skin = even(skin, 4); ups = even(ups, 6); ups /= np.linalg.norm(ups, axis=1)[:, None]
+    hair = np.array(sorted({int(i) for c in cut for i in c[0]}))
+    X = np.clip(((last - P[hair] @ way) / L - 0.08) / 0.92 * S, 0, S - 1e-4); Q = X.astype(int); F = (X - Q)[:, None]
+    base = skin[Q] * (1 - F) + skin[Q + 1] * F; nr = ups[Q] * (1 - F) + ups[Q + 1] * F
+    H = ((P[hair] - base) * nr).sum(1); W = np.abs((P[hair] - base) @ SIDE)
+    line = np.zeros(S + 1)
+    for q in range(S + 1):
+        on = H[(np.abs(X - q) < 2.5) & (W < 0.05 * L)]
+        line[q] = np.percentile(on, 70) if len(on) else 0.01 * L
+    line = np.minimum(even(line, 12), 0.05 * L)
+    top = line[Q] * (1 - F[:, 0]) + line[Q + 1] * F[:, 0]; over = np.maximum(0, H - top)
+    P[hair] -= nr * (over * 0.9)[:, None]
+    print("comb line", np.round(line[::6] / L, 3), "over", int((over > 0.002 * L).sum()), "L", round(L, 3))
+    def out(p):
+        v = Vector(p); near = tree.find_n(v, 4); ws = [1 / (q * q + 1e-8) for _, _, q in near]
+        n_ = sum((CN[k] * w for (_, k, _), w in zip(near, ws)), Vector()).normalized()
+        return sum((v - CP[k]).dot(n_) * w for (_, k, _), w in zip(near, ws)) / sum(ws), np.array(n_), near[0][1]
+    rnd = Lcg(11); verts, faces, uvs, groups, norms = [], [], [], [], []
+    #        across   height over the line, along the card
+    PATH = ((-0.027, None, 0.0), (-0.020, 0.45, 0.2), (-0.011, 0.85, 0.42), (-0.002, 1.0, 0.62), (0.009, 0.85, 0.82), (0.022, None, 1.0))
+    for j in range(int(N_COMB)):
+        t = (j + rnd()) / N_COMB; t = 0.15 + 0.81 * t; f = t * S; q = min(S - 1, int(f)); g = f - q
+        b = skin[q] * (1 - g) + skin[q + 1] * g; nrm = ups[q] * (1 - g) + ups[q + 1] * g; hh = line[q] * (1 - g) + line[q + 1] * g
+        a = skin[min(S, q + 2)] - skin[max(0, q - 1)]; a /= np.linalg.norm(a)
+        thin = min(1, (t - 0.15) / 0.25); thin = 0.25 + 0.75 * thin * thin * (3 - 2 * thin)           # the mane runs out on the withers
+        wide = (0.010 + 0.012 * thin) * L * (0.7 + 0.6 * rnd()); lean = (rnd() - 0.35) * 0.05 * L; start = 0.75 + 0.5 * rnd(); lift = 1 + 0.25 * (rnd() - 0.3); end = 0.75 + 0.6 * rnd()
+        v0 = 0.65 + 0.22 * rnd(); i0 = len(verts)
+        for n, (s, h, u) in enumerate(PATH):
+            s = s * (start if s < 0 else end if n >= 5 else 1) * thin * fall
+            p = b + SIDE * (s + 0.014 * (1 - thin) * fall) * L + nrm * hh * (h or 0) * lift + a * lean * (1 - u) ** 2
+            d, face, k = out(p); need = (-0.004 if n == 5 else 0.0015 if h is None else 0.004 * thin) * L
+            if h is None: p = p + face * (need - d)
+            elif d < need: p = p + face * (need - d); 
+            look = nrm + SIDE * (s / 0.03)
+            look = look / np.linalg.norm(look)
+            gs = [(cg[x.group], x.weight) for x in coat.data.vertices[k].groups if cg.get(x.group) in known]; tot = sum(w for _, w in gs) or 1
+            for e in (-1, 1):
+                verts.append(p + a * wide * e); norms.append(tuple(look)); groups.append([(m, w / tot) for m, w in gs])
+                uvs.append((0.825 + 0.16 * u, v0 + (0.05 if e > 0 else -0.0)))
+            if n: faces.append((i0 + 2 * n - 2, i0 + 2 * n - 1, i0 + 2 * n + 1, i0 + 2 * n))
+    # The forelock: the scraps between the ears go under the skin, and long hair from the poll falls over the forehead.
+    for c in cut:
+        if c[3] and (last - P[c[0]].mean(0) @ way) / L < 0.93: continue
+        for i in c[0]:
+            d, face, _ = out(P[i]); P[i] = P[i] + face * (-0.02 * L - max(d, 0))
+    most = [cg[max(v.groups, key=lambda g: g.weight).group] if len(v.groups) else "" for v in coat.data.vertices]
+    def mean(key): on = [i for i, n in enumerate(most) if key in n]; return CPe[on].mean(0)
+    ears, eyes = (mean("L_Ear"), mean("R_Ear")), (mean("L_Eye"), mean("R_Eye"))      # the head is turned in the rest pose
+    ACROSS = ears[1] - ears[0]; ACROSS /= np.linalg.norm(ACROSS)
+    STEPS = 7; long = 0.33 if keep >= 1 else 0.25; mids = []
+    p = (ears[0] + ears[1]) / 2; go = (eyes[0] + eyes[1]) / 2 - p; on = p; p = p - go / np.linalg.norm(go) * 0.05 * L
+    for n in range(STEPS + 1):
+        d, face, _ = out(p); p = p + face * (0.006 * L - d); p = p + ACROSS * ((on - p) @ ACROSS); mids.append((p, face))
+        go = go - face * (go @ face); go = go / np.linalg.norm(go); p = p + go * long * L / STEPS
+    for j in range(FORELOCK):
+        s0 = (2 * (j + rnd()) / FORELOCK - 1); size = (0.55 + 0.45 * rnd()) * (1 - 0.25 * abs(s0)); wide = 0.011 * L * (0.7 + 0.6 * rnd()); bend = (rnd() - 0.5) * 0.045 - 0.018 * s0; high = 0.004 + 0.012 * rnd(); strip = 0.43 if rnd() < 0.5 else 0.012
+        i0 = len(verts)
+        for n in range(STEPS + 1):
+            u = n / STEPS; f = u * size * STEPS; q = min(STEPS - 1, int(f)); g = f - q
+            b = mids[q][0] * (1 - g) + mids[q + 1][0] * g; face = mids[q][1] * (1 - g) + mids[q + 1][1] * g
+            s = s0 * (0.014 + 0.020 * math.sin(math.pi * min(1, u * 1.1)) ) + bend * u * u
+            p = b + ACROSS * s * L; d, face, k = out(p); p = p + face * ((high * (0.5 + math.sin(math.pi * min(1, u * 1.1))) + 0.002) * L - d)
+            look = face + ACROSS * s * 12; look = look / np.linalg.norm(look); w = wide * (1 - 0.35 * u)
+            gs = [(cg[x.group], x.weight) for x in coat.data.vertices[k].groups if cg.get(x.group) in known]; tot = sum(w_ for _, w_ in gs) or 1
+            for e in (-1, 1):
+                verts.append(p + ACROSS * w * e); norms.append(tuple(look)); groups.append([(m, w_ / tot) for m, w_ in gs])
+                uvs.append((strip + 0.375 * u, 0.702 if e < 0 else 0.818))
+            if n: faces.append((i0 + 2 * n - 2, i0 + 2 * n - 1, i0 + 2 * n + 1, i0 + 2 * n))
+    me = bpy.data.meshes.new("CombOver"); me.from_pydata([tuple(x) for x in verts], [], faces); me.update()
+    for poly in me.polygons: poly.use_smooth = True
+    me.normals_split_custom_set_from_vertices(norms)
+    uvl = me.uv_layers.new()
+    for poly in me.polygons:
+        for li in poly.loop_indices: uvl.data[li].uv = uvs[me.loops[li].vertex_index]
+    ob = bpy.data.objects.new("CombOver", me); bpy.context.scene.collection.objects.link(ob)
+    ob.parent = arm; ob.matrix_parent_inverse = arm.matrix_world.inverted()
+    for vi, gs in enumerate(groups):
+        for nm, wt in gs: (ob.vertex_groups.get(nm) or ob.vertex_groups.new(name=nm)).add([vi], wt, 'REPLACE')
+    md = ob.modifiers.new("arm", 'ARMATURE'); md.object = arm
+    ob.data.materials.append(o.material_slots[0].material)
+    return ob
+
+
+FORELOCK = 18
+N_COMB = 120
 
 
 def crest_line(crest):

@@ -378,16 +378,17 @@
   },
   {
    "name": "horse_eye",
-   "base": "",
+   "base": "Textures/horse_eye_diff.jpg",
    "normal": "",
    "metallicGloss": "",
-   "occlusion": "",
+   "occlusion": "Textures/horse_eye_ao.jpg",
    "color": [
-    0.022,
-    0.013,
-    0.008
+    1,
+    1,
+    1
    ],
-   "smoothness": 0.75,
+   "smoothness": 0.82,
+   "tile": 12,
    "metallic": 0.0,
    "cull": "back",
    "alphaClip": 0.0,

@@ -83,7 +83,12 @@ def mat(name, color, rough=0.6, metal=0.0, speck=None, glow=0.0, cloth=False, ri
                 else: nt.links.new(val, q.inputs[k])
             return q.outputs[0]
         cell = 0.055
-        u, v = mth('DIVIDE', sp.outputs[0], cell), mth('DIVIDE', mth('ADD', sp.outputs[1], sp.outputs[2]), cell)
+        # On the sides of the cushions and backs it runs along their depth: the width stands still there and drew long smears (B2362).
+        ge, sn = nt.nodes.new('ShaderNodeNewGeometry'), nt.nodes.new('ShaderNodeSeparateXYZ'); nt.links.new(ge.outputs['Normal'], sn.inputs[0])
+        flank = mth('GREATER_THAN', mth('ABSOLUTE', sn.outputs[0]), 0.62)
+        pick = lambda side, flat: mth('ADD', mth('MULTIPLY', flank, side), mth('MULTIPLY', mth('SUBTRACT', 1.0, flank), flat))
+        u = mth('DIVIDE', pick(sp.outputs[1], sp.outputs[0]), cell)
+        v = mth('DIVIDE', pick(sp.outputs[2], mth('ADD', sp.outputs[1], sp.outputs[2])), cell)
         row = mth('FLOOR', v)
         u = mth('ADD', u, mth('MULTIPLY', row, 0.5))                    # each row half a step along
         d = mth('ADD', mth('ABSOLUTE', mth('SUBTRACT', mth('FRACT', u), 0.5)), mth('ABSOLUTE', mth('SUBTRACT', mth('FRACT', v), 0.5)))
