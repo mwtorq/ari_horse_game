@@ -9675,6 +9675,48 @@ def benches(m, x, y, z, n, gap=2.6, axis='x', w=2.2):
             bx_(c, s * (w / 2 - 0.04), 0, 0.05, 0.46, z + 0.67, 0.04, "t_iron")   # arm rest
 
 
+def hall_benches(m, x, y, z, n, gap=2.6, axis='x', w=2.2):
+    """Indoor benches for a public hall (B2299): an oak frame with turned legs and stretchers under a buttoned leather seat. Museums
+    and courts had the slatted park bench from the street. Takes the same arguments as benches() and has the same sit points."""
+    for k in range(n):
+        cx, cy = (x + k * gap, y) if axis == 'x' else (x, y + k * gap)
+        def at(u, v, h):
+            return (cx + u, cy + v, h) if axis == 'x' else (cx + v, cy + u, h)
+        def bx_(mat, u, v, h, su, sv, sh):
+            m.box(mat, at(u, v, z + h), (su, sv, sh) if axis == 'x' else (sv, su, sh))
+        legs = (-w / 2 + 0.09, 0.0, w / 2 - 0.09)
+        for u in legs:
+            for v in (-0.2, 0.2):
+                bx_("t_wood_old", u, v, 0.335, 0.075, 0.075, 0.13)
+                px, py, _ = at(u, v, 0)
+                smooth_lathe(m, "t_wood_old", [((px, py, z + h), r) for h, r in ((0.0, 0.022), (0.02, 0.028), (0.05, 0.018), (0.07, 0.024), (0.17, 0.033), (0.23, 0.024), (0.245, 0.034), (0.27, 0.034), (0.28, 0.026))], sides=12)
+            rod(m, "t_wood_old", at(u, -0.2, z + 0.13), at(u, 0.2, z + 0.13), 0.014, sides=8)
+        for a, b_ in zip(legs, legs[1:]):
+            rod(m, "t_wood_old", at(a, 0, z + 0.13), at(b_, 0, z + 0.13), 0.014, sides=8)
+        for v in (-0.215, 0.215):
+            bx_("t_wood", 0, v, 0.35, w - 0.1, 0.035, 0.1)
+            bx_("t_wood_old", 0, v * 1.02, 0.408, w, 0.05, 0.022)
+        for u in (-w / 2 + 0.02, w / 2 - 0.02):
+            bx_("t_wood", u, 0, 0.35, 0.035, 0.4, 0.1)
+            bx_("t_wood_old", u, 0, 0.408, 0.05, 0.47, 0.022)
+        bx_("t_wood_old", 0, 0, 0.4, w - 0.06, 0.42, 0.02)
+        cushion(m, "g_leather", at(0, 0, z + 0.447), (w - 0.06, 0.45, 0.075) if axis == 'x' else (0.45, w - 0.06, 0.075), r=0.03)
+        nb = int((w - 0.3) / 0.2)
+        for q in range(nb + 1):                                                 # the buttons
+            for v in (-0.1, 0.1):
+                px, py, _ = at(-(w - 0.3) / 2 + (w - 0.3) * q / nb, v, 0)
+                m.cyl("g_leather", (px, py, z + 0.482), 0.014, 0.006, sides=8, r1=0.007)
+        for q in range(int(w / 0.09)):                                          # brass nails along the rail
+            for v in (-0.2425, 0.2425):
+                u = -w / 2 + 0.05 + q * 0.09
+                bx_("g_gold", u, v, 0.408, 0.012, 0.004, 0.012)
+        a, b_ = at(-w / 2 + 0.25, 0, 0), at(w / 2 - 0.25, 0, 0)
+        if axis == 'x':
+            seats_along(a[0], a[1], b_[0], b_[1], z + 0.48, 0.0, -1.0, 0.5, 0.48, back=False)
+        else:
+            seats_along(a[0], a[1], b_[0], b_[1], z + 0.48, -1.0, 0.0, 0.5, 0.48, back=False)
+
+
 def mall_outside(m):
     """Westgate Mall from the street (B1604): pale stone with a row of shop windows under striped awnings, a tall
     glazed entrance between stone pylons with the name over it, and clerestory windows. It was a gray office block."""
@@ -12388,7 +12430,7 @@ def lm_museum_in(m):
     sheet(m, "t_museum", 4.9, 12.34, Z + 3.86, 4.6, 4.6 * 340 / 1016, MU(0, 1704, 1016, 2044), sgn=-1, frame="t_wood_old", rim=0.08)
     sheet(m, "t_museum", 4.9, 12.34, Z + 2.16, 4.6, 4.6 * 340 / 1016, MU(1028, 1704, 2044, 2044), sgn=-1, frame="t_wood_old", rim=0.08)
     runner(m, 0, -4.6, Z + 0.024, 2.2, 7.2, field="t_red", border="t_wood_old", motif_mat="t_wood_old", inner_line=True)
-    benches(m, -3.6, -6.0, Z, 2, gap=7.2)
+    hall_benches(m, -3.6, -6.0, Z, 2, gap=7.2)
     # left gallery: paintings in gold frames, rope posts
     # B1452 (user's photo: a painting hung across a gallery arch): the inner wall's paintings sit between its
     # arches (at y -2 and 10, each 3 m wide), never in them
@@ -12399,7 +12441,7 @@ def lm_museum_in(m):
     for k in range(5):
         m.cyl("g_gold", (x0 + 1.4, -8.0 + k * 4.5, Z), 0.05, 0.9, sides=6)
     m.box("t_red", (x0 + 1.4, 1.0, Z + 0.8), (0.04, 18.0, 0.05))
-    benches(m, -14.5, -2.0, Z, 3, gap=5.0, axis='y')
+    hall_benches(m, -14.5, -2.0, Z, 3, gap=5.0, axis='y')
     # right gallery: marble busts, ancient jars in glass cases, a mummy case and two suits of armor (B1707)
     for k in range(3):
         y = -5.0 + k * 6.0
@@ -15419,7 +15461,7 @@ def lm_courthouse_in(m):
     m.box("t_wood_old", (0, 6.0, Z + 0.05), (1.75, 1.75, 0.1))                    # plinth foot
     m.box("g_gold", (0, 6.0 - 0.81, Z + 0.7), (0.8, 0.01, 0.2))
     text(m, "JUSTICE", 0, 6.0 - 0.82, Z + 0.7, 0.11, "g_black", depth=0.005)
-    benches(m, -3.0, -2.0, Z, 2, gap=6.0)
+    hall_benches(m, -3.0, -2.0, Z, 2, gap=6.0)
     runner(m, 0, 2.0, Z, 3.0, 14.0, field="t_blue")                        # B1485: woven blue, not the cathedral's red
     # B1488: the courtroom (right). It had floating bench seats, a front jury row hanging above the floor, a table
     # inside the jury box and a judge facing the wall. Now: pews each side of an aisle, a bar with a gate, counsel
@@ -15576,7 +15618,7 @@ def lm_courthouse_in(m):
         m.box("t_white", (-13.6 + u, 10.5, Z + 0.767), (0.5, 0.36, 0.012))
         chair(m, -13.6 + u, 11.55, Z, rot=0.0, mat="g_leather")
     runner(m, -13.4, 3.7, Z, 9.6, 1.9, field="t_blue", motif=False)
-    benches(m, -15.6, y0 + 0.75, Z, 2, gap=3.2)                                              # the waiting side
+    hall_benches(m, -15.6, y0 + 0.75, Z, 2, gap=3.2)                                              # the waiting side
     table(m, -13.8, -1.2, Z, w=3.0, d=1.2, top="t_wood", legs="t_wood")
     bankers_lamp(m, -13.8, -1.2, Z + 0.76)
     for q in (-0.9, 0.9):
@@ -16207,7 +16249,7 @@ def lm_gallery_in(m):
             bronze_horse(m, x, y, 1.03, 1.1, yaw=math.radians(25))
         else:
             gallery_piece(m, x, y, 1.0, k)                          # B1272: real sculpture shapes, not two sticks
-    benches(m, -1.1, 5.0, 0.0, 1, gap=1.0)
+    hall_benches(m, -1.1, 5.0, 0.0, 1, gap=1.0)
     for x in (-15.0, -7.5, 0.0, 7.5, 15.0):                            # a rope barrier before the back wall
         m.cyl("g_gold", (x, y1 - 1.2, 0.0), 0.05, 0.95, sides=8)
     for x in (-11.25, -3.75, 3.75, 11.25):                             # B1282: velvet ropes that sag between posts
@@ -16243,7 +16285,7 @@ def lm_gallery_in(m):
             for q in (-1, 1):
                 m.box("t_trim", (lx + q * 0.77, ly, 7.5 - 0.55), (0.05, 3.6, 0.05))
                 m.box("t_trim", (lx, ly + q * 0.6, 7.5 - 0.55), (4.6, 0.05, 0.05))
-    benches(m, -1.1, 12.0, 0.0, 1, gap=1.0)
+    hall_benches(m, -1.1, 12.0, 0.0, 1, gap=1.0)
     for k, (px, py) in enumerate(((-4.5, 9.0), (4.5, 9.0))):
         m.box("t_white", (px, py, 0.5), (0.8, 0.8, 1.0))
         gallery_piece(m, px, py, 1.0, 4 + k)
@@ -17104,7 +17146,7 @@ def lm_science_in(m):
     for (cx_, cy_, mt) in ((mx, my, "t_wall_blue"), (-19.0, 4.0, "g_orange")):
         m.box(mt, (cx_, cy_, 0.024), (2.8, 2.8, 0.006))
         m.box("t_scifloor", (cx_, cy_, 0.027), (2.5, 2.5, 0.006))
-    benches(m, -14.0, 11.0, 0.0, 1, gap=1.0)
+    hall_benches(m, -14.0, 11.0, 0.0, 1, gap=1.0)
     return 54, 46, 21.0
 
 
@@ -17226,7 +17268,7 @@ def lm_theater_in(m):
     for sx in (-1, 1):
         for k in range(3):
             poster(m, sx * x1, -12.5 + k * 2.6, 2.2, "theater", k + (sx > 0), 1.7, axis='y', sgn=-sx, frame="g_gold")
-        benches(m, sx * 7.5 - 1.1, -11.5, 0.0, 1)
+        hall_benches(m, sx * 7.5 - 1.1, -11.5, 0.0, 1)
         plant(m, sx * 4.0, y0 + 0.8, 0.0, 1.2)
     for x in (-8, 8):
         pendant(m, x, -9.0, 6.5, drop=1.0, shade="g_gold")
@@ -19634,7 +19676,7 @@ def city_hall_in(m):
         for q in range(3):
             m.box("g_gold", (sx * (5.95 + q * 0.4), SY - 0.94, F + 2.88), (0.03, 0.03, 0.96))
         plant(m, sx * 4.3, y0 + 0.8, F, 1.2)                           # B1452: clear of the doors at x +-2
-        benches(m, sx * 4.6 - 1.1, -1.0, F, 1)
+        hall_benches(m, sx * 4.6 - 1.1, -1.0, F, 1)
         parade_flag(m, sx * 2.4, y0 + 1.6, F, ("t_red", "t_blue")[sx > 0], h=2.5)
     runner(m, 0, -8.95, F, 2.6, 5.0, field="t_red")                   # oxblood, like the bank
     # B1034: a coffered ceiling over the lobby, panelled dados, pilasters and a crown moulding, and notices

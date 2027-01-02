@@ -10,6 +10,7 @@ Shader "Ranch/Skybox/Cubemap"
         _Tint ("Tint Color", Color) = (0.5, 0.5, 0.5, 0.5)
         [Gamma] _Exposure ("Exposure", Range(0, 8)) = 1.0
         _Rotation ("Rotation", Range(0, 360)) = 0
+        _Night ("Night", Range(0, 1)) = 0
         [NoScaleOffset] _Tex ("Cubemap   (HDR)", Cube) = "grey" {}
     }
     SubShader
@@ -31,6 +32,9 @@ Shader "Ranch/Skybox/Cubemap"
             half4 _Tint;
             half _Exposure;
             float _Rotation;
+            half _Night;        // 0 by day to 1 after dark: set by the day clock (Ranch.RanchClock)
+            float4 _MainLightPosition;      // set by the render pipeline: the way to the sun, or after dark to the moon
+            half4 _MainLightColor;
             half _SkyNoHDR;     // 1 on devices that draw without HDR (3 GB phones and tablets): set by World.WorldFarGround
 
             struct appdata_t
@@ -65,6 +69,64 @@ Shader "Ranch/Skybox/Cubemap"
                 return o;
             }
 
+            float Hash(float3 p)
+            {
+                p = frac(p * float3(0.1031, 0.1030, 0.0973));
+                p += dot(p, p.yzx + 33.33);
+                return frac((p.x + p.y) * p.z);
+            }
+
+            float Noise(float3 p)
+            {
+                float3 i = floor(p), f = frac(p);
+                f = f * f * (3.0 - 2.0 * f);
+                float4 a = float4(Hash(i), Hash(i + float3(1, 0, 0)), Hash(i + float3(0, 1, 0)), Hash(i + float3(1, 1, 0)));
+                float4 b = float4(Hash(i + float3(0, 0, 1)), Hash(i + float3(1, 0, 1)), Hash(i + float3(0, 1, 1)), Hash(i + float3(1, 1, 1)));
+                float4 c = lerp(a, b, f.z);
+                float2 e = lerp(c.xz, c.yw, f.x);
+                return lerp(e.x, e.y, f.y);
+            }
+
+            // One size of star: a grid of little boxes, and where the sky's sphere passes close to a box's star it shows.
+            // Few are bright and most are faint, as in a real sky, and none sit on a visible grid.
+            half Stars(float3 d, float cells, float share, float size)
+            {
+                float3 p = d * cells, cell = floor(p);
+                float pick = Hash(cell + 11.0);
+                if (pick > share) return 0.0;
+                float3 at = cell + 0.25 + 0.5 * float3(Hash(cell + 3.0), Hash(cell + 57.0), Hash(cell + 91.0));
+                float3 star = normalize(at);
+                float away = length(star - d) / size;
+                float power = Hash(cell + 29.0);
+                return saturate(1.0 - away * away) * (0.06 + 0.94 * power * power * power * power);
+            }
+
+            // After dark (build 3769, the first night in true color): the day's picture turned down to almost nothing left a
+            // black sky with its brightest clouds cut out of it. The night has its own colors now: a deep blue that lightens
+            // toward the horizon, the picture's clouds as soft gray shapes that the moon lights, stars, and the moon itself.
+            half3 NightSky(float3 d, half3 photo)
+            {
+                half up = saturate(d.y);
+                half3 sky = lerp(half3(0.0135, 0.0185, 0.034), half3(0.0042, 0.0064, 0.0150), smoothstep(0.0, 0.65, up));
+                half high = max(photo.r, max(photo.g, photo.b)), low = min(photo.r, min(photo.g, photo.b));
+                half white = low / max(high, 0.001);                    // blue sky is far from white, a cloud is near it
+                half cloud = smoothstep(0.52, 0.92, white) * smoothstep(0.16, 0.5, high);
+                float3 moon = _MainLightPosition.xyz;
+                half risen = saturate(max(_MainLightColor.r, _MainLightColor.b) / 0.08);       // no moon between sunset and its rise
+                half toMoon = saturate(dot(d, moon));
+                half shade = saturate(sqrt(high * 0.45));
+                half3 cloudy = lerp(half3(0.0075, 0.0098, 0.0165), half3(0.0235, 0.0275, 0.038), shade) * (1.0 + 2.2 * risen * pow(toMoon, 14.0));
+                half star = Stars(d, 46.0, 0.30, 0.0017) + 0.55 * Stars(d.zxy + 0.37, 90.0, 0.22, 0.0013);
+                sky += half3(0.80, 0.88, 1.0) * (star * (1.0 - cloud) * smoothstep(0.02, 0.22, d.y) * 0.75);
+                sky += half3(0.55, 0.66, 0.90) * (risen * (0.030 * pow(toMoon, 60.0) + 0.05 * pow(toMoon, 900.0)));
+                float disc = acos(min(toMoon, 1.0)) / 0.0075;            // a little larger than the real one, which looks tiny on a phone
+                half face = 0.55 + 0.45 * smoothstep(0.35, 0.62, Noise(d * 330.0) * 0.65 + Noise(d * 760.0) * 0.35);
+                sky = lerp(sky, half3(1.0, 0.97, 0.88) * (face * 0.85), (1.0 - smoothstep(0.90, 1.0, disc)) * risen);
+                // A little grain, finer than a pixel's step of color: a sky this dark showed rings where one blue met the next.
+                sky += (Hash(d * 9173.0) - 0.5) * 0.0009;
+                return max(lerp(sky, cloudy, cloud * 0.85), 0.0);
+            }
+
             fixed4 frag(v2f i) : SV_Target
             {
                 // Always the full picture: where two faces of the cube meet, the step between pixels jumps and a small mip was
@@ -72,13 +134,16 @@ Shader "Ranch/Skybox/Cubemap"
                 half4 tex = texCUBElod(_Tex, float4(i.texcoord, 0));
                 half3 c = DecodeHDR(tex, _Tex_HDR);
                 c = c * _Tint.rgb * unity_ColorSpaceDouble.rgb;
+                half3 photo = c;
                 c *= _Exposure;
                 // Without HDR all over 1 is cut off, so the clouds on the sun's side (1.5 to 4) came out as one flat gray
                 // sheet (B1984, build 3756). There the top of the range is rolled off instead, each color keeping its hue.
                 half m = max(max(c.r, c.g), max(c.b, 0.0001));
                 half k = m < 0.55 ? m : 0.55 + 0.42 * (1.0 - exp(-(m - 0.55) / 0.9));
                 c *= lerp(1.0, k / m, _SkyNoHDR);
-                float up = normalize(i.texcoord).y;
+                float3 d = normalize(i.texcoord);
+                float up = d.y;
+                if (_Night > 0.01) c += NightSky(d, photo) * smoothstep(0.35, 1.0, _Night);
                 half haze = 1.0 - smoothstep(-0.006, 0.075, up);
                 c = lerp(c, unity_FogColor.rgb, haze);
                 return half4(c, 1);

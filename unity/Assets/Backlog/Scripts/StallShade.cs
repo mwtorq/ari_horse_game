@@ -62,6 +62,7 @@ namespace Backlog
             paint = new Material(shader) { name = "Stall shade" };
             paint.SetColor("_Color", Earth);
             paint.SetFloat("_Soft", 1f);
+            paint.SetFloat("_Shade", 1f);
             return paint;
         }
 

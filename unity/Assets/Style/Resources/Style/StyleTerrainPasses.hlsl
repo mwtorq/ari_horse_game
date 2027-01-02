@@ -666,14 +666,22 @@ void SplatmapFragment(
     // the color of pale sand, so snow takes the same amount of light without the sun's yellow: near white in the
     // sun and clearly blue in shade.
     // Only while the season has snow out (StyleLook sets _StyleSnow): pale gray gravel and stone are not snow.
-    half snow = _StyleSnow * smoothstep(0.66h, 0.80h, min(albedo.r, albedo.g)) * step(albedo.r, albedo.b + 0.02h);
+    // What kind of ground this is is told by the color its picture has. Dirt, snow and rock were measured in pictures, and in
+    // true color the same dirt has 1.68 times as much red as green, not 1.27: it passed for red rock and drew pink, and
+    // winter's snow passed for bare earth (B2301, build 3769). Grass alone (`grassy`, below) was measured in linear light.
+#ifdef UNITY_COLORSPACE_GAMMA
+    half3 seen = albedo;
+#else
+    half3 seen = LinearToSRGB(max(albedo, 0.0h));
+#endif
+    half snow = _StyleSnow * smoothstep(0.66h, 0.80h, min(seen.r, seen.g)) * step(seen.r, seen.b + 0.02h);
     // The tundra's snow is out all year: ground that is pale and clearly bluer than it is red is snow in any season
     // (gray gravel and stone are not bluer than red, so they stay as they are).
-    half tundra = smoothstep(0.42h, 0.56h, min(albedo.r, albedo.g)) * smoothstep(0.035h, 0.07h, albedo.b - albedo.r);
+    half tundra = smoothstep(0.42h, 0.56h, min(seen.r, seen.g)) * smoothstep(0.035h, 0.07h, seen.b - seen.r);
 #ifdef TERRAIN_SPLAT_BASEPASS
     // Far ground is one baked color map with no layers to read, so its rock is told by color: any dull, not green ground that is steep. Without
     // this a far peak was one smooth patch beside the layered cliffs in front of it (B1553).
-    half top3 = max(albedo.r, max(albedo.g, albedo.b)), low3 = min(albedo.r, min(albedo.g, albedo.b));
+    half top3 = max(seen.r, max(seen.g, seen.b)), low3 = min(seen.r, min(seen.g, seen.b));
     steepGround = smoothstep(0.92h, 0.66h, inputData.normalWS.y);
     snowGround = tundra;
     rockGround = smoothstep(0.62h, 0.42h, (top3 - low3) / max(top3, 0.02h)) * smoothstep(1.10h, 1.0h, albedo.g / max(albedo.r, 0.02h)) * (1.0h - tundra);
@@ -704,6 +712,7 @@ void SplatmapFragment(
     half drift = half(sin(sp.x * 0.045 + sin(sp.y * 0.031) * 1.7) * sin(sp.y * 0.052 + sin(sp.x * 0.027) * 1.3)
         + 0.5 * sin((sp.x + sp.y) * 0.11 + sin(sp.x * 0.07) * 0.8));
     albedo *= lerp(half3(1.0h, 1.0h, 1.0h), half3(0.88h, 0.93h, 1.0h), tundra * smoothstep(0.15h, 0.85h, drift));
+    albedo *= WorldStubbleLook(inputData.positionWS, albedo, inputData.normalWS.y);          // winter's dry grass past the last tuft
     // Grass ground is lit like the tufts that stand on it. The tufts take the sun plainly and the ground took it wrapped
     // round, so past the last tufts a meadow turned a step lighter along a straight line: 1.3 times by day and 2.3
     // times at sunset (build 3748, style-hills and style-lane-sunset). By moonlight the two already match.
@@ -723,7 +732,7 @@ void SplatmapFragment(
     albedo *= lerp(half3(1.0h, 1.0h, 1.0h), half3(0.88h, 0.38h, 0.25h), _StyleUnder * step(inputData.positionWS.y, -1.5) * (1.0h - cliff));
     // Canyon walls (B449): steep red rock shows level bands of strata, a light and a dark layer in turn, as drawn
     // canyons are painted. Only on red ground (red well over green) and only where the slope is steep.
-    half redrock = smoothstep(1.45h, 1.75h, albedo.r / max(albedo.g, 0.02h)) * smoothstep(0.82h, 0.55h, inputData.normalWS.y);
+    half redrock = smoothstep(1.45h, 1.75h, seen.r / max(seen.g, 0.02h)) * smoothstep(0.82h, 0.55h, inputData.normalWS.y);
     // Layers of uneven thickness (two waves that never line up), dipping gently across the land; soft edges and
     // a small step in tone, so the wall reads as layered rock and not as stripes.
     float dip = inputData.positionWS.y + sin(inputData.positionWS.x * 0.021 + inputData.positionWS.z * 0.017) * 2.5
@@ -737,25 +746,25 @@ void SplatmapFragment(
     // Bare dirt (paths, town streets): under the style's warm sun the earth came out salmon pink, and under the blue
     // moon a flat purple (build 3730, style-streets-*, style-lane-night, about 70%). Earth that is redder than it is
     // green, but not red rock, keeps less blue and a little less light, so it reads as dry brown soil.
-    half earth = saturate((albedo.r - albedo.g) / max(albedo.r, 0.02h) * 6.0h) * smoothstep(1.45h, 1.28h, albedo.r / max(albedo.g, 0.02h))
-        * step(albedo.b, albedo.g + 0.03h) * (1.0h - snow);
-    albedo *= lerp(half3(1.0h, 1.0h, 1.0h), half3(0.90h, 0.89h, 0.74h), earth);
+    half earth = saturate((seen.r - seen.g) / max(seen.r, 0.02h) * 6.0h) * smoothstep(1.45h, 1.28h, seen.r / max(seen.g, 0.02h))
+        * step(seen.b, seen.g + 0.03h) * (1.0h - snow) * (1.0h - grassy);
+    albedo *= lerp(half3(1.0h, 1.0h, 1.0h), half3(0.92h, 0.93h, 0.70h), earth);      // from (168,141,127) in build 3769 to about (162,137,108)
     // Night (build 3738, style-lane-night, 74%): under the blue moon the lane came out near-black maroon beside bright
     // teal grass, the wrong way around: dry dirt is the palest thing in a field by moonlight. At night earth is
     // lifted and cooled to a pale gray-brown.
     half moonlit = saturate((sun.color.b - sun.color.r) / max(sun.color.b, 0.001h) * 3.0h);
     // Build 3743: the ranch lane is redder than "earth" allows (it stops at red 1.45 times green, where red rock
     // begins), so it stayed near-black. At night every level stretch of red-brown ground counts, up to 2.1 times.
-    half redRatio = albedo.r / max(albedo.g, 0.02h);
-    half nightEarth = saturate((albedo.r - albedo.g) / max(albedo.r, 0.02h) * 6.0h) * smoothstep(2.1h, 1.8h, redRatio)
-        * step(albedo.b, albedo.g + 0.03h) * (1.0h - snow) * smoothstep(0.80h, 0.95h, inputData.normalWS.y);
+    half redRatio = seen.r / max(seen.g, 0.02h);
+    half nightEarth = saturate((seen.r - seen.g) / max(seen.r, 0.02h) * 6.0h) * smoothstep(2.1h, 1.8h, redRatio)
+        * step(seen.b, seen.g + 0.03h) * (1.0h - snow) * (1.0h - grassy) * smoothstep(0.80h, 0.95h, inputData.normalWS.y);
     // Measured in build 3743: the lane drew (28,22,30) beside grass at (27,50,42). The lift takes it to about (59,57,75),
     // paler than the grass and gray, not maroon.
     // Where the lane fades into grass the mix is barely redder than it is green, and the lift drew a yellow-green rim
     // along the verge (build 3748): only ground that is clearly earth gets it.
     // The lane's own picture is the roads' dirt now, half again as light as it was, so the lift is smaller (was 1.9, 2.25, 1.9).
-    half clearEarth = saturate((albedo.r - albedo.g) / max(albedo.r, 0.02h) * 6.0h - 0.5h);
-    albedo *= lerp(half3(1.0h, 1.0h, 1.0h), half3(1.35h, 1.6h, 1.5h), max(earth, nightEarth) * clearEarth * moonlit);
+    half clearEarth = saturate((seen.r - seen.g) / max(seen.r, 0.02h) * 6.0h - 0.5h);
+    albedo *= lerp(half3(1.0h, 1.0h, 1.0h), half3(1.35h, 1.45h, 1.5h), max(earth, nightEarth) * clearEarth * moonlit);
     half4 color = half4(StyleKnee(albedo * farGrain * light), alpha);
 
     SplatmapFinalColor(color, inputData.fogCoord);
