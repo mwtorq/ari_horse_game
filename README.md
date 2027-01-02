@@ -612,7 +612,6 @@ Each sport has a venue out in the countryside, with a host:
   - The Courthouse's great hall has framed portraits of past judges where blank canvases hung, a molded band halfway up its tall walls and two flags by the back wall.
   - The Public Library's circulation desk has raised wood panels in dark molded frames on a dark kick, a top rail and a brass LOANS plate, and the reading-room clock has a dark rim and hour marks.
   - The Fire Station's engines carry their names, ENGINE ONE, ENGINE TWO and LADDER ONE, across their cab fronts, with round chrome headlamps and black corner trims.
-  - After dark the headlights of cars and buses coming toward you glare with a soft halo, and their tail lights glow red (B2408).
   - The University is entered through a stone gatehouse with a great arch in the shape of a horseshoe, between two stair turrets under a steep slate gable with a round window.
   - The University's quad is a real college court: brick ranges with stone-framed leaded windows, some of them lit, buttresses, oak doors, a mowed lawn, lamps and benches along the stone walks, and a tower clock with hands.
   - City halls and shops are lit warmly and evenly from the inside, day and night, where the gray outdoor light once left them dim and nearly black after dark.
@@ -2518,6 +2517,7 @@ Use those only for testing a branch.
     - The road is dark right under them and a softer ring of shade lies beside them, so they stand on the street in a tower's shadow too (B2321).
   - Each car blinks at its own beat, 90 times a minute, and only the amber lenses light, while the brakes light only the red ones.
   - After dark, city cars and buses throw a soft pool of headlight on the road ahead of them (B2059).
+  - After dark the headlights of cars and buses coming toward you glare with a soft halo, and their tail lights glow red (B2408).
     - The light picks out the stones of the asphalt (B2304).
     - Street lamps have a small, soft glow around the lamp, and their light on the ground leaves the paving showing (B2304).
   - The streets have iron manhole covers in the lanes and dark oil stains where cars wait, and the sidewalks have steel utility hatches and grimy stains here and there (B2037).
