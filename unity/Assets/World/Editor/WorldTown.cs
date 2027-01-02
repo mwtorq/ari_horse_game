@@ -334,7 +334,7 @@ namespace World.EditorTools
             { "t_gingham", new Spec(null, null, C(0.76f, 0.47f, 0.43f), 0.05f) },    // the half-tone squares of a red checked picnic cloth (B1984)
             { "t_crust", new Spec(null, null, C(0.62f, 0.38f, 0.17f), 0.08f) },      // the crust of a loaf
             { "t_reed", new Spec(null, null, C(0.43f, 0.53f, 0.25f), 0.06f) },       // reeds, sedge and cattail leaves: duller than g_leaf (B1984)
-            { "t_willow", new Spec(null, null, C(0.37f, 0.46f, 0.23f), 0.10f) },     // a river bank willow's leaves, gray-green
+            { "t_willowleaf", new Spec(Tex + "willow_twig_atlas.png", null, C(1.15f, 1.15f, 1.05f), 0.08f) },     // leafy twigs of the willows along the water, cut out (B1984, Tools/world/make_willow_tex.py)
             // shop interiors (B172)
             { "t_winglass", new Spec(Tex + "town_window_glass_diff.jpg", null, Color.white, 0.72f) },   // B1599: landmark windows (Tools/world/make_window_glass.py)
             { "t_pane", new Spec(null, null, new Color(0.75f, 0.85f, 0.9f, 0.22f), 0.9f) },
@@ -1112,11 +1112,19 @@ namespace World.EditorTools
                 m.EnableKeyword("_NORMALMAP");
             }
             m.SetFloat("_Smoothness", s.smooth);
+            if (m.HasProperty("_RoofMap"))          // the gravel floor is its own picture from above
+            {
+                if (t != null) m.SetTexture("_RoofMap", t);
+                if (n != null) m.SetTexture("_RoofBump", n);
+            }
             if ((key == "cave_wall" || key == "quarry_wall" || key == "desert_wall") && m.HasProperty("_FootMap"))
             {
                 var bed = Specs[key == "quarry_wall" ? "quarry_floor" : "cave_floor"];       // the floor's gravel, banked against the walls (World/CaveRock, B1984)
                 m.SetTexture("_FootMap", AssetDatabase.LoadAssetAtPath<Texture2D>(bed.tex));
                 m.SetColor("_SpecColor", bed.tint);
+                // What a roof shows: the underside of a bed, no beds on edge (Tools/world/make_cave_roof.py).
+                m.SetTexture("_RoofMap", AssetDatabase.LoadAssetAtPath<Texture2D>(Tex + (key == "cave_wall" ? "cave_roof_diff.jpg" : "quarry_roof_diff.jpg")));
+                m.SetTexture("_RoofBump", AssetDatabase.LoadAssetAtPath<Texture2D>(Tex + "rock_boulder_dry_nor.jpg"));
             }
             if (key == "c_roof") m.SetTextureScale("_BaseMap", new Vector2(0.5f, 0.5f));   // its picture covers 8 m; roofs are laid out at 4 m
             if (key == "c_curb") m.SetTextureScale("_BaseMap", new Vector2(2f, 2f));       // its picture covers 2 m; the blocks are laid out at 4 m
@@ -1155,7 +1163,7 @@ namespace World.EditorTools
                 }
                 else Debug.LogWarning("[World] town texture missing: " + Tex + "lake_ice_grain.jpg");
             }
-            if (key == "t_vineleaf" || key == "t_shrubleaf" || key == "t_vinefall" || key == "t_vinealley" || key == "weeds_dry_turf" || key == "x_hair" || key == "b_bisonhair" || key == "b_bisonfur" || key == "garden_plants" || key == "t_woodfern")
+            if (key == "t_vineleaf" || key == "t_shrubleaf" || key == "t_willowleaf" || key == "t_vinefall" || key == "t_vinealley" || key == "weeds_dry_turf" || key == "x_hair" || key == "b_bisonhair" || key == "b_bisonfur" || key == "garden_plants" || key == "t_woodfern")
             {
                 m.SetFloat("_Cull", 0f);                     // leaf cards seen from both sides, cut out on the atlas alpha
                 m.doubleSidedGI = true;
@@ -1197,7 +1205,7 @@ namespace World.EditorTools
                 m.SetFloat("_Cutoff", 0f);
                 m.EnableKeyword("_ALPHATEST_ON");
             }
-            if (key == "m_kelp" || key == "t_kelpblade" || key == "m_kelpleaf" || key == "m_seagrass" || key == "t_dunegrass" || key == "t_brambleleaf" || key == "t_sunleaf" || key == "t_sunflower" || key == "t_petal" || key == "t_bunchgrass" || key == "t_fern" || key == "t_ruingrass" || key == "t_palmleaf" || key == "t_datepalm" || key == "t_palmdry" || key == "t_willow")
+            if (key == "m_kelp" || key == "t_kelpblade" || key == "m_kelpleaf" || key == "m_seagrass" || key == "t_dunegrass" || key == "t_brambleleaf" || key == "t_sunleaf" || key == "t_sunflower" || key == "t_petal" || key == "t_bunchgrass" || key == "t_fern" || key == "t_ruingrass" || key == "t_palmleaf" || key == "t_datepalm" || key == "t_palmdry")
             {
                 m.SetFloat("_Cull", 0f);                     // blades are single sheets, seen from both sides
                 m.doubleSidedGI = true;
@@ -1435,7 +1443,7 @@ namespace World.EditorTools
                     if (model == "Coral") KelpFar(inst, 0.22f, 0.028f);
                     if (model == "Kelp") KelpFar(inst);
                     if (model == "StreetLamp") LampStandIn(inst);                               // a light far lamp (B2042)
-                    // Canyon walls (B1984): 617 stretches of bedded rock. The scanned rock (34,000 triangles) is drawn while a
+                    // Canyon walls (B1984): 617 stretches of bedded rock. The near copy (27,000 triangles) is drawn while a
                     // wall is over half the screen high, the same rock thinned (CanyonWall_Mid, 7,000) down to 15%, its light
                     // stand-in (CanyonWall_Far, 1,340) past that, and nothing once it is under 1%. On a phone the steps come
                     // about 50 m and 170 m off a middling wall. Until Jan 2, 2027 (B2042) the scanned rock was drawn to a
@@ -1450,15 +1458,13 @@ namespace World.EditorTools
                         foreach (var wr in inst.GetComponentsInChildren<MeshRenderer>(true))
                         {
                             (wr.name.EndsWith("_Far") ? farRs : wr.name.EndsWith("_Mid") ? midRs : wr.name.EndsWith("_Close") ? closeRs : nearRs).Add(wr);
-                            // The beds cast the wall's shadow. The scanned sheets lie on them and would draw it a second time,
-                            // and the far stand-in is past a phone's shadows.
-                            if (wr.name.StartsWith("RedRock") || wr.name.EndsWith("_Far")) wr.shadowCastingMode = UnityEngine.Rendering.ShadowCastingMode.Off;
+                            // The far stand-in is past a phone's shadows.
+                            if (wr.name.EndsWith("_Far")) wr.shadowCastingMode = UnityEngine.Rendering.ShadowCastingMode.Off;
                         }
                         if (nearRs.Count > 0 && farRs.Count > 0)
                         {
                             var wlg = inst.AddComponent<LODGroup>();
                             wlg.fadeMode = LODFadeMode.None;
-                            if (closeRs.Count > 0) closeRs.AddRange(nearRs.Where(nr => nr.name.StartsWith("RedRock")));      // the scanned cladding stays on
                             // A step can't be set past one screen high, and the weathered beds (93,000 triangles) should wait
                             // for 1.3: so the wall counts as three quarters of its size, and the other steps are set higher to match.
                             const float seen = 1f / 0.75f;
@@ -1473,8 +1479,7 @@ namespace World.EditorTools
                         }
                         // Solid as drawn (build 3747 failed the sink check, B1758: 86 walls had rock beds over the ground
                         // and no collider). One mesh collider from the wall's own beds and fallen blocks, so nobody
-                        // walks through the rock and whoever steps onto a bed stands on it. The scanned cladding and
-                        // the far stand-in get none: 90 colliders in all, not 1,800.
+                        // walks through the rock and whoever steps onto a bed stands on it. The other copies get none.
                         var wallCore = inst.GetComponentsInChildren<MeshFilter>(true).FirstOrDefault(wf => wf.sharedMesh != null && !wf.name.EndsWith("_Far") && !wf.name.EndsWith("_Close") && !wf.name.EndsWith("_Mid") && !wf.name.StartsWith("RedRock"));
                         if (wallCore == null) Debug.LogWarning("[World] CanyonWall has no bed mesh to make solid");
                         else if (wallCore.GetComponent<Collider>() == null)
