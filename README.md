@@ -215,6 +215,8 @@ The car comes up the country lane, you step out into the yard, and the game is y
   - A white neck runs from the withers to the ears in one even color, with no line across it.
   - Every other coat has fine strokes of hair too, a little deeper in the hollows and lighter over each muscle, with legs that run evenly into the body.
   - Hooves are horn, pale under a white leg, slate under a dark one and striped on spotted horses.
+  - A lifted hoof shows its sole, the wall's edge and the frog between its two grooves.
+  - The knees and hocks of a lying horse bend cleanly, with no loose flaps of skin in the fold.
 - Sixteen more rare breeds are on the way, for 33 in all (*in progress*, PR 327).
 - Wild herds roam the open land a short ride from the ranch.
 - A sixth herd of eight roams Wild Horse Flats on the old sea bed, about 2 miles west, moving on to new grass every few minutes.
