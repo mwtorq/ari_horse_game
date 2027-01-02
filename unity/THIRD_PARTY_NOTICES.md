@@ -350,6 +350,7 @@ The saddles on the racks and stands are cut from the paint horse's Western saddl
 
 The sea city's pale stone (`mer_tabby_diff.jpg`, `mer_tabby_nor.jpg`) is original procedural work made by `Tools/world/make_tabby_tex.py`.
 The branching coral's picture (`mer_staghorn_diff.jpg`, `mer_staghorn_nor.jpg`) is original procedural work made by `Tools/world/make_staghorn_tex.py`.
+The ranch gear's pictures (`br_galv_diff.jpg`, `br_ash_diff.jpg`, `br_feed_diff.jpg`, `br_brass_diff.jpg`) are original procedural work made by `Tools/blender/ranch_gear.py`, which also makes the wheelbarrow, the auto-care machine and the stall feeders.
 The sea city's column and wall pictures (`mer_column_diff.jpg`, `mer_column_nor.jpg`, `mer_wall_diff.jpg`, `mer_wall_nor.jpg`) are original procedural work made by `Tools/world/mer_growth.py`.
 
 The water lilies' picture (`town_lily_diff.jpg`) is original procedural work made by `Tools/world/make_lily_tex.py`.
