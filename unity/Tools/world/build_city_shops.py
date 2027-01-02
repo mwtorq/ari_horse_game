@@ -29,6 +29,7 @@ seat_at, seats_along = _ns["seat_at"], _ns["seats_along"]        # sit points (B
 DATA, TEX = _ns["DATA"], _ns["TEX"]
 FLOOR, CEIL, WT, DOOR_W, DOOR_H, BAY = (_ns[k] for k in ("FLOOR", "CEIL", "WT", "DOOR_W", "DOOR_H", "BAY"))
 import shop_goods  # noqa: E402  (next to this script; build_town_art put its folder on sys.path)
+import room_finish  # noqa: E402
 _ns["shop_goods"] = shop_goods
 WANT = [a for a in sys.argv[sys.argv.index("--") + 1:] if not a.startswith("--")][4:]
 
@@ -1646,6 +1647,8 @@ def main():
         if theme != "hotel":                            # house() slid the store back, so its front stands where every shop's does
             for v in CUR["trim"].data.vertices:
                 v.co.y += d / 2 - 5.0
+        for part in shop_parts(ob) + [CUR["trim"]]:
+            room_finish.lift_coplanar(part)                # B2463: no two surfaces in one plane, as in the landmarks
         export(shop_parts(ob) + [CUR["trim"]], "Shop_" + first)
         boxes.append({"m": "Shop_" + first, "b": [round(v, 3) for c in cols for v in (-c[0], c[2], -c[1], c[3], c[5], c[4])]})
         print("CITY SHOP", first, theme, w, "x", d, "storeys", n + 1, "shell", W, "x", D)
