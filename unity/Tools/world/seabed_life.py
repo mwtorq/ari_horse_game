@@ -382,7 +382,20 @@ if main is not None and len(main["flat"]) > 2000:
         inland = math.degrees(math.atan2(nz, nx))
         rise = (ground(x + nx * 1.6, z + nz * 1.6) - ground(x - nx * 1.6, z - nz * 1.6)) / 3.2
         if model == "ReedBed" and not 0.14 < rise < 0.42:
-            model = "Reeds"
+            # A whole stand in place of the bed, clump by clump on the ground as it lies: one clump every 7 m read as
+            # planted posts around the ponds (B1984, build 3770).
+            made, a_ = 0, rw.uniform(-3.4, -2.8)
+            while a_ < 3.3:
+                back = rw.uniform(-0.9, 0.25) * (1 - 0.1 * abs(a_))
+                px, pz = x - nz * a_ + nx * back, z + nx * a_ + nz * back
+                gy = ground(px, pz)
+                if wy - 0.55 < gy < wy + 0.3 and np.hypot(solid[:, 0] - px, solid[:, 1] - pz).min() > 3:
+                    sz = round(rw.uniform(0.7, 1.15) * (1 - 0.06 * abs(a_)), 2)
+                    props.append({"m": rw.choices(("Reeds", "Cattails"), (0.72, 0.28))[0], "x": round(px, 3), "y": round(gy - 0.05 * sz, 3), "z": round(pz, 3),
+                                  "r": round(rw.uniform(0, 360), 1), "s": [sz, sz, sz], "col": 0, "c": -1, "life": "seabed"})
+                    made += 1
+                a_ += rw.uniform(0.75, 1.35)
+            return made
         size = round(rw.uniform(0.85, 1.15), 2)
         if model == "ReedBed":
             grow(model, x, wy, z, 270 - inland, size)
@@ -431,7 +444,7 @@ if main is not None and len(main["flat"]) > 2000:
                     continue
                 ex, ez = nx / (ln / 2) ** 2, nz / mid[3] ** 2                       # the shore's own outward direction on the ellipse
                 el = math.hypot(ex, ez)
-                model = "BrookStones" if wave < 0.0 else rw.choices(("ReedBed", "Cattails", "Reeds", "BrookStones"), (0.52, 0.26, 0.14, 0.08))[0]
+                model = "BrookStones" if wave < 0.0 else rw.choices(("ReedBed", "Cattails", "Reeds", "BrookStones", "BankWillow"), (0.56, 0.20, 0.10, 0.07, 0.07))[0]
                 shores += lay(x, z, wy, ex / el, ez / el, model)
                 wait = 2 if model == "ReedBed" else rw.choice((0, 1))
         elif 400 < ln < 1900 and max(p[3] for p in pts) < 16:                       # a brook or the upper river

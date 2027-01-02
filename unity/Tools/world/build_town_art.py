@@ -10397,12 +10397,30 @@ def _reed_blade(m, mat, x, y, ln, w, face, lean, droop, twist=0.0, segs=4, z=0.0
 
 
 def _cattail(m, x, y, h_, lx, ly, stalk="g_leaf"):
-    """A cattail's round stalk, its brown velvet head and the thin dry spike above it."""
-    top = Vector((x + lx, y + ly, h_))
-    m.beam(stalk, (x, y, -0.05), tuple(top), 0.011)
-    for z0, ln_, r0, r1 in ((-0.02, 0.03, 0.009, 0.019), (0.01, 0.15, 0.019, 0.019), (0.16, 0.03, 0.019, 0.008)):   # rounded ends
-        m.cyl("t_seedhead", (top.x, top.y, h_ + z0), r0, ln_, sides=7, r1=r1)
-    m.cyl("t_dunegrass", (top.x, top.y, h_ + 0.18), 0.004, 0.13, sides=3)
+    """A cattail's round stalk, its brown velvet head and the thin dry spike above it, all along the stalk's own lean (B1984:
+    the heads were six-sided flat-shaded pencils standing straight up on leaning stalks). Its picture (make_seedhead_tex.py)
+    runs once around and once from the head's foot to its top."""
+    foot, top = Vector((x, y, -0.05)), Vector((x + lx, y + ly, h_))
+    up = (top - foot).normalized()
+    e0 = up.orthogonal().normalized(); e1 = up.cross(e0)
+    size = 0.86 + 0.32 * abs(math.sin(x * 53.1 + y * 91.7 + h_ * 17.3))                          # no two heads alike
+    def turned(mat, prof, n):
+        rings = [[m.bm.verts.new(top + up * z + (e0 * math.cos(math.tau * k / n) + e1 * math.sin(math.tau * k / n)) * r) for k in range(n)] for z, r in prof]
+        z0, z1, fs = prof[0][0], prof[-1][0], set()
+        for (a, (za, _)), (b, (zb, _)) in zip(zip(rings, prof), zip(rings[1:], prof[1:])):
+            va, vb = 0.01 + 0.98 * (za - z0) / (z1 - z0), 0.01 + 0.98 * (zb - z0) / (z1 - z0)
+            for k in range(n):
+                q = (k + 1) % n
+                f = m.bm.faces.new((a[k], a[q], b[q], b[k]))
+                f.smooth = True
+                m.own_uv[f] = {a[k]: (k / n, va), a[q]: ((k + 1) / n, va), b[q]: ((k + 1) / n, vb), b[k]: (k / n, vb)}
+                fs.add(f)
+        m._tag(fs, mat)
+    ln = h_ + 0.05
+    turned(stalk, [(-ln, 0.0075), (-0.02, 0.0048)], 5)
+    r_, l_ = 0.0165 * size, 0.19 * size
+    turned("t_seedhead", [(-0.024, 0.004), (-0.018, r_ * 0.66), (-0.004, r_ * 0.95), (l_ * 0.45, r_), (l_ * 0.86, r_ * 0.94), (l_ * 0.97, r_ * 0.62), (l_ + 0.004, 0.003)], 10)
+    turned("t_dunegrass", [(l_, 0.0036), (l_ + 0.05, 0.0042), (l_ + 0.14 * size, 0.0008)], 4)
 
 
 def c_cattails():
