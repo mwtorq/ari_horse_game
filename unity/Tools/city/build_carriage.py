@@ -131,7 +131,7 @@ def wheel(p, x, at, lo):
     r, z = at; n = 16 if lo else 48; s = math.copysign(1, x)
     ring = lambda q, d: [(x + d, r + q * math.cos(a), z + q * math.sin(a)) for a in (2 * math.pi * i / n for i in range(n))]
     prof = [(r - 0.012, -0.020, 'tire'), (r, -0.018, 'tire'), (r, 0.018, 'tire'), (r - 0.012, 0.020, 'tire'), (r - 0.055, 0.017, 'spoke'), (r - 0.055, -0.017, 'spoke'), (r - 0.012, -0.020, 'spoke')]
-    for a, b in zip(prof, prof[1:]): skin(p, b[2], [ring(a[0], a[1]), ring(b[0], b[1])], True, 30)
+    for a, b in zip(prof, prof[1:]): skin(p, b[2], [ring(a[0], a[1]), ring(b[0], b[1])], True, 30, True)
     for i in range(6 if lo else 14):
         a = 2 * math.pi * (i + 0.5) / (6 if lo else 14); c, q = math.cos(a), math.sin(a)
         tube(p, 'spoke', [(x + s * 0.012, r + 0.045 * c, z + 0.045 * q), (x + s * 0.006, r + 0.20 * c, z + 0.20 * q), (x, r + (r - 0.05) * c, z + (r - 0.05) * q)], 0.011, 4 if lo else 7)
@@ -234,10 +234,10 @@ def hat():
     def ring(r, y, curl=0.0): return [((0.092 + r) * math.cos(a), y + curl * abs(math.cos(a)) ** 1.5, (0.108 + r) * math.sin(a)) for a in (2 * math.pi * i / n for i in range(n))]
     under = [ring(0.0, 0.0), ring(0.022, 0.0005, 0.004), ring(0.040, 0.001, 0.016)]
     edge = [ring(0.040, 0.001, 0.016), ring(0.043, 0.004, 0.019), ring(0.040, 0.007, 0.019)]
-    top = [ring(0.040, 0.007, 0.019), ring(0.022, 0.005, 0.005), ring(0.004, 0.005), ring(0.002, 0.030), ring(-0.001, 0.070), ring(0.002, 0.110), ring(0.008, 0.136), ring(0.006, 0.141), ring(-0.03, 0.143), ring(-0.088, 0.143)]
-    skin(p, 'felt', under, True, 40, flip=True); skin(p, 'felt', edge, True, 40, flip=True); skin(p, 'felt', top, True, 40, flip=True)
-    skin(p, 'band', [ring(0.0052, 0.006), ring(0.0045, 0.030), ring(0.0015, 0.031)], True, 40, flip=True)
-    skin(p, 'ash', [ring(0.0, 0.0), ring(-0.006, 0.05)], True, 40)
+    top = [ring(0.040, 0.007, 0.019), ring(0.022, 0.005, 0.005), ring(0.004, 0.005), ring(0.002, 0.030), ring(-0.001, 0.070), ring(0.002, 0.110), ring(0.008, 0.136), ring(0.006, 0.141), ring(-0.03, 0.143), ring(-0.088, 0.143), [(0.0, 0.143, 0.0)] * n]
+    skin(p, 'felt', under, True, 40); skin(p, 'felt', edge, True, 40); skin(p, 'felt', top, True, 40)
+    skin(p, 'band', [ring(0.0052, 0.006), ring(0.0045, 0.030), ring(0.0015, 0.031)], True, 40)
+    skin(p, 'ash', [ring(0.0, 0.0), ring(-0.006, 0.05)], True, 40, flip=True)
     return p
 
 
