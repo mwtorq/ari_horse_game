@@ -60,8 +60,8 @@ namespace World.EditorTools
             { "t_plaster_rose", new Spec(Tex + "town_plaster_diff.jpg", Tex + "town_plaster_nor.jpg", C(0.93f, 0.74f, 0.66f)) },
             // earthen desert homes (B1658): hand-troweled mud plaster with its swaths, hairline cracks, pits and straw
             // (B2057, Tools/world/make_adobe_plaster.py), in place of the smooth plaster that read as flat boxes
-            { "t_earth", new Spec(Tex + "town_adobe_diff.jpg", Tex + "town_adobe_nor.jpg", C(0.80f, 0.61f, 0.43f)) },
-            { "t_adobe_rose", new Spec(Tex + "town_adobe_diff.jpg", Tex + "town_adobe_nor.jpg", C(0.79f, 0.54f, 0.41f)) },
+            { "t_earth", new Spec(Tex + "town_adobe_diff.jpg", Tex + "town_adobe_nor.jpg", C(0.80f, 0.65f, 0.50f)) },
+            { "t_adobe_rose", new Spec(Tex + "town_adobe_diff.jpg", Tex + "town_adobe_nor.jpg", C(0.77f, 0.57f, 0.46f)) },
             // country-town look (B198): painted lap siding in five colors, brick, white trim, shingle roofs
             { "t_siding", new Spec(Tex + "town_siding_diff.jpg", Tex + "town_siding_nor.jpg", C(0.95f, 0.94f, 0.90f), 0.1f) },
             { "t_siding_cream", new Spec(Tex + "town_siding_diff.jpg", Tex + "town_siding_nor.jpg", C(0.93f, 0.86f, 0.66f), 0.1f) },
@@ -356,8 +356,8 @@ namespace World.EditorTools
             { "t_yard", new Spec(RanchTex + "terrain_path_diff.jpg", RanchTex + "terrain_path_nor.jpg", C(0.80f, 0.75f, 0.66f), 0.03f) },
             { "t_gravel", new Spec(RanchTex + "terrain_path_diff.jpg", RanchTex + "terrain_path_nor.jpg", C(0.74f, 0.72f, 0.68f), 0.04f) },
             // the desert village's streets (B1479): packed earth darker than the sand round it, darker still in the wheel ruts
-            { "t_street_dirt", new Spec(RanchTex + "terrain_path_diff.jpg", RanchTex + "terrain_path_nor.jpg", C(0.90f, 0.74f, 0.62f), 0.03f) },   // packed earth a shade under the sand; less green in it, as the bright look turned it lemon yellow (B1984, build 3713)
-            { "t_street_rut", new Spec(RanchTex + "terrain_path_diff.jpg", RanchTex + "terrain_path_nor.jpg", C(0.82f, 0.67f, 0.56f), 0.03f) },
+            { "t_street_dirt", new Spec(RanchTex + "terrain_path_diff.jpg", RanchTex + "terrain_path_nor.jpg", C(0.89f, 0.80f, 0.74f), 0.03f) },   // packed earth a shade under the sand; less green in it, as the bright look turned it lemon yellow (B1984, build 3713)
+            { "t_street_rut", new Spec(RanchTex + "terrain_path_diff.jpg", RanchTex + "terrain_path_nor.jpg", C(0.81f, 0.73f, 0.67f), 0.03f) },
             { "t_arena", new Spec(RanchTex + "terrain_path_diff.jpg", RanchTex + "terrain_path_nor.jpg", C(1.0f, 0.95f, 0.84f), 0.03f) },
             { "t_sawdust", new Spec(RanchTex + "terrain_path_diff.jpg", RanchTex + "terrain_path_nor.jpg", C(0.90f, 0.86f, 0.80f), 0.03f) },
             { "t_turf", new Spec(Tex + "town_paddock_turf.jpg", null, C(0.96f, 0.93f, 0.88f), 0.03f) },   // trodden paddock: dry grass worn to dirt (Tools/world/paddock_turf.py)
