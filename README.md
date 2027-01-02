@@ -662,6 +662,11 @@ Each sport has a venue out in the countryside, with a host:
   - The City Aquarium's entrance hall has glazed tile on its lower walls, stone waves in its floor and white fins rolling under its ceiling (B2546).
   - Both side galleries of the aquarium have the same fins, tile and floor waves (B2555).
   - The park cafe's shelves hold glass syrup bottles and jars of stacked cookies (B2556).
+  - Shelves in the city's gift shops, cafes and lobbies hold printed packages, labeled tins and glass bottles (B2561).
+  - Plain carpets and runners in the city have woven borders (B2562).
+  - The department store sells shoes and boots in oxblood, saddle leather and canvas (B2563).
+  - The arena cafe's lower wall is brick-red glazed tile (B2564).
+  - Shop produce, signs and seed packets have natural, duller colors (B2566).
   - Curtains and flags in the hospital, City Hall, the cinema, the courthouse and the police station are woven cloth, with darker folds and lit crests (B2524).
   - The parking garage has a pale, board-marked concrete ceiling (B2525).
   - The lower walls of the hospital ward and the Arena Cafe are glazed tile (B2526).
@@ -1559,6 +1564,7 @@ Use those only for testing a branch.
   - You can sit on the bench by the door.
   - The country shops have louvered shutters, gutters and downspouts, windows over the shop on their side walls, and a locked back door with a step, a lamp and a meter.
   - Homesteads and the six big farms have yards: worn paths from the porch to the lane and the barn, shrubs along the walls, shade trees at the back and a clothesline behind about half of them.
+  - The big farms each have their own paint: a butter yellow house with a white barn, a slate blue one with a red barn, sage, brick red and pale gray, beside Heather's white house and red barn.
     - The run-in sheds have the same lighter copy for far views.
   - The city's generic buildings become a lighter copy once they are small on screen (about 70 m off for a four-story one): 9 or 10 draws instead of 14 to 17 and half the triangles, without the shop glass, rails and lettering too small to see from there (B2067).
     - The blade signs on those buildings are fixed to their piers and the fire escape landings reach the wall; both hung a few centimeters off it (B2068).
