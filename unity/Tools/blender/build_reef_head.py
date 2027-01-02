@@ -46,7 +46,8 @@ KEEP_NEWLINE = open(os.path.join(ASSETS, "Economy", "Art", "dive_materials.json"
 
 
 def bush(rnd, r, mat, knobs, tall=1.0):
-    """A lumpy bush coral (cauliflower or finger coral): a dome all over blunt knobs, its foot at the origin."""
+    """A lumpy bush coral (cauliflower or finger coral): a dome of plump round lobes with
+    creases between them, its foot at the origin (B1984: the lobes were peaks, so a bush read as a spiked star)."""
     bm = bmesh.new()
     bmesh.ops.create_icosphere(bm, subdivisions=4, radius=1.0)
     pts = []
@@ -55,12 +56,12 @@ def bush(rnd, r, mat, knobs, tall=1.0):
         a = i * 2.39996 + rnd.uniform(-0.25, 0.25)
         q = math.sqrt(max(0.0, 1 - z * z))
         pts.append((Vector((q * math.cos(a), q * math.sin(a), z)), rnd.uniform(0.75, 1.2)))
-    tight = 0.20 * 4 * math.pi / knobs
+    reach = 1.32 * math.sqrt(4 * math.pi / (knobs * 1.3)) / 2                       # how far a lobe runs from its middle
     uv = bm.loops.layers.uv.new("UVMap")
     for v in bm.verts:
         d = v.co.normalized()
-        k = max(t * math.exp(-max(0.0, 2 - 2 * d.dot(c)) / tight) for c, t in pts)
-        v.co = Vector((d.x, d.y, max(-0.35, d.z) * tall)) * r * (0.56 + 0.50 * min(1.0, k)) * (1 + 0.12 * noise.noise(d * 2 + Vector((r * 50, 0, 0))))
+        k = max((0.55 + 0.45 * t) * math.sqrt(max(0.0, 1 - (2 - 2 * d.dot(c)) / (reach * t ** 0.3) ** 2)) for c, t in pts)
+        v.co = Vector((d.x, d.y, max(-0.35, d.z) * tall)) * r * (0.66 + 0.38 * k + 0.018 * noise.noise(d * 14)) * (1 + 0.12 * noise.noise(d * 2 + Vector((r * 50, 0, 0))))
         v.co.z += 0.16 * r
     bmesh.ops.delete(bm, geom=[v for v in bm.verts if v.co.z < -0.1 * r], context="VERTS")
     bm.normal_update()
@@ -79,7 +80,7 @@ def bush(rnd, r, mat, knobs, tall=1.0):
     o = bpy.data.objects.new("bush", me)
     bpy.context.scene.collection.objects.link(o)
     d = o.modifiers.new("d", "DECIMATE")
-    d.ratio = 0.36 if r < 0.22 else 0.5
+    d.ratio = 0.30 if r < 0.22 else 0.42
     me2 = bpy.data.meshes.new_from_object(o.evaluated_get(bpy.context.evaluated_depsgraph_get()))
     o.data = me2
     o.modifiers.clear()
@@ -188,13 +189,13 @@ def crust(tree, at, nrm, r, mat, rnd):
     bm = bmesh.new()
     uv = bm.loops.layers.uv.new("UVMap")
     rows = []
-    n = 12
-    for i, q in enumerate((0.0, 0.4, 0.78, 1.0)):
+    n = 20                                                   # twelve straight sides read as a cut-out (B1984)
+    for i, q in enumerate((0.0, 0.38, 0.72, 0.9, 1.0)):
         row = []
         for j in range(n if i else 1):
             a = math.tau * j / n
             d = Vector((math.cos(a), math.sin(a), s))
-            w = r * q * (1 + 0.45 * noise.noise(d * 1.3) + 0.16 * noise.noise(d * 3.7))
+            w = r * q * (1 + 0.45 * noise.noise(d * 1.3) + 0.20 * noise.noise(d * 3.1) + 0.14 * q * noise.noise(d * 6.3))
             flat = a0 * math.cos(a) * w + b0 * math.sin(a) * w
             hit, hn, _, _ = tree.ray_cast(at + flat + nrm * 0.6, -nrm, 1.4)
             if hit is None:
@@ -202,14 +203,14 @@ def crust(tree, at, nrm, r, mat, rnd):
             if abs((hit - at).dot(nrm)) > 0.55 * r or hn.dot(nrm) < 0.3:      # round a corner or over an edge: no place for it
                 bm.free()
                 return None
-            lump = 0.26 * r * (1 - q ** 2.5) * (1 + 0.9 * noise.noise((at + flat) * 11))
-            row.append((bm.verts.new(hit + hn * (lump + 0.012 if i < 3 else -0.03)), flat))
+            lump = 0.24 * r * (1 - q ** 3) * (1 + 1.1 * noise.noise((at + flat) * 9) + 0.5 * noise.noise((at + flat) * 21))
+            row.append((bm.verts.new(hit + hn * (lump + 0.014 if i < 4 else -0.03)), flat))
         rows.append(row)
     def face(vs):
         f = bm.faces.new([v for v, _ in vs])
         f.smooth = True
         for l, (_, flat) in zip(f.loops, vs):
-            l[uv].uv = (flat.dot(a0) / 0.35, flat.dot(b0) / 0.35)
+            l[uv].uv = (flat.dot(a0) / 0.24, flat.dot(b0) / 0.24)
     for j in range(n):
         face((rows[0][0], rows[1][j], rows[1][(j + 1) % n]))
     for p, q in zip(rows[1:], rows[2:]):
@@ -282,7 +283,7 @@ def head(name, size, seed, kinds, crusts, bushes, tufts):
         if got is None:
             continue
         hit, n = got
-        o = tuft(rnd, r, "dive_weed" if k % 3 else "dive_redcoral")
+        o = tuft(rnd, r, "dive_weed" if k % 3 else "dive_grass")
         o.data.transform(Matrix.Translation(hit - n * 0.01) @ UP.rotation_difference((UP * 0.9 + n).normalized()).to_matrix().to_4x4())
         parts.append(o)
     for k in range(crusts):

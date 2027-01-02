@@ -1363,6 +1363,7 @@ No roof, beam, post or lamp cuts through a sign's letters any more (the horse ma
   - Stones, tube sponges, small corals and weed gather at the feet of the big rocks, columns and arches, and here and there on the open sand.
   - Its skin is pitted with small cups of uneven size, scattered the way a living colony grows, on the dive reefs too.
   - The rock it grows on, and the rock of the dive reefs, is weathered stone with olive turf, ragged patches of pink crust algae and a little orange crust sponge.
+  - The dive reefs' table corals have finely pitted plates with a fringe of small fingers, and round-lobed bush corals and ragged-edged crusts grow between them.
   - Its kelp is giant kelp, with a long narrow blade on a small float at every joint of the stem, all streaming with the same current.
   - Its domes are roofed with overlapping scale tiles in sea greens and blues, with a little moss.
 - The sea city is full of sea life: schools of painted reef fish, each school one kind, swim over the Coral Garden, around the plaza's giant clam, between the domes and over the coral and kelp fields.
