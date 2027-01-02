@@ -213,6 +213,8 @@ The car comes up the country lane, you step out into the yard, and the game is y
   - Along the top of the neck the mane is one even, rounded line, seen from the saddle and from both sides.
   - A forelock falls from between the ears over the forehead, longer on the breeds with long manes.
   - Horses' eyes are a dark, soft brown with a level oval pupil and shade under the upper lid.
+  - Each horse's eye stays under its brow as it looks around.
+  - The Fjord's mane stands up thick from the whole length of its neck, cut in a curve and longest in the middle.
   - Nostrils are dark inside on every coat, white faces and grays too.
   - Blazes and white faces end in short white hairs that lie down the face, with pink skin showing at the nose.
   - White socks and stockings end in short hairs around the leg and reach right down to the hoof.
