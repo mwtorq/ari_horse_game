@@ -150,6 +150,7 @@ namespace World.EditorTools
             { "t_sea_chart", new Spec(Tex + "town_sea_chart_diff.jpg", null, Color.white, 0.06f) },   // the lighthouse keeper's chart of the coast (make_sea_chart.py)
             { "t_water", new Spec(Tex + "town_water_diff.jpg", Tex + "town_water_nor.png", C(0.25f, 0.42f, 0.45f), 0.92f) },   // B2096: ripples; it was one flat blue
             { "t_stadium_seats", new Spec(Tex + "stadium_seats_diff.jpg", null, Color.white, 0.2f) },   // B2097: the City Stadium's seats and boards
+            { "t_chimneysmoke", new Spec(Tex + "smoke_puff_diff.png", null, new Color(0.80f, 0.82f, 0.86f, 0.72f), 0.0f) },   // smoke from a chimney: the World/ChimneySmoke shader (B1984)
             { "t_fallwater", new Spec(Tex + "falls_mask.png", null, C(0.93f, 0.96f, 0.97f)) },                                     // the hidden waterfall's sheet, mist and foam: the World/FallWater shader (B1984)
             { "t_closed", new Spec(Tex + "town_closed_diff.png", null, Color.white, 0.1f) },     // the shops' CLOSED card (B1749, Tools/world/make_closed_sign.py)
             { "t_sign", new Spec(Tex + "town_sign_diff.png", null, Color.white, 0.08f) },
@@ -1104,6 +1105,7 @@ namespace World.EditorTools
                 || key.StartsWith("t_litglass");                     // B1267 cathedral glass, lit from outside
             // t_rune (Standing Stones carvings, B1692): its own shader, because Lit's glow doesn't show, as above
             string look = glow ? "Universal Render Pipeline/Unlit" : key == "t_rune" ? "World/Rune" : key == "t_glowwash" ? "World/LampWash" : key == "c_shopglass" ? "CityLife/ShopGlass" : key == "cave_water" ? "World/CaveWater" : key == "t_fallwater" ? "World/FallWater"
+                : key == "t_chimneysmoke" ? "World/ChimneySmoke"
                 : key == "cave_wall" || key == "cave_floor" || key == "quarry_wall" || key == "desert_wall" || key == "quarry_floor" ? "World/CaveRock" : "Universal Render Pipeline/Lit";
             if (key == "c_shopglass" && (Shader.Find(look) == null || !Shader.Find(look).isSupported))
             {

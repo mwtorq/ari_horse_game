@@ -1241,6 +1241,36 @@ def _shutter(m, paint, c, size, facing):
             m.own_uv[f] = {v: ((v.co.x - c[0]) / size[0] * (0.999 if flat else 0.1) + 0.5, (v.co.z - c[2]) / size[2] * 0.999 + 0.5) for v in f.verts}
 
 
+def _chimney_smoke(name, shift):
+    """Smoke for a chimney (B1984): sixteen cards, half a meter square, stacked up to 8 m over the pot. The World/ChimneySmoke
+    shader moves each one; the specks at the corners keep the space the smoke drifts in from being cut off at the edge of the
+    picture. shift 2 marks a chimney that smokes only in winter."""
+    m = Mesh(name)
+    def face(pts, uvs):
+        f = m.bm.faces.new([m.bm.verts.new(p) for p in pts])
+        m._tag([f], "t_chimneysmoke")
+        m.own_uv[f] = dict(zip(f.verts, uvs))
+    for k in range(16):
+        z = (k + 0.5) * 0.5
+        face([(-0.25, 0, z - 0.25), (0.25, 0, z - 0.25), (0.25, 0, z + 0.25), (-0.25, 0, z + 0.25)],
+             [(shift, 0), (shift + 1, 0), (shift + 1, 1), (shift, 1)])
+    for x in (-6, 6):
+        for y in (-6, 6):
+            for z in (-0.5, 6):
+                face([(x, y, z), (x + 0.01, y, z), (x, y, z + 0.01)], [(5, 5)] * 3)
+    return m.finish()
+
+
+def c_chimneysmoke():
+    """Smoke over a chimney of the snow country, all year."""
+    return _chimney_smoke("ChimneySmoke", 0)
+
+
+def c_chimneysmokewinter():
+    """Smoke over a chimney of the green country, only while snow lies."""
+    return _chimney_smoke("ChimneySmokeWinter", 2)
+
+
 def _snowsheet(m, at, wide, long, deep, seed, clear=()):
     """Snow lying on a roof (B1984: the winter roofs were bare gray boards). at(u, v) gives the roof's own surface and its up
     direction for u along the eave and v from the front eave to the back, both in meters. Wind has laid it in soft waves, it rolls
@@ -9590,7 +9620,7 @@ def c_wagonwreck():
 
 COUNTRY_MODELS = [("DesertStreet", lambda: desert_street("DesertStreet")), ("DesertStreetX", lambda: desert_street("DesertStreetX", False)), ("DesertStreetEnd", lambda: desert_street_end()), ("Lighthouse", c_lighthouse),
                   ("CoveredBridge", c_coveredbridge), ("LogPile", c_logpile), ("Sawmill", c_sawmill),
-                  ("MountainHut", c_mountainhut), ("HutSnow", c_hutsnow), ("FairTent", c_fairtent), ("FairWagon", c_fairwagon), ("FairLights", c_fairlights), ("SnowWoodpile", c_snowwoodpile), ("SnowShed", c_snowshed), ("SnowFence", c_snowfence), ("Sleigh", c_sleigh), ("XcLog", c_xclog), ("XcBrush", c_xcbrush),
+                  ("MountainHut", c_mountainhut), ("HutSnow", c_hutsnow), ("ChimneySmoke", c_chimneysmoke), ("ChimneySmokeWinter", c_chimneysmokewinter), ("FairTent", c_fairtent), ("FairWagon", c_fairwagon), ("FairLights", c_fairlights), ("SnowWoodpile", c_snowwoodpile), ("SnowShed", c_snowshed), ("SnowFence", c_snowfence), ("Sleigh", c_sleigh), ("XcLog", c_xclog), ("XcBrush", c_xcbrush),
                   ("LookoutTower", c_lookout), ("RailStation", c_railstation), ("RailTrack", c_railtrack), ("RailTrackOld", c_railtrack_old), ("RailBuffer", c_railbuffer), ("Boxcar", c_boxcar), ("Stumps", c_stumps), ("SlashPile", c_slashpile),
                   # more for the mesa, tundra and desert (B750)
                   ("RockArch", c_rockarch), ("Hoodoo", c_hoodoo), ("CanyonWall", c_canyonwall), ("RedBoulders", c_redboulders), ("RedSlab", c_redslab), ("Cairn", c_cairn), ("Waterfall", c_waterfall), ("Igloo", c_igloo),
