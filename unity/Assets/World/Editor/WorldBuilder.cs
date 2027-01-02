@@ -1540,9 +1540,9 @@ namespace World.EditorTools
         public static void HallFill(float hall)
         {
             if (hall <= 0f) return;
-            Color up = Color.Lerp(RenderSettings.ambientSkyColor, global::Ranch.RanchClock.HallSky, hall) * global::Style.StyleLook.SkyFill;
-            Color side = Color.Lerp(RenderSettings.ambientEquatorColor, global::Ranch.RanchClock.HallSide, hall) * global::Style.StyleLook.SideFill;
-            Color down = Color.Lerp(RenderSettings.ambientGroundColor, global::Ranch.RanchClock.HallGround, hall) * global::Style.StyleLook.GroundFill;
+            Color up = Color.Lerp(RenderSettings.ambientSkyColor, global::Ranch.RanchClock.HallSky, hall);
+            Color side = Color.Lerp(RenderSettings.ambientEquatorColor, global::Ranch.RanchClock.HallSide, hall);
+            Color down = Color.Lerp(RenderSettings.ambientGroundColor, global::Ranch.RanchClock.HallGround, hall);
             // B2306: a probe's light is used as it is, while the game turns these screen colors into real light first. Without this step
             // every hall still up to build 3769 had about half again more fill light than a phone draws.
             up = up.linear; side = side.linear; down = down.linear;

@@ -111,8 +111,10 @@ Shader "Ranch/Tuft"
                     tuftLeaf.y), leaf) * tuftTone;
                 // The bright look's light and haze took the gold out of fall's straw: its lawns drew gray-khaki, blue in the shade
                 // (B2405, build 3770, style-fall-lane). Frosted blades stay white.
-                half straw = _TuftDrawn * _WorldFallGreen * smoothstep(0.75h, 0.5h, surfaceData.albedo.b / max(surfaceData.albedo.r, 0.001h));
-                surfaceData.albedo *= lerp(half3(1.0h, 1.0h, 1.0h), half3(1.10h, 1.02h, 0.76h), straw);
+                // Winter's dry grass drew violet over the snow for the same reason, more so in the shade (build 3770, style-winter-forest).
+                half straw = _TuftDrawn * smoothstep(0.75h, 0.5h, surfaceData.albedo.b / max(surfaceData.albedo.r, 0.001h));
+                surfaceData.albedo *= lerp(half3(1.0h, 1.0h, 1.0h), half3(1.05h, 1.01h, 0.87h), straw * _WorldFallGreen)
+                                    * lerp(half3(1.0h, 1.0h, 1.0h), half3(1.0h, 0.96h, 0.76h), straw * _WorldStubble);
                 return UniversalFragmentPBR(inputData, surfaceData);
             }
             #define UniversalFragmentPBR TuftPBR
