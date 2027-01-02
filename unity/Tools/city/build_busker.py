@@ -112,9 +112,9 @@ def guitar():
         (x0, y0), (x1, y1) = RING[i], RING[(i + 1) % n]
         p.face([U(x0, y0, 0), U(x1, y1, 0), U(x1, y1, -DEEP), U(x0, y0, -DEEP)], [(8 + 500 * i / n, 430), (8 + 500 * (i + 1) / n, 430), (8 + 500 * (i + 1) / n, 528), (8 + 500 * i / n, 528)], U((x0 + x1) / 2 + 0.1, (y0 + y1) / 2, 0) + Vector((0, 0, 0)))
     b = lambda z0, z1, x0, x1, h0, h1, name: p.box((x0, -h0, z0), (x1, h0, z1), name, h1 / h0)
-    b(-0.020, 0.0065, JOIN - 0.01, NUT, 0.0275, 0.0215, 'neck'); b(-0.066, 0.0, JOIN - 0.005, JOIN + 0.05, 0.026, 0.022, 'neck')
+    b(-0.020, 0.0065, JOIN - 0.01, NUT, 0.0275, 0.0215, 'neck'); b(-0.066, -0.002, JOIN - 0.005, JOIN + 0.05, 0.026, 0.022, 'neck')
     c = [(0.052, -0.028), (NUT, -0.0215), (NUT, 0.0215), (0.052, 0.028)]                                    # the fingerboard's own picture
-    p.face([U(x, y, 0.0075) for x, y in c], [((NUT - x) / 0.45 * 540, 562 - y * 760) for x, y in c], U(0, 0, 1)); p.box((0.052, -0.028, 0.0002), (NUT, 0.028, 0.0072), 'head', 0.77)
+    p.face([U(x, y, 0.0086) for x, y in c], [((NUT - x) / 0.45 * 540, 562 - y * 760) for x, y in c], U(0, 0, 1)); p.box((0.052, -0.028, 0.0002), (NUT, 0.028, 0.0072), 'head', 0.77)
     p.box((NUT, -0.0215, 0.0), (NUT + 0.005, 0.0215, 0.0098), 'string')
     lean = [(NUT + 0.004, 0.026, 0.004), (NUT + 0.19, 0.036, -0.038)]                                      # the head leans back
     for z, out in ((0.0, 1), (-0.016, -1)): x0, y0, m = CELL['head']; p.face([U(lean[0][0], -lean[0][1], lean[0][2] + z), U(lean[1][0], -lean[1][1], lean[1][2] + z), U(lean[1][0], lean[1][1], lean[1][2] + z), U(lean[0][0], lean[0][1], lean[0][2] + z)], [(x0, y0), (x0 + m, y0), (x0 + m, y0 + m), (x0, y0 + m)], U(0, 0, out))

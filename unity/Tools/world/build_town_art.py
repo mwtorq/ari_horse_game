@@ -6022,7 +6022,7 @@ def _city_trim(m, facade, w, d, z0, floors, low, mid=False):
             for k in range(1, n):
                 put("t_white", side, -L / 2 + k * BAY, 0.10, (z0 + top) / 2, 0.07, top - z0)
             # the glass stands on a metal sill along the top of the stone, and the bars stand on it (B2554)
-            put("t_white", side, 0, 0.15, z0 + 0.06, L + (0.30 if side.endswith("y") else -0.05), 0.12)
+            put("t_white", side, 0, 0.15, z0 + 0.065, L + (0.30 if side.endswith("y") else -0.05), 0.13)    # 1 cm above the stone course's top, or the two flicker
             if low:
                 for f in range(1, 4):
                     put("t_white", side, 0, 0.06, z0 + f * BAY - 0.04, L + (0.11 if side.endswith("y") else -0.05), 0.08)
