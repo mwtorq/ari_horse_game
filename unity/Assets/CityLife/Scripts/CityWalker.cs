@@ -60,6 +60,11 @@ namespace CityLife
         // the bus with them.
         [System.NonSerialized] public CityWalker leader, follower;
         public bool Stopped { get; private set; }
+        /// <summary>Has a dog on a leash at the right hand (CityDogs, B2379).</summary>
+        [System.NonSerialized] public bool dog;
+        /// <summary>On a sidewalk with no room for two side by side (B2368).</summary>
+        internal bool Narrow => !cross && !via && !detour && life != null && life.WallBeside(from, to) > 0f;
+        internal float GroundAt(Vector3 p) => Ground(p);
 
         public void Follow(CityWalker parent)
         {
@@ -458,7 +463,7 @@ namespace CityLife
                 if (o == null || o == this || o == follower || o == leader || o == chatWith || !o.gameObject.activeSelf) continue;
                 Vector3 v = CityLife.Flat(o.transform.position - transform.position);
                 float ahead = Vector3.Dot(v, f), across = Vector3.Dot(v, right);
-                if (ahead < 0.05f || ahead > near || Mathf.Abs(across) > (follower != null && across > 0f ? 1.35f : 0.68f)) continue;
+                if (ahead < 0.05f || ahead > near || Mathf.Abs(across) > ((follower != null || dog) && across > 0f ? 1.35f : 0.68f)) continue;
                 near = ahead; who = o; lat = across;
             }
             float want = pace;

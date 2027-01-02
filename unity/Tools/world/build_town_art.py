@@ -770,6 +770,8 @@ def export(obs, name, smooth=False):
     if SEATS_ONLY:
         print("RESULT seats", name, len(SEATS.get(name, [])))
         return
+    import no_flicker
+    print("FLUSH faces lifted", name, no_flicker.lift(obs))
     bpy.ops.object.select_all(action='DESELECT')
     for o in obs:
         o.select_set(True)
