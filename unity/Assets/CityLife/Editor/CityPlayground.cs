@@ -521,31 +521,45 @@ namespace CityLife.EditorTools
                 pivot.SetParent(root, false);
                 pivot.localPosition = sw + new Vector3(x, Top - 0.06f, 0f);
                 float len = Top - 0.06f - SeatY;
-                // Chains: links 26 mm apart, each turned a quarter round from the last.
+                const float Hang = 0.215f;                     // from the belt's middle up to where the chains begin
+                // Chains: links about 26 mm apart, the last one hooked through the triangle at the belt, each turned a quarter round from the last.
                 foreach (float dx in new[] { -0.22f, 0.22f })
                 {
-                    int links = Mathf.FloorToInt((len - 0.06f) / 0.026f);
+                    float down = len - Hang - 0.033f;
+                    int links = Mathf.RoundToInt(down / 0.026f) + 1;
                     for (int i = 0; i < links; i++)
                     {
-                        Vector3 p = new Vector3(dx, -0.02f - i * 0.026f, 0f);
+                        Vector3 p = new Vector3(dx, -0.02f - down * i / (links - 1), 0f);
                         kit.Ring(p, i % 2 == 0 ? Vector3.forward : Vector3.right, Vector3.up, 0.0175f, 0.0085f, 0.0032f, 10, 5);
                     }
                 }
                 kit.Add(pivot, "Chain", galv);
-                // Belt seat: a sagging strip of rubber, wrapped at each end round a steel clevis.
+                // Belt seat: a strip of black rubber that hangs in a deep U and closes round the hips (B2459: it was almost flat,
+                // between two steel blocks, and read as a plank).
                 var belt = new List<Vector3>();
-                for (int i = 0; i <= 12; i++)
+                for (int i = 0; i <= 24; i++)
                 {
-                    float s = -0.25f + 0.5f * i / 12f;
-                    belt.Add(new Vector3(s, -len + 0.07f * (s / 0.25f) * (s / 0.25f), 0f));
+                    float a = -Mathf.PI * 0.5f + Mathf.PI * i / 24f, s = Mathf.Sin(a);          // closer together where it turns up
+                    belt.Add(new Vector3(0.205f * s, -len + 0.135f * s * s * s * s, 0f));
                 }
-                kit.Sweep(belt, RoundRect(0.014f, 0.17f, 0.006f, 2), Vector3.forward, true);
+                kit.Sweep(belt, RoundRect(0.009f, 0.15f, 0.004f, 2), Vector3.forward, true);
                 kit.Add(pivot, "Seat", rubber);
-                foreach (float dx in new[] { -0.24f, 0.24f }) kit.Box(new Vector3(dx, -len + 0.09f, 0f), new Vector3(0.03f, 0.05f, 0.18f), Quaternion.identity);
+                foreach (float side in new[] { -1f, 1f })
+                {
+                    // At each end a thin steel plate riveted over the rubber, and a wire triangle up to the chain.
+                    var lie = Quaternion.Euler(0f, 0f, side * 68f);
+                    Vector3 end = new Vector3(side * 0.199f, -len + 0.118f, 0f);
+                    foreach (float face in new[] { -1f, 1f }) kit.Box(end + lie * new Vector3(0f, face * 0.0062f, 0f), new Vector3(0.034f, 0.0034f, 0.152f), lie);
+                    foreach (float z in new[] { -0.052f, 0.052f })
+                        kit.Tube(new List<Vector3> { end + lie * new Vector3(0f, -0.011f, 0f) + Vector3.forward * z, end + lie * new Vector3(0f, 0.011f, 0f) + Vector3.forward * z }, 0.0065f, 8);
+                    Vector3 top = new Vector3(side * 0.22f, -len + Hang, 0f), low = new Vector3(side * 0.2065f, -len + 0.140f, 0f);
+                    kit.Tube(new List<Vector3> { top + Vector3.forward * 0.006f, low + Vector3.forward * 0.070f, low + new Vector3(0f, -0.005f, 0.064f),
+                        low + new Vector3(0f, -0.005f, -0.064f), low - Vector3.forward * 0.070f, top - Vector3.forward * 0.006f, top + Vector3.forward * 0.006f }, 0.0042f, 8);
+                }
                 kit.Add(pivot, "SeatClamp", galv);
                 var seat = new GameObject("Play_SwingSeat").transform;
                 seat.SetParent(pivot, false);
-                seat.localPosition = new Vector3(0f, -len + 0.02f, 0f);
+                seat.localPosition = new Vector3(0f, -len + 0.004f, 0f);                // on the rubber
                 swings.Add(pivot); seats.Add(seat);
             }
             play.swings = swings.ToArray(); play.swingSeats = seats.ToArray();
@@ -684,7 +698,7 @@ namespace CityLife.EditorTools
                 kit.Tube(Bend(0.06f, new Vector3(hx, 0.03f, -0.13f), new Vector3(hx, 0.33f, -0.13f), new Vector3(hx, 0.33f, 0.13f), new Vector3(hx, 0.03f, 0.13f)), 0.018f);
                 var st = new GameObject("Play_SeesawSeat").transform;
                 st.SetParent(plank, false);
-                st.localPosition = new Vector3(x, 0.09f, 0f);
+                st.localPosition = new Vector3(x + Mathf.Sign(x) * 0.07f, 0.09f, 0f);      // the hip joints go here: well back, so the saddle is under the child and not behind
                 st.localRotation = Quaternion.LookRotation(new Vector3(-Mathf.Sign(x), 0f, 0f), Vector3.up);
                 var hd = new GameObject("Play_SeesawHandle").transform;
                 hd.SetParent(plank, false);

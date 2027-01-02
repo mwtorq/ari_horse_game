@@ -1295,7 +1295,7 @@ namespace Breeds.EditorTools
 
         /// <summary>
         /// A young foal's mane (B1984): no long hair yet, only soft short tufts standing up along the crest, uneven and
-        /// leaning every way. The grown mane is taken off and the forelock is drawn in to a small tuft. The tufts grow
+        /// leaning every way. The grown mane and forelock are taken off, and the tufts run on between the ears. The tufts grow
         /// from the top of the coat under the crest, with that skin's own weights and breed shapes, because the hair's
         /// own crest sits above the skin and short hair rooted there shows daylight under it. Cards use the hair
         /// picture's block of short tufts (roots at u 0.985, tips at u 0.815, v 0.65 to 0.95). Same maths as
@@ -1331,13 +1331,14 @@ namespace Breeds.EditorTools
                     var was = (Vector3[])sm.Clone(); var up = (Vector3[])nrms.Clone();
                     for (int i = 1; i < m - 1; i++) { sm[i] += side * Vector3.Dot((was[i - 1] + was[i + 1]) * 0.5f - was[i], side); nrms[i] = (up[i - 1] + up[i] + up[i + 1]).normalized; }
                 }
-                Vector3 brow = Vector3.zero; int some = 0;
-                for (int v = 0; v < n; v++) if (cls[v] == 0) { brow += orig[v]; some++; }
-                brow /= Mathf.Max(1, some);
-                bool first = (sm[0] - brow).sqrMagnitude < (sm[m - 1] - brow).sqrMagnitude;
-                int a = first ? 0 : m - 1, c = first ? m / 5 : m - 1 - m / 5;
-                sm[a] += (sm[a] - sm[c]).normalized * (0.1f * (sm[0] - sm[m - 1]).magnitude);
             }
+            // Start at the poll: a little ahead of the old crest, and for a foal on between the ears, in place of a forelock.
+            Vector3 front = Vector3.zero; int fore = 0;
+            for (int v = 0; v < n; v++) if (cls[v] == 0) { front += orig[v]; fore++; }
+            front = fore > 0 ? front / fore : sm[0];
+            bool pollFirst = (sm[0] - front).sqrMagnitude < (sm[m - 1] - front).sqrMagnitude;
+            int pollAt = pollFirst ? 0 : m - 1, behind = pollFirst ? m / 5 : m - 1 - m / 5;
+            sm[pollAt] += (sm[pollAt] - sm[behind]).normalized * ((standing ? 0.1f : 0.14f) * (sm[0] - sm[m - 1]).magnitude);
             var cum = new float[m];
             for (int i = 1; i < m; i++) cum[i] = cum[i - 1] + (sm[i] - sm[i - 1]).magnitude;
             float L = Mathf.Max(1e-5f, cum[m - 1]);
@@ -1371,7 +1372,7 @@ namespace Breeds.EditorTools
             for (int i = 0; i < coatVerts.Length; i++) coatVerts[i] = over.MultiplyPoint3x4(coatVerts[i]);
 
             const int Steps = 60;
-            int Tufts = standing ? 150 : 80, Sheets = standing ? 7 : 5;
+            int Tufts = standing ? 150 : 120, Sheets = standing ? 7 : 5;
             var skinAt = new Vector3[Steps + 1]; var who = new int[Steps + 1];
             for (int q = 0; q <= Steps; q++)
             {
@@ -1399,7 +1400,9 @@ namespace Breeds.EditorTools
 
             int seed = 7;
             float Rnd() { seed = unchecked(seed * 1103515245 + 12345) & 0x7FFFFFFF; return (seed >> 8) % 10000 / 10000f; }
-            float H = (standing ? 0.11f : 0.07f) * L, W = 0.03f * L;
+            float H = (standing ? 0.11f : 0.062f) * L, W = (standing ? 0.03f : 0.024f) * L;
+            // A foal's mane runs out to nothing at the withers (u 0) and is short between the ears (u 1).
+            float Fade(float u) => (0.22f + 0.78f * Mathf.SmoothStep(0f, 1f, u / 0.45f)) * (1f - 0.62f * Mathf.Pow(Mathf.Max(0f, (u - 0.6f) / 0.4f), 1.5f));
             var nv = new List<Vector3>(verts); var nn = new List<Vector3>(); var from = new List<int>(); var uvs = new List<Vector2>(); var tri = new List<int>();
             for (int j = 0; j < Tufts; j++)
                 for (int sheet = 0; sheet < Sheets; sheet++)
@@ -1412,9 +1415,11 @@ namespace Breeds.EditorTools
                     Vector3 nrm = Up(t * L), a = Along(t * L);
                     float s = (sheet - (Sheets - 1) * 0.5f) / ((Sheets - 1) * 0.5f);
                     float bow = Mathf.Sin(Mathf.PI * t);
-                    float h = standing ? H * (0.5f + 0.5f * Mathf.Sqrt(bow)) * (0.9f + 0.2f * Rnd()) : H * (0.5f + 0.5f * bow) * (0.65f + 0.7f * Rnd());
-                    Vector3 root = b - nrm * (0.3f * h + 0.006f * L * Mathf.Abs(s)) + side * (s * (standing ? 0.02f : 0.014f) * L);
-                    float loose = standing ? 0.25f : 1f, lean = (Rnd() - 0.5f) * loose, ahead = (Rnd() - 0.5f) * loose;
+                    float h = standing ? H * (0.5f + 0.5f * Mathf.Sqrt(bow)) * (0.9f + 0.2f * Rnd()) : H * Fade(pollFirst ? 1f - t : t) * (0.75f + 0.5f * Rnd());
+                    // The poll falls away between the ears, so the roots go deeper there.
+                    float deep = standing ? 0.3f * h : 0.3f * H + 0.03f * L * Mathf.Max(0f, ((pollFirst ? 1f - t : t) - 0.7f) / 0.3f);
+                    Vector3 root = b - nrm * (deep + 0.006f * L * Mathf.Abs(s)) + side * (s * (standing ? 0.02f : 0.014f) * L);
+                    float loose = standing ? 0.25f : 0.7f, lean = (Rnd() - 0.5f) * loose, ahead = (Rnd() - 0.5f) * loose;
                     Vector3 tip = b + nrm * (h * (1f - 0.25f * Mathf.Abs(s))) + side * (h * ((standing ? 0.12f : 0.55f) * s + 0.5f * lean)) + a * (h * 0.9f * ahead);
                     float wide = 0.7f + 0.6f * Rnd(), turn = Rnd() - 0.5f;
                     Vector3 w = a * (W * 0.5f * wide) + side * (W * 0.3f * turn);
@@ -1429,9 +1434,9 @@ namespace Breeds.EditorTools
                 }
             if (tri.Count == 0) { Debug.LogWarning("[Breeds] foal mane: no coat under the crest"); return null; }
 
-            // The forelock, drawn in toward the poll.
+            // A standing mane's forelock, drawn in a little toward the poll. A foal has none.
             var lockV = Enumerable.Range(0, n).Where(v => cls[v] == 0).ToArray();
-            if (lockV.Length > 0)
+            if (standing && lockV.Length > 0)
             {
                 Vector3 mid = Vector3.zero;
                 foreach (int v in lockV) mid += orig[v];
@@ -1441,7 +1446,7 @@ namespace Breeds.EditorTools
                 Vector3 at = Vector3.zero;
                 foreach (int v in near) at += orig[v];
                 at /= near.Length;
-                foreach (int v in lockV) nv[v] = at + (orig[v] - at) * (standing ? 0.9f : 0.4f);
+                foreach (int v in lockV) nv[v] = at + (orig[v] - at) * 0.9f;
             }
 
             int total = nv.Count, extra = total - n;
@@ -1470,10 +1475,11 @@ namespace Breeds.EditorTools
             mesh.subMeshCount = Mathf.Max(1, src.subMeshCount);
             for (int part = 0; part < src.subMeshCount; part++)
             {
-                // Everything but the grown mane.
+                // Everything but the grown mane, and a foal's forelock.
+                bool Off(int v) => cls[v] == 1 || (!standing && cls[v] == 0);
                 var old = src.GetTriangles(part); var kept = new List<int>(old.Length);
                 for (int i = 0; i + 2 < old.Length; i += 3)
-                    if (cls[old[i]] != 1 && cls[old[i + 1]] != 1 && cls[old[i + 2]] != 1) { kept.Add(old[i]); kept.Add(old[i + 1]); kept.Add(old[i + 2]); }
+                    if (!Off(old[i]) && !Off(old[i + 1]) && !Off(old[i + 2])) { kept.Add(old[i]); kept.Add(old[i + 1]); kept.Add(old[i + 2]); }
                 if (part == 0) kept.AddRange(tri);
                 mesh.SetTriangles(kept, part);
             }

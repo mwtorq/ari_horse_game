@@ -11,7 +11,7 @@ from scipy import ndimage as nd
 HERE = os.path.dirname(os.path.abspath(__file__)); sys.path.insert(0, HERE)
 from coat_socks import A, BOX, C, D
 PICTURE = "Assets/Ranch/Art/Textures/horse_coat_nor.jpg"
-HAIR, RINGS, LINES = .085, .16, .07                      # how steep each is, as a slope
+HAIR, RINGS, LINES = .05, .16, .07                      # how steep each is, as a slope
 
 
 def field(rng, n, sy, sx):
@@ -38,7 +38,7 @@ def main(out):
     bald = nd.binary_dilation(sole | mouth | lids | hoof, iterations=int(4 * s))
     # Hair: strokes across the picture, or down it on the face and the front legs, wandering a little.
     wave = field(rng, n, n / 26, n / 26) * n / 130
-    along = field(rng, n, .8 * s, 4.5 * s) + .4 * field(rng, n, 1.7 * s, 7 * s)
+    along = field(rng, n, .75 * s, 3.5 * s)          # only fine strokes: broad ones looked like carved wood
     flow, down = nd.map_coordinates(along, (yy + wave, xx), order=1, mode="wrap"), nd.map_coordinates(along.T, (yy, xx + wave), order=1, mode="wrap")
     turn = nd.gaussian_filter((((u > .68) & (v < .31)) | ((u > .845) & (v >= .31))).astype(np.float32), n / 120)
     (fx, fy), (dx, dy) = slopes(flow), slopes(down); gx, gy = fx * (1 - turn) + dx * turn, fy * (1 - turn) + dy * turn

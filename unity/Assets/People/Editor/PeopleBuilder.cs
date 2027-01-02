@@ -222,10 +222,14 @@ namespace People.EditorTools
             if (s.hairTint) col = new Color(0.33f, 0.21f, 0.13f, 1f); // brown until RiderAppearance tints it
             // Blue water takes the red out of the light, so deep brown skin read as black in the sea city (B1574): the
             // merfolk who have it are given that light back.
-            if (s.model.StartsWith("Mer_") && s.name.EndsWith("_Skin") && baseMap != null && baseMap.Contains("african")) col *= new Color(1.6f, 1.45f, 1.35f, 1f);
+            if (s.model.StartsWith("Mer_") && s.name.EndsWith("_Skin") && baseMap != null && baseMap.Contains("african")) col *= new Color(1.75f, 1.40f, 1.27f, 1f);
+            // Fair skin went the gray of a drowned face in the same light (B2050, build 3770): some of its red back too.
+            else if (s.model.StartsWith("Mer_") && s.name.EndsWith("_Skin")) col *= new Color(1.15f, 1f, 0.96f, 1f);
             // The lids shade an eye, and its white is never white: under water the merfolk's shone pale blue out of their faces
             // like lamps (B2050, build 3769).
-            if (s.model.StartsWith("Mer_") && s.name == "M_NPC_Eyes") col *= new Color(0.78f, 0.72f, 0.69f, 1f);
+            if (s.model.StartsWith("Mer_") && s.name == "M_NPC_Eyes") col *= new Color(0.84f, 0.72f, 0.66f, 1f);
+            // A white cornea laid a pale veil over brown irises, so the whole eye read as blind and gray (build 3770).
+            if (s.model.StartsWith("Mer_") && s.name == "M_NPC_Cornea") col = new Color(0f, 0f, 0f, col.a);
             m.SetColor("_BaseColor", col);
             var t = Tex(baseMap);
             if (t) m.SetTexture("_BaseMap", t);
@@ -246,10 +250,9 @@ namespace People.EditorTools
             if (matte < s.smoothness) WasSmoothness[m] = s.smoothness;
             // Townsfolk eyes and corneas mirrored the bright sky over the iris, so outdoors the eyes read pale and
             // lifeless (B1450): no sky reflection on them, only the sun's small highlight.
-            // The merfolk's eyes the same (B2050): the bright surface far above mirrored in them and left them pale.
-            // And their fins: seen from behind, the fin down the back mirrored it and read as a long pale slit in the tail.
-            if ((s.model.StartsWith("Townsfolk_") || s.model.StartsWith("Mer_")) && s.smoothness >= 0.8f
-                || s.model.StartsWith("Mer_") && s.name.EndsWith("_Fin"))
+            // The merfolk the same from head to fin (B2050): under water there is no sky to mirror, only the blue around them.
+            // It left their eyes pale and drew a thin white line around every cheek, arm and tail.
+            if (s.model.StartsWith("Townsfolk_") && s.smoothness >= 0.8f || s.model.StartsWith("Mer_"))
             {
                 m.SetFloat("_EnvironmentReflections", 0f);
                 m.EnableKeyword("_ENVIRONMENTREFLECTIONS_OFF");

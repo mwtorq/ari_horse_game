@@ -429,21 +429,25 @@ for fc in spots:
     beard = not mop and (hw_ > 0.5 and n.y > 0.1 and c.z > 0.12 or hw_ <= 0.5 and -c.y > 0.66 and c.z < 0.62)
     if hw_ > 0.5 and (not mop and not beard or ear_w(c) > 0.05):
         continue                                             # cheeks, eyes and muzzle stay bare
-    chaps = c.z < 0.85 and -0.1 < -c.y < 0.72 and not beard and hw_ < 0.5
-    hem = w < 0.8 and not beard and not chaps
-    if w < 0.4 or crowded(c, 0.036 if beard or chaps else 0.04 if mop else 0.05 if hem else 0.085):
-        continue                                             # on the open flank the painted wool does the work
+    chaps = c.z < 0.80 + 0.11 * math.sin(c.y * 23 + 2 * math.sin(c.y * 9)) and -0.1 < -c.y < 0.72 and not beard and hw_ < 0.5
+    hem = w < 0.8 and c.z < 1.1 and not beard and not chaps   # higher up, tufts standing off the back read as scraps
+    if not (beard or chaps or mop or hem):
+        continue                                             # on the open flank the painted curls do the work: cards there read as feathers or chips
+    if w < 0.4 or crowded(c, 0.036 if beard else 0.030 if chaps else 0.04 if mop else 0.05):
+        continue
     placed.append(c)
     ln = (0.24 if beard else 0.27 if chaps else 0.15 if mop else 0.2) * float(rng.uniform(0.8, 1.2)) * (0.3 + 0.7 * w)
     fall = Vector((0.0, 0.45 if not beard else 0.1, -1.0))     # down, and back along the body
     if n.z > 0.5:
         fall = Vector(((0.9 if c.x >= 0 else -0.9), 0.55, -0.3))    # on top of the hump it parts to each side
     d = (fall - n * fall.dot(n))
+    if n.z < -0.25:                                          # under the chest the wool hangs straight down: laid along the skin it stood out sideways in black spikes
+        d = Vector((n.x * 0.25, n.y * 0.25 + 0.1, -1.0))
     if d.length < 1e-3:
         continue
     d = (d.normalized() + Vector(rng.normal(0, 0.12, 3).tolist())).normalized()
-    side = d.cross(n).normalized() * (0.055 * float(rng.uniform(0.8, 1.3)))
-    lift = (0.012 if beard or chaps else 0.005) * (1 + float(rng.random()))
+    side = d.cross(n).normalized() * ((0.045 if hem or mop else 0.055) * float(rng.uniform(0.8, 1.3)))
+    lift = (0.012 if beard or chaps else 0.004) * (1 + float(rng.random()))
     p0 = c - n * 0.014 - d * 0.03
     p1 = c + d * ln * 0.45 + n * lift
     mid_ = SKIN.find(p1)                                       # the middle lies on the body too, or a lock on the hump's crown stands off it like a feather
@@ -456,7 +460,7 @@ for fc in spots:
     else:
         p2 += Vector((0, 0, -0.03))
     col_ = zones(np.array([[abs(c.x - HEAD0[0]), c.y, c.z]]))[0][0]
-    tile = int(np.argmin(((bison_fur.SHADES * 1.0 - col_) ** 2).sum(1) + rng.uniform(0, 0.006, 4))); flip = rng.random() < 0.5
+    tile = int(np.argmin(((bison_fur.SHADES * 1.0 - col_) ** 2).sum(1) + rng.uniform(0, 0.006, 4))); tile = max(tile, 2) if chaps and c.z < 0.8 else tile; flip = rng.random() < 0.5
     u0, u1 = (tile + 0.02) / bison_fur.TILES, (tile + 0.98) / bison_fur.TILES
     if flip:
         u0, u1 = u1, u0

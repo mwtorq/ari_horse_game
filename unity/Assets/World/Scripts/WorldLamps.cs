@@ -12,6 +12,8 @@ namespace World
     {
         public Vector3[] lamps;             // lamp bases, world space (set by WorldTown from props.json)
         public float[] heads;               // each lamp's own height when it is not a street lamp (B1552): 0 = headHeight, below 0 = no halo; under 2 m = a glow alone (a floodlight rack), over 10 m = a floodlight (B1662); 2 to 2.2 m = a small lantern by a house door, with no pool on the ground (B1663)
+        public bool[] level;                // stands on a level street of the city, where its light on the ground may reach far (B2453)
+        public Shader ground;               // CityLife/LampGround: a lamp's light on the ground itself (B2453); none = the painted dot
         public Material glow;               // soft warm dot, alpha blended (made by WorldTown)
         public float headHeight = 3.45f;    // the bulb of StreetLamp.fbx
         public float lightRange = 24f;
@@ -42,9 +44,10 @@ namespace World
         Transform[] halos, pools;
         MeshRenderer[] haloR, poolR;
         Material haloMat, poolMat;
-        float[] poolShown;                  // how strong each pool was last drawn
+        float[] poolShown, poolNight;       // how strong each pool was last drawn
+        int[] poolLamp;                     // and for which lamp
         MaterialPropertyBlock poolTint;
-        Mesh quad;
+        Mesh quad, disc;
         int[] order;
         float[] dist;
         float nextSort;
@@ -78,6 +81,22 @@ namespace World
             if (facadesOf == this) Shader.SetGlobalFloat(CityAwakeId, LitShare());     // windows go dark one by one toward midnight
         }
 
+        static readonly int UnderId = Shader.PropertyToID("_Under"), LampId = Shader.PropertyToID("_Lamp"), PoolId = Shader.PropertyToID("_Pool");
+        bool lit;                           // the pools use CityLife/LampGround
+
+        /// <summary>What lights level ground with no lamp near: the sky and the moon, in true light.</summary>
+        static Vector4 Under()
+        {
+            Color a = RenderSettings.ambientSkyColor.linear;
+            var moon = RenderSettings.sun;
+            if (moon != null && moon.isActiveAndEnabled) a += moon.color.linear * (moon.intensity * 0.7f * Mathf.Max(0f, -moon.transform.forward.y));
+            return new Vector4(Mathf.Max(a.r, 0.015f), Mathf.Max(a.g, 0.015f), Mathf.Max(a.b, 0.015f), 0f);
+        }
+
+        /// <summary>The share of its full strength a real light has this far from you: it fades in over the last third of the reach,
+        /// so a light handed to a nearer lamp never pops.</summary>
+        float Share(float away) => 1f - Mathf.SmoothStep(0f, 1f, Mathf.InverseLerp(lightReach * 0.65f, lightReach, away));
+
         /// <summary>Places the lights and glows for a viewer. Called every frame at night; the editor's night stills
         /// call it once (then <see cref="Clear"/>).</summary>
         public void Show(Vector3 eye, Quaternion look, float night, bool resort = true)
@@ -88,7 +107,8 @@ namespace World
             if (resort) Sort(eye);
 
             haloMat.SetColor("_BaseColor", new Color(Warm.r, Warm.g, Warm.b, 1f * night));
-            poolMat.SetColor("_BaseColor", new Color(Warm.r, Warm.g, Warm.b, 0.13f * night));      // in true color 0.42 hid the paving under a flat beige patch (B2304)
+            if (lit) poolMat.SetVector(UnderId, Under());
+            else poolMat.SetColor("_BaseColor", new Color(Warm.r, Warm.g, Warm.b, 0.13f * night));      // in true color 0.42 hid the paving under a flat beige patch (B2304)
             for (int k = 0; k < lights.Length; k++)
             {
                 int i = k < order.Length ? order[k] : -1;
@@ -101,8 +121,7 @@ namespace World
                 bool tall = up >= TallFrom && !flood;
                 lights[k].range = flood ? up * 2.6f : porch ? 9f : tall ? lightRange * 1.4f : lightRange;
                 lights[k].color = flood ? Flood : Warm;
-                // fades in over the last third of the reach, so a light handed to a nearer lamp never pops
-                lights[k].intensity = (flood ? 0.75f * up * up : porch ? 2.4f : tall ? lightPower * 2.8f : lightPower) * night * (1f - Mathf.SmoothStep(0f, 1f, Mathf.InverseLerp(lightReach * 0.65f, lightReach, dist[i])));
+                lights[k].intensity = (flood ? 0.75f * up * up : porch ? 2.4f : tall ? lightPower * 2.8f : lightPower) * night * Share(dist[i]);
             }
             for (int k = 0; k < halos.Length; k++)
             {
@@ -113,7 +132,23 @@ namespace World
                 if (haloR[k].enabled != ring) haloR[k].enabled = ring;
                 if (poolR[k].enabled != pool) poolR[k].enabled = pool;
                 if (!on) continue;
-                if (pool)
+                bool high = Mathf.Abs(Head(i)) >= TallFrom;
+                float wide = high ? 30f : 19f;                                            // higher up, a wider pool
+                if (pool && lit)
+                {
+                    bool flat = level != null && i < level.Length && level[i];
+                    float power = high ? lightPower * 2.8f : lightPower, up = Mathf.Abs(Head(i)) - 0.25f, peak = power / (up * up);
+                    wide = flat ? (high ? 72f : 34f) : 19f;
+                    float real = k < lights.Length && lights[k].enabled ? night * Share(dist[i]) : 0f;
+                    if (poolLamp[k] != i || Mathf.Abs(real - poolShown[k]) > 0.01f || Mathf.Abs(night - poolNight[k]) > 0.01f)
+                    {
+                        poolLamp[k] = i; poolShown[k] = real; poolNight[k] = night;
+                        poolTint.SetVector(LampId, new Vector4(power, up, high ? lightRange * 1.4f : lightRange, real));
+                        poolTint.SetVector(PoolId, new Vector4(high ? peak : peak * 0.6f, high ? 24f : 7f, wide * 0.5f, 0.75f * night));       // 0.75: where two lamps' light overlaps, the patches multiply
+                        poolR[k].SetPropertyBlock(poolTint);
+                    }
+                }
+                else if (pool)
                 {
                     // Where a real light falls on the ground the painted pool only hid the paving under a haze (B2343), so it
                     // is faint there and takes over as the real light fades out with distance.
@@ -130,8 +165,7 @@ namespace World
                 float s = Mathf.Lerp(2.2f, 6f, Mathf.InverseLerp(10f, 250f, dist[i]));   // holds its size on screen a little
                 halos[k].SetPositionAndRotation(head, look);
                 halos[k].localScale = new Vector3(s, s, s);
-                pools[k].position = lamps[i] + Vector3.up * 0.09f;
-                float wide = Mathf.Abs(Head(i)) >= TallFrom ? 30f : 19f;                  // higher up, a wider pool
+                pools[k].position = lamps[i] + Vector3.up * (lit && high ? 0.25f : 0.09f);     // a light over the road lights the sidewalk beside it too
                 if (pools[k].localScale.x != wide) pools[k].localScale = new Vector3(wide, wide, wide);
             }
         }
@@ -157,8 +191,8 @@ namespace World
                 if (Application.isPlaying) Destroy(holder.gameObject); else DestroyImmediate(holder.gameObject);
             }
             holder = null;
-            DestroyNow(haloMat); DestroyNow(poolMat); DestroyNow(quad);
-            haloMat = poolMat = null; quad = null; lights = null;
+            DestroyNow(haloMat); DestroyNow(poolMat); DestroyNow(quad); DestroyNow(disc);
+            haloMat = poolMat = null; quad = disc = null; lights = null;
         }
 
         /// <summary>Lights the window glass from inside: black by day, warm lamplight once it is dark. Only touches
@@ -365,6 +399,18 @@ namespace World
             quad.uv = new[] { new Vector2(0f, 0f), new Vector2(1f, 0f), new Vector2(1f, 1f), new Vector2(0f, 1f) };
             quad.triangles = new[] { 0, 2, 1, 0, 3, 2, 0, 1, 2, 0, 2, 3 };   // both faces
             quad.RecalculateBounds();
+            // The light on the ground is round: twelve sides just outside the circle, a fifth less to paint than the square (B2453).
+            disc = new Mesh { name = "LampDisc", hideFlags = HideFlags.DontSave };
+            var rim = new Vector3[12]; var at = new Vector2[12]; var fan = new int[30];
+            for (int q = 0; q < 12; q++)
+            {
+                float turn = q * Mathf.PI / 6f, far = 0.5f / Mathf.Cos(Mathf.PI / 12f);
+                rim[q] = new Vector3(Mathf.Cos(turn) * far, Mathf.Sin(turn) * far, 0f);
+                at[q] = new Vector2(0.5f + rim[q].x, 0.5f + rim[q].y);
+                if (q < 10) { fan[q * 3] = 0; fan[q * 3 + 1] = q + 2; fan[q * 3 + 2] = q + 1; }
+            }
+            disc.vertices = rim; disc.uv = at; disc.triangles = fan;
+            disc.RecalculateBounds();
 
             haloMat = glow != null ? new Material(glow) { hideFlags = HideFlags.DontSave } : null;
             poolMat = glow != null ? new Material(glow) { hideFlags = HideFlags.DontSave } : null;
@@ -373,16 +419,27 @@ namespace World
                 // no glow material was baked: lights only
                 haloMat = poolMat = new Material(Shader.Find("Universal Render Pipeline/Unlit")) { hideFlags = HideFlags.DontSave };
             }
+            lit = glow != null && ground != null && ground.isSupported;
+            if (lit)
+            {
+                DestroyNow(poolMat);
+                poolMat = new Material(ground) { hideFlags = HideFlags.DontSave };
+                var pipe = UnityEngine.Rendering.GraphicsSettings.currentRenderPipeline as UnityEngine.Rendering.Universal.UniversalRenderPipelineAsset;
+                bool twice = pipe != null && !pipe.supportsHDR;
+                poolMat.SetFloat("_Passes", twice ? 2f : 1f);
+                poolMat.SetShaderPassEnabled("SRPDefaultUnlit", twice);
+            }
             int ng = Mathf.Max(1, maxGlows);
             halos = new Transform[ng]; pools = new Transform[ng];
             haloR = new MeshRenderer[ng]; poolR = new MeshRenderer[ng];
-            poolShown = new float[ng];
+            poolShown = new float[ng]; poolNight = new float[ng]; poolLamp = new int[ng];
             poolTint = new MaterialPropertyBlock();
-            for (int k = 0; k < ng; k++) poolShown[k] = -1f;
+            for (int k = 0; k < ng; k++) { poolShown[k] = -1f; poolLamp[k] = -1; }
             for (int k = 0; k < ng; k++)
             {
                 halos[k] = Quad("Halo", haloMat, out haloR[k]);
                 pools[k] = Quad("Pool", poolMat, out poolR[k]);
+                if (lit) pools[k].GetComponent<MeshFilter>().sharedMesh = disc;
                 pools[k].rotation = Quaternion.Euler(90f, 0f, 0f);
                 pools[k].localScale = new Vector3(19f, 19f, 19f);
                 bool has = glow != null;
