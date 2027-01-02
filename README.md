@@ -644,6 +644,9 @@ Each sport has a venue out in the countryside, with a host:
   - Jars, tins, bottles and cartons on every shop's shelves wear printed paper labels, and candies, pickles and peaches show through the glass (B2533).
   - Bread has a browned crust (B2534).
   - Cafe and diner tables in town have wooden tops on painted legs (B2535).
+  - The glass cases in the jeweler's, the bakery and the cafe in the city stand on framed wooden cabinets (B2537).
+  - The city farrier store stacks its horseshoes in printed cartons by size (B2538).
+  - The gift shop and the jeweler's sell hand-thrown pots in green, blue and white, oxblood and ochre glazes (B2539).
   - Curtains and flags in the hospital, City Hall, the cinema, the courthouse and the police station are woven cloth, with darker folds and lit crests (B2524).
   - The parking garage has a pale, board-marked concrete ceiling (B2525).
   - The lower walls of the hospital ward and the Arena Cafe are glazed tile (B2526).
