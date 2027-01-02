@@ -566,14 +566,16 @@ namespace Ranch
         }
 
         /// <summary>
-        /// Black manes and tails with shape in true color (B1984, build 3769: a buckskin's tail was a flat black cut-out).
+        /// Manes and tails with shape in true color (B1984, build 3769: a buckskin's tail was a flat black cut-out).
         /// The tints were picked while the stills were drawn in gamma; drawn in linear color, as on a device, they left half
-        /// a percent of the light, and black hair gives back about three. Lifts a dark tint and leaves a pale one alone.
+        /// a percent of the light, and black hair gives back about three. Lifts a dark tint. A white or cream one gets up to
+        /// 18% more than the mid-gray hair picture gives, or a white tail was gray beside a white coat.
         /// </summary>
-        public static Color BlackHair(Color tint)
+        public static Color TrueHair(Color tint)
         {
             float v = tint.maxColorComponent, up = 0.17f * Mathf.Exp(-(v * v) / (0.32f * 0.32f));
-            return new Color(tint.r + up, tint.g + up * 0.95f, tint.b + up * 0.92f, tint.a);
+            float pale = 1f + 0.18f * Mathf.SmoothStep(0f, 1f, (Mathf.Min(tint.r, Mathf.Min(tint.g, tint.b)) - 0.5f) / 0.35f);
+            return new Color((tint.r + up) * pale, (tint.g + up * 0.95f) * pale, (tint.b + up * 0.92f) * pale, tint.a);
         }
 
         /// <summary>Tints the coat materials of this horse only (herd horses share models and materials).</summary>
@@ -586,8 +588,9 @@ namespace Ranch
             {
                 if (coatTextures != null && coatIndex < coatTextures.Length) tex = coatTextures[coatIndex];
                 if (coatTints != null && coatIndex < coatTints.Length) coatTint = coatTints[coatIndex];
-                if (hairTints != null && coatIndex < hairTints.Length) hair = BlackHair(hairTints[coatIndex]);
+                if (hairTints != null && coatIndex < hairTints.Length) hair = hairTints[coatIndex];
             }
+            hair = TrueHair(hair);
             if (coatTint != Color.white || tex != null || hair != Color.white)
             {
                 var block = new MaterialPropertyBlock();

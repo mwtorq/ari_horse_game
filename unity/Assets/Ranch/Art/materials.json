@@ -339,6 +339,7 @@
    "metallic": 0.0,
    "cull": "off",
    "alphaClip": 0.4,
+   "normalScale": 0.5,
    "instancing": false
   },
   {
