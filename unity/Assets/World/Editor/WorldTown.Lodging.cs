@@ -147,7 +147,7 @@ namespace World.EditorTools
             Box(new Vector3(-1.86f, 1.4f, 0f), new Vector3(0.16f, 2.8f, 3.9f));
             Box(new Vector3(-1.29f, 1.15f, 1.88f), new Vector3(1.3f, 2.3f, 0.16f));
             Box(new Vector3(1.29f, 1.15f, 1.88f), new Vector3(1.3f, 2.3f, 0.16f));
-            Box(new Vector3(-2.35f, 0.3f, 0.6f), new Vector3(0.55f, 0.6f, 1.0f));
+            Box(new Vector3(-2.37f, 0.19f, 0.6f), new Vector3(0.5f, 0.38f, 1.0f));
         }
 
         /// <summary>The stall and rail stand off to one side of the door, facing the same way as the building.</summary>
