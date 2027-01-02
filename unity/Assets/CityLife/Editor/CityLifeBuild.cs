@@ -6715,7 +6715,7 @@ namespace CityLife.EditorTools
         // Where the children at the playground (the first spot) stand: by the swings, at the foot of the slide ladder,
         // at an end of the seesaw and in the sandbox; the grown-up stands back where they can see them all.
         static readonly Vector3[] PlayAt = { new Vector3(-4.1f, 0f, -0.6f), new Vector3(-2.5f, 0f, -0.6f), new Vector3(-1.1f, 0f, 3.1f),
-            new Vector3(1.5f, 0f, 3.1f), new Vector3(2.8f, 0f, -2.0f), new Vector3(-0.3f, 0f, -2.9f), new Vector3(-1.7f, 0f, 0.9f) };
+            new Vector3(1.5f, 0f, 3.1f), new Vector3(2.8f, 0f, -2.0f), new Vector3(-0.3f, 0f, -2.9f), new Vector3(-4.1f, 0f, -0.6f - CityPlay.PushStand) };
         // The second spot's two children throw a ball to each other on the lawn east of the playground (B2446; they stood about by the
         // park's south side): this far either way from its middle, with the grown-up off to one side of the throw.
         static readonly Vector3 CatchLine = new Vector3(0.64f, 0f, 0.768f) * 2.6f, CatchWatch = new Vector3(0.768f, 0f, -0.64f) * 3.1f;
@@ -6771,7 +6771,7 @@ namespace CityLife.EditorTools
                     tint.hair = (float)rnd.NextDouble() * 2f - 1f;
                     var w = go.GetComponent<People.PersonWander>();
                     // At the playground: two on the swings, two on the seesaw and one on the slide, moved by CityPlay;
-                    // one kneels in the sandbox and digs (B2511), and the grown-up watches.
+                    // one kneels in the sandbox and digs (B2511), and the grown-up pushes a swing (B2518).
                     if (si == 0 && play != null && child && k < 6)
                     {
                         if (w != null) UnityEngine.Object.DestroyImmediate(w);
@@ -6780,6 +6780,17 @@ namespace CityLife.EditorTools
                         an.applyRootMotion = false;
                         an.cullingMode = AnimatorCullingMode.AlwaysAnimate;
                         if (k < 2) swingKids.Add(an); else if (k < 4) seesawKids.Add(an); else if (k == 4) play.slideKid = an; else play.digKid = an;
+                    }
+                    // The grown-up stands behind the first swing and pushes (B2518).
+                    if (si == 0 && play != null && !child && play.pusher == null)
+                    {
+                        if (w != null) UnityEngine.Object.DestroyImmediate(w);
+                        w = null;
+                        var an = go.GetComponent<Animator>();
+                        an.applyRootMotion = false;
+                        an.cullingMode = AnimatorCullingMode.AlwaysAnimate;
+                        go.transform.rotation = Quaternion.identity;
+                        play.pusher = an;
                     }
                     if (si == 1 && play != null && child)
                     {
@@ -6804,6 +6815,7 @@ namespace CityLife.EditorTools
             if (play != null) CityPlayground.Solid(play.transform);
             if (play != null) { play.swingKids = swingKids.ToArray(); play.seesawKids = seesawKids.ToArray(); play.catchKids = catchKids.ToArray(); }
             if (play != null && (play.digKid == null || play.digShovel == null)) Debug.LogWarning("[CityLife] sandbox FAIL: nobody digs in it");
+            if (play != null && play.pusher == null) Debug.LogWarning("[CityLife] swings FAIL: no parent pushes");
             if (play != null && catchKids.Count == 2)
             {
                 // The ball: dull red rubber, as school playgrounds have.
@@ -7351,6 +7363,7 @@ namespace CityLife.EditorTools
                         foreach (var a in play.seesawKids) playing.Add(a);
                         if (play.slideKid != null) playing.Add(play.slideKid);
                         if (play.digKid != null) playing.Add(play.digKid);
+                        if (play.pusher != null) playing.Add(play.pusher);
                         foreach (var a in play.catchKids) playing.Add(a);
                     }
                     float k = 0f;
