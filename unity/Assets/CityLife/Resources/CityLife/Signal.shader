@@ -28,6 +28,7 @@ Shader "CityLife/Signal"
             TEXTURE2D(_Icons);
             SAMPLER(sampler_Icons);
             float _CitySignalTime;
+            float _CityNight;              // 0 by day, 1 once it is dark (World.WorldLamps)
 
             struct Attributes { float4 positionOS : POSITION; float2 uv : TEXCOORD0; float2 cycle : TEXCOORD1; };
             struct Varyings { float4 positionCS : SV_POSITION; float2 uv : TEXCOORD0; float2 cycle : TEXCOORD1; float fog : TEXCOORD2; };
@@ -56,13 +57,16 @@ Shader "CityLife/Signal"
                     float span = length(i.uv);
                     float r2 = saturate(span * span);
                     bool on = (kind < 0.5 && t >= 12.0) || (kind > 0.5 && kind < 1.5 && t >= 9.0 && t < 12.0) || (kind > 1.5 && t < 9.0);
-                    half3 lit = kind < 0.5 ? half3(2.3, 0.16, 0.05) : kind < 1.5 ? half3(2.3, 0.95, 0.06) : half3(0.14, 1.85, 1.1);
+                    half3 lit = kind < 0.5 ? half3(2.5, 0.05, 0.025) : kind < 1.5 ? half3(2.3, 0.62, 0.012) : half3(0.02, 1.85, 0.66);
+                    // A lens that is off only shows by the daylight on it: after dark the red and green ones still glowed, as if
+                    // all three lamps were on at once (build 3769, B2341).
+                    half off = lerp(1.0, 0.1, saturate(_CityNight));
                     half3 dark = kind < 0.5 ? half3(0.075, 0.012, 0.01) : kind < 1.5 ? half3(0.075, 0.05, 0.01) : half3(0.01, 0.06, 0.045);
                     // an LED lamp: even, a little brighter in the middle; a dark lens shows a soft highlight at the top
-                    c = on ? lit * (1.0 - 0.3 * r2) : dark + half3(0.05, 0.05, 0.05) * saturate(i.uv.y * 1.5 - 0.6) * (1.0 - r2);
+                    c = on ? lit * (1.0 - 0.3 * r2) : (dark + half3(0.05, 0.05, 0.05) * saturate(i.uv.y * 1.5 - 0.6) * (1.0 - r2)) * off;
                     // the inside of the hood (uv longer than 1): the lit lamp's light on it, fading toward its edge
                     float shine = saturate(2.5 - span);
-                    half3 hood = on ? lit * (0.03 + 0.2 * shine * shine) : half3(0.012, 0.012, 0.013);
+                    half3 hood = on ? lit * (0.03 + 0.2 * shine * shine) : half3(0.012, 0.012, 0.013) * off;
                     c = span > 1.25 ? hood : c;
                 }
                 else
@@ -71,9 +75,10 @@ Shader "CityLife/Signal"
                     bool hand = !walk && (t >= 12.0 || frac(t) < 0.5);
                     float2 uv = float2((i.uv.x * 0.5 + 0.5) * 0.5 + (walk ? 0.5 : 0.0), i.uv.y * 0.5 + 0.5);
                     half m = SAMPLE_TEXTURE2D(_Icons, sampler_Icons, uv).r;
-                    half3 tint = walk ? half3(1.6, 1.65, 1.6) : half3(2.1, 0.7, 0.12);
-                    half glow = (walk || hand) ? 1.0 : 0.05;
-                    c = lerp(half3(0.012, 0.012, 0.012), tint * glow, m);
+                    half3 tint = walk ? half3(1.6, 1.65, 1.6) : half3(2.1, 0.5, 0.06);
+                    half off = lerp(1.0, 0.1, saturate(_CityNight));
+                    half glow = (walk || hand) ? 1.0 : 0.05 * off;
+                    c = lerp(half3(0.012, 0.012, 0.012) * off, tint * glow, m);
                 }
                 c = MixFog(c, i.fog);
                 return half4(c, 1.0);

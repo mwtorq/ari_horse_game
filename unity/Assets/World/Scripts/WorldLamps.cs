@@ -210,11 +210,8 @@ namespace World
         {
             if (facades == null || facadeNight == null || !facadeNight.isSupported) return;
             bool on = night > 0.05f;
-            if (on)
-            {
-                Shader.SetGlobalFloat(CityNightId, night);
-                Shader.SetGlobalFloat(CityAwakeId, LitShare());
-            }
+            Shader.SetGlobalFloat(CityNightId, night);                  // back to 0 by day too: the traffic signals read it (B2341)
+            if (on) Shader.SetGlobalFloat(CityAwakeId, LitShare());
             if (on == (facadesOf != null)) return;
             if (!on) { DayFacades(); return; }
             facadeDay = new Shader[facades.Length];
