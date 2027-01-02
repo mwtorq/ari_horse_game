@@ -478,10 +478,20 @@ namespace Training.EditorTools
             // Jump ring: post and rail, the gate gap on the lane side.
             var jumpRing = new GameObject("JumpRing").transform;
             jumpRing.SetParent(t, false);
-            Line(jumpRing, "FenceRail", 3f, XZ(t, jx0, z0), XZ(t, jx1, z0));
-            Line(jumpRing, "FenceRail", 3f, XZ(t, jx1, z0), XZ(t, jx1, z1), 14f, 20f);
-            Line(jumpRing, "FenceRail", 3f, XZ(t, jx1, z1), XZ(t, jx0, z1));
-            Line(jumpRing, "FenceRail", 3f, XZ(t, jx0, z1), XZ(t, jx0, z0));
+            // Each length has its post at its far end and its rails on the right of the way it runs, so the ring is laid clockwise:
+            // the rails are on the horses' side and meet on the corner posts. The other way round they stopped short of
+            // every corner, in the air (B2346).
+            Line(jumpRing, "FenceRail", 3f, XZ(t, jx0, z0), XZ(t, jx0, z1));
+            Line(jumpRing, "FenceRail", 3f, XZ(t, jx0, z1), XZ(t, jx1, z1));
+            Line(jumpRing, "FenceRail", 3f, XZ(t, jx1, z1), XZ(t, jx1, z0), 14f, 20f);
+            Line(jumpRing, "FenceRail", 3f, XZ(t, jx1, z0), XZ(t, jx0, z0));
+            // The gap is the one length in the middle. The rail after it has no post of its own there: the open gate brings it.
+            {
+                int n = Mathf.RoundToInt((z1 - z0) / 3f);
+                float half = (z1 - z0) / n * 0.5f, far = Mathf.Repeat(n, 2) < 0.5f ? 0f : -half;
+                Vector2 post = XZ(t, jx1, far), away = XZ(t, jx1 + 1.15f, far - 3.15f) - post;
+                Town("TrackGate", new Vector3(post.x, 0f, post.y), Mathf.Atan2(away.y, -away.x) * Mathf.Rad2Deg, jumpRing);      // swung back along the rail, lane side
+            }
             Jump("JumpVertical", At(t, -21f, -9f), 90f, jumpRing);
             Jump("JumpOxer", At(t, -11f, -6f), 90f, jumpRing);
             Jump("JumpVertical", At(t, -11f, 9f), 90f, jumpRing);

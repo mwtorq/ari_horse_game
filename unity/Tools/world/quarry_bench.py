@@ -1,6 +1,7 @@
 """The Old Quarry's benches in cut stone (B1984, build 3769: the steps were painted with the mountain's rubble, which ran in
-streaks down every cut). The blocks follow the ground's own steps: for each step of the height map, beds of blocks split off at
-different depths, some with the drill's half holes down them, a few gone altogether. build_town_art.py calls bench() for the four
+streaks down every cut). The blocks follow the ground's own steps: for each step of the height map, long sawn and split faces in one plane with
+fine joints, many with the drill's half holes down them, a few blocks left standing out. (The first try, small blocks set at many
+depths, read as a wall laid by a mason.) build_town_art.py calls bench() for the four
 models QuarryBench1 to 4 (one a quarter of the quarry). Rebuild them whenever the quarry's ground changes."""
 import math, os, random, zlib
 import numpy as np
@@ -91,21 +92,34 @@ def blocks(shut):
             reach = lambda a, b, z: max(float(t[np.nonzero(row > z)[0].max()]) if (row > z).any() else -9.0 for row in prof[a:b + 1:2])
             steep = (prof[:, (t > 3.0) & (t < 4.5)].mean(1) < (low + high) / 2.0 - 2.4) & (prof[:, (t < -3.0) & (t > -4.5)].mean(1) > (low + high) / 2.0 + 2.4)
             at = 0
-            while at < len(p) - 8:                                                           # stretches of 10 to 20 m between faults, each with its own beds
-                size = int(rnd.uniform(40, 80))
+            while at < len(p) - 8:                                                           # stretches of 14 to 34 m between faults, each cut back as one face
+                size = int(rnd.uniform(56, 136))
                 end = min(len(p) - 1, at + size)
-                if len(p) - 1 - end < 16:
+                if len(p) - 1 - end < 24:
                     end = len(p) - 1
-                count = rnd.choice((2, 3, 3)) if high - low < 9 else rnd.choice((4, 5))
-                beds = [rnd.uniform(0.8, 2.4) for _ in range(count)]
+                count = rnd.choice((1, 2, 2)) if high - low < 9 else rnd.choice((2, 3))
+                beds = [rnd.uniform(0.8, 1.9) for _ in range(count)]
                 beds = [low + (high - low) * sum(beds[:q]) / sum(beds) for q in range(count + 1)]
+                old, cut = rnd.random() < 0.3, rnd.uniform(0.0, 0.5)
                 for c in range(count):
                     z0, z1 = beds[c], beds[c + 1]
+                    # how far out the ground comes along the stretch, evened so that the whole bed is one plane and still covers it
+                    far = np.array([float(t[np.nonzero(row > z0 + 0.15)[0].max()]) if (row > z0 + 0.15).any() else -9.0 for row in prof[at:end + 1]])
+                    w = 10
+                    wide = np.lib.stride_tricks.sliding_window_view(np.pad(far, w, mode="edge"), 2 * w + 1).max(1)
+                    wide = np.convolve(np.pad(wide, w, mode="edge"), np.ones(2 * w + 1) / (2 * w + 1), "valid")
+                    step = cut + (count - 1 - c) * rnd.uniform(0.02, 0.22)                     # the lower beds stand a little farther out
                     a = at
                     while a < end:
-                        b = min(end, a + int(rnd.uniform(6, 15) if rnd.random() < 0.45 else rnd.uniform(13, 27)))
-                        if end - b < 5:
+                        b = min(end, a + int(rnd.uniform(16, 44)))
+                        if end - b < 10:
                             b = end
+                        while b - a > 7:                                                      # a long face only where the bench runs straight
+                            q = p[a:b + 1] - p[a]
+                            u = q[-1] / max(1e-6, math.hypot(*q[-1]))
+                            if np.abs(q[:, 0] * u[1] - q[:, 1] * u[0]).max() < 0.28:
+                                break
+                            b -= 2
                         mid = (a + b) // 2
                         x, z = p[mid]
                         if steep[a:b + 1].mean() > 0.6 and not shut(x, z, n[mid]):
@@ -114,14 +128,14 @@ def blocks(shut):
                             if z0 < top - 0.25 and z1 > foot + 0.1:
                                 last = z1 >= min(high, top) - 0.05
                                 zt = min(z1, top + 0.05) if top < high + 1.5 else z1
-                                gone = 0 < c < count - 1 and rnd.random() < 0.07
-                                edge = [float(t[np.nonzero(row > z0 + 0.15)[0].max()]) if (row > z0 + 0.15).any() else -9.0 for row in prof[a:b + 1:2]]
-                                if max(edge) - min(edge) > 2.6 or max(edge) > 4.5:                            # the ground turns under it: it would stand out free
+                                edge = far[a - at:b - at + 1]
+                                if edge.max() - edge.min() > 2.6 or edge.max() > 4.5:                         # the ground turns under it: it would stand out free
                                     a = b
                                     continue
-                                f = max(edge) + 0.15 + rnd.uniform(0.0, 0.85) ** 1.5 * (0.3 if gone else 1.0)
-                                out.append(dict(a=p[a], b=p[b], n=n[mid], z0=max(z0, foot - 0.4) if c else min(z0, foot) - 0.4, z1=zt + (rnd.uniform(0.0, 0.07) if last else 0), f=f,
-                                                back=min(5.0, max(2.2, f - reach(a, b, zt - 0.12) + 0.8)) if last else 2.2, drilled=rnd.random() < 0.28, old=rnd.random() < 0.36))
+                                f = max(edge.max(), min(edge.max() + 0.7, float(wide[a - at:b - at + 1].max()))) + 0.15 + step
+                                f += rnd.uniform(0.25, 0.6) if rnd.random() < 0.10 else rnd.uniform(0.0, 0.05)     # a few blocks were left standing
+                                out.append(dict(a=p[a], b=p[b], n=n[mid], z0=max(z0, foot - 0.4) if c else min(z0, foot) - 0.4, z1=zt + (rnd.uniform(0.0, 0.03) if last else 0), f=f,
+                                                back=min(5.0, max(2.2, f - reach(a, b, zt - 0.12) + 0.8)) if last else 2.2, drilled=rnd.random() < 0.5, old=old))
                         a = b
                 at = end
     return out
@@ -137,8 +151,8 @@ def bench(m, quarter, rnd, V):
     bm = m.bm
     told = 0
     for o in blocks(shut):
-        side = (rnd.uniform(-0.16, 0.16), rnd.uniform(-0.16, 0.16), rnd.uniform(-0.16, 0.16), rnd.uniform(-0.16, 0.16))
-        e = rnd.uniform(0.05, 0.2)
+        side = tuple(rnd.uniform(-0.03, 0.03) for _ in range(4))
+        e = rnd.uniform(0.015, 0.04) if rnd.random() < 0.8 else rnd.uniform(0.06, 0.16)
         mx, mz = (o["a"] + o["b"]) / 2
         if (mx > MIDDLE[0]) + 2 * (mz > MIDDLE[2]) != quarter:
             continue
@@ -165,12 +179,12 @@ def bench(m, quarter, rnd, V):
             f.normal_update()
             if f.normal.dot(f.calc_center_median() - heart) < 0:
                 f.normal_flip()
-            m._tag([f], mat)
+            m._tag([f], mat if abs(f.normal.z) < 0.7 else "t_quarryface")          # seepage runs down the faces, not across the tops
         heart = put(0.5, o["f"] - o["back"] * 0.5, (lo + hi) / 2)
         eu, ev = e / wide, min(0.2, e / (hi - lo))
         stop = 1 - ev
         if o["drilled"] and hi - lo > 0.8 and wide > 1.2:                                     # half holes 30 cm apart, from the top down to where the stone broke
-            stop = rnd.uniform(0.12, 0.45)
+            stop = rnd.uniform(0.05, 0.6)
             k_ = max(3, int(wide / 0.34))
             cuts = [(eu, 0.0)]
             for k in range(1, k_):

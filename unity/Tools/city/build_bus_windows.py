@@ -21,7 +21,12 @@ ASSETS = os.path.normpath(HERE + '/../../Assets')
 # Two rows for the sides (seen from the curb side, then from the street side), then the windshield, the back window and the
 # route sign. Each side row shows y 0.4 to 3.0 over the whole length.
 ATW, ATH, ROW, LOW = 2048, 1024, 384, 256
-SIGN = (640, 800, 1024, 128)
+SIGN = (1024, 768, 1024, 128)
+# The windshield and the back window (B2345): place on the sheet, and the glass itself (middle height, width, height). Seen from
+# 9 m off with real depth, so the riders get smaller toward the far end and the lit ceiling shows over them. They were flat views,
+# at night a row of cut-out people on black. end_uv in build_bus_outside.py has the same numbers.
+ENDS = {'front': ((0, 2 * ROW, 460, 250), (2.08, 2.1, 1.14)), 'back': ((468, 2 * ROW, 548, 231), (2.3, 1.9, 0.8))}
+MARGIN, AWAY = 4, 9.0                                                   # pixels round the glass, and the eye's distance
 U = lambda x, y, z: Vector((-x, -z, y))                                 # Unity's axes to Blender's
 
 bpy.ops.wm.read_factory_settings(use_empty=True)
@@ -54,6 +59,25 @@ def look(name, at, toward, wide, high, px, py, near):
     return Image.open(sc.render.filepath).convert('RGB')
 
 
+def through(name, sd):
+    """What an eye AWAY meters off sees through an end window; the picture's edges are the glass's."""
+    (_, _, px, py), (mid, wide, high) = ENDS[name]
+    wide *= px / (px - 2 * MARGIN); high *= py / (py - 2 * MARGIN)
+    c = cam.data; c.type = 'PERSP'; c.sensor_fit = 'HORIZONTAL'; c.sensor_width = wide; c.lens = AWAY
+    eye = 1.7
+    c.shift_x = 0; c.shift_y = (mid - eye) / wide
+    cam.location = U(0, eye, sd * (6 + AWAY)); cam.rotation_euler = U(0, 0, -sd).to_track_quat('-Z', 'Y').to_euler()
+    c.clip_start = AWAY + 0.14; c.clip_end = AWAY + 14
+    sc.render.resolution_x, sc.render.resolution_y = 3 * px, 3 * py        # and made smaller, which takes the grain out of the cloth
+    sc.render.pixel_aspect_x, sc.render.pixel_aspect_y = aspect(wide / px, high / py)
+    sc.render.filepath = f'/tmp/bo/{name}.png'; bpy.ops.render.render(write_still=True)
+    return Image.open(sc.render.filepath).convert('RGB').resize((px, py), Image.LANCZOS)
+
+
+def aspect(x, y):
+    return (1.0, y / x) if y >= x else (x / y, 1.0)
+
+
 os.makedirs('/tmp/bo', exist_ok=True)
 sys.path.insert(0, HERE)
 import bus_riders                                                       # noqa: E402
@@ -61,11 +85,10 @@ bus_riders.board(ASSETS, json.load(open(OUT + '/Data/bus_seats.json')))
 MID = 1.7                                                               # the middle of y 0.4 to 3.0
 curb = look('curb', (3, MID, 0), (-1, 0, 0), 12, 2.6, ATW, ROW, 3 - 1.17)
 far = look('far', (-3, MID, 0), (1, 0, 0), 12, 2.6, ATW, ROW, 3 - 1.17).transpose(Image.FLIP_LEFT_RIGHT)
-front = look('front', (0, MID, 8), (0, 0, -1), 2.5, 2.6, 246, LOW, 8 - 5.86)
-back = look('back', (0, MID, -8), (0, 0, 1), 2.5, 2.6, 246, LOW, 8 - 5.86)
+front, back = through('front', 1), through('back', -1)
 
 at = Image.new('RGB', (ATW, ATH), (10, 10, 12))
-at.paste(curb, (0, 0)); at.paste(far, (0, ROW)); at.paste(front, (0, 2 * ROW)); at.paste(back, (300, 2 * ROW))
+at.paste(curb, (0, 0)); at.paste(far, (0, ROW)); at.paste(front, ENDS['front'][0][:2]); at.paste(back, ENDS['back'][0][:2])
 d = ImageDraw.Draw(at)
 # The route sign: amber dots on black.
 sx, sy, sw, sh = SIGN

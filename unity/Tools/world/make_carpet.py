@@ -31,10 +31,10 @@ def tile_noise(seed, base, oct=4):
 
 def main():
     y, x = np.mgrid[0:N, 0:N].astype(np.float32) / N            # one tile = 0..1
-    red = np.array((0.50, 0.07, 0.08), np.float32)
-    dark = np.array((0.30, 0.03, 0.05), np.float32)
-    gold = np.array((0.80, 0.60, 0.25), np.float32)
-    navy = np.array((0.10, 0.13, 0.30), np.float32)
+    red = np.array((0.44, 0.13, 0.125), np.float32)
+    dark = np.array((0.28, 0.075, 0.08), np.float32)
+    gold = np.array((0.70, 0.56, 0.32), np.float32)
+    navy = np.array((0.13, 0.165, 0.28), np.float32)
     img = np.empty((N, N, 3), np.float32)
     img[:] = red
     # a diagonal lattice of thin gold lines (two per tile, wrapping)
