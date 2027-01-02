@@ -58,4 +58,22 @@ half3 LitStreet(float3 r, float3 p, float foot, half2 soft)
     return LitWall(along, up, house, side, soft, 0.0h) * step(up, top);
 }
 
+// By day: the same houses, each in its own brick or stone, with dark panes that catch a little of the sky and shop fronts at the
+// foot (B2548). light is what falls on the walls, sky what shows over the roofs and where a side street opens.
+half3 DayStreet(float3 r, float3 p, float foot, half2 soft, half3 light, half3 sky)
+{
+    float along, up, house, side, top = StreetWall(r, p, foot, 0.0h, along, up, house, side);
+    float pick = Toss(float2(house, side * 7.0 + 2.0));
+    half3 wall = lerp(half3(0.27h, 0.145h, 0.10h), half3(0.45h, 0.39h, 0.30h), step(0.4, pick)) * (half)(0.8 + 0.4 * frac(pick * 9.0));
+    float2 cell = float2(along / 3.0833, (up - 4.4) / 3.5), f = abs(cell - floor(cell) - 0.5);
+    float2 wide = max(fwidth(float2(along / 3.0833, up / 3.5)) * 1.5, 0.02) + soft * 2.0;
+    float2 pane = smoothstep(0.0, 1.0, saturate((float2(0.27, 0.30) - f) / wide + 0.5));
+    half fine = saturate(max(wide.x, wide.y) * 1.5 - 0.5), storefronts = smoothstep(4.3, 3.9, up);
+    half rooms = lerp(pane.x * pane.y, 0.32h, fine);
+    half shops = smoothstep(0.4, 0.8, up) * smoothstep(3.7, 3.3, up) * lerp(saturate((0.43 - abs(frac(along / 6.1667) - 0.5)) / max(wide.x * 0.5, 0.02) + 0.5), 0.86h, fine);
+    half3 seen = lerp(wall * light, 0.04h * light + 0.10h * sky, lerp(rooms, shops, storefronts));
+    float edge = max(fwidth(up), 0.1) + soft.y * 12.0;
+    return lerp(seen, sky, smoothstep(-edge, edge, up - top));
+}
+
 #endif
