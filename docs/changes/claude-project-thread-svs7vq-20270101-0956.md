@@ -1,2 +1,0 @@
-## backlog: Open
-| B2156 | Grape cart and crates rebuilt | built, not yet seen in Unity | City jobs thread → Ridge Vineyard thread | 2027-01-01 | Part of B1984: `jobs-site-harvest-4` read 78 in build 3757 (solid disc wheels, grapes as big faceted lumps). `grape_cart` in `Tools/world/ridge_art.py` has plank sides, twelve-spoke wheels and iron tires; `crate(fine=...)` in `vineyard_art.py` heaps small berries, whole bunches and real leaves. GrapeCart, GrapeCrate, RidgeTasting and RidgeBunkhouse rebuilt (the cart is about 21,000 triangles) | B1984, B1685 |

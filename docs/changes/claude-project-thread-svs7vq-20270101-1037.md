@@ -1,2 +1,0 @@
-## backlog: Open
-| B2171 | Lighter trees with domed crowns, and rust trees in the fall woods | built, not yet seen in Unity | Coordinator → Ridge Vineyard thread | 2027-01-01 | Part of B1984, from `season-overlook-fall` of build 3756 (run 53144731484): the two lighter tree kinds (138 on the ranch, many more in the world) had a clump of leaves standing out beside the trunk with a smooth ball showing in it. They now have a domed crown, and their far pictures were drawn again. Fall woods were scarlet beside yellow; one kind now turns rust. |
