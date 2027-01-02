@@ -2084,7 +2084,7 @@ namespace World.EditorTools
                     ("world-edge-air", new Vector2(2700f, -3900f), new Vector2(3100f, -4500f), 90f),
                     ("world-beach", new Vector2(-1607.1f, 1927.1f), new Vector2(-1723.9f, 1953.8f), 1.9f),
                     ("world-beach-pier", new Vector2(-1667.2f, 1900.1f), new Vector2(-1676.1f, 1985.3f), 1.8f),
-                    ("world-beach-shore", new Vector2(-1676.3f, 2026.0f), new Vector2(-1678.3f, 1936.9f), 1.8f),
+                    ("world-beach-shore", new Vector2(-1658.0f, 1999.0f), new Vector2(-1668.0f, 1930.0f), 1.8f),
                     ("world-cave-pine", new Vector2(1703.7f, 1338.4f), new Vector2(1680.5f, 1350f), 2f),
                     ("world-cave-fox", new Vector2(222.0f, -1157.0f), new Vector2(248.0f, -1151.3f), 2f),
                     ("world-cave-fox-road", new Vector2(93f, -945.4f), new Vector2(145.3f, -1012.5f), 2.2f),
