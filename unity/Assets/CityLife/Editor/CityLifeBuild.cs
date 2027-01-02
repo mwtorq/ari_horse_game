@@ -6166,7 +6166,10 @@ namespace CityLife.EditorTools
                     float yaw = Mathf.Atan2(c.x - p.x, c.z - p.z) * Mathf.Rad2Deg + (float)rnd.NextDouble() * 60f - 30f;
                     go.transform.SetPositionAndRotation(p, Quaternion.Euler(0f, yaw, 0f));
                     go.transform.localScale = Vector3.one * (1f + ((float)rnd.NextDouble() * 2f - 1f) * (child ? 0.06f : 0.045f));
-                    if (placed % 3 == 1) People.EditorTools.CastPlacer.Outfit(go, "v" + (1 + placed % 2));
+                    // Each of those who share a body has other clothes, and children other hair or another headscarf (B2455): all eight
+                    // at the playground and beside it look different.
+                    int look = (child ? (kid - 1) / KidBodies.Length : (grown - 1) / ParentBodies.Length) % 3;
+                    if (look > 0) People.EditorTools.CastPlacer.Outfit(go, "v" + look);
                     var tint = go.AddComponent<People.PersonTint>();
                     tint.hair = (float)rnd.NextDouble() * 2f - 1f;
                     var w = go.GetComponent<People.PersonWander>();
