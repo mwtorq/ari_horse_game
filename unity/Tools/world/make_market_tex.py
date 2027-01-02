@@ -13,7 +13,7 @@ from PIL import Image, ImageDraw, ImageFilter, ImageFont
 
 S = 256
 OUT = os.path.join(sys.argv[1], "Textures", "Town")
-FONTS = [p for p in ("/usr/share/fonts/truetype/dejavu/DejaVuSerif-Bold.ttf", "/usr/share/fonts/truetype/liberation/LiberationSerif-Bold.ttf") if os.path.exists(p)]
+FONT = os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "..", "Assets", "Fonts", "Resources", "GameFont", "Signika-Bold.ttf")
 V, U = np.mgrid[0:S, 0:S].astype(np.float32) / S
 V = 1 - V                                                       # 0 at the foot, 1 at the top
 
@@ -123,7 +123,7 @@ def sacking(seed):
 
 
 def font(px):
-    return ImageFont.truetype(FONTS[0], px)
+    return ImageFont.truetype(FONT, px)
 
 
 def cards_and_fish():
