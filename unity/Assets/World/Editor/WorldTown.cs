@@ -1111,11 +1111,19 @@ namespace World.EditorTools
                 m.EnableKeyword("_NORMALMAP");
             }
             m.SetFloat("_Smoothness", s.smooth);
+            if (m.HasProperty("_RoofMap"))          // the gravel floor is its own picture from above
+            {
+                if (t != null) m.SetTexture("_RoofMap", t);
+                if (n != null) m.SetTexture("_RoofBump", n);
+            }
             if ((key == "cave_wall" || key == "quarry_wall" || key == "desert_wall") && m.HasProperty("_FootMap"))
             {
                 var bed = Specs[key == "quarry_wall" ? "quarry_floor" : "cave_floor"];       // the floor's gravel, banked against the walls (World/CaveRock, B1984)
                 m.SetTexture("_FootMap", AssetDatabase.LoadAssetAtPath<Texture2D>(bed.tex));
                 m.SetColor("_SpecColor", bed.tint);
+                // What a roof shows: the underside of a bed, no beds on edge (Tools/world/make_cave_roof.py).
+                m.SetTexture("_RoofMap", AssetDatabase.LoadAssetAtPath<Texture2D>(Tex + (key == "cave_wall" ? "cave_roof_diff.jpg" : "quarry_roof_diff.jpg")));
+                m.SetTexture("_RoofBump", AssetDatabase.LoadAssetAtPath<Texture2D>(Tex + "rock_boulder_dry_nor.jpg"));
             }
             if (key == "c_roof") m.SetTextureScale("_BaseMap", new Vector2(0.5f, 0.5f));   // its picture covers 8 m; roofs are laid out at 4 m
             if (key == "c_curb") m.SetTextureScale("_BaseMap", new Vector2(2f, 2f));       // its picture covers 2 m; the blocks are laid out at 4 m
