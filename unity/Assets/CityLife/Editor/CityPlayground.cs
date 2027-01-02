@@ -1,5 +1,6 @@
 using System.Collections.Generic;
 using System.IO;
+using System.Linq;
 using UnityEditor;
 using UnityEngine;
 
@@ -252,6 +253,106 @@ namespace CityLife.EditorTools
             var mr = root.Find("Play_PackedEarth").GetComponent<MeshRenderer>();
             mr.shadowCastingMode = UnityEngine.Rendering.ShadowCastingMode.Off;
             foreach (var c in mr.GetComponents<Collider>()) UnityEngine.Object.DestroyImmediate(c);
+        }
+
+        const int ShadeW = 480, ShadeH = 424;
+
+        /// <summary>How much of the sky the equipment hides from each spot of the ground, 0 to 1 (B2337): the sum over the triangles
+        /// that face the spot of their share of its sky. Big triangles near the ground are cut up first. Meters round the
+        /// middle of the playground; v holds three corners a triangle, clockwise from outside as Unity draws them.</summary>
+        internal static float[] HiddenSky(List<Vector3> v, float wide, float deep, float groundY)
+        {
+            var sum = new float[ShadeW * ShadeH];
+            float dx = wide / ShadeW, dz = deep / ShadeH;
+            var todo = new Stack<(Vector3 a, Vector3 b, Vector3 c)>();
+            for (int k = 0; k + 2 < v.Count; k += 3) todo.Push((v[k], v[k + 1], v[k + 2]));
+            while (todo.Count > 0)
+            {
+                var (a, b, c) = todo.Pop();
+                Vector3 q = (a + b + c) / 3f, n = Vector3.Cross(b - a, c - a);
+                float area = n.magnitude * 0.5f, up = q.y - groundY;
+                if (area < 1e-7f || up < 0.004f) continue;
+                n = n / (2f * area);
+                float ab = (b - a).magnitude, bc = (c - b).magnitude, ca = (a - c).magnitude, side = Mathf.Max(ab, Mathf.Max(bc, ca));
+                if (side > Mathf.Max(0.5f * up, 0.05f))
+                {
+                    if (side == ab) { var m = (a + b) * 0.5f; todo.Push((a, m, c)); todo.Push((m, b, c)); }
+                    else if (side == bc) { var m = (b + c) * 0.5f; todo.Push((a, b, m)); todo.Push((a, m, c)); }
+                    else { var m = (c + a) * 0.5f; todo.Push((a, b, m)); todo.Push((m, b, c)); }
+                    continue;
+                }
+                // beyond this it takes less than a two-thousandth of the sky
+                float far = Mathf.Min(4f, Mathf.Sqrt(Mathf.Sqrt(area * up * Mathf.Max(up, 0.3f) / (Mathf.PI * 0.0005f))) + 0.1f);
+                int i0 = Mathf.Max(0, Mathf.FloorToInt((q.x - far + wide * 0.5f) / dx)), i1 = Mathf.Min(ShadeW - 1, Mathf.CeilToInt((q.x + far + wide * 0.5f) / dx));
+                int j0 = Mathf.Max(0, Mathf.FloorToInt((q.z - far + deep * 0.5f) / dz)), j1 = Mathf.Min(ShadeH - 1, Mathf.CeilToInt((q.z + far + deep * 0.5f) / dz));
+                for (int j = j0; j <= j1; j++)
+                {
+                    float z = (j + 0.5f) * dz - deep * 0.5f - q.z;
+                    for (int i = i0; i <= i1; i++)
+                    {
+                        float x = (i + 0.5f) * dx - wide * 0.5f - q.x, toward = n.x * x - n.y * up + n.z * z;       // how squarely it faces the spot
+                        if (toward <= 0f) continue;
+                        float rr = x * x + z * z + up * up;
+                        sum[j * ShadeW + i] += area * toward * up / (Mathf.PI * (rr * rr + area * area * 0.1f));
+                    }
+                }
+            }
+            for (int k = 0; k < sum.Length; k++) sum[k] = Mathf.Min(sum[k], 0.85f);
+            return sum;
+        }
+
+        /// <summary>Soft shade on the chips and the lawn under the tower, slide, seesaw and posts and along the timbers (B2337). In the
+        /// shade of a building they cast no shadow at all and looked set down on a picture. Drawn by World/StreetWear, which
+        /// only darkens what is there.</summary>
+        static void GroundShade(Transform root, System.Func<float, float, float> chips)
+        {
+            const float wide = 13.6f, deep = 12f;
+            var shader = Shader.Find("World/StreetWear");
+            if (shader == null) { Debug.LogWarning("[CityLife] playground FAIL: World/StreetWear missing, no shade under the equipment"); return; }
+            var v = new List<Vector3>();
+            foreach (var mf in root.GetComponentsInChildren<MeshFilter>())
+            {
+                if (mf.sharedMesh == null || mf.name == "Play_WoodChips" || mf.name == "Play_PackedEarth") continue;
+                var mv = mf.sharedMesh.vertices; var mt = mf.sharedMesh.triangles;
+                var at = root.worldToLocalMatrix * mf.transform.localToWorldMatrix;
+                foreach (int i in mt) v.Add(at.MultiplyPoint3x4(mv[i]));
+            }
+            var hidden = HiddenSky(v, wide, deep, 0.04f);
+            var px = new Color32[hidden.Length];
+            for (int j = 0; j < ShadeH; j++)
+                for (int i = 0; i < ShadeW; i++)
+                {
+                    float edge = Mathf.Clamp01(Mathf.Min(Mathf.Min(i, ShadeW - 1 - i), Mathf.Min(j, ShadeH - 1 - j)) / 20f);          // nothing at the picture's rim
+                    float eye = Mathf.Pow(1f - 0.85f * hidden[j * ShadeW + i] * edge, 1f / 2.2f);                     // the shader works in display values
+                    byte g = (byte)Mathf.RoundToInt(128f + 127.5f * (eye - 1f));
+                    px[j * ShadeW + i] = new Color32(g, g, g, 255);
+                }
+            Directory.CreateDirectory(GenDir);
+            const string path = GenDir + "/Play_Shade.png";
+            var tex = new Texture2D(ShadeW, ShadeH, TextureFormat.RGB24, false);
+            tex.SetPixels32(px); tex.Apply();
+            File.WriteAllBytes(path, tex.EncodeToPNG());
+            Object.DestroyImmediate(tex);
+            AssetDatabase.ImportAsset(path);
+            if (AssetImporter.GetAtPath(path) is TextureImporter ti)
+            {
+                ti.sRGBTexture = false; ti.wrapMode = TextureWrapMode.Clamp; ti.npotScale = TextureImporterNPOTScale.None;
+                ti.textureCompression = TextureImporterCompression.CompressedHQ;
+                ti.SaveAndReimport();
+            }
+            var kit = new Kit();
+            kit.Grid(Vector3.zero, wide, deep, 54, 48, (x, z) => Mathf.Abs(x) < 5.5f && Mathf.Abs(z) < 4.7f ? 0.036f + chips(x, z) : 0.024f, 1f);          // just over the worn earth
+            for (int k = 0; k < kit.v.Count; k++) kit.uv[k] = new Vector2(kit.v[k].x / wide + 0.5f, kit.v[k].z / deep + 0.5f);
+            var half = Enumerable.Repeat(new Color32(128, 128, 128, 255), kit.v.Count).ToList();
+            var mat = new Material(shader) { name = "CityPlay_Shade", renderQueue = (int)UnityEngine.Rendering.RenderQueue.Transparent - 45 };
+            mat.SetTexture("_BaseMap", AssetDatabase.LoadAssetAtPath<Texture2D>(path));
+            kit.Add(root, "Shade", mat);
+            var go = root.Find("Play_Shade").gameObject;
+            go.layer = 2;
+            go.GetComponent<MeshFilter>().sharedMesh.SetColors(half);
+            var mr = go.GetComponent<MeshRenderer>();
+            mr.shadowCastingMode = UnityEngine.Rendering.ShadowCastingMode.Off; mr.receiveShadows = false;
+            Debug.Log($"[CityLife] playground shade: {v.Count / 3} triangles, darkest spot hides {hidden.Max() * 100f:0}% of the sky");
         }
 
         /// <summary>A tiling noise texture (wood chips or sand), written once as a PNG asset.</summary>
@@ -561,6 +662,7 @@ namespace CityLife.EditorTools
             }
             kit.Add(plank, "SeesawSeats", rubber);
             play.seesaw = plank; play.seesawSeats = sseats.ToArray(); play.seesawHandles = handles.ToArray();
+            GroundShade(root, Chips);
             return play;
         }
 

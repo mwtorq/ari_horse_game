@@ -324,7 +324,7 @@ namespace Travelers
             CoatName = coatNames[index];
             Texture2D tex = coatTextures != null && index < coatTextures.Length ? coatTextures[index] : null;
             Color tint = coatTints != null && index < coatTints.Length ? coatTints[index] : Color.white;
-            Color hair = HairShade(hairTints != null && index < hairTints.Length ? RanchHorse.BlackHair(hairTints[index]) : Color.white, pick);
+            Color hair = HairShade(RanchHorse.TrueHair(hairTints != null && index < hairTints.Length ? hairTints[index] : Color.white), pick);
             var block = new MaterialPropertyBlock();
             foreach (var r in GetComponentsInChildren<Renderer>(true))
             {

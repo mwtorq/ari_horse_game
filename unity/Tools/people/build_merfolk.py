@@ -372,7 +372,8 @@ def hip_scales(body, tail, seed):
             side = math.sin(2 * math.pi * u0) ** 2                       # 1 over the hips, 0 in front and behind
             front = math.exp(-((u0 % 1.0 - 0.5) / 0.09) ** 2)            # the belly keeps fewer
             spine = abs((u0 + 0.5) % 1.0 - 0.5) < 0.04 and r <= 3        # always covered: the skin picture has a dark line there
-            climb = 1.0 + 2.1 * side - 0.7 * front + sum(a * math.sin(k * 2 * math.pi * u0 + o) for o, a, k in waves) + rng.uniform(-0.35, 0.35)
+            back = math.exp(-(((u0 + 0.5) % 1.0 - 0.5) / 0.085) ** 2)    # a broad tongue up the small of the back: the covered strip alone stood there as three lone spikes
+            climb = 1.0 + 2.1 * side + 2.7 * back - 0.7 * front + sum(a * math.sin(k * 2 * math.pi * u0 + o) for o, a, k in waves) + rng.uniform(-0.35, 0.35)
             at = round(u0 * SCALE_ACROSS * 2) % (2 * SCALE_ACROSS)
             under = [(r - 1, (at + d) % (2 * SCALE_ACROSS)) in laid for d in (-1, 1)]
             if r > 0 and not spine and (r > climb or not (all(under) or any(under) and rng.random() < 0.6)): continue
@@ -697,6 +698,7 @@ def float_hair(hair, body, arm, braid=False):
     from mathutils.bvhtree import BVHTree
     skin = BVHTree.FromPolygons([body.matrix_world @ v.co for v in body.data.vertices], [list(q.vertices) for q in body.data.polygons])
     loose = 0.0 if braid else min(1.0, reach / 0.65) ** 1.6                                          # shoulder-length hair parts less at its ends
+    blunt = 0.0 if braid or loose > 0.8 else 1.0                                                     # but it must not end in one cut line across the chest (build 3769)
     # Corners at one place move as one, and every corner moves with its neighbors: moved one by one, the coarse locks
     # creased into flat splinters beside the jaw and on the shoulders (build 3766).
     spots, of = {}, []
@@ -729,6 +731,10 @@ def float_hair(hair, body, arm, braid=False):
         swing = 0.12 * reach ** 0.6 * t * math.sin(c.z * 13.0 + 6.0 * noise.noise(ring * 2.2)) + 0.04 * loose * t * t * noise.noise(fine)
         wave = 0.03 * t * math.sin(c.z * 19.0 + 6.0 * noise.noise(ring * 3.1 + Vector((0, 0, 5))))
         rise = reach * t ** 2.2 * (0.06 + 0.04 * loose + 0.34 * loose * max(0.0, 0.25 + noise.noise(fine)))
+        if blunt:                                                                      # locks of their own length, each drawn in to a point
+            n_ = noise.noise(Vector((math.cos(a) * 3.1, math.sin(a) * 3.1, 2.5)))
+            rise += reach * blunt * t ** 2.6 * 0.42 * max(0.0, 0.30 + n_ * 1.3)
+            swing += 0.11 * reach * blunt * t ** 2 * math.sin(a * 9.0 + 2.0 * n_)
         shift.append(out * (away + wave) + side * swing + Vector((0, 0, rise)))
     shift = even(shift, 2, 0.5)
     for last in (False, False, False, True):                                           # never into the skin: the whole lock is lifted clear of it

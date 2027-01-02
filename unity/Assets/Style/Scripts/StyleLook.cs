@@ -561,7 +561,8 @@ namespace Style
             { "Town_lamp_glass", 1.6f },       // street lamp heads
             { "Town_lamp_bulb", 1.8f },        // bulbs: street lamps, cave lanterns, shop pendants, theater marquee
         };
-        static readonly Color GlowWarm = new Color(1f, 0.78f, 0.42f, 0f);
+        // True light, not a screen color: (1, 0.78, 0.42) drew every window the same pale cream card (build 3769).
+        static readonly Color GlowWarm = new Color(1f, 0.56f, 0.19f, 0f);
         static readonly int EmissionColor = Shader.PropertyToID("_EmissionColor");
         static readonly Dictionary<Material, (Color emission, bool keyword, float gain)> glows =
             new Dictionary<Material, (Color, bool, float)>();
@@ -570,7 +571,7 @@ namespace Style
         // cold white and pale green (build 3748, style-yard-night). From outside at night the glass itself holds
         // more of the lamplight, so the windows read warm; by day, and from indoors, it is as clear as it was.
         static readonly Dictionary<Material, float> panes = new Dictionary<Material, float>();
-        const float PaneNight = 0.8f;          // 0.55 let the pale rooms through: white windows again (build 3756)
+        const float PaneNight = 0.6f;          // at 0.8 nothing of the room showed (build 3769); 0.55 was too clear only while the glow was pale
 
         /// <summary>Notes a window or lamp material (by its exact name) so SetGlow can light it.</summary>
         static void Glow(Material m)
@@ -852,6 +853,14 @@ namespace Style
                     keep.tinted = true;
                     m.SetColor(BaseColor, new Color(keep.color.r * 0.68f, keep.color.g * 0.66f, keep.color.b * 0.62f, keep.color.a));
                 }
+                else if ((m.name == "Town_t_snow" || m.name.StartsWith("Town_t_snow_pack")) && m.HasProperty(BaseColor))
+                {
+                    // Snow on roofs and ledges: the drawn sun's yellow made it cream, (226,220,207), beside the ground's snow, which takes
+                    // the same light without the yellow (build 3769, world-village-winter-air-style; B2336).
+                    keep.color = m.GetColor(BaseColor);
+                    keep.tinted = true;
+                    m.SetColor(BaseColor, new Color(keep.color.r * 0.94f, keep.color.g * 0.97f, keep.color.b * 1.05f, keep.color.a));
+                }
                 else if (m.name.StartsWith("Town_") && m.HasProperty(BaseColor))
                 {
                     // Town paint: the colored walls, doors, awnings and trim go a step more cheerful; whites and
@@ -1016,7 +1025,7 @@ namespace Style
             {
                 var m = kv.Key;
                 if (m == null || kv.Value.shader == null || m.shader != leafShader || !m.HasProperty(BaseMap)) continue;
-                if (!kv.Value.Name(m).StartsWith("leaf_cards") && !kv.Value.Name(m).StartsWith("leaf_autumn") && !IsTownLeaf(kv.Value.Name(m))) continue;
+                if (!kv.Value.Name(m).StartsWith("leaf_cards") && !kv.Value.Name(m).StartsWith("leaf_autumn") && !kv.Value.Name(m).StartsWith("bloom_cards") && !IsTownLeaf(kv.Value.Name(m))) continue;
                 var map = m.GetTexture(BaseMap);
                 bool warm = map != null && (map.name.Contains("autumn") || map.name.Contains("fall_red") || map.name.Contains("vine_leaf_fall"));      // gold and scarlet; late-green trees stay cool
                 bool bare = map != null && map.name.Contains("winter");
@@ -1030,7 +1039,7 @@ namespace Style
             {
                 var m = kv.Key;
                 if (m == null || kv.Value.shader == null || m.shader != leafShader || !m.HasProperty(BaseColor)) continue;
-                if (!kv.Value.Name(m).StartsWith("leaf_cards") && !kv.Value.Name(m).StartsWith("leaf_autumn")) continue;
+                if (!kv.Value.Name(m).StartsWith("leaf_cards") && !kv.Value.Name(m).StartsWith("leaf_autumn") && !kv.Value.Name(m).StartsWith("bloom_cards")) continue;
                 Color now = m.GetColor(BaseColor);
                 bool had = winterCrowns.TryGetValue(m, out var w);
                 if (winter)
