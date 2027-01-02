@@ -14109,8 +14109,9 @@ def c_bramble(far=False):
     return ob if far else [ob, c_bramble(True)]
 
 
-def _flat_blade(m, mat, x, y, ln, w, face, lean, droop, twist=0.0, segs=3, z=-0.05):
-    """One grass blade as a single bent sheet, narrowing to a point; its material is drawn from both sides."""
+def _flat_blade(m, mat, x, y, ln, w, face, lean, droop, twist=0.0, segs=3, z=-0.05, tip_mat=None):
+    """One grass blade as a single bent sheet, narrowing to a point; its material is drawn from both sides. With tip_mat its
+    last stretch has dried."""
     f, p, ang, rows = Vector((math.cos(face), math.sin(face), 0)), Vector((x, y, z)), lean, []
     for k in range(segs):
         t = k / segs
@@ -14120,7 +14121,8 @@ def _flat_blade(m, mat, x, y, ln, w, face, lean, droop, twist=0.0, segs=3, z=-0.
         p = p + (f * math.sin(ang) + Vector((0, 0, math.cos(ang)))) * (ln / segs)
         ang += droop * (0.25 + 1.5 * t) / segs
     tip = m.bm.verts.new(p)
-    m._tag({m.bm.faces.new((a_[0], a_[1], b_[1], b_[0])) for a_, b_ in zip(rows, rows[1:])} | {m.bm.faces.new((rows[-1][0], rows[-1][1], tip))}, mat)
+    m._tag({m.bm.faces.new((a_[0], a_[1], b_[1], b_[0])) for a_, b_ in zip(rows, rows[1:])}, mat)
+    m._tag({m.bm.faces.new((rows[-1][0], rows[-1][1], tip))}, tip_mat or mat)
 
 
 def _sky_lit(ob, up=1.0):
@@ -14139,7 +14141,8 @@ def _sky_lit(ob, up=1.0):
 def c_marram():
     """A clump of marram on a beach, about 2 m across: tufts of thin arching blades leaning with the sea wind, gray green with
     last year's straw between, and small runners around them (B1984; laid by shore_life.py), with a light copy of fewer,
-    broader blades for farther off."""
+    broader blades for farther off. The blades are a centimeter wide or less, and many have dried at the tip: twice as wide and in
+    one color they read as cut paper beside the path (B1984, build 3770)."""
     import random
     out = []
     for name, full in (("MarramClump", True), ("MarramClump_Far", False)):
@@ -14147,12 +14150,23 @@ def c_marram():
         m = Mesh(name)
         tufts = [(0.0, 0.0, 1.0)] + [(rnd.gauss(0, 0.5), rnd.gauss(0, 0.4), rnd.uniform(0.6, 0.95)) for _ in range(6)] + [(rnd.uniform(-1.1, 1.1), rnd.uniform(-0.9, 0.9), rnd.uniform(0.32, 0.5)) for _ in range(6)]
         for tx, ty, big in tufts:
-            for k in range(int(10 + 30 * big) if full else int(3 + 5 * big)):
+            for k in range(int(10 + 36 * big) if full else int(3 + 5 * big)):
                 a = rnd.uniform(0, 2 * math.pi)
                 r = 0.16 * big * math.sqrt(rnd.random())
                 lean = 0.10 + 1.9 * r
-                _flat_blade(m, "t_bunchgrass" if rnd.random() < 0.34 else "t_dunegrass", tx + r * math.cos(a), ty + r * math.sin(a), big * rnd.uniform(0.5, 1.0),
-                            rnd.uniform(0.011, 0.019) if full else rnd.uniform(0.05, 0.075), a * 0.75 + rnd.uniform(-0.8, 0.8), lean, rnd.uniform(0.6, 1.7), rnd.uniform(-0.7, 0.7), segs=3 if full else 2)
+                dry = rnd.random() < 0.30
+                _flat_blade(m, "t_bunchgrass" if dry else "t_dunegrass", tx + r * math.cos(a), ty + r * math.sin(a), big * rnd.uniform(0.5, 1.0),
+                            rnd.uniform(0.006, 0.011) if full else rnd.uniform(0.05, 0.075), a * 0.75 + rnd.uniform(-0.8, 0.8), lean, rnd.uniform(0.6, 1.7), rnd.uniform(-0.7, 0.7), segs=3 if full else 2,
+                            tip_mat="t_bunchgrass" if full and rnd.random() < 0.55 else None)
+        for tx, ty, big in tufts[:5] if full else ():                                # its flower spikes, straw by summer's end, over the blades
+            for k in range(rnd.randint(1, 3)):
+                a, h = rnd.uniform(0, 2 * math.pi), big * rnd.uniform(0.85, 1.12)
+                foot = Vector((tx + 0.07 * math.cos(a), ty + 0.07 * math.sin(a), -0.03))
+                neck = foot + Vector((0.16 * h * math.cos(a), 0.16 * h * math.sin(a), h * 0.80))
+                top = neck + Vector((0.08 * h * math.cos(a), 0.08 * h * math.sin(a), h * 0.2))
+                _sprig(m, ["t_bunchgrass"], foot, neck, 0.0032, 0.0022)
+                _sprig(m, ["t_bunchgrass"], neck, neck.lerp(top, 0.3), 0.003, 0.0095)
+                _sprig(m, ["t_bunchgrass"], neck.lerp(top, 0.3), top, 0.0095, 0.002)
         out.append(_sky_lit(m.finish(recalc=False)))
     return out
 
