@@ -6713,6 +6713,12 @@ def arena_inside(m, name, ax, ay, z):
     m.box("t_steel", (ax, ay + 1.0, z + 11.7), (4.2, 4.2, 0.12))
     m.box("t_blue", (ax, ay + 1.0, z + 9.0), (4.3, 4.3, 0.28))
     m.box("g_gold", (ax, ay + 1.0, z + 8.84), (4.34, 4.34, 0.05))
+    # B2376: from the seats its underside was one plain gold slab: a black deck inside the rim, with four speaker grilles
+    m.box("t_iron", (ax, ay + 1.0, z + 8.81), (4.22, 4.22, 0.05))
+    for sx_ in (-1, 1):
+        for sy_ in (-1, 1):
+            m.box("t_steel", (ax + sx_ * 1.02, ay + 1.0 + sy_ * 1.02, z + 8.78), (1.7, 1.7, 0.03))
+            m.box("g_black", (ax + sx_ * 1.02, ay + 1.0 + sy_ * 1.02, z + 8.765), (1.5, 1.5, 0.03))
     m.box("t_iron", (ax, ay + 1.0, z + 12.6), (0.1, 0.1, 1.8))
     # locker rooms at the back, behind a wall with two doors
     LY = ay + 21.0
@@ -12343,8 +12349,9 @@ def lm_library_in(m):
             m.box("t_wood_old", (px + e * 0.495, -5.065, Z + 0.58), (0.05, 0.02, 0.63))
     m.box("t_trim", (0.0, -5.04, Z + 1.0), (5.1, 0.06, 0.07))
     # B2032 (user, Dec 31, 2026: "Loans is not an American library term"): the circulation desk
-    m.box("g_gold", (0.0, -5.09, Z + 0.58), (1.34, 0.02, 0.24))
-    text(m, "CIRCULATION", 0.0, -5.105, Z + 0.58, 0.12, "g_black", depth=0.01)
+    m.box("g_gold", (0.0, -5.09, Z + 0.58), (1.62, 0.02, 0.36))             # B2376: room round the letters, and a dark field
+    m.box("t_beam_dark", (0.0, -5.097, Z + 0.58), (1.57, 0.012, 0.31))
+    text(m, "CIRCULATION", 0.0, -5.107, Z + 0.58, 0.12, "g_gold", depth=0.006)
     for k in range(3):                                            # long reading tables with green lamps
         y = -0.5 + k * 3.6
         table(m, 0.0, y, Z, w=6.0, d=1.4, top="t_wood", legs="t_wood")
@@ -12429,10 +12436,10 @@ def lm_library_in(m):
     m.box("g_black", (0.15, y1 - 0.09, Z + 6.0), (0.32, 0.02, 0.04))
     # B2032: the QUIET PLEASE banner hung from one rod right in line with the PUBLIC LIBRARY board seen from the door; it
     # is a small sign standing on the circulation desk now
-    m.box("t_wood_old", (1.6, -4.75, Z + 1.125), (0.86, 0.16, 0.03))          # on the desk top, 1.11 m up (it stood inside it, B2115)
-    m.box("g_gold", (1.6, -4.75, Z + 1.25), (0.8, 0.02, 0.22))               # B2169: a small brass-edged oak plate (it was a bright blue board)
-    m.box("t_beam_dark", (1.6, -4.762, Z + 1.25), (0.77, 0.012, 0.19))
-    text(m, "QUIET PLEASE", 1.6, -4.77, Z + 1.25, 0.08, "t_white", depth=0.004)
+    m.box("t_wood_old", (1.6, -4.75, Z + 1.125), (1.0, 0.16, 0.03))          # on the desk top, 1.11 m up (it stood inside it, B2115)
+    m.box("g_gold", (1.6, -4.75, Z + 1.31), (0.94, 0.02, 0.34))               # B2169: a small brass-edged oak plate (it was a bright blue board)
+    m.box("t_beam_dark", (1.6, -4.762, Z + 1.31), (0.9, 0.012, 0.3))
+    text(m, "QUIET PLEASE", 1.6, -4.77, Z + 1.31, 0.08, "g_cream", depth=0.004)
     # B2169: the bare upper walls get plaster piers between the windows, raised frames and two old portraits by the clock
     tall_wall(m, 'x', y1, x0, x1, Z + 3.1, Z + 9.85, -1, piers=(-18.0, -12.0, -6.2, 6.2, 12.0, 18.0),
               frames=[(-5.5, 5.5, Z + 3.5, Z + 7.3)])
@@ -19618,6 +19625,10 @@ def city_hall_in(m):
             m.box("t_plaster", (wx_ - sx * 0.07, y, F + HH / 2), (0.14, 0.6, HH))
             m.box("t_trim", (wx_ - sx * 0.1, y, F + HH - 0.75), (0.2, 0.8, 0.2))
         m.box("t_trim", (wx_ - sx * 0.12, 0, F + HH - 0.55), (0.24, y1 - y0, 0.18))   # crown moulding
+        # B2376: the side walls were bare above the paneling: raised frames, and a landscape over each bench
+        tall_wall(m, 'y', wx_, y0, y1, F + 1.35, F + HH - 0.7, -sx, frames=((-4.7, -2.45, F + 1.5, F + HH - 0.95), (-1.5, 0.05, F + 1.5, F + HH - 0.95),
+                                                                            (2.5, 4.7, F + 1.5, F + HH - 0.95), (-7.1, -4.9, F + 3.5, F + HH - 0.95), (4.9, 7.1, F + 3.5, F + HH - 0.95)))
+        painting(m, wx_, -3.575, F + 3.0, 1.8, 1.1, axis='y', sgn=-sx, seed=(3, 9)[sx > 0])
         for k, y in enumerate((-9.0, 9.0)):                               # framed notices by the doors
             m.box("t_wood_old", (wx_ - sx * 0.04, y - sx * 0.6, F + 1.8), (0.05, 1.1, 0.8))
             m.box("t_white", (wx_ - sx * 0.07, y - sx * 0.6, F + 1.8), (0.02, 0.95, 0.65))
