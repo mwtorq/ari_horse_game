@@ -538,6 +538,11 @@ if main is not None and len(main["flat"]) > 2000:
                                   "s": [big, big, round(rv_.uniform(0.85, 1.15), 2)], "col": 0, "c": -1, "life": "seabed"})
                     bars += 1
                 run += rv_.uniform(14, 44) if wide else rv_.uniform(0, 6)
+# The rodeo's chutes at the arena's west end, their gates to the dirt and their walk along its fence (B1984).
+if "rodeo" in P:
+    x, z = P["rodeo"][0] - 26.6, P["rodeo"][1]
+    low_ = min(ground(x - u, z + v) for u in (0.8, 1.9, 3.0) for v in (-4.6, 0.0, 4.6))
+    props.append({"m": "RodeoChutes", "x": round(x, 3), "y": round(low_, 3), "z": round(z, 3), "r": 90.0, "s": [1, 1, 1], "col": 2, "c": -1, "life": "seabed"})
 # A stew pot on its tripod over every campfire of the open country, with the coffee beside it (B1984). Not where the cooking
 # side of the ring is already taken.
 fires = 0

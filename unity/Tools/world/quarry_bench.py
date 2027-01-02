@@ -10,6 +10,7 @@ MIDDLE = (1705.0, 42.0, 3752.0)                                  # where the mod
 BANDS = [(20, 31), (31, 42), (42, 49), (49, 56), (56, 63), (63, 70), (70, 77), (77, 84), (84, 91), (91, 98), (98, 105)]
 N = 3841
 D = 9000.0 / (N - 1)
+LAID = []
 
 
 def ground():
@@ -25,6 +26,8 @@ def level(h, x0, x1, z0, z1, lv):
         for j in range(j0, j1):
             c = [(j, i), (j + 1, i), (j + 1, i + 1), (j, i + 1)]
             v = [h[q[1], q[0]] - lv for q in c]
+            if any(q != q for q in v):                                   # no step here (edges())
+                continue
             into, out = [], []
             for k in range(4):
                 a, b = v[k], v[(k + 1) % 4]
@@ -242,6 +245,85 @@ def spikes(h, all_):
     return low
 
 
+def edges(h, shut, all_):
+    """The steps that have no whole bench over them: beside a ramp the cut is low at one end and high at the other, and its bare ground stood
+    in big sawteeth, one tooth to a cell of the height map (B2465). Long blocks whose tops run with the ramp stand along each of them."""
+    i0, i1, j0, j1 = [int((v + 4500) / D) for v in (3650.0, 3866.0, 1586.0, 1814.0)]
+    w = np.lib.stride_tricks.sliding_window_view(h[i0 - 1:i1 + 1, j0 - 1:j1 + 1], (3, 3)).reshape(i1 - i0, j1 - j0, 9)
+    hi, lo = w.max(2), w.min(2)
+    F = np.full(h.shape, np.nan)
+    F[i0:i1, j0:j1] = np.where(hi - lo > 0.55, h[i0:i1, j0:j1] - (hi + lo) / 2, np.nan)
+    rnd, out = random.Random(2465), []
+
+    def covered(x, z, y):
+        for o in all_:
+            if abs(o["a"][0] - x) + abs(o["a"][1] - z) < 45 and o["z0"] - 0.3 < y < max(o["z1"]) + 0.3:
+                s, d, L = footing(o, x, z)
+                if 0.0 < s < L and o["f"] - o["back"] - 0.5 < d < o["f"] + 1.3:
+                    return True
+        return False
+    for line in level(F, 1590.0, 1810.0, 3655.0, 3862.0, 0.0):
+        p = even(line, 0.25)
+        if len(p) < 12:
+            continue
+        q = np.pad(p, ((14, 14), (0, 0)), mode="reflect", reflect_type="odd")                # the stairs of the grid, evened out to one run
+        k = np.hanning(31)[1:-1]
+        p = np.stack([np.convolve(q[:, c], k / k.sum(), "valid") for c in (0, 1)], 1)
+        d = np.gradient(p, axis=0)
+        d /= np.maximum(np.hypot(d[:, 0], d[:, 1]), 1e-6)[:, None]
+        n = np.stack((d[:, 1], -d[:, 0]), 1)
+        G = lambda t: np.array([drawn(h, *(a + b * t)) for a, b in zip(p, n)])
+        if np.mean(G(2.0) - G(-2.0)) > 0:
+            n = -n
+        g4 = [G(t) for t in (-4.4, -2.0, -1.6, 1.6, 2.0, 4.4)]                                 # a cut drops at once; a hillside goes on sloping on both its sides
+        sharp = g4[2] - g4[3] - 3.2 * np.maximum(0.0, np.minimum(g4[0] - g4[1], g4[4] - g4[5])) / 2.4
+        even_ = lambda v: np.convolve(np.pad(v, 6, mode="edge"), np.ones(13) / 13, "valid")
+        sharp = np.convolve(np.pad(sharp, 20, mode="edge"), np.ones(41) / 41, "valid")
+        top, foot = even_(np.median([G(-t) for t in (1.6, 2.0, 2.4, 2.8, 3.2)], 0)), even_(np.min([G(t) for t in (1.3, 1.8, 2.3)], 0))
+        free = np.array([top[c] - foot[c] > 0.45 and sharp[c] > 0.5 and not (covered(*p[c], (top[c] + foot[c]) / 2) and covered(*p[c], max((top[c] + foot[c]) / 2, top[c] - 0.9))) and not shut(*p[c], n[c]) for c in range(len(p))])
+        at = 0
+        while at < len(p):
+            if not free[at]:
+                at += 1
+                continue
+            end = at
+            while end < len(p) - 1 and free[end + 1]:
+                end += 1
+            if end - at < 8 or (top - foot)[at:end + 1].max() < 1.0:      # a bump of the hillside
+                at = end + 1
+                continue
+            a, last, end = max(0, at - 2), min(len(p) - 1, end + 2), end + 1                  # a little way into the blocks beside it
+            cut, run = rnd.uniform(0.0, 0.05), []
+            while last - a > 5:
+                b = min(last, a + int(rnd.uniform(20, 46)))
+                if last - b < 10:
+                    b = last
+                while b - a > 10:
+                    u = (p[b] - p[a]) / max(1e-6, math.hypot(*(p[b] - p[a])))
+                    r = p[a:b + 1] - p[a]
+                    if np.abs(r[:, 0] * u[1] - r[:, 1] * u[0]).max() < 0.25 and np.abs(top[a:b + 1] - np.linspace(top[a], top[b], b - a + 1)).max() < 0.12:
+                        break
+                    b -= 2
+                mid, low = p[(a + b) // 2], float(foot[a:b + 1].min())
+                beds = [low - 0.4, None]
+                if min(top[a], top[b]) - low > 4.6:
+                    beds.insert(1, low + (min(top[a], top[b]) - low) * rnd.uniform(0.4, 0.6))
+                for c in range(len(beds) - 1):
+                    zt = [float(top[a]) + 0.03, float(top[b]) + 0.03] if beds[c + 1] is None else [beds[c + 1]] * 2
+                    f = 0.1 + cut + rnd.uniform(0.0, 0.04) + (0.06 if beds[c + 1] is not None else 0.0)
+                    o = dict(a=p[a], b=p[b], n=n[(a + b) // 2], na=n[a], nb=n[b], z0=beds[c], z1=zt, f=f, back=f + 2.7, pit=low < 41.0, drilled=rnd.random() < 0.5,
+                             tone=weather(*mid, beds[c], rnd), foot=low, old=seeps(*mid) + rnd.uniform(-0.55, 0.55) > 0.85)
+                    clear(h, o)
+                    run.append(o)
+                a = b
+            for o in run:
+                f = o["f"] if o["pit"] else max(r["f"] for r in run)                         # one even face along the whole ramp
+                o["f"], o["back"] = f, o["back"] + f - o["f"]
+            out += run
+            at = end
+    return out
+
+
 def undercut(h, all_):
     """Lowers the corners of the ground that stand out through the walls down to the walls' feet, and makes the blocks over them deep enough to cover the
     gap (B2460). A corner is let be when some of the ground around it has no block over it at its own height: no one may fall in behind a wall.
@@ -304,8 +386,11 @@ def bench(m, quarter, rnd, V):
         a, b = fx - j, fz - i
         return (h[i, j] * (1 - a) + h[i, j + 1] * a) * (1 - b) + (h[i + 1, j] * (1 - a) + h[i + 1, j + 1] * a) * b
     told = 0
-    all_ = blocks(shut)
-    h, low, _ = undercut(h, all_)
+    if not LAID:                                                                              # the same for all four quarters
+        every = blocks(shut)
+        every += edges(h, shut, every)
+        LAID.extend((every, *undercut(h, every)))
+    all_, h, low, _ = LAID
     with open(os.path.join(os.path.dirname(os.path.abspath(__file__)), "../../Assets/World/Data/quarry_cut.json"), "w") as f_:
         json.dump({"row": [k[0] for k in low], "col": [k[1] for k in low], "height": [round(v, 2) for v in low.values()]}, f_)
     for o in all_:

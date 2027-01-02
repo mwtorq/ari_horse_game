@@ -12233,6 +12233,64 @@ def _bale(m, c, rot, seed, L=1.0, W=0.47, H=0.37):
         m.poly("t_stalk", [p + a, p - a, e])
 
 
+def c_rodeochutes():
+    """Three rodeo chutes side by side (B1984: the Rodeo Grounds had barrels on the dirt and nothing that said rodeo): plank
+    gates that swing out into the arena, a walk of planks behind them for the hands, with steps and a rail. 9.6 m along x, the
+    gates face -y; the origin lies 0.8 m in front of them."""
+    import random
+    rnd = random.Random(1117)
+    m = Mesh("RodeoChutes")
+    f0, f1, f2 = 0.8, 1.85, 2.95                                                  # the gates, the chutes' back wall, the walk's back rail
+    def plank(x0, x1, y, z, h=0.15, t=0.045, mat="t_wood_old"):                     # no two lie quite level
+        a, b = rnd.uniform(-0.012, 0.012), rnd.uniform(-0.012, 0.012)
+        v = [(x0, y - t / 2, z - h / 2 + a), (x1, y - t / 2, z - h / 2 + b), (x1, y - t / 2, z + h / 2 + b), (x0, y - t / 2, z + h / 2 + a)]
+        w = [(x, y + t / 2, q) for x, _, q in v]
+        m.poly(mat, v); m.poly(mat, w[::-1])
+        m.poly(mat, [v[3], v[2], w[2], w[3]]); m.poly(mat, [v[1], v[0], w[0], w[1]])
+        m.poly(mat, [v[0], v[3], w[3], w[0]]); m.poly(mat, [v[2], v[1], w[1], w[2]])
+    for k in range(4):
+        x = -4.65 + 3.1 * k
+        for y, h in ((f0, 2.75), (f1, 2.05)):
+            m.cyl("t_wood_old", (x, y, -0.25), 0.105, h + 0.25 + rnd.uniform(-0.04, 0.05), sides=10, r1=0.095)
+        for z in (0.35, 0.72, 1.09, 1.46, 1.80):                                    # the sides between two chutes
+            m.beam("t_wood_old", (x, f0 + 0.08, z), (x, f1 - 0.08, z + rnd.uniform(-0.015, 0.015)), 0.07)
+    m.beam("t_wood_old", (-4.95, f0, 2.62), (4.95, f0, 2.66), 0.15)                    # the long beam over the gates
+    for k in range(3):
+        xa, xb = -4.65 + 3.1 * k + 0.13, -4.65 + 3.1 * (k + 1) - 0.13
+        for z in (0.33, 0.66, 0.99, 1.32, 1.65):
+            plank(xa, xb, f0 - 0.02, z)
+        for x in (xa + 0.10, (xa + xb) / 2, xb - 0.10):                              # the gate's uprights and brace
+            m.box("t_wood_old", (x, f0 + 0.03, 1.0), (0.12, 0.05, 1.62))
+        m.beam("t_wood_old", (xa + 0.12, f0 + 0.035, 0.3), (xb - 0.12, f0 + 0.035, 1.66), 0.06)
+        for z in (0.45, 1.5):                                                        # strap hinges on one side, a slide latch on the other
+            m.box("t_iron", (xa + 0.18, f0 - 0.055, z), (0.42, 0.014, 0.06))
+            m.cyl("t_iron", (xa - 0.02, f0 - 0.06, z - 0.06), 0.022, 0.12, sides=8)
+        m.beam("t_iron", (xb - 0.36, f0 - 0.06, 1.16), (xb + 0.10, f0 - 0.06, 1.16), 0.032)
+        m.box("t_white", ((xa + xb) / 2, f0 - 0.10, 2.64), (0.52, 0.03, 0.34))             # a board over each, its number told in bars
+        for q in range(k + 1):
+            m.box("t_red", ((xa + xb) / 2 + 0.11 * (q - k / 2), f0 - 0.12, 2.64), (0.045, 0.012, 0.22))
+        for z in (0.35, 0.72, 1.09, 1.46, 1.80):
+            plank(xa - 0.1, xb + 0.1, f1, z)
+    for k in range(6):                                                              # the walk behind: planks on bearers, 1.05 m up
+        plank_y = f1 + 0.14 + 0.18 * k
+        m.box("t_wood_old", (rnd.uniform(-0.03, 0.03), plank_y, 1.05 + rnd.uniform(-0.006, 0.006)), (9.5, 0.165, 0.05))
+    for x in (-4.65, -1.55, 1.55, 4.65):
+        m.box("t_wood_old", (x, (f1 + f2) / 2, 0.97), (0.10, f2 - f1, 0.12))
+        m.cyl("t_wood_old", (x, f2, -0.25), 0.07, 2.35, sides=8)
+    for z in (1.55, 2.02):
+        m.beam("t_wood_old", (-4.65, f2, z), (4.65, f2, z + 0.02), 0.07)
+    for k in range(4):                                                              # steps up to it at one end
+        m.box("t_wood_old", (4.82 + 0.26 * (3 - k), (f1 + f2) / 2, 0.24 * (k + 1)), (0.27, 0.85, 0.05))
+    for y in ((f1 + f2) / 2 - 0.42, (f1 + f2) / 2 + 0.42):
+        m.beam("t_wood_old", (5.85, y, 0.0), (4.72, y, 1.0), 0.07)
+    for x, y in ((-2.9, f2 - 0.04), (1.0, f1 + 0.02)):                                   # a coil of rope left on a post
+        for j in range(3):
+            c = [Vector((x + 0.17 * math.cos(a), y - 0.07 - 0.02 * j, 1.72 + 0.20 * math.sin(a) - 0.01 * j)) for a in (math.tau * q / 12 for q in range(13))]
+            for p, q in zip(c, c[1:]):
+                m.beam("t_rope", p, q, 0.022)
+    return m.finish()
+
+
 def c_logbench():
     """A log seat for a campfire (B1984: the cattle camp had a city park bench): half a log, flat side up and worn pale, on
     two short rounds. 1.7 m along x, its seat 0.44 m high. Named a bench, so it can be sat on."""
@@ -12811,7 +12869,7 @@ def c_harborgear():
     return m.finish(recalc=False)
 
 
-SEABED_MODELS = [("BankWillowBare", c_bankwillowbare), ("ReedsWinter", c_reedswinter), ("SnowmeltIce", c_snowmeltice), ("CampTripod", c_camptripod), ("LilyPads", c_lilypads), ("PondLog", c_pondlog), ("FishingSloop", c_fishingsloop), ("HarborGear", c_harborgear), ("SaltPatch", c_saltpatch), ("Sunflower", c_sunflower), ("StoneBridgeRuin", c_stonebridge), ("BrookStones", c_brookstones), ("BankGravel", c_bankgravel), ("FordStones", c_fordstones), ("FordPost", c_fordpost), ("QuarryBlocks", c_quarryblocks), *[("QuarryBench%d" % (q + 1), lambda q=q: _quarrybench(q)) for q in range(4)], ("QuarryDerrick", c_quarryderrick), ("QuarryRubble", c_quarryrubble), ("PoloGoal", c_pologoal), ("PoloLines", c_pololines), ("PoloScore", c_poloscore), ("Reeds", c_reeds), ("ReedBelt", c_reedbelt), ("ReedBed", c_reedbed), ("BankWillow", c_bankwillow), ("CanyonGrass", c_canyongrass), ("MarramClump", c_marram), ("FernPatch", c_fernpatch), ("DeadFall", c_deadfall), ("PicnicTable", c_picnictable), ("PicnicSpread", c_picnicspread), ("HayStack", c_haystack), ("LogBench", c_logbench), ("LaundryLine", c_laundryline), ("Bramble", c_bramble)]
+SEABED_MODELS = [("BankWillowBare", c_bankwillowbare), ("ReedsWinter", c_reedswinter), ("SnowmeltIce", c_snowmeltice), ("CampTripod", c_camptripod), ("RodeoChutes", c_rodeochutes), ("LilyPads", c_lilypads), ("PondLog", c_pondlog), ("FishingSloop", c_fishingsloop), ("HarborGear", c_harborgear), ("SaltPatch", c_saltpatch), ("Sunflower", c_sunflower), ("StoneBridgeRuin", c_stonebridge), ("BrookStones", c_brookstones), ("BankGravel", c_bankgravel), ("FordStones", c_fordstones), ("FordPost", c_fordpost), ("QuarryBlocks", c_quarryblocks), *[("QuarryBench%d" % (q + 1), lambda q=q: _quarrybench(q)) for q in range(4)], ("QuarryDerrick", c_quarryderrick), ("QuarryRubble", c_quarryrubble), ("PoloGoal", c_pologoal), ("PoloLines", c_pololines), ("PoloScore", c_poloscore), ("Reeds", c_reeds), ("ReedBelt", c_reedbelt), ("ReedBed", c_reedbed), ("BankWillow", c_bankwillow), ("CanyonGrass", c_canyongrass), ("MarramClump", c_marram), ("FernPatch", c_fernpatch), ("DeadFall", c_deadfall), ("PicnicTable", c_picnictable), ("PicnicSpread", c_picnicspread), ("HayStack", c_haystack), ("LogBench", c_logbench), ("LaundryLine", c_laundryline), ("Bramble", c_bramble)]
 COUNTRY_MODELS += SEABED_MODELS
 
 # ------------------------------------------------------------------ the hidden mer-city (sea floor, reached by the cave)
