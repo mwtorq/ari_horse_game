@@ -44,9 +44,8 @@ namespace Economy.EditorTools
         {
             var places = world.Find("Places") ?? GameObject.Find("World")?.transform.Find("Places");
             if (places == null) { Debug.LogWarning("[Economy] no World/Places for the dive sites"); return; }
-            Material fishSkin = null;
             var cityFish = GameObject.Find("MerCity Fish");
-            if (cityFish != null) fishSkin = cityFish.GetComponent<World.WorldFish>()?.material;
+            var school = cityFish != null ? cityFish.GetComponent<World.WorldFish>() : null;
             int finds = 0, props = 0;
             BuildDiveKit();
             for (int i = 0; i < DiveGear.Places.Length; i++)
@@ -74,7 +73,17 @@ namespace Economy.EditorTools
 
                 var rng = new System.Random(1524 + i);
                 var taken = new List<Vector3> { new Vector3(cx, 1.6f, cz), new Vector3(cx - 6f, 2.2f, cz + 7f) };        // x, radius, z of everything set down, and room for the visitor
-                DiveProp("MerBoulder1", new Vector3(cx, bed - 0.12f, cz), 40f * i, 1.2f, root, true);
+                // An old concrete block with a ring and chain, which the rope is tied to (B1984: it ran into a bare boulder).
+                if (DiveProp("DiveMooring", new Vector3(cx, bed, cz), 40f * i, 1f, life, true))
+                {
+                    var block = life.GetChild(life.childCount - 1);
+                    block.rotation = Quaternion.FromToRotation(Vector3.up, Normal(cx, cz)) * block.rotation;
+                    for (int k = 0; k < 5; k++)                 // grass grows thick in its lee
+                    {
+                        float a = (1.4f + 0.75f * k) + i, d = 0.68f + 0.12f * (k % 3), gx = cx + Mathf.Cos(a) * d, gz = cz + Mathf.Sin(a) * d;
+                        DiveProp(k == 2 ? "DiveRubble" : "SeaMeadow", new Vector3(gx, Ground(gx, gz), gz), 74f * k, 0.5f, life, false);
+                    }
+                }
 
                 bool Free(float x, float z, float r)
                 {
@@ -107,10 +116,12 @@ namespace Economy.EditorTools
                 // (B1984, build 3769). Its own dice, so the rest of the site keeps its places.
                 var hers = new System.Random(7100 + i);
                 float hx = cx - 9.4f, hz = cz + 12.6f;
+                var heads = new List<Vector3>();
                 if (TerrainAt(hx, hz) != null && Slope(hx, hz) < 20f && Clear(hx, hz, Ground(hx, hz))
                     && DiveProp(i % 2 == 0 ? "DiveReef2" : "DiveReef1", new Vector3(hx, Ground(hx, hz) - 0.22f, hz), 40f + 70f * i, 1.05f, life, true))
                 {
                     taken.Add(new Vector3(hx, 3.4f, hz));
+                    heads.Add(new Vector3(hx, Ground(hx, hz), hz));
                     props++;
                     for (int k = 0; k < 20; k++)
                     {
@@ -126,6 +137,7 @@ namespace Economy.EditorTools
                 {
                     if (!Find(5.5f + 3f * g, 11f + 5f * g, 3.4f, out Vector3 mid)) continue;
                     float size = 1.15f - 0.15f * g;
+                    heads.Add(mid);
                     if (DiveProp(g == 1 ? "DiveReef2" : "DiveReef1", mid - Vector3.up * 0.22f, (float)rng.NextDouble() * 360f, size, life, true)) props++;
                     for (int k = 0; k < 12; k++)                // grass, rubble and sponges at its foot
                     {
@@ -134,12 +146,31 @@ namespace Economy.EditorTools
                         if (Patch(SmallReef[k % SmallReef.Length], mid.x + (float)Math.Cos(a) * d, mid.z + (float)Math.Sin(a) * d, 0.8f + 0.7f * (float)rng.NextDouble())) props++;
                     }
                 }
+                // The big rocks stand in broken reef and grass, and not on the sand with a hard edge. Their own dice, so the
+                // rest of the site keeps its places.
+                var feet = new System.Random(8400 + i);
+                void Foot(Vector3 mid, float size)
+                {
+                    int n = 5 + Mathf.RoundToInt(size);
+                    for (int k = 0; k < n; k++)
+                    {
+                        double a = (k + 0.7 * feet.NextDouble()) * Math.PI * 2 / n;
+                        float d = size * (0.62f + 0.34f * (float)feet.NextDouble()), x = mid.x + (float)Math.Cos(a) * d, z = mid.z + (float)Math.Sin(a) * d;
+                        string what = k % 3 == 2 ? "SeaMeadow" : "SeaOutcrop";
+                        if (TerrainAt(x, z) == null || Slope(x, z) > 30f) continue;
+                        if (!DiveProp(what, new Vector3(x, Ground(x, z) - (what == "SeaOutcrop" ? 0.06f : 0f), z), 360f * (float)feet.NextDouble(), 0.55f + 0.45f * (float)feet.NextDouble(), life, false)) continue;
+                        var t = life.GetChild(life.childCount - 1);
+                        t.rotation = Quaternion.FromToRotation(Vector3.up, Normal(x, z)) * t.rotation;
+                        props++;
+                    }
+                }
                 for (int g = 0; g < 6; g++)
                 {
                     if (!Find(9f, 30f, 4.2f, out Vector3 mid)) continue;
                     float big = 1.7f + 1.6f * (float)rng.NextDouble();
                     // every other one a head of the sea city's branching coral instead of a bare rock (B1984)
                     if (DiveProp(g % 2 == 0 ? "MerBoulder1" : "Coral", mid - Vector3.up * (g % 2 == 0 ? 0.25f : 0.05f), (float)rng.NextDouble() * 360f, g % 2 == 0 ? big : 0.62f * big, g % 2 == 0 ? root : life, true)) props++;
+                    if (g % 2 == 0) Foot(mid, big);
                     int round = 7 + rng.Next(4);
                     for (int k = 0; k < 9; k++)                 // small life close round the rock, and rubble that has fallen off it
                     {
@@ -230,17 +261,21 @@ namespace Economy.EditorTools
                 var guest = People.EditorTools.CastPlacer.PlaceMer("Mer_" + Visitors[i % Visitors.Length], new Vector3(cx - 6f, Ground(cx - 6f, cz + 7f) + 2.6f, cz + 7f), 200f, root, 11f, 1.4f);
                 site.visitor = guest;
 
-                if (fishSkin != null)
+                if (school != null)
                 {
                     var fishGo = new GameObject("Dive Fish");
                     fishGo.transform.SetParent(root, false);
                     var fish = fishGo.AddComponent<World.WorldFish>();
-                    fish.material = fishSkin;
+                    fish.material = school.material;
+                    fish.kinds = school.kinds;
+                    fish.skin = school.skin;
                     fish.center = new Vector3(cx, bed, cz);
                     fish.radius = 45f;
                     fish.highSchools = 2;
                     fish.highY = 4.5f;
-                    fish.lowSpots = new[] { new Vector3(cx + 8f, Ground(cx + 8f, cz + 6f), cz + 6f), new Vector3(cx - 14f, Ground(cx - 14f, cz - 9f), cz - 9f) };
+                    fish.lowSpots = heads.ToArray();             // a school of reef fish over each coral head, where real ones keep (B1984)
+                    fish.lowOrbit = 1.6f;
+                    fish.lowY = 2.1f;
                 }
                 Debug.Log($"[Economy] dive site {DiveTitles[i]} at ({cx}, {cz}), {-bed:F0} m down");
             }
@@ -368,6 +403,24 @@ namespace Economy.EditorTools
             };
             for (int i = 0; i < views.Count; i++)
                 views[i] = (views[i].name, city + views[i].eye + Vector3.up * (floor - city.y), city + views[i].at + Vector3.up * (floor - city.y));
+            // The garden's merperson is moved to open water when the scene is built, and hovered just outside that picture
+            // (build 3770): look at where they really are, from the first clear side.
+            var garden = UnityEngine.Object.FindObjectsByType<People.MerWander>(FindObjectsSortMode.InstanceID)
+                .Where(w => (w.transform.position - views[2].at).magnitude < 16f).OrderBy(w => (w.transform.position - views[2].at).sqrMagnitude).FirstOrDefault();
+            if (garden != null)
+            {
+                var own = garden.GetComponent<Collider>();
+                Vector3 mid = garden.transform.position + Vector3.up * 0.75f;
+                Vector3 front = garden.transform.forward;
+                for (int k = 0; k < 15; k++)
+                {
+                    Vector3 eye = mid + Quaternion.Euler(0f, (k % 2 == 0 ? 1f : -1f) * 24f * ((k + 1) / 2), 0f) * front * 3.9f + Vector3.up * 0.35f;
+                    if (Physics.CheckSphere(eye, 0.5f, ~0, QueryTriggerInteraction.Ignore)) continue;
+                    if (Physics.SphereCastAll(eye, 0.45f, (mid - eye).normalized, 3.9f, ~0, QueryTriggerInteraction.Ignore).Any(h => h.collider != own)) continue;
+                    views[2] = ("garden", eye, mid);
+                    break;
+                }
+            }
             var reef = UnityEngine.Object.FindObjectsByType<DiveSite>(FindObjectsSortMode.InstanceID).FirstOrDefault(s => s.visitor != null);
             if (reef != null)
             {
@@ -416,6 +469,7 @@ namespace Economy.EditorTools
                 }
             }
             using var posed = People.EditorTools.PeopleShots.PoseForStills(true);
+            using var fish = new World.EditorTools.FishForStills();
             var done = new HashSet<string>();
             int n = 0;
             foreach (var site in UnityEngine.Object.FindObjectsByType<DiveSite>(FindObjectsSortMode.InstanceID))

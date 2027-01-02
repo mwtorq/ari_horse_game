@@ -21,7 +21,8 @@ namespace World.EditorTools
     {
         const float Slack = 0.10f, Deep = 0.6f, Paving = 6f;      // m, m, and square meters of floor over nothing
         // Not walked on: the rails run beside the way, and their bed is a slope the ground comes up through.
-        static readonly HashSet<string> Skip = new HashSet<string> { "RailTrack" };
+        // HutSnow is the snow lying on the Trapper's Cabin's two roofs, which nobody stands on: its porch roof is flat enough to count as a floor (build 3771).
+        static readonly HashSet<string> Skip = new HashSet<string> { "RailTrack", "HutSnow" };
         static bool done;
 
         static SinkCheck()

@@ -103,6 +103,7 @@ def out(ob):
     bpy.context.view_layer.objects.active = ob
     bpy.ops.export_scene.fbx(filepath=os.path.join(OUT, ob.name + ".fbx"), use_selection=True, object_types={"MESH"},
                              apply_scale_options="FBX_SCALE_ALL", bake_space_transform=True, mesh_smooth_type="FACE", add_leaf_bones=False)
+    sys.path.insert(0, os.path.normpath(os.path.join(os.path.dirname(os.path.abspath(__file__)), "../blender"))); import turn_faces; turn_faces.after(os.path.join(OUT, ob.name + ".fbx"))   # no face left pointing inward (B2565)
 
 
 def main():

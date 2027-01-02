@@ -85,7 +85,7 @@ def grate():
             for q, z in ((HOLE - 0.02, 0.0), (HOLE - 0.02, 0.024), (HOLE + 0.02, 0.024))]
     for a, b in zip(ring[:-1], ring[1:]):
         for k in range(n):
-            bm.faces.new((a[k], b[k], b[(k + 1) % n], a[(k + 1) % n])[::-1])
+            bm.faces.new((a[k], b[k], b[(k + 1) % n], a[(k + 1) % n]))
     me = bpy.data.meshes.new("Tree_Grate")
     bm.to_mesh(me)
     me.materials.append(bpy.data.materials.new("Tree_Grate"))

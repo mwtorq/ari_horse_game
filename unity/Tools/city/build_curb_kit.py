@@ -2,7 +2,8 @@
 
     python3 -I unity/Tools/city/build_curb_kit.py [texture size] [samples]        (Blender's bpy module; about half a minute)
 
-Writes unity/Assets/CityLife/Art/Curb_Kit.fbx (Curb_Planter, Curb_Planter_Far, Curb_Bike, Curb_Bike_Far, each standing on y = 0 at its own
+Writes unity/Assets/CityLife/Art/Curb_Kit.fbx (Curb_Planter, Curb_Planter_Far, Curb_Bike, Curb_Bike_Far, Curb_Trail, Curb_Trail_Far,
+Curb_Rack, Curb_Lock, each standing on y = 0 at its own
 middle; the bicycle lies along x with its front toward +x), Curb_Kit_col.jpg (color with soft shade baked in) and Curb_Leaf.png
 (boxwood sprigs with a cut-out edge, which build_pocket_gardens.py puts on Garden_Leaf.png; the planter shows that one). Materials by name: Curb_Kit, Curb_Leaf, and Curb_Paint for the bicycle's painted frame.
 """
@@ -23,7 +24,7 @@ bpy.ops.wm.read_factory_settings(use_empty=True)
 sc = bpy.context.scene
 U = lambda x, y, z: Vector((-x, -z, y))                                 # Unity's axes to Blender's
 rnd = random.Random(2120)
-SPOT = {'Planter': 0.0, 'Planter_Far': 4.0, 'Bike': 8.0, 'Bike_Far': 12.0, 'Rack': 16.0}
+SPOT = {'Planter': 0.0, 'Planter_Far': 4.0, 'Bike': 8.0, 'Bike_Far': 12.0, 'Rack': 16.0, 'Lock': 20.0, 'Trail': 24.0, 'Trail_Far': 28.0}
 made, at = [], 0.0
 
 
@@ -180,7 +181,11 @@ def bike(full):
     s = 8 if full else 4
     P3 = lambda p, z=0.0: (p[0], p[1], z)
     for h, flat in ((RH, 1), (FH, 1)):
-        ring('tire', P3(h), 0.322, 0.018, 40 if full else 14, 8 if full else 4)
+        ring('tire', P3(h), 0.322, 0.018, 40 if full else 22, 8 if full else 4)
+        if not full:                                                         # from 15 m on the same outline still shows: fender, hub and a haze of spokes (B2570)
+            ring('paint', P3(h), 0.358, 0.021, 9, 3, 1.0, *((0.35, 2.95) if h is RH else (0.55, 2.75))); tube('steel', [P3(h, -0.05), P3(h, 0.05)], 0.018, 4)
+            for k in range(7):
+                q = math.pi * (k + 0.5) / 7; c, d = 0.302 * math.cos(q), 0.302 * math.sin(q); tube('steel', [(h[0] - c, h[1] - d, 0), (h[0] + c, h[1] + d, 0)], 0.002, 3, False)
         if full:
             ring('steel', P3(h), 0.299, 0.008, 40, 6, 1.5)
             tube('steel', [P3(h, -0.05), P3(h, 0.05)], 0.008, 6); tube('steel', [P3(h, -0.022), P3(h, 0.022)], 0.022, 10)
@@ -195,7 +200,7 @@ def bike(full):
         tube('paint', [(ST[0] - 0.005, ST[1] - 0.05, z * 0.018), P3(RH, z * 0.052)], 0.0078, 6 if full else 3)
         tube('paint', [(HB[0] + 0.004, HB[1] - 0.012, z * 0.034), (HB[0] + 0.05, 0.60, z * 0.046), P3(FH, z * 0.05)], [0.013, 0.012, 0.009], 6 if full else 3)
     if full: tube('paint', [(HB[0] + 0.003, HB[1] - 0.01, -0.045), (HB[0] + 0.003, HB[1] - 0.01, 0.045)], 0.014, 8)
-    tube('steel', [P3(ST), (ST[0] - 0.03, 0.915, 0)], 0.0128, s)
+    tube('steel', [P3(ST), (ST[0] - 0.034, 0.936, 0)], 0.0128, s)
     # saddle: a soft wedge, wide behind
     bm = bmesh.new(); rows = []
     for x, w, y, h in ((-0.135, 0.056, 0.950, 0.016), (-0.125, 0.076, 0.957, 0.030), (-0.095, 0.084, 0.961, 0.036), (-0.05, 0.078, 0.961, 0.037), (-0.01, 0.055, 0.958, 0.036), (0.03, 0.034, 0.955, 0.034), (0.08, 0.023, 0.953, 0.031), (0.13, 0.019, 0.951, 0.027), (0.150, 0.014, 0.947, 0.018), (0.157, 0.006, 0.944, 0.008)):
@@ -232,14 +237,100 @@ def bike(full):
             x = 0.52 + 0.044 * k
             for z in (-1, 1): tube('black', [(x, 0.80, 0.125 * z), (x + 0.007, 0.965, 0.161 * z)], 0.0028, 4)
         for z in (-1, 1): tube('black', [(0.66, 0.80, z * 0.09), (FH[0], FH[1], z * 0.058)], 0.0042, 5)
+    else:
+        ring('steel', P3(BB, Zc), 0.074, 0.012, 10, 3, 0.25); tube('black', [(-0.30, 0.315, -0.055), (-0.38, 0.016, -0.165)], 0.0075, 3)
+        for sy in (-1, 1): tube('chain', [(BB[0], BB[1] + sy * 0.086, Zc), (RH[0], RH[1] + sy * 0.043, Zc)], 0.0048, 3)
+        for k in range(4):                                               # the basket, a little heavier in the wire so that it does not break up
+            y, e = 0.80 + 0.055 * k, 0.012 * k; w, a, b = 0.125 + e, 0.52 - e * 0.4, 0.74 + e; tube('black', [(a, y, -w), (b, y, -w), (b, y, w), (a, y, w), (a, y, -w)], 0.0042 if k < 3 else 0.006, 3)
+        for k in range(4): z = -0.125 + 0.0833 * k; tube('black', [(0.506, 0.965, z * 1.28), (0.52, 0.80, z), (0.74, 0.80, z), (0.776, 0.965, z * 1.28)], 0.0036, 3)
+        for z in (-1, 1): tube('black', [(0.66, 0.80, z * 0.09), (FH[0], FH[1], z * 0.058)], 0.0045, 3)
     for sgn in (-1, 1):                                                  # arms level, so a pedal goes through the hoop and not into it
         z = 0.075 * sgn; e = (BB[0] + 0.168 * sgn, BB[1] + 0.02 * sgn)
         tube('steel', [P3(BB, z), (e[0], e[1], z)], 0.0095, 6 if full else 3)
         box('black', (e[0], e[1], z + 0.05 * sgn), (0.085, 0.022, 0.085), 0.005 if full else 0)
 
 
+def trail(full):
+    """A trail bicycle (B2467): the city bicycle's wheels and pedals in the same places, so it fits the racks and the lock the same way,
+    with knobby tires, a sloping frame, a telescopic fork, a straight bar and a water bottle; no fenders and no basket."""
+    s = 8 if full else 4
+    P3 = lambda p, z=0.0: (p[0], p[1], z)
+    seat, top, low = (-0.190, 0.70), (0.395, 0.815), (0.425, 0.70)           # top of the seat tube, top and foot of the head tube
+    for h in (RH, FH):
+        ring('tire', P3(h), 0.314 if full else 0.317, 0.025, 40 if full else 22, 8 if full else 4)
+        ring('black', P3(h), 0.284, 0.010, 40 if full else 22, 6 if full else 3, 1.4)
+        if not full:
+            tube('black', [P3(h, -0.055), P3(h, 0.055)], 0.020, 4); ring('steel', P3(h, -0.034), 0.066, 0.011, 9, 3, 0.12)
+            for k in range(6):
+                q = math.pi * (k + 0.5) / 6; c, d = 0.28 * math.cos(q), 0.28 * math.sin(q); tube('steel', [(h[0] - c, h[1] - d, 0), (h[0] + c, h[1] + d, 0)], 0.002, 3, False)
+        if full:
+            for k in range(66):                                              # the tread's blocks, left and right by turns
+                q = 2 * math.pi * k / 66; z = 0.012 if k % 2 else -0.012; c, d = math.cos(q), math.sin(q)
+                tube('tire', [(h[0] + 0.330 * c, h[1] + 0.330 * d, z), (h[0] + 0.3385 * c, h[1] + 0.3385 * d, z)], 0.0115, 4)
+            tube('steel', [P3(h, -0.055), P3(h, 0.055)], 0.007, 6); tube('black', [P3(h, -0.026), P3(h, 0.026)], 0.024, 10)
+            ring('steel', P3(h, -0.034), 0.066, 0.011, 24, 4, 0.12)           # the brake disc
+            for k in range(24):
+                q = 2 * math.pi * k / 24; z = 0.024 * (1 if k % 2 else -1); q0 = q + (0.9 if k % 4 < 2 else -0.9)
+                tube('steel', [(h[0] + 0.022 * math.cos(q0), h[1] + 0.022 * math.sin(q0), z), (h[0] + 0.28 * math.cos(q), h[1] + 0.28 * math.sin(q), 0)], 0.0013, 3, False)
+    tube('paint', [P3(seat), P3(BB)], 0.0175, s); tube('paint', [(seat[0] + 0.010, seat[1] - 0.035, 0), (top[0] + 0.006, top[1] - 0.025, 0)], 0.0185, s)
+    tube('paint', [(low[0] - 0.004, low[1] + 0.02, 0), P3(BB)], 0.0235, s); tube('paint', [P3(top), P3(low)], 0.024, s)
+    for z in (-1, 1):
+        tube('paint', [P3(BB, z * 0.034), (-0.20, 0.30, z * 0.046), P3(RH, z * 0.055)], 0.0105, 6 if full else 3)
+        tube('paint', [(seat[0] - 0.005, seat[1] - 0.04, z * 0.020), P3(RH, z * 0.055)], 0.0088, 6 if full else 3)
+        f = lambda t, z=z: (low[0] + 0.006 + (FH[0] - low[0] - 0.006) * t, low[1] - 0.012 + (FH[1] - low[1] + 0.012) * t, z * 0.056)
+        tube('steel', [f(0), f(0.55)], 0.0135, 6 if full else 3); tube('black', [f(0.42), f(1)], 0.0185, 8 if full else 3)          # the fork slides
+    if full:
+        tube('black', [(low[0] + 0.004, low[1] - 0.008, -0.062), (low[0] + 0.004, low[1] - 0.008, 0.062)], 0.018, 8)
+        q = [low[0] + 0.006 + (FH[0] - low[0] - 0.006) * 0.44, low[1] - 0.012 + (FH[1] - low[1] + 0.012) * 0.44]
+        tube('black', [(q[0], q[1], -0.056), (q[0] + 0.030, q[1] + 0.040, -0.03), (q[0] + 0.036, q[1] + 0.052, 0), (q[0] + 0.030, q[1] + 0.040, 0.03), (q[0], q[1], 0.056)], 0.009, 6)     # its arch
+    # a long post and a slim black saddle
+    tube('black', [P3(seat), (-0.227, 0.927, 0)], 0.0145, s)
+    bm = bmesh.new(); rows = []
+    for x, w, y, h in ((-0.135, 0.050, 0.936, 0.014), (-0.12, 0.068, 0.942, 0.024), (-0.08, 0.066, 0.944, 0.028), (-0.03, 0.044, 0.942, 0.028), (0.02, 0.026, 0.940, 0.026), (0.08, 0.019, 0.939, 0.023), (0.135, 0.015, 0.936, 0.017), (0.148, 0.006, 0.932, 0.008)):
+        rows.append([bm.verts.new(U(at - 0.212 + x, y + b * h * 0.5 - (0.008 if b < 0 else 0), a * w)) for a, b in ((-1, -0.6), (-0.9, 0.35), (-0.45, 0.95), (0, 0.8), (0.45, 0.95), (0.9, 0.35), (1, -0.6), (0, -1))])
+    for A, B in zip(rows, rows[1:]):
+        for k in range(8): bm.faces.new((A[k], A[(k + 1) % 8], B[(k + 1) % 8], B[k]))
+    bm.faces.new(rows[0]); bm.faces.new(rows[-1]); bmesh.ops.recalc_face_normals(bm, faces=bm.faces); add(bm, 'black', 60)
+    # stem and straight bar
+    tube('black', [P3(top), (0.384, 0.862, 0), (0.44, 0.893, 0)], 0.016, s)
+    half = [(0.44, 0.893, 0), (0.438, 0.900, 0.08), (0.425, 0.918, 0.14), (0.405, 0.922, 0.20), (0.385, 0.922, 0.30)]
+    for z in (-1, 1):
+        H = [(x, y, zz * z) for x, y, zz in half]
+        tube('black', H, 0.0112, s); tube('black', [tuple(Vector(H[3]) + (Vector(H[4]) - Vector(H[3])) * 0.25), H[4]], 0.0165, s)
+        if full:
+            tube('steel', [(0.418, 0.915, 0.185 * z), (0.455, 0.890, 0.20 * z), (0.435, 0.888, 0.275 * z)], 0.0045, 5)          # brake lever
+            tube('black', [(0.43, 0.915, 0.13 * z), (0.50, 0.87, 0.07 * z), (0.47, 0.76, 0.045 * z), (0.44, 0.68, 0.06 * z)], 0.0028, 4)        # cable
+    Zc = 0.055
+    if full:
+        ring('black', P3(BB, Zc), 0.068, 0.012, 24, 6, 0.25)
+        for k in range(4):
+            q = 2 * math.pi * k / 4 + 0.4; tube('black', [P3(BB, Zc), (BB[0] + 0.064 * math.cos(q), BB[1] + 0.064 * math.sin(q), Zc)], 0.008, 4)
+        for r_, z_ in ((0.052, 0.046), (0.042, 0.050), (0.032, 0.055)): ring('chain', P3(RH, z_), r_, 0.010, 16, 4, 0.2)
+        tube('chain', [(BB[0], BB[1] + 0.078, Zc), (RH[0], RH[1] + 0.042, Zc)], 0.0045, 4)
+        tube('chain', [(BB[0], BB[1] - 0.078, Zc), (RH[0] + 0.05, RH[1] - 0.15, Zc)], 0.0045, 4)
+        tube('black', [(RH[0], RH[1] - 0.02, 0.068), (RH[0] + 0.03, RH[1] - 0.08, 0.066), (RH[0] + 0.05, RH[1] - 0.15, 0.060)], 0.010, 6)           # the derailleur
+        tube('steel', [P3(BB, -0.07), P3(BB, 0.07)], 0.021, 10)
+        a_, b_ = Vector((low[0], low[1] + 0.02, 0)), Vector((BB[0], BB[1], 0)); d_ = (b_ - a_).normalized(); n_ = Vector((d_.y, -d_.x, 0))
+        n_ = n_ if n_.y > 0 else -n_
+        p_ = a_ + d_ * 0.27 + n_ * 0.062
+        tube('zinc', [p_, p_ + d_ * 0.155], 0.034, 14); tube('black', [p_ - d_ * 0.035, p_], [0.016, 0.030], 12)                     # the bottle and its cap
+        tube('black', [p_ + d_ * 0.05 - n_ * 0.040, p_ + d_ * 0.13 - n_ * 0.040], 0.008, 6)                                       # held by its cage
+        box('red', (-0.245, 0.845, 0), (0.022, 0.036, 0.030), 0.005)                                                              # the rear light
+    else:
+        ring('black', P3(BB, Zc), 0.068, 0.012, 10, 3, 0.25)
+        for sy in (-1, 1): tube('chain', [(BB[0], BB[1] + sy * 0.078, Zc), (RH[0], RH[1] + sy * 0.045, Zc)], 0.0048, 3)
+        a_, b_ = Vector((low[0], low[1] + 0.02, 0)), Vector((BB[0], BB[1], 0)); d_ = (b_ - a_).normalized(); n_ = Vector((d_.y, -d_.x, 0)); n_ = n_ if n_.y > 0 else -n_
+        p_ = a_ + d_ * 0.27 + n_ * 0.062; tube('zinc', [p_, p_ + d_ * 0.155], 0.034, 6)
+    for sgn in (-1, 1):
+        z = 0.075 * sgn; e = (BB[0] + 0.168 * sgn, BB[1] + 0.02 * sgn)
+        tube('black', [P3(BB, z), (e[0], e[1], z)], 0.0095, 6 if full else 3)
+        box('black', (e[0], e[1], z + 0.05 * sgn), (0.090, 0.020, 0.088), 0.005 if full else 0)
+
+
 at = SPOT['Bike']; bike(True)
 at = SPOT['Bike_Far']; bike(False)
+at = SPOT['Trail']; trail(True)
+at = SPOT['Trail_Far']; trail(False)
 
 # ------------------------------------------------------------------ the rack: three bent steel hoops, where Prop_Rack has them
 at = SPOT['Rack']
@@ -249,6 +340,17 @@ for hx in (-0.8, 0.0, 0.8):
     for sx in (-0.3, 0.3):
         tube('chain', [(hx + sx, 0.0, 0), (hx + sx, 0.010, 0)], 0.062, 14)                     # the foot plate and its bolts
         for k in range(4): tube('steel', [(hx + sx + 0.045 * math.cos(0.8 + k * 1.571), 0.008, 0.045 * math.sin(0.8 + k * 1.571)), (hx + sx + 0.045 * math.cos(0.8 + k * 1.571), 0.018, 0.045 * math.sin(0.8 + k * 1.571))], 0.008, 6)
+
+# A cable lock (B2457): one loop, level, round a hoop's post, the rear wheel's rim and the two stays, at its own height. Its middle is
+# over (0, 0); the barrel that closes it is on the hoop's side (+z). CityLifeBuild puts it 29 cm behind the bicycle's middle.
+at = SPOT['Lock']; loop = []
+for k in range(33):
+    q = math.pi / 2 + 0.34 + (2 * math.pi - 0.68) * k / 32; c, s_ = math.cos(q), math.sin(q)
+    loop.append((math.copysign(abs(c) ** 0.55, c) * 0.1025, 0.580 + 0.006 * math.sin(3 * q + 0.5) - 0.010 * (s_ + 1) * 0.5, math.copysign(abs(s_) ** 0.55, s_) * 0.14))
+tube('black', loop, 0.0068, 8)
+a_, b_ = Vector(loop[0]), Vector(loop[-1]); d_ = (b_ - a_).normalized()
+tube('zinc', [a_ - d_ * 0.014, a_ + d_ * 0.002], 0.0105, 10); tube('zinc', [b_ - d_ * 0.002, b_ + d_ * 0.014], 0.0105, 10)
+tube('black', [a_, a_ + (b_ - a_) * 0.5, b_], 0.0145, 12); tube('steel', [a_ + (b_ - a_) * 0.34, a_ + (b_ - a_) * 0.48], 0.0152, 12)
 
 # ------------------------------------------------------------------ boxwood sprigs, four on a sheet
 S = 1024
@@ -351,7 +453,7 @@ for name, x in SPOT.items():
     bmesh.ops.translate(bm, vec=-mid, verts=bm.verts); bm.to_mesh(me); bm.free()
     slots = [p.material_index for p in me.polygons]
     me.materials.clear(); me.materials.append(one)
-    if name.startswith('Bike'): me.materials.append(M['paint'])
+    if name.startswith(('Bike', 'Trail')): me.materials.append(M['paint'])
     for p, k in zip(me.polygons, slots): p.material_index = k                # clearing the list set them all to 0: bicycles were paint all over
     o = bpy.data.objects.new('Curb_' + name, me); sc.collection.objects.link(o); objs.append(o)
     if name.startswith('Planter'):

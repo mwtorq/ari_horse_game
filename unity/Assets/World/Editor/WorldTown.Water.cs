@@ -62,6 +62,7 @@ namespace World.EditorTools
         /// <summary>Nothing collides with a pool's water or with the skate that is waiting to be rented.</summary>
         static bool NotSolid(Transform t) => t.name.StartsWith("PoolWater", StringComparison.Ordinal) || t.name.StartsWith("SkateBoot", StringComparison.Ordinal)
             || t.name.StartsWith("CavePool", StringComparison.Ordinal)       // cave pools: you wade through the water and its wet brim (B1924)
+            || t.name.StartsWith("ChimneySmoke", StringComparison.Ordinal)   // smoke; its cards move, so it also stays out of the joined still meshes
             || t.name.StartsWith("FallWater", StringComparison.Ordinal);     // the hidden waterfall: you go through it (B1984)
 
         [Serializable] class SpotAt { public string m; public float x, z, r; }
@@ -102,6 +103,8 @@ namespace World.EditorTools
         /// poolsAt: x, turn and z of each landmark with a pool.</summary>
         static string BlockFor(string model, float x, float z, List<Vector3> poolsAt, ref float turn)
         {
+            if (model == "Driftwood")                            // three shapes of driftwood, picked by place (B1984, build 3770)
+                return new[] { "Driftwood", "DriftwoodB", "DriftwoodC", "DriftwoodB" }[Mathf.Abs(Mathf.FloorToInt(x * 7.3f) + Mathf.FloorToInt(z * 3.1f)) % 4];
             if (model != "CityBlock") return model;
             foreach (var p in poolsAt)
                 if (Mathf.Abs(p.x - x) < 1f && Mathf.Abs(p.z - z) < 1f) { turn = p.y; return "CityBlockPool"; }

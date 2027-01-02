@@ -101,6 +101,7 @@ namespace World.EditorTools
             poolCells = null;
             hq = DecodeHeights(Inflate(Data + "/height.bin"));
             SoftenCorner();
+            CutQuarry();
             byte[] splat = Inflate(Data + "/splat.bin");
             RaiseRim(splat);
             ShapeCourse(splat);                                    // the Cross Country Course's ditches, pond and track (B1690)
@@ -112,6 +113,8 @@ namespace World.EditorTools
             WorldTreeShade.Draw(trees, meta.half);                 // the shade under trees past the real shadows (B2312)
             var layers = meta.layers.Append(SeaBed).Select(MakeLayer).ToArray();     // the sea bed is not in the world data: BuildTile lays it by depth
             var protos = meta.protos.Append(SageKind).Append(JuniperKind).Append("PineASnow").Append("PineBSnow").Select(MakeTreePrefab).ToArray();
+
+            WorldSkyline.Plant(trees, protos, meta.half);          // what the ponds and rivers mirror (B1984)
 
             var terrainMat = new Material(Shader.Find("World/Terrain/Lit") ?? Shader.Find("Universal Render Pipeline/Terrain/Lit")) { name = "WorldTerrain" };
             // The tiles draw instanced (drawInstanced below): the shader then reads its normals per pixel from the
@@ -309,12 +312,9 @@ namespace World.EditorTools
                     float keep = Mathf.SmoothStep(0f, 1f, Mathf.InverseLerp(1.5f, 14f, H(r, c) - meta.seaLevel));
                     float city = Mathf.Max(2400f - x, 2350f - z);   // meters outside the city's corner
                     keep *= Mathf.SmoothStep(0f, 1f, Mathf.InverseLerp(0f, 150f, city));
-                    foreach (var p in rivers)
-                    {
-                        if (keep <= 0f) break;
-                        float away = Vector2.Distance(p, new Vector2(x, z));
-                        if (away < 50f) keep = Mathf.Min(keep, Mathf.SmoothStep(0f, 1f, Mathf.InverseLerp(14f, 50f, away)));
-                    }
+                    float away = 1000f;
+                    if (keep > 0f) foreach (var p in rivers) away = Mathf.Min(away, Vector2.Distance(p, new Vector2(x, z)));
+                    if (away < 50f) keep *= Mathf.SmoothStep(0f, 1f, Mathf.InverseLerp(14f, 50f, away));
                     if (keep <= 0f) continue;
                     float t = 1f - edge / foot;
                     float up = t * t * (3f - 2f * t);
@@ -337,6 +337,16 @@ namespace World.EditorTools
                     float ledge = (whole + Mathf.SmoothStep(0f, 1f, Mathf.InverseLerp(0.25f, 0.85f, level - whole)) - level) * step;
                     float ledgy = 0.75f * Mathf.InverseLerp(0.3f, 0.6f, Mathf.PerlinNoise(x * 0.02f + 150.3f, z * 0.02f + 61.9f));
                     float add = Mathf.Max(0f, up * (tall + crag) + ledge * ledgy) * keep;
+                    // The river has worn itself a valley through the mountains, with spurs down to the water on both sides.
+                    // Opened only 50 m out, the peaks stood 120 m high on either hand of it and the gap was a slot, as if cut
+                    // with a knife (B1984, build 3770, world-new-pass).
+                    if (away < 400f)
+                    {
+                        float side = Mathf.Max(0f, away - 14f) * (0.62f + 0.34f * Mathf.PerlinNoise(x * 0.017f + 31.7f, z * 0.017f + 171.3f)) + 9f * rib;
+                        side = Mathf.Max(0f, side);
+                        float blend = Mathf.Clamp01(0.5f + (add - side) / 36f);         // rounded where the valley's side meets the old slope
+                        add = Mathf.Max(0f, Mathf.Lerp(add, side, blend) - 9f * blend * (1f - blend));
+                    }
                     top = Mathf.Max(top, add);
                     int i = r * N + c;
                     hq[i] = (ushort)Mathf.Clamp(hq[i] + Mathf.RoundToInt(add / meta.heightScale * 65535f), 0, 65535);
@@ -357,7 +367,7 @@ namespace World.EditorTools
                 for (int side = 0; side < 4; side++)
                 {
                     snowy[side] = Behind(splat, S, L, side, cell, new[] { 150f, 220f, 300f, 400f }, white, white, false);
-                    ruddy[side] = Behind(splat, S, L, side, cell, new[] { 150f, 300f, 450f, 600f, 750f, 900f }, red, sand, true, 110);
+                    ruddy[side] = Behind(splat, S, L, side, cell, new[] { 150f, 300f, 450f, 600f, 750f, 900f }, red, sand, true, 170);
                 }
                 int snowCells = 0, redCells = 0, wide = Mathf.CeilToInt(350f / d), trail = Array.IndexOf(meta.layers, "path");
                 for (int r = 0; r < S; r++)
@@ -384,17 +394,19 @@ namespace World.EditorTools
                         float snow = (ws * snowy[0][c] + wn * snowy[1][c] + ww * snowy[2][r] + we * snowy[3][r]) / all;
                         float ruddyHere = (ws * ruddy[0][c] + wn * ruddy[1][c] + ww * ruddy[2][r] + we * ruddy[3][r]) / all;
                         snow = Mathf.SmoothStep(0f, 1f, Mathf.InverseLerp(0.06f, 0.28f, snow));
-                        // Where red rock country gives way to gray, the two meet as beds of stone do: level layers of one run out
-                        // into the other, high and low, over some 350 m. Decided by the place along the edge the border was a
-                        // ruler line straight up the mountains (B1984, build 3743); as tongues on the map it still ran straight
-                        // up a cliff, and stood a bare pale patch on a red peak (build 3756, behind the oasis). The wander only
-                        // acts where the country behind is part red, part not.
+                        // Where red rock country gives way to gray, the gray lies on the red as a cap, and the seam between them
+                        // tilts: over some 800 m along the edge it climbs from the foot to above the peaks, a few beds of each
+                        // running into the other along it. Decided by the place along the edge the border was a ruler line
+                        // straight up the mountains (B1984, build 3743); with beds of both mixed at random it still read as one
+                        // upright seam, red to its left and gray to its right (build 3770, world-west-line-camp).
                         float ax = (c + 0.5f) * cell - meta.half, az = (r + 0.5f) * cell - meta.half;
-                        float bed = H(hr, hc) + 16f * (Mathf.PerlinNoise(hc * 0.021f + 5.1f, hr * 0.021f + 9.7f) - 0.5f) + 0.02f * (ax - az);
-                        float wander = 3.0f * (Mathf.PerlinNoise(bed * 0.075f + 233.3f, (ax + az) * 0.0011f + 71.9f) - 0.5f)
-                                     + 0.7f * (Mathf.PerlinNoise(hc * 0.05f + 88.3f, hr * 0.05f + 150.9f) - 0.5f);
+                        rimLift.TryGetValue(hr * N + hc, out float aloft);
                         ruddyHere = Mathf.Clamp01(ruddyHere);
-                        ruddyHere = Mathf.SmoothStep(0f, 1f, Mathf.InverseLerp(0.15f, 0.5f, ruddyHere + wander * 4f * ruddyHere * (1f - ruddyHere))) * (1f - snow);
+                        float seam = Mathf.Lerp(-14f, 165f, ruddyHere) + 300f * Mathf.SmoothStep(0f, 1f, Mathf.InverseLerp(0.88f, 1f, ruddyHere));
+                        float bed = aloft + 0.02f * (ax - az);
+                        seam += 44f * (Mathf.PerlinNoise(bed * 0.16f + 233.3f, (ax + az) * 0.0017f + 71.9f) - 0.5f)
+                              + 14f * (Mathf.PerlinNoise(hc * 0.05f + 88.3f, hr * 0.05f + 150.9f) - 0.5f);
+                        ruddyHere = Mathf.SmoothStep(0f, 1f, Mathf.InverseLerp(-4f, 4f, seam - aloft)) * (1f - snow);
                         float patch = Mathf.PerlinNoise(hc * 0.11f + 13.1f, hr * 0.11f + 57.7f);
                         float bare = Mathf.SmoothStep(0f, 1f, Mathf.InverseLerp(0.12f, 0.4f, t));
                         float wRed = ruddyHere * Mathf.SmoothStep(0f, 1f, Mathf.InverseLerp(0.05f, 0.25f, t)) * Mathf.Lerp(0.8f, 1f, patch);
@@ -577,6 +589,20 @@ namespace World.EditorTools
                 }
             }
             return h;
+        }
+
+        [Serializable] class QuarryCut { public int[] row, col; public float[] height; }
+
+        /// <summary>Lowers the corners of the ground that stood out through the Old Quarry's cut walls as gray spikes (B2460).
+        /// The walls' blocks lie over every one of them, and Tools/world/quarry_bench.py writes the list when it lays the blocks.</summary>
+        static void CutQuarry()
+        {
+            string path = Path.GetFullPath(Data + "/quarry_cut.json");
+            if (!File.Exists(path)) { Debug.LogWarning("[World] quarry_cut.json missing: ground shows through the quarry's walls"); return; }
+            var cut = JsonUtility.FromJson<QuarryCut>(File.ReadAllText(path));
+            for (int k = 0; k < cut.row.Length; k++)
+                hq[cut.row[k] * N + cut.col[k]] = (ushort)Mathf.Clamp(Mathf.RoundToInt((cut.height[k] - meta.floor) / meta.heightScale * 65535f), 0, 65535);
+            Debug.Log($"[World] quarry: {cut.row.Length} corners of the ground lowered under the cut walls");
         }
 
         static float[] ToFloats(byte[] b)
@@ -821,6 +847,15 @@ namespace World.EditorTools
                     g.prototypes = g.prototypes.Append(dry).ToArray();
                     g.sizes = g.sizes.Append(new Vector4(0.8f, 1.35f, 0.5f, 1.0f)).ToArray();
                 }
+                // Meadow grass in flower, knee high (Tools/world/make_seed_grass.py). Its name has "grass" but not "tuft" in it: it has
+                // its own straw picture for fall and winter (Rider.Seasons).
+                var heads = CoverTuft(g.prototypes[tallAt], null, "world_seed_grass_atlas", "meadow_seed_grass");
+                if (heads != null)
+                {
+                    g.seed = g.prototypes.Length;
+                    g.prototypes = g.prototypes.Append(heads).ToArray();
+                    g.sizes = g.sizes.Append(new Vector4(0.7f, 1.05f, 1.35f, 1.95f)).ToArray();
+                }
                 var grain = CoverTuft(g.prototypes[tallAt], "FieldGrain", "world_grain_atlas", "field_grain");
                 if (grain != null)
                 {
@@ -830,7 +865,29 @@ namespace World.EditorTools
                     g.sizes = g.sizes.Append(new Vector4(0.9f, 1.15f, 0.68f, 0.8f)).ToArray();          // StyleLook draws it a third taller, as it does the grass: to the hip
                 }
             }
+            var stones = Stones();
+            if (stones != null)
+            {
+                g.stones = g.prototypes.Length;
+                g.prototypes = g.prototypes.Append(stones).ToArray();
+                g.sizes = g.sizes.Append(new Vector4(0.7f, 1.8f, 0.55f, 1.4f)).ToArray();          // StyleLook draws everything here a third taller
+            }
             return g;
+        }
+
+        /// <summary>A handful of loose stones, strewn over dry ground by WorldGrass (Tools/world/make_ground_stones.py, B1984).</summary>
+        static GameObject Stones()
+        {
+            var mesh = AssetDatabase.LoadAssetAtPath<GameObject>($"{Art}/Models/GroundStones.fbx")?.GetComponentInChildren<MeshFilter>(true);
+            if (mesh == null) { Debug.LogError("[World] GroundStones is missing: the desert's floor stays bare"); return null; }
+            var go = new GameObject("GroundStones");
+            go.AddComponent<MeshFilter>().sharedMesh = mesh.sharedMesh;
+            var r = go.AddComponent<MeshRenderer>();
+            r.sharedMaterial = Cutout("ground_stones", Art + "/Textures/world_stones_red.png", 0f, Color.white, false);
+            r.shadowCastingMode = ShadowCastingMode.Off;
+            var prefab = PrefabUtility.SaveAsPrefabAsset(go, $"{Gen}/Prefabs/GroundStones.prefab");
+            UnityEngine.Object.DestroyImmediate(go);
+            return prefab;
         }
 
         /// <summary>The wheat fields as Tools/world/farm_fields.py lays them: x, z, half length, half width and angle of each.</summary>
@@ -908,7 +965,8 @@ namespace World.EditorTools
             // The TerrainData must be an asset before its layers and splat weights are set (see RanchSceneBuilder).
             AssetDatabase.CreateAsset(td, $"{Gen}/Tiles/T{tx:D2}_{tz:D2}.asset");
 
-            // Beach sand turns to the rippled sea bed from 2 to 5 m under the sea.
+            // Beach sand turns to the rippled sea bed from 2 to 5 m under the sea. Near the water it is that darker sand already,
+            // as damp as the waves leave it, up to the tide line (B1984, build 3770: the beach was dry right into the sea).
             int beach = Array.IndexOf(meta.layers, "beach");
             var wet = new float[sres, sres];
             bool sea = false;
@@ -917,7 +975,7 @@ namespace World.EditorTools
                     for (int c = 0; c < sres; c++)
                     {
                         float y = meta.floor + meta.heightScale * h[Mathf.RoundToInt((r + 0.5f) / sres * res), Mathf.RoundToInt((c + 0.5f) / sres * res)];
-                        wet[r, c] = Mathf.SmoothStep(0f, 1f, Mathf.InverseLerp(-2f, -5f, y));
+                        wet[r, c] = Mathf.Max(Mathf.SmoothStep(0f, 1f, Mathf.InverseLerp(-2f, -5f, y)), 0.8f * Mathf.SmoothStep(0f, 1f, Mathf.InverseLerp(0.8f, 0.15f, y)));
                         sea |= wet[r, c] > 0.05f;
                     }
 
@@ -1009,6 +1067,11 @@ namespace World.EditorTools
             return t;
         }
 
+        /// <summary>A whole number of repeats in a 600 m tile. Unity counts a layer's repeats from each tile's own corner: at 16 m the
+        /// rock came out at 37 and a half, so its picture jumped by half along every tile's edge, a straight line across the
+        /// mountains (B1984, build 3770, world-new-ice-lake). Grass and meadow were a third to a half off as well.</summary>
+        static Vector2 LayerTile(float tile) => Vector2.one * (600f / Mathf.Round(600f / tile));
+
         static TerrainLayer MakeLayer(string key)
         {
             var art = LayerArt[key];
@@ -1016,7 +1079,7 @@ namespace World.EditorTools
             {
                 diffuseTexture = AssetDatabase.LoadAssetAtPath<Texture2D>(art.diff),
                 normalMapTexture = AssetDatabase.LoadAssetAtPath<Texture2D>(art.nor),
-                tileSize = new Vector2(art.tile, art.tile),
+                tileSize = LayerTile(art.tile),
                 normalScale = key == "sand" ? 0.25f : key == "beach" ? 0.4f : key == SeaBed ? 0.35f : key == "snow" ? 0.5f : 1f,   // soft sand and snow, not cracked mud
                 // Matte ground. In URP a diffuse texture with an alpha channel locks this to 1 and takes the smoothness
                 // from that alpha (prep_world_textures.py writes 0.03 to 0.12 there), so this value only matters without alpha.
@@ -1299,6 +1362,17 @@ namespace World.EditorTools
             return prefab;
         }
 
+        /// <summary>World.WorldFarTrees copies the far cards while the game runs. A model imported before WorldImportRules
+        /// said so is still in the build machine's kept library as it was, so it is imported again.</summary>
+        static void ReadableCard(string path)
+        {
+            var mf = AssetDatabase.LoadAssetAtPath<GameObject>(path)?.GetComponentInChildren<MeshFilter>(true);
+            if (mf == null || mf.sharedMesh == null || mf.sharedMesh.isReadable) return;
+            AssetDatabase.ImportAsset(path, ImportAssetOptions.ForceUpdate);
+            mf = AssetDatabase.LoadAssetAtPath<GameObject>(path)?.GetComponentInChildren<MeshFilter>(true);
+            if (mf == null || !mf.sharedMesh.isReadable) Debug.LogError("[World] far trees FAIL: can't read " + path);
+        }
+
         /// <summary>Tree prefab with a full mesh near, a light one at middle distance and a billboard far, then culled.</summary>
         static GameObject MakeTreePrefab(string kind)
         {
@@ -1345,6 +1419,7 @@ namespace World.EditorTools
                 mid.name = "LODMid";
                 mid.transform.SetParent(root.transform, false);
             }
+            ReadableCard($"{Art}/Models/Imp_{kind}.fbx");
             var far = Model($"{Art}/Models/Imp_{kind}.fbx", false);
             far.name = "LOD1";
             far.transform.SetParent(root.transform, false);
@@ -1674,7 +1749,7 @@ namespace World.EditorTools
                     ("world-canal-air", new Vector2(3080f, 3190f), new Vector2(3080f, 3276f), 45f),
                     ("world-mer-city", new Vector2(-2222f, 2496f), new Vector2(-2300f, 2500f), 2.2f),
                     ("world-mer-plaza", new Vector2(-2262f, 2478f), new Vector2(-2300f, 2500f), 5f),
-                    ("world-mer-garden", new Vector2(-2339f, 2544f), new Vector2(-2356.6f, 2556.6f), 2.4f),            // reef fish over the Coral Garden (B1569)
+                    ("world-mer-garden-fish", new Vector2(-2339f, 2544f), new Vector2(-2356.6f, 2556.6f), 2.4f),            // reef fish over the Coral Garden (B1569)
                     ("world-mer-rocks", new Vector2(-2333f, 2468f), new Vector2(-2340f, 2461.5f), 1.6f),        // scanned boulders (B686)
                     ("world-mer-rocks-flat", new Vector2(-2313f, 2532f), new Vector2(-2320.3f, 2538.5f), 1.6f),
                     ("world-mer-room-pearl", new Vector2(-2300.0f, 2527.2f), new Vector2(-2300.0f, 2533.0f), 1.7f),
@@ -1684,6 +1759,7 @@ namespace World.EditorTools
                     ("world-mer-spire-inside", new Vector2(-2300.0f, 2550.4f), new Vector2(-2300.0f, 2554.0f), 1.6f),
                     ("world-mer-spire-upstairs", new Vector2(-2300.0f, 2550.9f), new Vector2(-2300.0f, 2553.6f), 5.7f),
                     ("world-mer-dome-door", new Vector2(-2316.5f, 2490.5f), new Vector2(-2326.0f, 2485.0f), 1.8f),
+                    ("world-mer-theater-seats", new Vector2(-2234.6f, 2565.4f), new Vector2(-2243.4f, 2556.6f), 4.2f),   // from the audience: the one below sees only the shell's back
                     ("world-mer-theater", new Vector2(-2257.6f, 2542.4f), new Vector2(-2243.4f, 2556.6f), 4f),
                     ("world-mer-stables", new Vector2(-2345.3f, 2454.7f), new Vector2(-2356.6f, 2443.4f), 2.5f),
                     ("world-mer-wreck", new Vector2(-2248.4f, 2448.4f), new Vector2(-2237.8f, 2437.8f), 3f),
@@ -1884,6 +1960,12 @@ namespace World.EditorTools
                     ("world-lm-inside-police-cell", new Vector2(3236.0f, 3427.8f), new Vector2(3242.0f, 3437.0f), 1.7f),
                     ("world-lm-inside-police-squad", new Vector2(3222.0f, 3427.8f), new Vector2(3213.0f, 3436.0f), 1.8f),
                     ("world-lm-inside-university", new Vector2(3761.0f, 4016.0f), new Vector2(3797.0f, 4029.0f), 2.0f),   // B1491
+                    // Landmark outsides, from the sidewalk at eye height; the camera looks 9 m up at the far point (below)
+                    ("world-lm-out-city-hall", new Vector2(3432.0f, 3453.0f), new Vector2(3450.0f, 3503.0f), 1.7f),      // B2464
+                    ("world-lm-out-courthouse", new Vector2(3504.0f, 3526.5f), new Vector2(3525.0f, 3570.0f), 1.7f),     // B2464
+                    ("world-lm-out-post-office-back", new Vector2(3286.0f, 3024.5f), new Vector2(3309.0f, 3055.0f), 1.7f),   // B2469
+                    ("world-lm-out-garage", new Vector2(3652.0f, 3172.0f), new Vector2(3676.0f, 3132.0f), 1.7f),         // B2469
+                    ("world-lm-out-horse-market", new Vector2(3058.0f, 2940.0f), new Vector2(3095.0f, 2916.0f), 1.7f),   // B2480
                     ("world-lm-quad-university", new Vector2(3790.0f, 3943.0f), new Vector2(3777.0f, 4009.0f), 1.9f),   // B1535
                     ("world-lm-inside-garage", new Vector2(3669.0f, 3144.0f), new Vector2(3686.0f, 3134.0f), 2.0f),   // B1533
                     ("world-city-zoo-gate", new Vector2(2673.0f, 3829.0f), new Vector2(2673.0f, 3905.0f), 16.0f),   // B1545: over the gate
@@ -1895,24 +1977,25 @@ namespace World.EditorTools
                     ("world-city-carousel", new Vector2(3601.0f, 3779.0f), new Vector2(3596.0f, 3794.0f), 1.9f),   // B1538
                     ("world-lm-inside-courthouse", new Vector2(3524.0f, 3565.5f), new Vector2(3524.0f, 3576.0f), 3.7f),
                     ("world-lm-inside-cathedral-west", new Vector2(3302.0f, 3591.0f), new Vector2(3302.0f, 3560.0f), 1.9f),   // the rose window and west piers (B1267)
-                    ("world-water-copper-pond", new Vector2(1946.8f, 323.4f), new Vector2(1993.0f, 385.0f), 2.2f),
-                    ("world-water-ranger-pond", new Vector2(-535.6f, 3317.4f), new Vector2(-504.4f, 3359.0f), 2.2f),
+                    ("world-water-copper-pond", new Vector2(1979.0f, 430.5f), new Vector2(1964.0f, 380.0f), 2.0f),   // from the bank (B1984): 26 m back it was mostly lawn
+                    ("world-water-ranger-pond", new Vector2(-499.0f, 3386.0f), new Vector2(-506.0f, 3350.0f), 2.0f),   // from the bank, as Copper Pond
                     ("world-water-hollis-pond", new Vector2(2331.5f, 1988.2f), new Vector2(2350.0f, 2012.8f), 3.4f),
                     ("world-water-timber-pond", new Vector2(3255.2f, 1125.3f), new Vector2(3279.0f, 1157.0f), 3.4f),
                     ("world-water-eastfield-pond", new Vector2(3519.5f, -465.0f), new Vector2(3536.0f, -443.0f), 3.4f),
-                    ("world-water-tanner-pond", new Vector2(1088.2f, -1332.4f), new Vector2(1123.0f, -1286.0f), 2.2f),
-                    ("world-water-whitfield-pond", new Vector2(-438.0f, -843.0f), new Vector2(-420.0f, -820.0f), 2.4f),
-                    ("world-water-juniper-pond", new Vector2(-505.0f, -2676.0f), new Vector2(-484.0f, -2648.0f), 2.2f),
-                    ("world-water-mesa-tank", new Vector2(1108.2f, -2908.4f), new Vector2(1131.0f, -2878.0f), 2.2f),
+                    ("world-water-tanner-pond", new Vector2(1083.0f, -1283.0f), new Vector2(1100.0f, -1276.0f), 2.0f),   // from the bank: 58 m back, the water was a thin strip
+                    ("world-water-whitfield-pond", new Vector2(-444.5f, -824.0f), new Vector2(-409.0f, -819.0f), 2.0f),   // from the bank (B1984): the pond was not in the picture
+                    ("world-water-juniper-pond", new Vector2(-471.0f, -2625.0f), new Vector2(-494.0f, -2655.0f), 2.0f),   // from the bank (B1984): the water was a line across the desert
+                    ("world-water-mesa-tank", new Vector2(1122.0f, -2902.0f), new Vector2(1120.5f, -2870.0f), 2.4f),
                     ("world-water-coyote-spring", new Vector2(-1490.5f, -2458.4f), new Vector2(-1479.0f, -2443.0f), 3.4f),
                     ("world-water-castle-pond", new Vector2(509.9f, 3162.5f), new Vector2(529.0f, 3188.0f), 3.4f),
                     ("world-water-black-pond", new Vector2(1295.5f, 1451.7f), new Vector2(1316.0f, 1479.0f), 3.4f),
-                    ("world-water-snowmelt-pond", new Vector2(2542.2f, -3424.4f), new Vector2(2571.0f, -3386.0f), 2.2f),
+                    ("world-water-snowmelt-pond", new Vector2(2556.0f, -3411.0f), new Vector2(2572.0f, -3386.0f), 2.2f),
                     ("world-water-fern-river", new Vector2(-897.7f, 2892.3f), new Vector2(-944.0f, 2903.0f), 2.0f),
                     ("world-water-calloway-brook", new Vector2(2216.8f, 1369.8f), new Vector2(2203.0f, 1324.3f), 2.0f),
                     ("world-water-orchard-brook", new Vector2(2895.8f, -1024.7f), new Vector2(2870.0f, -1064.6f), 2.0f),
-                    ("world-water-fox-run", new Vector2(551.8f, -1523.2f), new Vector2(551.8f, -1570.8f), 2.0f),
-                    ("world-water-pine-brook", new Vector2(-363.9f, 636.2f), new Vector2(-384.1f, 593.2f), 2.0f),
+                    ("world-water-fox-run", new Vector2(553.5f, -1606.5f), new Vector2(563.5f, -1584.0f), 2.0f),   // beside the brook: the old spot saw almost none of it
+                    ("world-water-dry-creek-ford", new Vector2(-1231.5f, -1711.0f), new Vector2(-1244.3f, -1728.3f), 2.2f),
+                    ("world-water-pine-brook", new Vector2(-393.5f, 606.0f), new Vector2(-386.5f, 572.0f), 2.0f),   // from its bank: 35 m off, the picture was nearly all lawn
                     ("world-new-lighthouse", new Vector2(-3243.0f, 3262.0f), new Vector2(-3320.0f, 3300.0f), 2.0f),   // from the beach below it: a tree hid the tower from the old spot (B1984)
                     ("world-new-gull-harbor", new Vector2(-1572.0f, 3258.0f), new Vector2(-1670.0f, 3190.0f), 6.0f),
                     ("world-new-marsh", new Vector2(-1496.0f, 2940.0f), new Vector2(-1532.0f, 2908.0f), 2.0f),
@@ -1928,7 +2011,7 @@ namespace World.EditorTools
                     ("world-new-arch", new Vector2(-190.0f, -2880.0f), new Vector2(-140.0f, -2892.0f), 2.5f),
                     ("world-new-hoodoos", new Vector2(-440.0f, -3070.0f), new Vector2(-520.0f, -3120.0f), 3.0f),
                     ("world-new-canyon-camp", new Vector2(514.5f, -3556.0f), new Vector2(507.0f, -3543.0f), 1.7f),   // from the road beside the camp, looking across the fire to the three tents on their terrace (B1984: the old spot had the fire's flame in front of the middle tent). Build 3737 looked down on the camp from a rim 25 m above; an earlier spot looked into a rock wall
-                    ("world-new-canyon-shade", new Vector2(505.0f, -3545.0f), new Vector2(650.0f, -3500.0f), 2.4f),   // a slope in shade: sky fill light check
+                    ("world-new-canyon-shade", new Vector2(342.2f, -3466.4f), new Vector2(283.0f, -3482.0f), 2.0f),   // a slope in shade: sky fill light check
                     ("world-new-overlook", new Vector2(870.0f, -3370.0f), new Vector2(650.0f, -3550.0f), 4.0f),
                     ("world-new-falls", new Vector2(1118.5f, -3951.5f), new Vector2(1138.0f, -3975.0f), 1.7f),   // from the bank, over the reeds (B1984, build 3756); from the pool's far shore, facing the fall, where a rider arrives: it looked down on the rock from a slope beside it (build 3738). Was:   // 30 m off with a clear line: from 65 m a rock hump hid most of it (B1984)
                     ("world-new-oasis", new Vector2(-3325.0f, -3433.4f), new Vector2(-3350.0f, -3450.0f), 1.8f),   // 30 m off, not 72: the palms were specks (build 3738)
@@ -1938,7 +2021,7 @@ namespace World.EditorTools
                     ("world-west-harbor", new Vector2(-3897.0f, 1527.0f), new Vector2(-3893.0f, 1570.0f), 2.0f),
                     ("world-west-ranch", new Vector2(-3393.1f, -1360.7f), new Vector2(-3415.4f, -1445.1f), 7.0f),
                     ("world-west-ranch-yard", new Vector2(-3421.4f, -1408.0f), new Vector2(-3398.2f, -1436.6f), 1.8f),
-                    ("world-west-marsh", new Vector2(-3600.0f, 1330.0f), new Vector2(-3380.0f, 1480.0f), 3.0f),
+                    ("world-west-marsh", new Vector2(-3566.0f, 1346.0f), new Vector2(-3420.0f, 1480.0f), 3.0f),
                     ("world-west-boardwalk", new Vector2(-3560.0f, 1357.0f), new Vector2(-3505.0f, 1395.0f), 2.1f),
                     ("world-west-mission", new Vector2(-2396.3f, -2198.2f), new Vector2(-2397.3f, -2171.7f), 1.8f),
                     ("world-west-line-camp", new Vector2(-3950.0f, -1845.0f), new Vector2(-4003.0f, -1882.0f), 2.2f),
@@ -1947,7 +2030,7 @@ namespace World.EditorTools
                     ("world-west-spring-pond", new Vector2(-3751.0f, -1646.0f), new Vector2(-3800.0f, -1638.0f), 1.7f),
                     ("world-west-spring", new Vector2(-3735.0f, -1702.0f), new Vector2(-3780.0f, -1640.0f), 2.0f),
                     ("world-west-windpump-base", new Vector2(-3750.0f, -1691.0f), new Vector2(-3740.0f, -1683.0f), 1.8f),
-                    ("world-west-bluffs", new Vector2(-3690.0f, -2110.0f), new Vector2(-3640.0f, -2262.0f), 2.2f),
+                    ("world-west-bluffs", new Vector2(-3684.0f, -2136.0f), new Vector2(-3646.0f, -2222.0f), 2.2f),
                     ("world-west-air", new Vector2(-2900.0f, -1900.0f), new Vector2(-3700.0f, -1000.0f), 260.0f),
                     // the old sea bed's landmarks (B1113-B1119)
                     ("world-seabed-air", new Vector2(-1700.0f, 0.0f), new Vector2(-2600.0f, 700.0f), 200.0f),
@@ -1959,6 +2042,7 @@ namespace World.EditorTools
                     ("world-seabed-willowmere-mere", new Vector2(-2008.0f, 834.0f), new Vector2(-1998.0f, 856.0f), 1.6f),
                     ("world-seabed-sunflowers", new Vector2(-942.0f, -222.0f), new Vector2(-1000.0f, -205.0f), 2.4f),
                     ("world-seabed-rodeo", new Vector2(-990.0f, 264.0f), new Vector2(-1005.0f, 212.0f), 3.0f),   // at the arena rail: the barrels on the dirt, the stands and tents behind
+                    ("world-seabed-rodeo-chutes", new Vector2(-1016.5f, 235.5f), new Vector2(-1028.0f, 229.5f), 1.8f),   // the chutes up close (B1984)
                     ("world-seabed-polo-stand", new Vector2(-2532.0f, -182.0f), new Vector2(-2566.0f, -200.0f), 1.8f),   // B1984: the stand, tents and benches
                     ("world-seabed-polo", new Vector2(-2496.0f, -64.0f), new Vector2(-2512.0f, -200.0f), 2.2f),   // 13 m behind the north goal, looking down the field through it (build 3748: the goal was a speck in a lawn)
                     ("world-seabed-polo-ponies", new Vector2(-2521.5f, -62.5f), new Vector2(-2529.0f, -71.0f), 1.7f),   // 9 m from the two ponies at the rail behind the north goal (build 3748: 45 m off, they were specks)
@@ -1974,6 +2058,8 @@ namespace World.EditorTools
                     ("world-seabed-sunflowers-close", new Vector2(-998.9f, -217.0f), new Vector2(-1006.0f, -213.5f), 1.9f),      // the flowers themselves, from the alley (B1984); they face east
                     ("world-seabed-blackberry", new Vector2(-2800.0f, 3854.0f), new Vector2(-2798.0f, 3876.0f), 1.9f),
                     ("world-seabed-hawk", new Vector2(-3873.0f, 3946.0f), new Vector2(-3852.0f, 3934.0f), 2.2f),   // nearer the tower and its camp
+                    ("world-seabed-hawk-waymark", new Vector2(-3846.0f, 3929.0f), new Vector2(-3840.0f, 3922.0f), 1.8f),   // the stacked stones up close (B1984)
+                    ("world-seabed-flats-well", new Vector2(-2990.0f, 446.0f), new Vector2(-2974.0f, 466.0f), 1.8f),   // Wild Horse Flats: the well, wind pump and camp from the other side (B1984)
                     ("world-new-igloos", new Vector2(2995.0f, -2659.0f), new Vector2(3002.0f, -2679.0f), 1.8f),   // 20 m off, not 40: the snow blocks could not be seen (build 3738)
                     ("world-new-ice-lake", new Vector2(3928.0f, -2692.0f), new Vector2(3990.0f, -2724.0f), 1.7f),   // from the shore at the ice: it stood in a hollow 3 m below the lake and saw only the bank (build 3738)
                     ("world-new-trapper", new Vector2(3850.0f, -2565.0f), new Vector2(3878.0f, -2590.0f), 2.2f),
@@ -1987,6 +2073,9 @@ namespace World.EditorTools
                     ("world-new-fairground", new Vector2(1294.0f, -409.0f), new Vector2(1256.0f, -386.0f), 2.2f),
                     ("world-new-orchard", new Vector2(2703.75f, -474.0f), new Vector2(2702.5f, -520.0f), 2.0f),
                     ("world-new-hills", new Vector2(3420.0f, -420.0f), new Vector2(3050.0f, -350.0f), 22.0f),
+                    // far woods as the 3 GB iPad draws them: real trees to 350 m, World.WorldFarTrees past that, land to 900 m (B1984)
+                    ("world-farwoods-ipad", new Vector2(440.0f, 200.0f), new Vector2(440.0f, 3000.0f), 30.0f),
+                    ("world-farwoods-ipad-hill", new Vector2(3420.0f, -420.0f), new Vector2(3050.0f, -350.0f), 22.0f),
                     // the east ridge between Timber Pond and Hilltop Lookout (B1020-B1022)
                     ("world-ridge-air", new Vector2(3120.0f, -60.0f), new Vector2(3340.0f, 560.0f), 110.0f),
                     // from beside the tower at Hilltop Lookout, at its deck height, north to the farm and the vines (B1984)
@@ -2001,6 +2090,7 @@ namespace World.EditorTools
                     ("world-ridge-vineyard-over", new Vector2(3424.0f, 210.0f), new Vector2(3480.0f, 310.0f), 14.0f),
                     // the farm round the winery (B1685)
                     ("world-ridge-yard", new Vector2(3380.0f, 334.0f), new Vector2(3424.0f, 334.0f), 4.5f),
+                    ("world-ridge-lavender", new Vector2(3440.4f, 218.0f), new Vector2(3440.4f, 250.0f), 1.9f),      // down a lane of the lavender field (B2560)
                     ("world-ridge-farm-over", new Vector2(3360.0f, 296.0f), new Vector2(3412.0f, 342.0f), 22.0f),
                     ("world-ridge-tasting", new Vector2(3388.0f, 327.0f), new Vector2(3399.0f, 310.0f), 2.0f),
                     ("world-ridge-tasting-inside", new Vector2(3397.6f, 311.4f), new Vector2(3398.8f, 305.0f), 1.9f),
@@ -2034,7 +2124,7 @@ namespace World.EditorTools
                     ("world-farm-fields", new Vector2(961f, -537f), new Vector2(1020f, -470f), 2.2f),        // over the wheat beside the road (B1984)
                     ("world-normal-forest", new Vector2(150f, 1150f), new Vector2(-420f, 1450f), 1.7f),
                     ("world-coast", new Vector2(-1560f, 1700f), new Vector2(-1760f, 1990f), 26f),
-                    ("world-desert", new Vector2(-2930.0f, -3140.0f), new Vector2(-2750.0f, -2950.0f), 2.5f),
+                    ("world-desert", new Vector2(-2850.0f, -3205.0f), new Vector2(-2770.0f, -2960.0f), 2.5f),
                     ("world-tundra", new Vector2(2400.0f, -2400.0f), new Vector2(3200.0f, -3200.0f), 1.7f),
                     // the edge of the world (B1553): snow, desert, green country and the coast
                     ("world-edge-south", new Vector2(3000f, -4290f), new Vector2(3030f, -4500f), 2.6f),
@@ -2051,16 +2141,16 @@ namespace World.EditorTools
                     ("world-edge-air", new Vector2(2700f, -3900f), new Vector2(3100f, -4500f), 90f),
                     ("world-beach", new Vector2(-1607.1f, 1927.1f), new Vector2(-1723.9f, 1953.8f), 1.9f),
                     ("world-beach-pier", new Vector2(-1667.2f, 1900.1f), new Vector2(-1676.1f, 1985.3f), 1.8f),
-                    ("world-beach-shore", new Vector2(-1676.3f, 2026.0f), new Vector2(-1678.3f, 1936.9f), 1.8f),
+                    ("world-beach-shore", new Vector2(-1658.0f, 1999.0f), new Vector2(-1668.0f, 1930.0f), 1.8f),
                     ("world-cave-pine", new Vector2(1703.7f, 1338.4f), new Vector2(1680.5f, 1350f), 2f),
-                    ("world-cave-fox", new Vector2(108.4f, -965.2f), new Vector2(145.3f, -1012.5f), 2f),
+                    ("world-cave-fox", new Vector2(222.0f, -1157.0f), new Vector2(248.0f, -1151.3f), 2f),
                     ("world-cave-fox-road", new Vector2(93f, -945.4f), new Vector2(145.3f, -1012.5f), 2.2f),
                     ("world-cave-frost", new Vector2(2602.8f, -2617.2f), new Vector2(2598.1f, -2633.5f), 1.8f),
                     ("world-cave-canyon", new Vector2(-2874.5f, -2960.8f), new Vector2(-2885.4f, -2947.7f), 1.8f),
                     ("world-cave-cliff", new Vector2(-1211.6f, 1433.3f), new Vector2(-1196.4f, 1440.9f), 1.8f),
                     ("world-cave-hill", new Vector2(263.5f, 1597.8f), new Vector2(246.9f, 1601.7f), 1.8f),
                     // the Gem Mine (B1454): its timbered adit in the hill behind the yard, a drift inside, the first stope
-                    ("world-gem-mine", new Vector2(2722.7f, 2674.4f), new Vector2(2701.0f, 2689.8f), 1.8f),
+                    ("world-gem-mine", new Vector2(2724.0f, 2664.5f), new Vector2(2701.0f, 2689.8f), 1.8f),
                     ("world-gem-mine-inside", new Vector2(2695.4f, 2696.9f), new Vector2(2683.4f, 2709.0f), 1041.95f),
                     ("world-gem-mine-stope", new Vector2(2686.7f, 2707.9f), new Vector2(2673.5f, 2716.2f), 1041.65f),
                     ("world-homestead", new Vector2(50.0f, 1238.0f), new Vector2(61.0f, 1268.0f), 2.2f),   // Miller Homestead; the old spot looked at a brook where a homestead stood before the map moved (B1984)
@@ -2084,7 +2174,7 @@ namespace World.EditorTools
                     ("world-cave-inside-canyon", new Vector2(-2892.9f, -2938.7f), new Vector2(-2905.2f, -2930.3f), 1023.12f),
                     ("world-cave-inside-canyon-branch", new Vector2(-2909.2f, -2940.1f), new Vector2(-2910.0f, -2959.5f), 1021.30f),
                     // Trapper's Cabin, walk-in now (B1437): from the trail, and inside at standing eye height (floor 1.26 m up)
-                    ("world-trapper-cabin", new Vector2(3887.4f, -2599.1f), new Vector2(3878.6f, -2590.8f), 2.0f),
+                    ("world-trapper-cabin", new Vector2(3891.0f, -2599.5f), new Vector2(3879.5f, -2592.0f), 2.0f),
                     ("world-trapper-cabin-inside", new Vector2(3879.9f, -2591.3f), new Vector2(3875.1f, -2590.3f), 1049.86f),
                     ("world-trapper-cabin-fire", new Vector2(3877.6f, -2592.4f), new Vector2(3879.0f, -2586.5f), 1049.76f),
                     // the lighthouse's tower room and the Juniper Junction depot's waiting room, walk-in now (B1438)
@@ -2113,6 +2203,7 @@ namespace World.EditorTools
                     bool under = v.eye >= 1000f;                 // a cave under the hill: a fixed height, not above the ground
                     var p = new Vector3(v.from.x, under ? v.eye - 1000f : GroundAt(v.from.x, v.from.y) + v.eye, v.from.y);
                     var q = new Vector3(v.to.x, under ? v.eye - 1000.3f : GroundAt(v.to.x, v.to.y) + Mathf.Min(v.eye * 0.6f, 3f), v.to.y);
+                    if (v.name.StartsWith("world-lm-out-")) q.y = GroundAt(v.to.x, v.to.y) + 9f;   // up at the building, not down at its step
                     if (v.name.StartsWith("world-jump-ring-course-"))
                     {
                         bool laid = global::Ranch.JumpCourse.Lay(int.Parse(v.name.Substring(23)));
@@ -2135,6 +2226,7 @@ namespace World.EditorTools
                     // below the surface, the same underwater light the game switches to at run time
                     var seaLook = p.y < 0f ? UnityEngine.Object.FindFirstObjectByType<WorldSea>() : null;
                     if (seaLook != null) { seaLook.Apply(cam, true); global::Style.SeaRays.Show(cam, 30f, true); }
+                    var schools = seaLook != null ? new FishForStills() : null;
                     int keepLimit = QualitySettings.globalTextureMipmapLimit;
                     if (v.name.EndsWith("-lowmem")) QualitySettings.globalTextureMipmapLimit = 3;   // B1453: as RanchMemory sheds
                     // B1464: skinning doesn't run in the batch-mode editor, so people near the camera stood in the bind
@@ -2161,13 +2253,23 @@ namespace World.EditorTools
                             screen.ShowStill(screen.film.EndsWith("a") ? 30.1f : 43.4f);
                     if (v.name.StartsWith("world-lm-inside-cinema") && CinemaScreen.Missing().Length > 0)     // B1982: all six films are in the build
                         Debug.LogError("[World] cinema film FAIL: missing " + CinemaScreen.Missing());
+                    bool small = v.name.StartsWith("world-farwoods-ipad");
+                    WorldFarTrees farTrees = null;
+                    var reach = small ? UnityEngine.Object.FindObjectsByType<Terrain>(FindObjectsInactive.Include, FindObjectsSortMode.None).Select(t => (t, t.treeDistance)).ToArray() : null;
                     try
                     {
+                        if (small)
+                        {
+                            global::Ranch.RanchMemory.CheckBegin();
+                            global::Ranch.RanchMemory.CheckStart(p);
+                            foreach (var (t, _) in reach) t.treeDistance = 350f;
+                            farTrees = WorldFarTrees.StillShow(p, 350f);
+                        }
                         Render(cam, Path.Combine(dir, v.name + ".png"), 1600, 900);
                         // The views from the air are also drawn in the look the game starts in (StyleLook, on by
                         // default), so its tree crowns (Style/Leaf.shader's top lift, B1984) are judged as players see
                         // them: the stills above use the classic look, whose leaves are plain URP Lit.
-                        if (v.name.EndsWith("-air") || v.name.EndsWith("-over"))
+                        if (v.name.EndsWith("-air") || v.name.EndsWith("-over") || small)
                         {
                             global::Style.StyleLook.Apply();
                             try { Render(cam, Path.Combine(dir, v.name + "-style.png"), 1600, 900); }
@@ -2176,10 +2278,17 @@ namespace World.EditorTools
                     }
                     finally
                     {
+                        if (small)
+                        {
+                            WorldFarTrees.StillHide(farTrees);
+                            global::Ranch.RanchMemory.CheckEnd();
+                            foreach (var (t, far) in reach) t.treeDistance = far;
+                        }
                         Jobs.EditorTools.JobsBuild.Unbake(posed);
                         RenderSettings.ambientMode = fillMode; RenderSettings.ambientProbe = fillProbe; HallLight.Mirror(false);
                     }
                     QualitySettings.globalTextureMipmapLimit = keepLimit;
+                    schools?.Dispose();
                     if (seaLook != null) { global::Style.SeaRays.Show(cam, 0f, false); global::Style.SeaRays.Drop(); seaLook.Apply(cam, false); }
                     foreach (var t in near) WorldGrass.Clear(t);
                 }
@@ -2938,6 +3047,7 @@ namespace World.EditorTools
                     global::Ranch.RanchClock.StreetGlow = lamps.Street();
                     global::Ranch.RanchClock.Lamplit = home != null ? home.Lamplight(p) : 0f;
                     apply.Invoke(clock, null);
+                    lamps.Show(p, cam.transform.rotation, 1f);    // again: the ground under the lamps, by that light (B2453)
                     lamps.SetWindows(1f);                         // and the windows lit from inside (B759)
                     Render(cam, $"{dir}/world-night-{v.name}-after.png", 1280, 720);
                 }

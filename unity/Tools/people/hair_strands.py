@@ -17,7 +17,7 @@ so in the game the hair read as a smooth brown hood. This pass works on the text
   between them, in the color, the relief and the flow map, so long hair does not read as one smooth sheet.
 
 The townsfolk's color textures are changed (TOWNSFOLK_HAIR). The rider's and the merfolk's (OWN_COLOR) keep theirs,
-and only get the relief and flow maps. Every run starts again from the untouched textures, read from git at SOURCE_REV
+and only get the relief and flow maps; a merfolk's shell in FRAY has its ends cut into tips as well. Every run starts again from the untouched textures, read from git at SOURCE_REV
 (the last commit before this pass), so it can be rerun and tuned without stacking.
 
 Usage: python3 -I unity/Tools/people/hair_strands.py unity/Assets/People/Art/Textures [name ...]
@@ -48,6 +48,15 @@ OWN_COLOR = [
 # Long or smooth hair, which needs the grooves between locks most (0 to 1). The rest already breaks up on its own.
 LOCKS = {"Cast_Hair_long01_col.png": 1.0, "Cast_Hair_toigo_inverted_bob_col.png": 1.0, "Cast_Hair_toigo_blunt_bob_col.png": 1.0,
          "RiderF_Hair_long_col.png": 0.8, "RiderF_Hair_shortBob_col.png": 0.9, "RiderF_Hair_wavyBob_col.png": 0.9, "RiderF_Hair_wavyLong_col.png": 0.8}
+
+# Hair whose strands run out to an airbrushed edge on every side: its ends are cut into single tips there (B2050). Only merfolk
+# wear it. Each part: where its strands come from (x, y of the map, 0 to 1), which texels it has, its deepest cut (at 1024).
+LINING = lambda x: np.interp(x, [0.10, 0.145, 0.244, 0.40, 0.53, 0.56, 0.78, 0.88, 0.95, 0.99], [0.60, 0.572, 0.513, 0.488, 0.468, 0.468, 0.517, 0.555, 0.59, 0.61])
+FRAY = {"Cast_Hair_culturalibre_hair_01_col.png": [
+    ("across", lambda x, y: (y > 0.40) & (y < LINING(x)), 210),                      # the shell's plain lining: it runs across the map
+    ((0.55, 0.53), lambda x, y: (y > 0.44) & ~((y > 0.74) & (x < 0.365)), 125),      # the shell, out from the crown
+    ((0.5, -9.0), lambda x, y: y <= 0.415, 105),                                     # loose locks, root up
+    ((-9.0, 0.85), lambda x, y: (y > 0.74) & (x < 0.365), 105)]}                     # loose locks, root to the left
 
 
 def box(a, r):
@@ -93,11 +102,11 @@ def strands(gray, alpha, rng, scale):
     return acc, dx, dy
 
 
-def along(a, dx, dy, reach, times):
+def along(a, dx, dy, reach, times, step=None):
     """Smooth a along the strands only, again and again, so it follows their bends: long locks, no blotches."""
     h, w = a.shape
     ys, xs = np.mgrid[0:h, 0:w].astype(np.float32)
-    ks = range(-reach, reach + 1, max(1, reach // 8))
+    ks = range(-reach, reach + 1, step or max(1, reach // 8))
     idx = [(np.clip((ys + dy * k).round().astype(np.int32), 0, h - 1), np.clip((xs + dx * k).round().astype(np.int32), 0, w - 1)) for k in ks]
     for _ in range(times):
         a = sum(a[i] for i in idx) / len(idx)
@@ -144,6 +153,40 @@ def tip_band(alpha, dx, dy, r, step=1):
     return band * solid
 
 
+def fray(alpha, dx, dy, crown, where, rng, scale, long):
+    """The alpha with its ends cut into tips: locks that stop at different heights, and in each of them single strands of their
+    own length. long is the deepest cut in texels at 1024."""
+    h, w = alpha.shape
+    ys, xs = np.mgrid[0:h, 0:w].astype(np.float32)
+    if crown == "across":                                                    # no streaks to follow there, and no edge to find
+        dx, dy, crown = np.ones_like(dx), np.zeros_like(dy), None
+    sgn = 1.0 if crown is None else np.where(dx * (xs - crown[0] * w) + dy * (ys - crown[1] * h) < 0, -1.0, 1.0).astype(np.float32)
+    ux, uy = dx * sgn, dy * sgn
+    area = where(xs / w, ys / h)
+    left, r = np.full((h, w), 1e6, np.float32), int(long * scale)            # how far on its strand ends
+    px, py = xs.copy(), ys.copy()
+    for k in range(1, r + 1):                                                # walk on along the bends of the strand
+        xi, yi = np.clip(px.round().astype(np.int32), 0, w - 1), np.clip(py.round().astype(np.int32), 0, h - 1)
+        px += ux[yi, xi]
+        py += uy[yi, xi]
+        gone = alpha[np.clip(py.round().astype(np.int32), 0, h - 1), np.clip(px.round().astype(np.int32), 0, w - 1)] < 0.4
+        left = np.where(gone & (left > 1e5), k, left)
+
+    if crown is None:
+        left = np.maximum(0.0, np.minimum(xs - 0.11 * w, 0.975 * w - xs))
+
+    def streaks(width, seed):
+        a = along(box(seed, width), dx, dy, max(8, int(36 * scale)), 7, 1)     # every texel, or the tips come out as combs
+        a = a - blur(a, max(8, int(40 * scale)))
+        rank = a.ravel().argsort().argsort().reshape(a.shape) / a.size        # even from 0 to 1, whatever the noise
+        return rank.astype(np.float32)
+    lock = streaks(max(2, int(5 * scale)), rng.random((h, w), dtype=np.float32))
+    hair = streaks(1, rng.random((h, w), dtype=np.float32))
+    need = r * (0.50 * lock + 0.50 * hair ** 1.5)
+    keep = np.clip((left - need) / (10 * scale) + 0.5, 0.0, 1.0)
+    return np.where(area, alpha * keep, alpha)
+
+
 def process(src, dst, seed, own_color=False):
     im = Image.open(io.BytesIO(src)).convert("RGBA")
     a = np.asarray(im).astype(np.float32) / 255.0
@@ -172,6 +215,11 @@ def process(src, dst, seed, own_color=False):
     out = np.dstack([rgb2, alpha2])
     if not own_color:
         Image.fromarray((out * 255.0 + 0.5).astype(np.uint8), "RGBA").save(dst)
+    elif os.path.basename(dst) in FRAY:
+        ends = alpha
+        for crown, where, long in FRAY[os.path.basename(dst)]:
+            ends = np.minimum(ends, fray(alpha, dx, dy, crown, where, np.random.default_rng(seed + 9000), scale, long))
+        Image.fromarray((np.dstack([a[..., :3], ends]) * 255.0 + 0.5).astype(np.uint8), "RGBA").save(dst)
     # Strand relief (second pass): a normal map from the same strands, so each one catches the light on its own.
     hgt = blur(n, 1) + blur(clump, max(1, int(2 * scale))) * 5.0 * much
     gy_i, gx_i = np.gradient(hgt)

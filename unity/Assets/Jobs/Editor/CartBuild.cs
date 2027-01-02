@@ -31,6 +31,7 @@ namespace Jobs.EditorTools
             { "cart_iron", (new Color(0.05f, 0.05f, 0.055f).gamma, 0.45f, 0.6f, null, 1f) },
             { "cart_tire", (new Color(0.16f, 0.155f, 0.15f).gamma, 0.30f, 0.3f, null, 1f) },
             { "cart_leather", (new Color(0.48f, 0.228f, 0.108f).gamma, 0.36f, 0f, "br_leather_diff.jpg", 2.5f) },
+            { "cart_strap", (new Color(0.046f, 0.034f, 0.029f).gamma, 0.24f, 0f, "br_leather_diff.jpg", 4f) },        // as black as the harness
             { "cart_brass", (new Color(0.70f, 0.50f, 0.20f).gamma, 0.62f, 0.9f, null, 1f) },
             { "cart_glass", (new Color(0.85f, 0.80f, 0.62f).gamma, 0.78f, 0f, null, 1f) },
         };

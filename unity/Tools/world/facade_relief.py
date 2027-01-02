@@ -72,7 +72,7 @@ def scene(h, w, kind, seed):
         img[v > 0.80] *= 0.72                                                # desks and a cabinet
         cx = r.uniform(0.2, 0.8); img[(v > 0.62) & (np.abs(u - cx) < 0.10)] *= 0.66
     else:
-        img[(np.abs(u - r.uniform(0.3, 0.7)) < 0.13) & (np.abs(v - 0.42) < 0.09)] += 14        # a picture on the back wall
+        img[(np.abs(u - r.uniform(0.3, 0.7)) < 0.13) & (np.abs(v - 0.42) < 0.09)] += 5         # a picture on the back wall
         img[v > 0.78 + 0.05 * r.random()] *= 0.7
     t = r.random()
     if kind == "home" and t < 0.55:                                          # curtains drawn to the sides
@@ -96,8 +96,45 @@ def scene(h, w, kind, seed):
     return img, cover
 
 
-def mirror(h, w, y0, x0, seed, skyline=0.55, strength=1.0):
-    """The street mirrored in a pane: pale sky with cloud over a dark line of roofs, a little askew from pane to pane."""
+def opposite():
+    """The houses across the street as a window mirrors them (B2543): S wide without a seam, two to three floors to a pane. Before, each
+    pane had its own little skyline of gray blocks with square holes. Returns the picture and where it is house and not sky."""
+    r = np.random.default_rng(2543); hh = 820
+    img = np.zeros((hh, S, 3), np.float32); roof = np.zeros((hh, S), np.float32)
+    fronts = [(132, 84, 66), (158, 138, 110), (154, 150, 140), (176, 168, 152), (104, 78, 62), (146, 108, 84)]
+    x = 0; last = -1
+    while x < S:
+        wide = int(r.integers(290, 470)); wide = S - x if S - x - wide < 260 else wide
+        k = int(r.integers(0, len(fronts))); k = (k + 1) % len(fronts) if k == last else k; last = k
+        top = int(r.integers(90, 400)); tone = np.array(fronts[k], np.float32) * r.uniform(0.70, 1.02)
+        g = np.linspace(1.06, 0.80, hh - top)[:, None, None]
+        img[top:, x:x + wide] = tone * g * (1 + 0.03 * r.standard_normal((hh - top, wide, 1)))
+        roof[top:, x:x + wide] = 1
+        bays = max(3, round(wide / 92)); bay = wide / bays; floor = 104; ww, wh = int(bay * r.uniform(0.40, 0.56)), int(floor * r.uniform(0.52, 0.64))
+        for f in range((hh - top) // floor + 1):
+            y = top + 44 + f * floor
+            for b in range(bays):
+                a = int(x + bay * (b + 0.5) - ww / 2)
+                t = r.random()
+                pane = np.array([46, 54, 62]) if t < 0.5 else np.array([112, 126, 140]) if t < 0.75 else np.array([168, 162, 148])
+                img[y - 5:y, a - 3:a + ww + 3] = tone * 1.18                                  # lintel, glass with a shadow at its head, bar, sill
+                img[y:y + wh, a:a + ww] = pane; img[y:y + 9, a:a + ww] = pane * 0.55
+                if t >= 0.75: img[y + int(wh * 0.6):y + wh, a:a + ww] = (50, 58, 66)
+                img[y:y + wh, a + ww // 2 - 2:a + ww // 2 + 2] = tone * 0.7
+                img[y + wh:y + wh + 6, a - 5:a + ww + 5] = tone * 1.3; img[y + wh + 6:y + wh + 11, a - 5:a + ww + 5] *= 0.66
+        img[top:top + 15, x:x + wide] = tone * 1.28; img[top + 15:top + 24, x:x + wide] = tone * 0.52      # the cornice and its shade
+        img[top:, x:x + 5] *= 0.7
+        x += wide
+    soft = lambda a: ndi.gaussian_filter1d(ndi.gaussian_filter1d(a, 2.0, axis=0), 2.0, axis=1, mode="wrap")      # noqa: E731
+    return soft(img), soft(roof)
+
+
+STREET, ROOFS = opposite()
+
+
+def mirror(h, w, y0, x0, seed, skyline=0.55, strength=1.0, sashes=1):
+    """The street mirrored in a pane: pale sky with cloud over the houses across the street, a little askew from sash to sash
+    and bent as window glass bends it. skyline above 1: only sky."""
     r = np.random.default_rng(seed)
     v, u = np.mgrid[0:h, 0:w].astype(np.float32)
     dy, dx = (r.integers(-12, 12), r.integers(-26, 26)) if skyline > 1 else (r.integers(-22, 22), r.integers(-400, 400))
@@ -107,19 +144,34 @@ def mirror(h, w, y0, x0, seed, skyline=0.55, strength=1.0):
     sky = np.array([104, 124, 146]) + np.clip(cloud, -1, 1.6)[..., None] * np.array([34, 30, 24])
     f = v / h
     sky = sky * (1.08 - 0.25 * f)[..., None]
-    line = np.ones(w, np.float32) * 2.0                                      # the roofs across the street: a few blocks of different heights
-    if skyline < 1:
-        x = -r.integers(0, 40)
-        while x < w:
-            wide = int(r.integers(40, 130)); line[max(0, x):x + wide] = skyline + r.uniform(-0.34, 0.26); x += wide
-    roof = np.clip((f - line[None]) * h / 2.5, 0, 1)[..., None]
-    far = 0.86 + 0.16 * ((np.sin(xx[:1] * 2 * np.pi / 97.0 + seed) > 0).astype(np.float32))
-    town = np.array([62, 61, 58]) * far[..., None] - 15 * ((np.sin(yy / 7.5) > 0.1) & (np.sin(xx / 5.5) > 0.0))[..., None]
-    return (sky * (1 - roof) + town * roof) * strength
+    if skyline > 1:
+        return sky * strength
+    px = x0 + u + r.uniform(-30, 30); py = v + r.uniform(0, 300)
+    for q in range(sashes):                                                  # each sash hangs a little differently in its frame
+        on = (u >= q * w / sashes) & (u < (q + 1) * w / sashes)
+        px[on] += r.uniform(-16, 16) + 0.05 * r.uniform(-1, 1) * (v[on] - h / 2); py[on] += r.uniform(-14, 14) + 0.05 * r.uniform(-1, 1) * (u[on] - w / 2)
+        a = r.uniform(0, 6.28, 4); c = (q + 0.5) * w / sashes
+        px[on] += 3.2 * np.sin(v[on] / 34 + a[0]) + 1.8 * np.sin(v[on] / 15 + a[1]) + 0.10 * (u[on] - c)
+        py[on] += 2.6 * np.sin(u[on] / 30 + a[2]) + 2.0 * np.sin((u[on] + v[on]) / 41 + a[3])
+    at = [np.clip(py, 0, STREET.shape[0] - 1), px % S]
+    town = np.dstack([ndi.map_coordinates(STREET[..., k], at, order=1, mode="grid-wrap") for k in range(3)])
+    roof = ndi.map_coordinates(ROOFS, at, order=1, mode="grid-wrap")[..., None]
+    return (sky * (1 - roof) + town * 1.02) * strength
 
 
 def rect(a, x0, y0, x1, y1, val):
     a[int(round(y0)):int(round(y1)), int(round(x0)):int(round(x1))] = val
+
+
+HANG = {}                       # how each sash leans, as slopes across and up, by wall
+
+
+def hang(name, y0, x0, h, w, sashes, seed, lean=0.014):
+    """No two sashes hang quite plumb (B2543): the sky and the street break from pane to pane. Flat in themselves: a bow is less
+    than the picture's steps and came out as patches."""
+    r = np.random.default_rng(seed + 2543); a = HANG.setdefault(name, np.zeros((S, S, 2), np.float32))
+    k = np.minimum((np.arange(w) * sashes / w).astype(int), sashes - 1)
+    a[y0:y0 + h, x0:x0 + w] = np.dstack([r.uniform(-lean, lean, sashes)[k], r.uniform(-lean, lean, sashes)[k]])
 
 
 DRAPE = {}                      # where curtains and blinds hang right behind the glass, by wall
@@ -163,10 +215,10 @@ def wall(src, name, photo_name, reps, tint, bright, wfrac, hfrac, frame, bars, k
             col[bx] = fr; gloss[bx] = 0.42; H[bx] = -14
             h, w = int(y1) - int(y0), int(x1) - int(x0)
             pane, cover = scene(h, w, kind, s)
-            m = mirror(h, w, int(y0), int(x0), s + 5, skyline=0.50 + 0.10 * (j / 3))
-            pane = pane * (0.80 + 0.12 * cover[..., None]) + m * (0.42 - 0.26 * cover[..., None])
+            m = mirror(h, w, int(y0), int(x0), s + 5, sashes=bars + 1)
+            pane = pane * (0.80 + 0.12 * cover[..., None]) + m * (0.52 - 0.34 * cover[..., None])
             gx = (slice(int(y0), int(y0) + h), slice(int(x0), int(x0) + w))
-            col[gx] = pane; gloss[gx] = 0.90; H[gx] = -20; glass[gx] = True; DRAPE[name][gx] = cover
+            col[gx] = pane; gloss[gx] = 0.90; H[gx] = -20; glass[gx] = True; DRAPE[name][gx] = cover; hang(name, int(y0), int(x0), h, w, bars + 1, s)
             for q in range(1, bars + 1):                                     # bars, lit on one edge and dark on the other
                 xm = int(round(x0 + (x1 - x0) * q / (bars + 1)))
                 b = (slice(int(y0), int(y0) + h), slice(xm - 4, xm + 4))
@@ -206,8 +258,9 @@ def curtain():
         for i in range(G * 2):
             s = 9000 + i * 13 + j * 57
             x0, y0 = i * P, j * C
-            pane = scene(sh, P, "office", s + j // 2)
+            pane = scene(sh, P, "office", s + j // 2)[0].clip(0, 92)                     # behind tinted glass a blind is no white card
             tint = np.array([0.72, 0.92, 1.02])
+            for nm in ("glass", "mirror"): hang(nm, y0, x0, C, P, 1, s, 0.018)
             col[y0:y0 + sh, x0:x0 + P] = (pane * 0.62 + mirror(sh, P, y0, x0, s, skyline=9, strength=0.70)) * tint * rng.uniform(0.93, 1.07)
             bh = C - sh
             col[y0 + sh:y0 + C, x0:x0 + P] = (np.array([24, 30, 36]) + mirror(bh, P, y0 + sh, x0, s + 1, skyline=9, strength=0.36)) * tint
@@ -269,6 +322,7 @@ def save(out, name, col, nor, H, gloss, glass):
         flat = (H != 0)
         w = np.where(flat, 0.0, 1.0)
         n[..., 0] += nor[..., 0] * w; n[..., 1] += nor[..., 1] * w
+    if name in HANG: n[glass, :2] += HANG[name][glass]
     n /= np.linalg.norm(n, axis=2, keepdims=True)
     Image.fromarray(np.clip((n * 0.5 + 0.5) * 255, 0, 255).astype(np.uint8)).resize((1024, 1024), Image.BOX).save(os.path.join(out, f"city_facade_{name}_nor.jpg"), quality=92)
     a = np.clip(gloss * 255, 0, 255).astype(np.uint8)

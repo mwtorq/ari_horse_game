@@ -36,6 +36,22 @@ for _ in range(3):                # out to the faint rim around each patch
     done += int(on.sum())
     if not on.any():
         break
+# The gravel of the red canyons' washes was gray rock too: from the rim it read as lilac stains on the floor.
+# It is pale sand with red grit now, palest in the middle of each wash, where the water ran last.
+on = (S[..., RED] >= 90) & (S[..., ROCK] > 4) & (S[..., SNOW] == 0)
+if on.any():
+    w = S[on].astype(np.int32)
+    red = w[:, ROCK] * 35 // 100
+    w[:, RED] = np.minimum(w[:, RED] + red, 255)
+    w[:, SAND] = np.minimum(w[:, SAND] + w[:, ROCK] - red, 255)
+    H = (np.cumsum(np.frombuffer(zlib.decompress(open(os.path.join(sys.argv[1], "height.bin"), "rb").read()), "<u2").reshape(3841, 3841).astype(np.int64), axis=1) & 0xFFFF) / 65535.0 * 700.0
+    flat = np.hypot(H[1:, :-1] - H[:-1, :-1], H[:-1, 1:] - H[:-1, :-1])[on] < 0.45                  # meters in a cell of 2.3
+    pale = np.where(flat, w[:, RED] * np.minimum(w[:, ROCK], 50) * 3 // 255, 0)
+    w[:, RED] -= pale
+    w[:, SAND] = np.minimum(w[:, SAND] + pale, 255)
+    w[:, ROCK] = 0
+    S[on] = w.astype(np.uint8)
+    done += int(on.sum())
 if done:
     open(path, "wb").write(zlib.compress(S.tobytes(), 9))
 print("desert stone: %d cells of gray rock turned to tan or red sandstone" % done)

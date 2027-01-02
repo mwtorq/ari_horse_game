@@ -11,6 +11,8 @@ namespace World
     {
         public Material water;
         public Material ice;
+        /// <summary>The water lilies on this pond, gone while it is frozen (B1984).</summary>
+        public Renderer[] lilies;
         float nextCheck;
         bool frozen;
         MeshCollider sheet;
@@ -33,6 +35,8 @@ namespace World
             var mr = GetComponent<MeshRenderer>();
             var m = freeze ? ice : water;
             if (mr != null && m != null && mr.sharedMaterial != m) mr.sharedMaterial = m;
+            if (lilies != null)
+                foreach (var l in lilies) if (l != null) l.enabled = !freeze;
             // Frozen, the pond bears weight: people and horses walk out on the ice (and slide on it, Rider.Footing),
             // where open water has them wade or swim (B1221, B1222). The sheet is the pond's own surface, both faces.
             if (freeze && sheet == null) sheet = MakeSheet();

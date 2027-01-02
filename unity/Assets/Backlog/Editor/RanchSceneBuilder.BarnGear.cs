@@ -47,6 +47,7 @@ namespace Ranch.EditorTools
             StoolSeat(barn, root, L);
 
             HangLeanToDoor(root, L);
+            WearLeanToDoor(root);
 
             BlockCans(root, L);
             CheckGoodsInWalls(rooms, barn, L, "the ranch barn's rooms");
@@ -136,6 +137,7 @@ namespace Ranch.EditorTools
                 {
                     refs.stallMuck[i] = AddModel("StallMuck", holder, holder.InverseTransformPoint(floor + Vector3.up * 0.075f),
                                                  Quaternion.Inverse(holder.rotation) * barn.rotation, Vector3.one);
+                    LayMuck(refs.stallMuck[i], barn, floor, stalls[i].number);
                     refs.stallMuck[i].SetActive(false);
                 }
             }
@@ -192,6 +194,29 @@ namespace Ranch.EditorTools
 
         /// <summary>A copy of a BarnRooms mesh with only what stands inside the lean-to: the manure heap behind it and the
         /// hose reel in the barn aisle are left out. One copy serves every farm.</summary>
+        /// <summary>Gives one stall's muck a mesh of its own that follows that stall's straw (B1984).</summary>
+        static void LayMuck(GameObject muck, Transform barn, Vector3 floor, int stall)
+        {
+            var bed = Backlog.EditorTools.MuckOnStraw.Bed(barn, muck.transform, floor, 2.6f);
+            foreach (var mf in muck.GetComponentsInChildren<MeshFilter>(true))
+            {
+                if (mf.sharedMesh == null) continue;
+                var mesh = UnityEngine.Object.Instantiate(mf.sharedMesh);
+                mesh.name = $"StallMuck{stall}";
+                var points = mesh.vertices;
+                for (int i = 0; i < points.Length; i++) points[i] = mf.transform.TransformPoint(points[i]);
+                int found = Backlog.EditorTools.MuckOnStraw.Lay(points, bed, muck.transform.position.y);
+                for (int i = 0; i < points.Length; i++) points[i] = mf.transform.InverseTransformPoint(points[i]);
+                mesh.vertices = points;
+                mesh.RecalculateBounds();
+                AssetDatabase.DeleteAsset($"{Gen}/{mesh.name}.asset");
+                AssetDatabase.CreateAsset(mesh, $"{Gen}/{mesh.name}.asset");
+                mf.sharedMesh = mesh;
+                Debug.Log($"[Backlog] stall muck {stall}: {found} of {points.Length} points laid on the straw ({bed.Count / 3} triangles of bed)");
+                if (found < points.Length * 9 / 10) Debug.LogWarning($"[Backlog] stall muck {stall}: too little straw found under it");
+            }
+        }
+
         static Mesh RoomsOnly(MeshFilter mf, Transform barn, LeanToData L)
         {
             string key = mf.gameObject.name;
@@ -340,6 +365,29 @@ namespace Ranch.EditorTools
                 door.closeDistance = 2.8f;
                 door.midpoint = hinge.TransformPoint(new Vector3(-L.doorHalf, 0f, 0f));
             }
+        }
+
+        /// <summary>
+        /// The ranch's own door is as old as the barn until the barn is repaired and painted: it was fresh red on the
+        /// worn wall (B1984). The repair spots are already showing by now, so the worn look is put on here too.
+        /// </summary>
+        static void WearLeanToDoor(Transform root)
+        {
+            var spot = rundownSpots.FirstOrDefault(r => r != null && r.id == "barn_roof");
+            var door = root.Find("LeanToDoor");
+            if (spot == null || door == null) return;
+            var renderers = door.GetComponentsInChildren<Renderer>(true);
+            SetSwap(spot, renderers, ("barn_red", "barn_red_worn"), ("trim_white", "trim_worn"));
+            int n = 0;
+            foreach (var r in renderers)
+            {
+                var mats = r.sharedMaterials;
+                for (int i = 0; i < mats.Length; i++)
+                    for (int k = 0; k < spot.freshMaterials.Length; k++)
+                        if (mats[i] == spot.freshMaterials[k]) { mats[i] = spot.wornMaterials[k]; n++; break; }
+                r.sharedMaterials = mats;
+            }
+            Debug.Log($"[Backlog] tack room door: {n} materials worn until the barn is repaired");
         }
 
         /// <summary>Goods of the barn rooms that stand in a wall; the build fails on any (B1939).</summary>
@@ -853,13 +901,14 @@ namespace Ranch.EditorTools
                     if (m == null || m.name.StartsWith("HayWeathered")) continue;
                     bool twine = m.name.Contains("twine");
                     if (!twine && !m.name.StartsWith("hay")) continue;
-                    string key = twine ? "twine" : "hay" + (k % tints.Length);
+                    bool bale = m.name.StartsWith("hay_bale");        // real bales (B1984) carry their own straw picture: only the shade changes
+                    string key = twine ? "twine" : (bale ? "bale" : "hay") + (k % tints.Length);
                     if (!made.TryGetValue(key, out var v) || v == null)
                     {
                         v = new Material(m) { name = "HayWeathered_" + key };
                         Color c = twine ? new Color(0.46f, 0.39f, 0.31f) : tints[k % tints.Length];
                         if (v.HasProperty("_BaseColor")) v.SetColor("_BaseColor", c);
-                        if (!twine && worn != null && v.HasProperty("_BaseMap")) v.SetTexture("_BaseMap", worn);
+                        if (!twine && !bale && worn != null && v.HasProperty("_BaseMap")) v.SetTexture("_BaseMap", worn);
                         if (v.HasProperty("_Smoothness")) v.SetFloat("_Smoothness", 0.02f);
                         AssetDatabase.CreateAsset(v, $"{Gen}/HayWeathered_{key}.mat");
                         made[key] = v;

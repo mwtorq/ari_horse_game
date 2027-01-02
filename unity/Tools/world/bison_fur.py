@@ -37,24 +37,32 @@ def sheet(path, seed=1984):
     dc, da = ImageDraw.Draw(col), ImageDraw.Draw(al)
     cw = W * S / TILES
     for k in range(TILES):
-        locks = [(rng.uniform(0.16, 0.84), rng.uniform(0.62, 0.97), rng.uniform(-0.1, 0.1)) for _ in range(7)]
+        # Matted curls (B1984): strands that start at their own heights, so no straight root edge shows, kink as wool does and end
+        # loose. Each lock has its own shade and each strand its own, or the tuft is one smooth wedge, a wood chip on a hide.
+        # Build 3770: nine locks as wide as the card ran into one solid board with straight sides. Now each tuft is seven or eight
+        # thin locks side by side, close at the root and apart below, every one its own length, twisting as it hangs.
+        n = 7 + k % 2
+        locks = [((i + 0.5 + rng.uniform(-0.3, 0.3)) / n * 0.70 + 0.15, rng.uniform(0.50, 0.97) * (1 - 0.30 * abs((i + 0.5) / n * 2 - 1) ** 2), rng.uniform(-0.16, 0.16),
+                  rng.uniform(0.74, 1.18), rng.uniform(0, 6.28), rng.uniform(1.3, 2.4)) for i in range(n)]
         strands = []
-        for s in range(560):
-            lx, ln, lean = locks[rng.integers(len(locks))]
-            strands.append((rng.random(), lx, ln * rng.uniform(0.72, 1.02), lean, rng.normal(0, 1)))
-        strands.sort()
-        for depth, lx, ln, lean, off in strands:
-            ph, am, fr = rng.uniform(0, 6.28), rng.uniform(0.012, 0.03), rng.uniform(1.6, 2.6)
+        for s in range(900):
+            lk = locks[rng.integers(len(locks))]
+            strands.append((rng.random(), lk, lk[1] * rng.uniform(0.60, 1.06), rng.normal(0, 1)))
+        strands.sort(key=lambda q: q[0])
+        for depth, (lx, _, lean, tone, lph, lfr), ln, off in strands:
+            ph, am, fr = lph + rng.normal(0, 0.5), rng.uniform(0.018, 0.045), lfr + rng.normal(0, 0.25)
+            t0 = min(0.6, 0.36 * rng.random() + 0.42 * abs(lx + 0.06 * off - 0.5) ** 1.5 / 0.35 + abs(0.05 * rng.normal()))      # the root edge is a ragged arch, never a straight cut
             pts = []
-            for q in range(41):
-                t = q / 40
-                spread = 0.115 * (1 - t) ** 0.8 + 0.008                    # locks gather to a point
-                x = lx + lean * t * t + off * spread + am * math.sin(ph + t * fr * 6.28) * (0.3 + t)
-                x = 0.03 + 0.94 * min(max(x, 0), 1)
-                pts.append(((k + x) * cw, t * ln * H * S))
-            g = 0.66 + 0.5 * depth + rng.uniform(-0.1, 0.1)
-            c = tuple(int(min(255, 255 * g * v)) for v in SHADES[k])
-            w = 3 if depth < 0.75 else 2
+            for q in range(49):
+                t = t0 + (1 - t0) * q / 48
+                spread = 0.050 * max(0.0, 1 - t) ** 0.8 + 0.013 * (1 + 0.5 * math.sin(lph + t * 9))      # a lock narrows, swelling where its curl turns to the light
+                x = lx + lean * t * t + off * spread + 0.026 * math.sin(lph + t * lfr * 6.28) * t + 0.5 * am * math.sin(ph + t * fr * 6.28) * (0.35 + t)
+                x = min(max(x, 0.02), 0.98)
+                pts.append(((k + x) * cw, t * min(ln, 0.98) * H * S))
+            g = tone * (0.42 + 0.74 * depth ** 0.8 + rng.uniform(-0.16, 0.16))
+            warm = rng.uniform(-0.05, 0.05)
+            c = tuple(int(max(0, min(255, 255 * g * v * (1 + w_ * warm)))) for v, w_ in zip(SHADES[k], (1, 0, -1)))
+            w = 3 if depth < 0.6 else 2
             dc.line(pts, fill=c, width=w, joint="curve")
             da.line(pts, fill=255, width=w, joint="curve")
     # the color runs on past the cut edge, so no pale or dark line shows round a strand
@@ -121,12 +129,13 @@ def paint(tris, uvs, zones, dpath, npath, size=2048):
     strand = s_s * (1 - wool) + w_s * wool
     clump = 0.35 * s_c * (1 - wool) + w_c * wool
     broad = _noise(p * 3.3, 9) * 0.6 + _noise(p * 8.0, 10) * 0.4
-    lum = 1 + 0.20 * strand + (0.07 + 0.16 * wool) * clump + 0.10 * broad
+    curl = np.clip(-w_c - 0.25, 0, 1.2) * wool                          # the shade down between the matted locks
+    lum = 1 + (0.20 + 0.14 * wool) * strand + (0.07 + 0.20 * wool) * clump - 0.16 * curl + 0.10 * broad
     rgb = np.clip(col * lum[:, None], 0, 1)
     img = np.tile(np.array([0.30, 0.21, 0.14]), (size, size, 1))
     img[ok] = rgb
     Image.fromarray((img * 255).astype(np.uint8)).save(dpath, quality=88)
-    h = np.zeros((size, size)); h[ok] = 0.6 * strand + (0.4 + 0.9 * wool) * clump
+    h = np.zeros((size, size)); h[ok] = (0.6 + 0.25 * wool) * strand + (0.4 + 1.5 * wool) * clump
     gx = (np.roll(h, -1, 1) - np.roll(h, 1, 1)); gy = (np.roll(h, -1, 0) - np.roll(h, 1, 0))
     edge = ok & np.roll(ok, 1, 0) & np.roll(ok, -1, 0) & np.roll(ok, 1, 1) & np.roll(ok, -1, 1)
     gx, gy = np.where(edge, gx, 0) * 0.9, np.where(edge, gy, 0) * 0.9

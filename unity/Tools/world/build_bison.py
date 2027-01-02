@@ -51,7 +51,8 @@ rig.animation_data.action = bpy.data.actions.new("BisonGraze")
 for f in range(LOOP[0], LOOP[1] + 1):
     for pb in rig.pose.bones:                                 # parents come before children in this list
         pb.rotation_mode = "QUATERNION"
-        pb.matrix = POSE[f][pb.name]
+        still = any(k in pb.name for k in ("UpperArm", "orearm", "Hand", "Toe", "Calf", "HorseLink", "Foot"))   # all four feet stay planted: the horse steps in this clip, and a bison that lifts a leg on the spot looks broken
+        pb.matrix = POSE[FRAME if still else f][pb.name]
         bpy.context.view_layer.update()
         for path in ("location", "rotation_quaternion", "scale"):
             pb.keyframe_insert(path, frame=f - LOOP[0] + 1)
@@ -215,7 +216,21 @@ for me in (coat, eye):
             hs2 = np.linspace(new[fore, 2].min(), new[fore, 2].max(), 12)
             for c_ in (0, 1):
                 mid2 = np.array([np.median(new[fore, c_][np.abs(new[fore, 2] - h) < 0.05]) for h in hs2])
-                new[:, c_] += (new[:, c_] - np.interp(new[:, 2], hs2, mid2)) * 0.55 * arm_w * (1 - smooth(0.42, 0.62, new[:, 2]))
+                new[:, c_] += (new[:, c_] - np.interp(new[:, 2], hs2, mid2)) * (0.6 if c_ == 0 else 0.95) * arm_w * (1 - smooth(0.42, 0.62, new[:, 2]))
+            # A horse spreads its forefeet to reach the grass; a bison, short in the leg and low in the head, stands square on
+            # them under the hump, its head ahead of its knees. Each foreleg is brought onto a line straight down from the elbow,
+            # and its hoof down onto the ground (B1984).
+            limb = ("UpperArm", "Forearm", "orearm", "Hand", "Toe_04")
+            own = [g.name for g in bpy.data.objects[nm_].vertex_groups if g.name.upper().startswith("BN" + sd.upper()) and any(k in g.name for k in limb)]
+            foot_w = bone_w(nm_, tuple(own))
+            hoof = (foot_w > 0.5) & (new[:, 2] < 0.1)
+            fx, fy = float(np.median(new[hoof, 0])), float(np.median(new[hoof, 1]))
+            to_x, to_y = HEAD0[0] + 0.01 + (0.27 if sd == "_L_" else -0.27), -0.42
+            hs2 = (0.0, 0.08, 0.34, 0.50, 0.62)                              # sole, fetlock, knee, forearm, elbow
+            new[:, 0] += foot_w * np.interp(new[:, 2], hs2, [(to_x - fx) * q for q in (1, 1, 0.55, 0.2, 0)])
+            new[:, 1] += foot_w * np.interp(new[:, 2], hs2, [(to_y - fy) * q for q in (1, 1, 1.05, 0.5, 0)])
+            new[:, 2] += foot_w * (float(new[bone_w(nm_, ("Foot", "Toe_2")) > 0.5, 2].min()) - float(new[hoof, 2].min())) * np.clip(1 - new[:, 2] / 0.4, 0, 1)
+            print("foreleg", sd, own, "hoof from", round(fx, 2), round(fy, 2), "to", round(to_x, 2), to_y)
             print("hind leg", sd, "shift", [round(float(q), 2) for q in shift])
     if me is coat:
         HEADPTS = new[reshape.head]
@@ -352,14 +367,14 @@ for _sx in (-1, 1):
 def zones(p):
     fwd, z, ax = -p[:, 1], p[:, 2], p[:, 0]
     wool = smooth(-0.40, 0.22, fwd) * smooth(0.28, 0.5, z)
-    base = np.array([0.41, 0.285, 0.19])
-    cape = np.array([0.53, 0.375, 0.245])
+    base = np.array([0.345, 0.248, 0.178])
+    cape = np.array([0.50, 0.372, 0.26])
     dark = np.array([0.25, 0.17, 0.118])
     c = base[None] * (1 - wool[:, None]) + cape[None] * wool[:, None]
     ridge = smooth(0.95, 1.35, z) * (1 - wool)
     c = c * (1 - 0.18 * ridge[:, None])                       # a darker line along the back
-    low = 1 - smooth(0.62, 0.95, z + 0.05 * np.sin(fwd * 11))  # the wool darkens toward the chest and the forelegs
-    c = c * (1 - (0.62 * low * wool)[:, None]) + dark[None] * (0.62 * low * wool)[:, None]
+    low = 1 - smooth(0.66, 1.16, z + 0.05 * np.sin(fwd * 11))  # the wool darkens toward the chest and the forelegs
+    c = c * (1 - (0.88 * low * wool)[:, None]) + dark[None] * (0.88 * low * wool)[:, None]
     leg = 1 - smooth(0.3, 0.55, z)
     hd = smooth(0.66, 0.9, fwd + 0.05 * np.sin(z * 9))
     k = np.maximum(leg * 0.85, hd * 0.9)[:, None]
@@ -414,21 +429,25 @@ for fc in spots:
     beard = not mop and (hw_ > 0.5 and n.y > 0.1 and c.z > 0.12 or hw_ <= 0.5 and -c.y > 0.66 and c.z < 0.62)
     if hw_ > 0.5 and (not mop and not beard or ear_w(c) > 0.05):
         continue                                             # cheeks, eyes and muzzle stay bare
-    chaps = c.z < 0.85 and -0.1 < -c.y < 0.72 and not beard and hw_ < 0.5
-    hem = w < 0.8 and not beard and not chaps
-    if w < 0.4 or crowded(c, 0.036 if beard or chaps else 0.04 if mop else 0.05 if hem else 0.085):
-        continue                                             # on the open flank the painted wool does the work
+    chaps = c.z < 0.80 + 0.11 * math.sin(c.y * 23 + 2 * math.sin(c.y * 9)) and -0.1 < -c.y < 0.72 and not beard and hw_ < 0.5
+    hem = w < 0.8 and c.z < 0.90 and not beard and not chaps   # higher up, tufts standing off the back read as scraps
+    if not (beard or chaps or mop or hem):
+        continue                                             # on the open flank the painted curls do the work: cards there read as feathers or chips
+    if w < 0.4 or crowded(c, 0.036 if beard else 0.030 if chaps else 0.04 if mop else 0.05):
+        continue
     placed.append(c)
     ln = (0.24 if beard else 0.27 if chaps else 0.15 if mop else 0.2) * float(rng.uniform(0.8, 1.2)) * (0.3 + 0.7 * w)
     fall = Vector((0.0, 0.45 if not beard else 0.1, -1.0))     # down, and back along the body
     if n.z > 0.5:
         fall = Vector(((0.9 if c.x >= 0 else -0.9), 0.55, -0.3))    # on top of the hump it parts to each side
     d = (fall - n * fall.dot(n))
+    if n.z < -0.25:                                          # under the chest the wool hangs straight down: laid along the skin it stood out sideways in black spikes
+        d = Vector((n.x * 0.25, n.y * 0.25 + 0.1, -1.0))
     if d.length < 1e-3:
         continue
     d = (d.normalized() + Vector(rng.normal(0, 0.12, 3).tolist())).normalized()
-    side = d.cross(n).normalized() * (0.055 * float(rng.uniform(0.8, 1.3)))
-    lift = (0.012 if beard or chaps else 0.005) * (1 + float(rng.random()))
+    side = d.cross(n).normalized() * ((0.045 if hem or mop else 0.055) * float(rng.uniform(0.8, 1.3)))
+    lift = (0.012 if beard or chaps else 0.004) * (1 + float(rng.random()))
     p0 = c - n * 0.014 - d * 0.03
     p1 = c + d * ln * 0.45 + n * lift
     mid_ = SKIN.find(p1)                                       # the middle lies on the body too, or a lock on the hump's crown stands off it like a feather
@@ -441,7 +460,7 @@ for fc in spots:
     else:
         p2 += Vector((0, 0, -0.03))
     col_ = zones(np.array([[abs(c.x - HEAD0[0]), c.y, c.z]]))[0][0]
-    tile = int(np.argmin(((bison_fur.SHADES * 1.0 - col_) ** 2).sum(1) + rng.uniform(0, 0.006, 4))); flip = rng.random() < 0.5
+    tile = int(np.argmin(((bison_fur.SHADES * 1.0 - col_) ** 2).sum(1) + rng.uniform(0, 0.006, 4))); tile = max(tile, 2) if (chaps or hem) and c.z < 0.92 else tile; flip = rng.random() < 0.5
     u0, u1 = (tile + 0.02) / bison_fur.TILES, (tile + 0.98) / bison_fur.TILES
     if flip:
         u0, u1 = u1, u0
@@ -487,26 +506,70 @@ print("horn roots", round(half, 3), len(_side))
 for sx in (-1, 1):
     b0 = (cx + sx * (half - 0.05), -0.99, 0.55)
     cone(b0, (b0[0] + sx * 0.11, -1.0, 0.75), 0.052, seg=10, bend=(sx * 0.17, 0, -0.07), steps=8)      # short: at a foot long they read as a bull's
-# A short tail: a thin rope down the rump with a dark tuft on its end.
+# A short tail (B1984: a strap that stuck out behind with a black diamond on its end): it leaves the rump as a thick dock, bends
+# over and hangs close down the buttocks, and its last third is a switch of long dark hair, its locks starting one below another.
 rump = max((vv.co for vv in bm.verts if -vv.co.y < -0.55 and vv.co.z > 0.9), key=lambda p: p.y).copy()
-_n0 = len(bm.faces)
-_end = Vector((HEAD0[0], rump.y + 0.05, rump.z - 0.34))
-cone((HEAD0[0], rump.y - 0.05, rump.z + 0.0), _end, 0.026, bend=(0, 0.07, 0.06))
-bm.faces.ensure_lookup_table()
-for f in bm.faces[_n0:]:
-    f.material_index = 1
-for q in range(7):
-    a_ = q / 7 * math.tau
+_stub = [vv for vv in bm.verts if vv.co.y > 0.4 and abs(vv.co.x - HEAD0[0]) < 0.14 and -0.2 < vv.co.z - rump.z < 0.16]
+_flat = sorted(vv.co.y for vv in bm.verts if 0.14 <= abs(vv.co.x - HEAD0[0]) < 0.2 and -0.2 < vv.co.z - rump.z < 0.05)
+_flat = _flat[int(len(_flat) * 0.9)] + 0.025
+print("tail stub", round(rump.y, 3), "pulled in to", round(_flat, 3), len(_stub))
+for vv in _stub:                                              # the horse's own dock stood out behind like a fin
+    if vv.co.y > _flat:
+        far = vv.co.y - _flat
+        vv.co.y = _flat + 0.12 * far
+        vv.co.z -= 0.35 * far
+rump = max((vv.co for vv in _stub), key=lambda p: p.y).copy()
+_back = lambda z: max((vv.co.y for vv in bm.verts if abs(vv.co.z - z) < 0.05 and abs(vv.co.x - HEAD0[0]) < 0.07 and vv.co.y > 0.3), default=rump.y - 0.1)
+_hide = [f for f in bm.faces if f.material_index in (0, 1)]
+_path = [(-0.10, -0.012, 0.022), (-0.035, -0.012, 0.032), (-0.008, -0.030, 0.035), (0.006, -0.064, 0.034)]      # y from the rump, z, radius
+_path = [Vector((HEAD0[0], rump.y + y_, rump.z + z_)) for y_, z_, _ in _path]
+_rad = [0.022, 0.032, 0.035, 0.034]
+for k in range(1, 8):
+    z_ = rump.z - 0.062 - 0.055 * k
+    _path.append(Vector((HEAD0[0] + 0.012 * math.sin(k * 0.9), min(_path[-1].y + 0.004, max(_back(z_) + 0.035, _path[-1].y - 0.026)), z_)))
+    _rad.append(0.033 - 0.0025 * k)
+_rings = []
+for k, (c, r) in enumerate(zip(_path, _rad)):
+    d = (_path[min(k + 1, len(_path) - 1)] - _path[max(k - 1, 0)]).normalized()
+    a = Vector((1, 0, 0)); b = d.cross(a).normalized()
+    _rings.append([bm.verts.new(c + (a * math.cos(q / 10 * math.tau) + b * math.sin(q / 10 * math.tau)) * r) for q in range(10)])
+_tailf = [bm.faces.new((A_[q], A_[(q + 1) % 10], B_[(q + 1) % 10], B_[q])) for A_, B_ in zip(_rings, _rings[1:]) for q in range(10)]
+_tailf.append(bm.faces.new(_rings[-1]))
+bmesh.ops.recalc_face_normals(bm, faces=_tailf)
+_from = min(_hide, key=lambda f: (f.calc_center_median() - Vector((HEAD0[0] + 0.05, rump.y - 0.03, rump.z - 0.1))).length)
+for f in _tailf:                                              # the rump's own coat
+    f.material_index = _from.material_index
+    for uvl in uvls:
+        t_ = [lp[uvl].uv.copy() for lp in _from.loops]
+        mid_ = sum(t_, Vector((0, 0))) / len(t_)
+        for lp in f.loops:
+            lp[uvl].uv = mid_ + Vector((lp.vert.co.x - HEAD0[0], lp.vert.co.z - rump.z)) * 0.02
+_switch = []
+for q in range(22):
+    t_ = 5.2 + 4.6 * (q / 22) ** 0.8                          # where on the tail this lock starts
+    k = min(int(t_), len(_path) - 2)
+    c = _path[k].lerp(_path[k + 1], t_ - k)
+    a_ = q * 2.4
     o_ = Vector((math.cos(a_), math.sin(a_), 0))
-    s_ = Vector((-math.sin(a_), math.cos(a_), 0)) * 0.03
-    p0, p1, p2 = _end + Vector((0, 0, 0.09)) + o_ * 0.008, _end + o_ * 0.03 - Vector((0, 0, 0.04)), _end + o_ * 0.012 - Vector((0, 0, 0.2))
-    rows = [[bm.verts.new(p - s_ * k), bm.verts.new(p + s_ * k)] for p, k in ((p0, 0.35), (p1, 1.0), (p2, 0.9))]
+    s_ = Vector((-math.sin(a_), math.cos(a_), 0)) * float(rng.uniform(0.017, 0.027))
+    ln = float(rng.uniform(0.2, 0.3)) * (1.0 if q > 8 else 0.8)
+    wave = Vector((float(rng.normal(0, 0.012)), float(rng.normal(0, 0.012)), 0))
+    pts = [(c + o_ * 0.012 + Vector((0, 0, 0.02)), 0.7), (c + o_ * 0.030 + wave - Vector((0, 0, ln * 0.5)), 1.0), (c + o_ * 0.016 + wave * 2 - Vector((0, 0, ln)), 0.8)]
+    rows = [[bm.verts.new(p - s_ * w_), bm.verts.new(p + s_ * w_)] for p, w_ in pts]
+    tile = 3 if q % 4 else 2
+    u0 = (tile + 0.04 + 0.5 * float(rng.random())) / bison_fur.TILES
+    u1 = u0 + 0.42 / bison_fur.TILES
     for k in range(2):
         v0, v1 = 1 - k * 0.5, 0.5 - k * 0.5
-        cf_ = bm.faces.new((rows[k][0], rows[k][1], rows[k + 1][1], rows[k + 1][0])); cf_.material_index = 3
-        for lp, uv in zip(cf_.loops, ((0.27, v0), (0.49, v0), (0.49, v1), (0.27, v1))):
+        cf_ = bm.faces.new((rows[k][0], rows[k][1], rows[k + 1][1], rows[k + 1][0])); cf_.material_index = 3; _switch.append(cf_)
+        for lp, uv in zip(cf_.loops, ((u0, v0), (u1, v0), (u1, v1), (u0, v1))):
             for uvl in uvls:
                 lp[uvl].uv = uv
+
+_tailmark = bm.verts.layers.int.new("tail")
+for f in _tailf + _switch:
+    for vv in f.verts:
+        vv[_tailmark] = 1
 
 # The face (B1984): the horse's eye stayed shut behind its lid and the muzzle had no nose. A dark round eye stands in each
 # socket, and the muzzle ends in a bare black nose pad (painted, see zones) with two comma-shaped nostrils.
@@ -604,6 +667,13 @@ dt.object = wsrc; dt.use_vert_data = True; dt.data_types_verts = {"VGROUP_WEIGHT
 dt.vert_mapping = "POLYINTERP_NEAREST"; dt.layers_vgroup_select_src = "ALL"; dt.layers_vgroup_select_dst = "NAME"
 bpy.context.view_layer.objects.active = ob
 bpy.ops.object.modifier_apply(modifier="w")
+# The tail hangs from the hips: its hair is nearest the hind legs, whose every step would stretch it.
+_tv = [i for i, a_ in enumerate(ob.data.attributes["tail"].data) if a_.value]
+print("tail vertices", len(_tv))
+for g in ob.vertex_groups:
+    g.remove(_tv)
+ob.vertex_groups["BN_Pelvis_060_066"].add(_tv, 1.0, "REPLACE")
+ob.data.attributes.remove(ob.data.attributes["tail"])
 bpy.data.objects.remove(wsrc); bpy.data.objects.remove(arm)
 # Feet on the ground at z = 0, centered on its body (the rig moves with it).
 co = np.array([vv.co[:] for vv in ob.data.vertices])
@@ -667,7 +737,7 @@ if "--preview" in sys.argv:
     hm.node_tree.links.new(ht.outputs[0], hx.inputs[6]); hm.node_tree.links.new(hx.outputs[2], hb.inputs["Base Color"])
     hm.node_tree.links.new(ht.outputs[1], hc_.inputs[0]); hm.node_tree.links.new(hc_.outputs[0], hb.inputs["Alpha"])
     s = bpy.context.scene
-    for yaw, nm in ((80, "side"), (35, "front"), (10, "hoof"), (130, "back")):
+    for yaw, nm in ((80, "side"), (35, "front"), (10, "hoof"), (130, "back"), (165, "rump")):
         cam = bpy.data.objects.get("cam") or bpy.data.objects.new("cam", bpy.data.cameras.new("cam"))
         if cam.name not in s.collection.objects: s.collection.objects.link(cam)
         r = 4.2; a = math.radians(yaw)

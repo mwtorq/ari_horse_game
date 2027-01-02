@@ -29,6 +29,11 @@ namespace Ranch
         /// <summary>0 in open country, 1 among the city's buildings (eased by CityLife.CityLife, B2132): by day the light that
         /// sunlit walls, glass and pavement throw into a street's shade, and an eye that has got used to it.</summary>
         public static float StreetDay;
+        /// <summary>0 in open country, 1 in the red canyon country (eased by World.HallLight, B1984): by day the light its sunlit
+        /// sand and walls throw into the shade.</summary>
+        public static float RedDay;
+        /// <summary>0 in the open, 1 deep under thick pines (eased by World.HallLight, B1984): by day an eye gets used to the dark there.</summary>
+        public static float WoodDay;
         /// <summary>0 under a clear sky to 1 under a gray one: rain and snow bring their own clouds (set by Rider.SeasonFall, B2336).</summary>
         public static float Overcast;
         static readonly int OvercastId = Shader.PropertyToID("_Overcast");
@@ -69,14 +74,45 @@ namespace Ranch
         /// <summary>How much more fill light a city street has by day (about a third to a half more light; these are screen values).
         /// It was twice as much, set from pictures drawn in the wrong color space: in true color a sunlit street came out only 1.7
         /// times as bright as its shade, and the city looked overcast under a blue sky (B2302). From the sides and the ground it
-        /// is nearly gray, as walls and paving throw it: open country's is green with grass and made every wall in the shade olive (B2397).</summary>
-        public static readonly Color StreetDaySky = new Color(1.24f, 1.24f, 1.22f), StreetDaySide = new Color(1.327f, 1.267f, 1.281f), StreetDayGround = new Color(1.23f, 1.21f, 1.36f);
+        /// is nearly gray, as walls and paving throw it: open country's is green with grass and made every wall in the shade olive (B2397).
+        /// From above it is less blue than the open sky, since sunlit walls fill much of it: roads in the shade looked navy (B2550).</summary>
+        public static readonly Color StreetDaySky = new Color(1.30f, 1.24f, 1.149f), StreetDaySide = new Color(1.327f, 1.267f, 1.281f), StreetDayGround = new Color(1.23f, 1.21f, 1.36f);
         /// <summary>How much stronger the sun is there (B2302): an eye, or a camera, set for a street that is mostly in shade sees
         /// its sunny side bright. With the fill above, sunlit pavement has about 2.5 times the light of pavement in shade, and the
         /// shade is as light as it was.</summary>
         public const float StreetDaySun = 1.58f;          // times open country's, which is 1.2 itself (B2314)
+        /// <summary>How much more fill light the red canyon country has by day (B1984, screen values). Its shade took the light of green
+        /// country, blue from above and olive from the sides, which red rock hardly throws back: it came out near black, a tenth as
+        /// bright as the sun beside it (build 3770, world-new-canyon-shade). Real canyon shade glows, lit by the sunny sand and the
+        /// wall across the way.</summary>
+        public static readonly Color RedDaySky = new Color(1.16f, 1.04f, 0.95f), RedDaySide = new Color(1.46f, 1.19f, 1.04f), RedDayGround = new Color(2.0f, 1.42f, 1.30f);
+
+        /// <summary>How much lighter the shade under thick pines is drawn by day (B1984, screen values). Build 3770 drew the Dark
+        /// Forest a twentieth as light as a sunny meadow, near black on a phone outdoors. It stays the darkest wood in the game,
+        /// but the bark and the needles on the ground can be made out, as they can once your eyes have got used to it.</summary>
+        public static readonly Color WoodDaySky = new Color(1.22f, 1.22f, 1.10f), WoodDaySide = new Color(1.26f, 1.25f, 1.16f), WoodDayGround = new Color(1.35f, 1.28f, 1.2f);
+
+        /// <summary>So much more fill light from above, the sides and the ground, all of it at k = 1. The stills use it too.</summary>
+        public static void MoreFill(Color sky, Color side, Color ground, float k)
+        {
+            if (k <= 0f) return;
+            RenderSettings.ambientSkyColor *= Color.Lerp(Color.white, sky, k);
+            RenderSettings.ambientEquatorColor *= Color.Lerp(Color.white, side, k);
+            RenderSettings.ambientGroundColor *= Color.Lerp(Color.white, ground, k);
+        }
+
+        /// <summary>How far into the red canyon country a spot lies: 0 outside, 1 well inside. The land's red rock paint reaches from
+        /// x 150 to 1500 and z -4350 to -2650.</summary>
+        public static float RedLand(Vector3 at)
+        {
+            if (at.y < -50f) return 0f;                                  // the sea's and the opening's own stages
+            float x = Mathf.Max(Mathf.Abs(at.x - 825f) - 560f, 0f), z = Mathf.Max(Mathf.Abs(at.z + 3500f) - 740f, 0f);
+            return Mathf.SmoothStep(1f, 0f, Mathf.Sqrt(x * x + z * z) / 220f);
+        }
+
         /// <summary>The same after dark, where the street lamps are (B2116). What comes down on a street is lamplight and a lit-up
         /// sky, twice what it was (B2406): halfway along a block the roadway was darker than the night sky above it.</summary>
+        static readonly int CityGlowId = Shader.PropertyToID("_CityGlow");
         static readonly Color StreetSky = new Color(0.325f, 0.300f, 0.300f), StreetSide = new Color(0.285f, 0.25f, 0.215f), StreetGround = new Color(0.235f, 0.20f, 0.165f);
         static readonly Color HomeSky = new Color(0.33f, 0.275f, 0.21f), HomeSide = new Color(0.30f, 0.245f, 0.185f), HomeGround = new Color(0.21f, 0.17f, 0.13f);
         /// <summary>Daylight in a room of the house (B2151): it comes in at the windows, lands on the floor and is thrown back up at
@@ -322,9 +358,17 @@ namespace Ranch
                     sun.shadowStrength = Mathf.Lerp(DayShadow, StreetShadow, fill);
                 }
             }
-            if (StreetGlow > 0f)
+            if (!Style.StyleLook.On)
             {
-                float street = Mathf.Clamp01(StreetGlow) * (1f - inside) * (1f - day01);
+                // The low sun leaves the red sand itself in shade, and snow is not red.
+                float clear = (1f - inside) * day01 * (1f - 0.7f * Overcast);
+                MoreFill(RedDaySky, RedDaySide, RedDayGround, RedDay * clear * (1f - 0.5f * lowSun) * (season == 3 ? 0.6f : 1f));
+                MoreFill(WoodDaySky, WoodDaySide, WoodDayGround, WoodDay * clear);
+            }
+            float street = Mathf.Clamp01(StreetGlow) * (1f - inside) * (1f - day01);
+            Shader.SetGlobalFloat(CityGlowId, street);                       // both skies: a warm haze and few stars over the city (B2432)
+            if (street > 0f)
+            {
                 RenderSettings.ambientSkyColor = Color.Lerp(RenderSettings.ambientSkyColor, StreetSky, street);
                 RenderSettings.ambientEquatorColor = Color.Lerp(RenderSettings.ambientEquatorColor, StreetSide, street);
                 RenderSettings.ambientGroundColor = Color.Lerp(RenderSettings.ambientGroundColor, StreetGround, street);
@@ -347,7 +391,7 @@ namespace Ranch
                 RenderSettings.ambientEquatorColor = Color.Lerp(RenderSettings.ambientEquatorColor, HallSide, hall);
                 RenderSettings.ambientGroundColor = Color.Lerp(RenderSettings.ambientGroundColor, HallGround, hall);
             }
-            RenderSettings.fogColor = Color.Lerp(new Color(0.108f, 0.128f, 0.175f), Color.Lerp(baseFog, new Color(0.95f, 0.72f, 0.56f), lowSun * 0.5f), day01);
+            RenderSettings.fogColor = Color.Lerp(new Color(0.108f, 0.128f, 0.175f) + new Color(0.065f, 0.045f, 0.015f) * street, Color.Lerp(baseFog, new Color(0.95f, 0.72f, 0.56f), lowSun * 0.5f), day01);
             float lit = Mathf.Clamp01(Hall);                               // B2410: a hall's lamps shine on its floors and brass at night too
             RenderSettings.reflectionIntensity = baseReflection * Mathf.Lerp(Mathf.Lerp(0.12f, 1f, day01), 1f, lit) * Mathf.Lerp(1f, 0.5f, inside)
                 * Mathf.Lerp(0.4f, 1f, Mathf.Abs(2f * lit - 1f));          // dimmer halfway through the door, where HallLight.Mirror changes the picture

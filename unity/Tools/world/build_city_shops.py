@@ -29,6 +29,7 @@ seat_at, seats_along = _ns["seat_at"], _ns["seats_along"]        # sit points (B
 DATA, TEX = _ns["DATA"], _ns["TEX"]
 FLOOR, CEIL, WT, DOOR_W, DOOR_H, BAY = (_ns[k] for k in ("FLOOR", "CEIL", "WT", "DOOR_W", "DOOR_H", "BAY"))
 import shop_goods  # noqa: E402  (next to this script; build_town_art put its folder on sys.path)
+import room_finish  # noqa: E402
 _ns["shop_goods"] = shop_goods
 WANT = [a for a in sys.argv[sys.argv.index("--") + 1:] if not a.startswith("--")][4:]
 
@@ -842,6 +843,18 @@ def _showcase(m, x, y, cols, w=1.3, dd=0.62, body="t_wood"):
     fl = FLOOR
     m.box(body, (x, y, fl + 0.43), (w, dd, 0.86))                                      # cabinet
     m.box("t_trim", (x, y, fl + 0.04), (w + 0.04, dd + 0.04, 0.08))                    # kick plinth
+    frame = {"t_wood": "t_wood_old", "t_wood_old": "t_wood"}.get(body, "t_trim")
+    for s_ in (-1, 1):                                                                 # B2537: framed panels all around (it was a plain box)
+        for axis, L, off in ((0, w, dd / 2), (1, dd, w / 2)):
+            n = 2 if L > 0.9 else 1
+            at = lambda t, zz, lw, lh, paint=frame: m.box(paint, (x + t, y + s_ * (off + 0.006), fl + zz) if axis == 0 else (x + s_ * (off + 0.006), y + t, fl + zz),
+                                             (lw, 0.014, lh) if axis == 0 else (0.014, lw, lh))
+            for zz, lh in ((0.13, 0.1), (0.8, 0.1)):
+                at(0.0, zz, L + 0.024, lh)
+            for k in range(n + 1):
+                at(-L / 2 + 0.035 + k * (L - 0.07) / n, 0.465, 0.07, 0.57)
+            for k in range(n):                                                         # the raised field in each panel
+                at(-L / 2 + 0.035 + (k + 0.5) * (L - 0.07) / n, 0.465, (L - 0.07) / n - 0.17, 0.47, body)
     m.box("g_gold", (x, y, fl + 0.87), (w + 0.02, dd + 0.02, 0.02))                    # brass rim
     m.box("t_pane", (x, y, fl + 1.18), (w, dd, 0.012))                                 # glass lid
     for sy in (-1, 1):
@@ -859,8 +872,8 @@ def _city_jewelry(g, rows, hw, hd, fl, cols, H, WT, CEIL):
     if m is None or CUR.get("theme") != "jewelry":
         return _town_jewelry(g, rows, hw, hd, fl, cols, H, WT, CEIL)
     S = shop_goods
-    S.fill_rows(g, rows, [S.ph("brass_a", 2), S.ph("brass_b", 2), S.ph("vase"), S.ph("clock"), S.jewelry_tray(), S.ph("watch", 3),
-                          S.ph("vase_old")], H)
+    S.fill_rows(g, rows, [S.ph("brass_a", 2), S.ph("brass_b", 2), S.pots(2), S.ph("clock"), S.jewelry_tray(), S.ph("watch", 3),
+                          S.pots(1)], H)
     for c in S._islands(hw, fl):
         top = _showcase(m, c.x, c.y, cols)
         g.box((top.x, top.y, top.z + 0.008), (1.24, 0.56, 0.016), 0.0, "velvet")
@@ -1084,7 +1097,10 @@ def _city_farrier(g, rows, hw, hd, fl, cols, H, WT, CEIL):
                 for k in range(5):
                     g.horseshoe(c.x - 0.5 + k * 0.15, c.y - 0.12, fl + z + 0.17, -math.pi / 2)
                 for k in range(2):                                               # cartons of shoes
-                    m.box("g_tan", (c.x + 0.25 + k * 0.3, c.y + 0.04, fl + z + 0.11), (0.26, 0.4, 0.2))
+                    v_ = (i + k + int(z * 2)) % 4                                      # B2538: printed cartons, two to a pile (they were blank tan boxes)
+                    for j in range(2):
+                        g.box((c.x + 0.25 + k * 0.3, c.y + 0.03 - 0.02 * j, fl + z + 0.075 + j * 0.122), (0.26, 0.36, 0.12), 0.03 * (j - k), g.lib.carton_cell,
+                              (v_ % 2 / 2 + 0.006, 0.506 - v_ // 2 / 2, v_ % 2 / 2 + 0.494, 0.994 - v_ // 2 / 2))
             cols.append((c.x, c.y, fl + 0.7, 1.3, 0.6, 1.4))
 
 
@@ -1196,7 +1212,7 @@ def _city_gifts(g, rows, hw, hd, fl, cols, H, WT, CEIL):
             a = k * 2 * math.pi / 7 + i
             x, y = c.x + math.cos(a) * (r0 - 0.16), c.y + math.sin(a) * (r0 - 0.16)
             if (i + k) % 3 == 2:
-                g.put(("vase", "bowl")[k % 2], x, y, fl + z0, a + math.pi / 2)
+                S.pot(g, x, y, fl + z0, (i + k) % 4, k + i, 0.9)
             else:
                 col, rib = papers[(i * 2 + k) % len(papers)]
                 gift_box(m, x, y, fl + z0, 0.16 + 0.04 * (k % 2), 0.1 + 0.05 * ((i + k) % 3), col, rib, a)
@@ -1206,8 +1222,11 @@ def _city_gifts(g, rows, hw, hd, fl, cols, H, WT, CEIL):
             if (i + k) % 2:
                 g.candle(x, y, fl + z1, 0.12 + 0.03 * (k % 3))
             else:
-                g.put(("bowl", "vase")[k % 2], x, y, fl + z1, a + math.pi / 2)           # B1368: no rough frames or brass
-        g.put(("vase", "statue", "horse_bust")[i % 3], c.x, c.y, fl + z2, 0.0)   # the top: one piece
+                S.pot(g, x, y, fl + z1, k + 1, k + 2 * i, 0.8)           # B1368: no rough frames or brass
+        if i % 3 == 0:
+            S.pot(g, c.x, c.y, fl + z2, 3, i // 3 + 1, 1.15)                # the top: one piece
+        else:
+            g.put(("statue", "horse_bust")[i % 3 - 1], c.x, c.y, fl + z2, 0.0)
         cols.append((c.x, c.y, fl + 0.6, 1.24, 1.24, 1.2))
 
 
@@ -1359,11 +1378,28 @@ def booth(m, g, x, y, fl, k):
     m.box("t_iron", (x, y, fl + 0.725), (0.74, 1.12, 0.012))                           # chrome edge
     for sx in (-1, 1):
         bx = x + sx * 0.72
-        m.box("t_wood_old", (bx, y, fl + 0.2), (0.5, 1.2, 0.4))                        # bench base
-        m.box("t_red", (bx, y, fl + 0.45), (0.5, 1.2, 0.1))                            # seat cushion
+        # B2456: padded leather with stitched channels (the benches were plain red slabs with black caps)
+        m.box("g_black", (bx + sx * 0.02, y, fl + 0.04), (0.42, 1.14, 0.08))           # toe
+        m.box("t_wood_old", (bx, y, fl + 0.22), (0.5, 1.2, 0.28))                      # bench base
         seats_along(bx - sx * 0.04, y - 0.4, bx - sx * 0.04, y + 0.4, fl + 0.5, -sx, 0.0, 0.45, 0.5, each=0.6)   # B1444
-        m.box("t_red", (bx + sx * 0.2, y, fl + 0.85), (0.14, 1.2, 0.7))                # high back
-        m.box("t_iron", (bx + sx * 0.2, y, fl + 1.21), (0.16, 1.22, 0.03))
+        pad = _ns["_padding"]
+        for e in (-0.3, 0.3):
+            pad(m, "t_oxblood", (bx - sx * 0.02, y + e, fl + 0.43), (0.5, 0.596, 0.14))                      # two seat cushions
+        m.box("t_wood_old", (bx + sx * 0.235, y, fl + 0.75), (0.05, 1.2, 0.8))                               # the back's wooden shell
+        m.box("t_wood", (bx + sx * 0.262, y, fl + 0.74), (0.012, 1.02, 0.6))                                 # with a panel on its outside
+        slot, cols_ = m.slot("t_oxblood"), []                                                                 # upright channels: one scalloped sheet
+        for k_ in range(8 * 4 + 1):
+            fx = bx + sx * (0.165 - 0.045 * abs(math.sin(math.pi * k_ / 4)) ** 0.6)
+            cols_.append([m.bm.verts.new((fx, y - 0.598 + 1.196 * k_ / 32, fl + z_)) for z_ in (0.46, 1.19)])
+        for a_, b_ in zip(cols_, cols_[1:]):
+            q = (a_[0], a_[1], b_[1], b_[0])
+            f = m.bm.faces.new(q if sx > 0 else q[::-1])
+            f.material_index, f.smooth = slot, True
+            f.normal_update()
+            m.faced[f] = Vector((-sx, 0, 0))                                                                  # one-sided, facing the table
+        pad(m, "t_oxblood", (bx + sx * 0.2, y, fl + 1.2), (0.17, 1.22, 0.11))                                # a padded roll along the top
+        for e in (-1, 1):
+            m.box("t_wood_old", (bx + sx * 0.2, y + e * 0.606, fl + 0.65), (0.13, 0.02, 1.1))                # end boards
         for dy in (-0.25, 0.25):
             g.put("plate", x + sx * 0.2, y + dy, fl + 0.76, 0.0)
     g.put(("buns", "cake", "bowl")[k % 3], x - 0.2, y + 0.25, fl + 0.78, k)
@@ -1389,7 +1425,9 @@ def _city_diner(g, rows, hw, hd, fl, cols, H, WT, CEIL):
         x = k * 0.75
         m.cyl("t_iron", (x, y, fl), 0.2, 0.025, sides=12)
         m.cyl("t_iron", (x, y, fl), 0.035, 0.68, sides=8)
-        m.cyl("t_red", (x, y, fl + 0.68), 0.19, 0.08, sides=14)
+        m.cyl("t_steel", (x, y, fl + 0.665), 0.185, 0.03, sides=24)
+        m.cyl("t_oxblood", (x, y, fl + 0.69), 0.19, 0.05, sides=24)
+        m.cyl("t_oxblood", (x, y, fl + 0.74), 0.19, 0.02, sides=24, r1=0.165)
         seat_at(x, y, fl + 0.76, 0.0, 1.0, 0.38, 0.38, 0.76, False)              # facing the counter (B1908)
         cols.append((x, y, fl + 0.38, 0.38, 0.38, 0.76))
 
@@ -1609,6 +1647,8 @@ def main():
         if theme != "hotel":                            # house() slid the store back, so its front stands where every shop's does
             for v in CUR["trim"].data.vertices:
                 v.co.y += d / 2 - 5.0
+        for part in shop_parts(ob) + [CUR["trim"]]:
+            room_finish.lift_coplanar(part)                # B2463: no two surfaces in one plane, as in the landmarks
         export(shop_parts(ob) + [CUR["trim"]], "Shop_" + first)
         boxes.append({"m": "Shop_" + first, "b": [round(v, 3) for c in cols for v in (-c[0], c[2], -c[1], c[3], c[5], c[4])]})
         print("CITY SHOP", first, theme, w, "x", d, "storeys", n + 1, "shell", W, "x", D)

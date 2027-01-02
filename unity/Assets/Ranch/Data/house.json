@@ -213,6 +213,20 @@
    ]
   },
   {
+   "model": "H_shelf_books",
+   "pos": [
+    -4.77,
+    -2.7,
+    0.72
+   ],
+   "yaw": 90,
+   "solid": false,
+   "tilt": [
+    0.0,
+    0.0
+   ]
+  },
+  {
    "model": "H_hanging_picture_frame_01",
    "pos": [
     -1.18,
@@ -237,6 +251,104 @@
    "solid": true,
    "tilt": [
     0.0,
+    0.0
+   ]
+  },
+  {
+   "model": "H_hall_coats",
+   "pos": [
+    -0.943,
+    -2.445,
+    2.464
+   ],
+   "yaw": 90,
+   "solid": false,
+   "tilt": [
+    0.0,
+    0.0
+   ]
+  },
+  {
+   "model": "H_bread_board",
+   "pos": [
+    1.72,
+    3.23,
+    1.61
+   ],
+   "yaw": 8,
+   "solid": false,
+   "tilt": [
+    0.0,
+    0.0
+   ]
+  },
+  {
+   "model": "H_spoon_jug",
+   "pos": [
+    2.33,
+    3.38,
+    1.61
+   ],
+   "yaw": 150,
+   "solid": false,
+   "tilt": [
+    0.0,
+    0.0
+   ]
+  },
+  {
+   "model": "H_vintage_electric_kettle",
+   "pos": [
+    3.74,
+    3.32,
+    1.61
+   ],
+   "yaw": 200,
+   "solid": false,
+   "tilt": [
+    0.0,
+    0.0
+   ]
+  },
+  {
+   "model": "H_potted_plant_04",
+   "pos": [
+    4.13,
+    3.4,
+    1.61
+   ],
+   "yaw": 30,
+   "solid": false,
+   "tilt": [
+    0.0,
+    0.0
+   ]
+  },
+  {
+   "model": "H_dish_towel",
+   "pos": [
+    3.2,
+    2.92,
+    1.622
+   ],
+   "yaw": 0,
+   "solid": false,
+   "tilt": [
+    0.0,
+    0.0
+   ]
+  },
+  {
+   "model": "H_brass_pan_01",
+   "pos": [
+    4.06,
+    3.564,
+    2.175
+   ],
+   "yaw": 0,
+   "solid": false,
+   "tilt": [
+    90.0,
     0.0
    ]
   },
@@ -437,6 +549,62 @@
    ]
   },
   {
+   "model": "H_work_boots",
+   "pos": [
+    -7.45,
+    2.55,
+    0.93
+   ],
+   "yaw": 0,
+   "solid": false,
+   "tilt": [
+    0.0,
+    0.0
+   ]
+  },
+  {
+   "model": "H_rubber_boots",
+   "pos": [
+    -8.27,
+    2.62,
+    0.72
+   ],
+   "yaw": 0,
+   "solid": false,
+   "tilt": [
+    0.0,
+    0.0
+   ]
+  },
+  {
+   "model": "H_mud_coat",
+   "pos": [
+    -8.2,
+    2.713,
+    2.484
+   ],
+   "yaw": 0,
+   "solid": false,
+   "tilt": [
+    0.0,
+    0.0
+   ]
+  },
+  {
+   "model": "H_lead_rope",
+   "pos": [
+    -6.92,
+    2.73,
+    2.45
+   ],
+   "yaw": 0,
+   "solid": false,
+   "tilt": [
+    0.0,
+    0.0
+   ]
+  },
+  {
    "model": "H_GothicBed_01",
    "pos": [
     4.05,
@@ -514,6 +682,34 @@
     4.6
    ],
    "yaw": 270,
+   "solid": false,
+   "tilt": [
+    0.0,
+    0.0
+   ]
+  },
+  {
+   "model": "H_standing_picture_frame_01",
+   "pos": [
+    1.45,
+    1.1,
+    4.391
+   ],
+   "yaw": 12,
+   "solid": false,
+   "tilt": [
+    0.0,
+    0.0
+   ]
+  },
+  {
+   "model": "H_standing_picture_frame_01",
+   "pos": [
+    -1.37,
+    -1.1,
+    4.512
+   ],
+   "yaw": 168,
    "solid": false,
    "tilt": [
     0.0,

@@ -30,11 +30,11 @@ TILE = {"trim_white": (1.2, False), "house_siding": (2.4, True), "roof_slate": (
         "ip_floor_old": (2.2, True), "ip_floor_oak": (2.0, True), "ip_tile": (1.4, False), "ip_bath_floor": (1.6, False),
         "ip_wall_cream": (2.5, False), "ip_wall_sage": (2.5, False), "ip_wall_blue": (0.64, False),
         "ip_wall_white": (2.5, False), "ip_wallpaper": (0.64, False), "ip_paper_cream": (0.64, False), "ip_ceiling": (2.5, False), "ip_trim": (1.2, False),
-        "ip_stair": (1.2, True), "ip_cabinet": (1.2, True), "ip_counter": (1.0, True), "ip_planks": (2.0, True),
+        "ip_stair": (1.2, True), "ip_cabinet": (1.2, False), "ip_cabpanel": (1.0, False), "ip_counter": (1.0, True), "ip_planks": (2.0, True),
         "ip_beadboard": (1.0, False), "ip_rug": (1.2, False), "ip_runner": (0.6, False), "ip_porcelain": (1.0, False),
         "ip_chrome": (1.0, False), "ip_firebox": (1.0, False), "ip_ember": (1.0, False), "ip_lampglass": (1.0, False), "ip_towel": (0.5, False),
         "ip_quilt": (0.7, False), "ip_curtain": (0.5, False), "ip_floor_planks": (2.0, True), "ip_seat": (1.0, False)}
-SMOOTH = {"ip_boot_brown", "ip_boot_black", "ip_boot_green", "ip_lampglass", "ip_jar", "ip_curtain"}            # round shapes, shaded smooth
+SMOOTH = {"ip_lampglass", "ip_jar", "ip_curtain"}            # round shapes, shaded smooth
 
 
 class Mesh:
@@ -661,25 +661,67 @@ for dx in (-0.22, 0.22):
 
 # ------------------------------------------------------------------ kitchen counters and sink (back wall)
 cy0 = iy - 0.62
-house.span("ip_cabinet", (1.25, cy0, FL), (4.25, iy - 0.02, FL + 0.84))
-house.span("ip_counter", (1.22, cy0 - 0.04, FL + 0.84), (4.28, iy - 0.02, FL + 0.89))
+house.span("ip_cabinet", (1.25, cy0, FL), (4.25, iy - 0.02, FL + 0.62))
+for a0, a1 in ((1.25, 2.594), (3.406, 4.25)):
+    house.span("ip_cabinet", (a0, cy0, FL + 0.62), (a1, iy - 0.02, FL + 0.84))
+# The worktop stops at the sink (B2505: it ran through it, so the basin was filled with wood to its rim).
+for a0, a1, b0 in ((1.22, 2.597, cy0 - 0.04), (3.403, 4.28, cy0 - 0.04), (2.597, 3.403, iy - 0.058)):
+    house.span("ip_counter", (a0, b0, FL + 0.84), (a1, iy - 0.02, FL + 0.89))
 house.span("ip_trim", (1.25, cy0 - 0.005, FL), (4.25, cy0 + 0.005, FL + 0.1))                 # toe kick
-for (a0, a1) in ((1.3, 1.95), (2.0, 2.58), (3.42, 4.2)):                                        # door panels
-    house.span("ip_cabinet", (a0, cy0 - 0.025, FL + 0.14), (a1, cy0, FL + 0.6))
-    house.span("ip_cabinet", (a0, cy0 - 0.025, FL + 0.64), (a1, cy0, FL + 0.8))                # drawers
-    house.span("ip_chrome", ((a0 + a1) / 2 - 0.05, cy0 - 0.045, FL + 0.71), ((a0 + a1) / 2 + 0.05, cy0 - 0.025, FL + 0.73))
-    house.span("ip_chrome", (a1 - 0.07, cy0 - 0.045, FL + 0.42), (a1 - 0.05, cy0 - 0.025, FL + 0.5))
+
+
+def front(a0, a1, z0, z1, rail, knob):
+    """A painted cabinet front with its rails proud of a sunk panel, and a round porcelain knob on an iron foot (B2505: the fronts were flat
+    peeling planks on a wall of the same planks)."""
+    y0, y1 = cy0 - 0.024, cy0 - 0.001
+    for lo, hi in (((a0, z0), (a0 + rail, z1)), ((a1 - rail, z0), (a1, z1)), ((a0 + rail, z0), (a1 - rail, z0 + rail)), ((a0 + rail, z1 - rail), (a1 - rail, z1))):
+        house.span("ip_cabinet", (lo[0], y0, lo[1]), (hi[0], y1, hi[1]))
+    house.span("ip_cabpanel", (a0 + rail - 0.002, y0 + 0.012, z0 + rail - 0.002), (a1 - rail + 0.002, y1, z1 - rail + 0.002))
+    house.cyl("metal_dark", (knob[0], y0 - 0.002, knob[1]), 0.013, 0.013, 0.004, sides=12, axis='Y')
+    house.cyl("ip_seat", (knob[0], y0 - 0.011, knob[1]), 0.007, 0.007, 0.016, sides=10, axis='Y')
+    house.cyl("ip_seat", (knob[0], y0 - 0.021, knob[1]), 0.016, 0.0125, 0.010, sides=14, axis='Y')
+    house.cyl("ip_seat", (knob[0], y0 - 0.0285, knob[1]), 0.0125, 0.006, 0.005, sides=14, axis='Y')
+
+
+for (a0, a1) in ((1.3, 1.93), (1.97, 2.56), (3.44, 4.2)):                                      # a drawer over a pair of doors
+    mid = (a0 + a1) / 2
+    front(a0, a1, FL + 0.655, FL + 0.81, 0.035, (mid, FL + 0.7325))
+    front(a0, mid - 0.002, FL + 0.125, FL + 0.645, 0.055, (mid - 0.029, FL + 0.56))
+    front(mid + 0.002, a1, FL + 0.125, FL + 0.645, 0.055, (mid + 0.029, FL + 0.56))
+front(2.62, 2.998, FL + 0.125, FL + 0.60, 0.055, (2.97, FL + 0.52))                            # and a pair under the sink
+front(3.002, 3.38, FL + 0.125, FL + 0.60, 0.055, (3.03, FL + 0.52))
+house.cyl("metal_dark", (4.06, iy - 0.012, FL + 1.66), 0.004, 0.004, 0.024, sides=8, axis='Y')    # a nail for the brass pan
 # farmhouse apron sink under the back window
 sx0, sx1, sy0, sy1 = 2.6, 3.4, cy0 - 0.03, iy - 0.06
-house.span("ip_porcelain", (sx0, sy0, FL + 0.62), (sx1, sy1, FL + 0.66))                        # bottom
+house.span("ip_porcelain", (sx0 + 0.05, sy0 + 0.05, FL + 0.62), (sx1 - 0.05, sy1 - 0.05, FL + 0.66))      # bottom: the five slabs meet, none overlaps
 house.span("ip_porcelain", (sx0, sy0, FL + 0.62), (sx1, sy0 + 0.05, FL + 0.9))                  # apron
 house.span("ip_porcelain", (sx0, sy1 - 0.05, FL + 0.62), (sx1, sy1, FL + 0.9))
-house.span("ip_porcelain", (sx0, sy0, FL + 0.62), (sx0 + 0.05, sy1, FL + 0.9))
-house.span("ip_porcelain", (sx1 - 0.05, sy0, FL + 0.62), (sx1, sy1, FL + 0.9))
-house.cyl("ip_chrome", (3.0, sy1 - 0.03, FL + 1.02), 0.018, 0.018, 0.26, sides=8)              # faucet
-house.beam("ip_chrome", (3.0, sy1 - 0.03, FL + 1.14), (3.0, sy1 - 0.24, FL + 1.1), 0.03, 0.03)
-for dx in (-0.12, 0.12):
-    house.cyl("ip_chrome", (3.0 + dx, sy1 - 0.03, FL + 0.95), 0.025, 0.025, 0.06, sides=8)
+house.span("ip_porcelain", (sx0, sy0 + 0.05, FL + 0.62), (sx0 + 0.05, sy1 - 0.05, FL + 0.9))
+house.span("ip_porcelain", (sx1 - 0.05, sy0 + 0.05, FL + 0.62), (sx1, sy1 - 0.05, FL + 0.9))
+
+
+def pipe(mat, pts, r, sides=10):
+    """A round pipe bent along pts."""
+    pts, rings, up = [Vector(q) for q in pts], [], None
+    for k, q in enumerate(pts):
+        d = (pts[min(k + 1, len(pts) - 1)] - pts[max(k - 1, 0)]).normalized()
+        up = (up - d * up.dot(d)).normalized() if up else d.orthogonal().normalized()
+        sd = d.cross(up)
+        rings.append([tuple(q + (up * math.cos(2 * math.pi * i / sides) + sd * math.sin(2 * math.pi * i / sides)) * r) for i in range(sides)])
+    house.loft(mat, rings)
+
+
+FY = sy1 - 0.025                                                                               # a bridge faucet: two posts, a gooseneck, cross handles
+for dx in (-0.1, 0.1):
+    house.cyl("ip_chrome", (3.0 + dx, FY, FL + 0.905), 0.024, 0.02, 0.012, sides=14)
+    pipe("ip_chrome", [(3.0 + dx, FY, FL + 0.9), (3.0 + dx, FY, FL + 0.995)], 0.011)
+    house.cyl("ip_chrome", (3.0 + dx, FY, FL + 0.985), 0.016, 0.016, 0.03, sides=12)
+    for a, b in ((1, 0), (0, 1)):
+        pipe("ip_chrome", [(3.0 + dx - 0.032 * a, FY - 0.022 * b, FL + 1.01), (3.0 + dx + 0.032 * a, FY + 0.022 * b, FL + 1.01)], 0.0055, 8)
+    house.cyl("ip_seat", (3.0 + dx, FY, FL + 1.018), 0.010, 0.008, 0.008, sides=10)
+pipe("ip_chrome", [(2.9, FY, FL + 0.955), (3.1, FY, FL + 0.955)], 0.010)
+pipe("ip_chrome", [(3.0, FY, FL + 0.95), (3.0, FY, FL + 1.10)] + [(3.0, FY - 0.085 + 0.085 * math.cos(t), FL + 1.10 + 0.085 * math.sin(t)) for t in [math.pi * k / 9 for k in range(1, 10)]] + [(3.0, FY - 0.17, FL + 1.06)], 0.0105, 12)
+house.cyl("metal_dark", (3.0, sy0 + 0.27, FL + 0.661), 0.03, 0.03, 0.004, sides=16)            # the drain
 # open shelf with jars on the partition wall
 house.span("ip_counter", (HX + e + 0.02, -0.4, 1.95 + FL - 0.72), (HX + e + 0.28, 0.9, 2.0 + FL - 0.72))
 # Stoneware jars with wooden lids, big to small (B2151; they were ten-sided and read as a row of books).
@@ -782,28 +824,8 @@ def coat_hook(x, y, z, nx, ny):
 for k in range(5):                                                                              # coat hooks (wing)
     coat_hook(-8.2 + k * 0.32, wy_in1 - 0.03, FL + 1.7, 0, -1)
 house.span("ip_counter", (-8.4, wy_in1 - 0.03, FL + 1.62), (-6.6, wy_in1 - 0.005, FL + 1.78))
-def boot(x, y, z, mat, tall, yaw):
-    """One boot standing on z with its toe toward -y, turned by yaw: a sole and heel, a shaped foot, a shaft tall
-    metres high that is open and dark inside, and a pull loop at the back (B1648)."""
-    c, s = math.cos(yaw), math.sin(yaw)
-    P = lambda u, v, h: (x + u * c - v * s, y + u * s + v * c, z + h)
-    ring = lambda v, h, ru, rv: [P(ru * math.cos(2 * math.pi * k / 16), v + rv * math.sin(2 * math.pi * k / 16), h) for k in range(16)]
-    house.loft("ip_boot_sole", [ring(0.085, 0.0, 0.036, 0.05), ring(0.085, 0.02, 0.038, 0.052)])                  # heel
-    house.loft("ip_boot_sole", [ring(-0.03, 0.0, 0.043, 0.105), ring(-0.03, 0.012, 0.045, 0.108), ring(-0.03, 0.013, 0.001, 0.001)])
-    house.loft("ip_boot_sole", [ring(0.0, 0.012, 0.047, 0.139), ring(0.0, 0.026, 0.048, 0.14), ring(0.0, 0.0265, 0.001, 0.001)])
-    house.loft(mat, [ring(0.0, 0.024, 0.044, 0.134), ring(0.002, 0.045, 0.045, 0.131), ring(0.013, 0.07, 0.043, 0.113), ring(0.034, 0.095, 0.039, 0.085),
-                     ring(0.052, 0.125, 0.039, 0.064), ring(0.057, 0.17, 0.044, 0.058), ring(0.055, tall * 0.8, 0.05, 0.063), ring(0.055, tall, 0.052, 0.065),
-                     ring(0.055, tall + 0.004, 0.048, 0.061)])
-    house.loft("ip_boot_sole", [ring(0.055, tall + 0.004, 0.048, 0.061), ring(0.055, tall - 0.07, 0.042, 0.053), ring(0.055, tall - 0.071, 0.001, 0.001)], closed_bottom=False)
-    house.box("ip_boot_sole", P(0, 0.055 + 0.066, tall - 0.005), (0.018, 0.006, 0.05), rz=yaw)
-
-
+# The boots are props of their own (B2505, build_house_things.py).
 SHELF = FL + 0.21                                                                               # the bench's lower shelf (its underside of the seat is at 0.54)
-for bx, mat, tall, yaw in ((-7.72, "ip_boot_brown", 0.25, 0.05), (-7.18, "ip_boot_black", 0.27, -0.06)):       # two pairs on the shelf
-    for s in (-1, 1):
-        boot(bx + s * 0.06, wy_in1 - 0.27, SHELF, mat, tall, yaw + s * 0.05)
-for s in (-1, 1):                                                                               # tall rubber boots beside the bench
-    boot(-8.27 + s * 0.065, wy_in1 - 0.2, FL, "ip_boot_green", 0.38, -s * 0.08)
 house.span("ip_runner", (-0.5, -iy + 0.15, FL), (0.5, -iy + 1.1, FL + 0.012))                    # door mat
 # Hall coat pegs, on the wall between the open front door and the living room. The boots' loops above once reused the name
 # e (the lining offset), which put this board, and every piece of furniture set by e below, a meter off its wall (B1767).
@@ -826,18 +848,33 @@ for (x, y, z) in CEILING_LIGHTS:
 
 
 def lantern(m, x, y, z, nx, ny):
-    """A black iron porch lantern on a wall that faces (nx, ny): back plate, arm, four posts, a warm glass, a peaked cap (B1663)."""
-    m.box("metal_dark", (x + nx * 0.012, y + ny * 0.012, z), (0.13 if ny else 0.024, 0.13 if nx else 0.024, 0.26))
-    cx, cy = x + nx * 0.15, y + ny * 0.15
-    m.beam("metal_dark", (x, y, z + 0.17), (cx, cy, z + 0.17), 0.025, 0.025)
-    m.beam("metal_dark", (x, y, z + 0.08), (x, y, z + 0.18), 0.025, 0.025)
-    m.box("metal_dark", (cx, cy, z - 0.13), (0.15, 0.15, 0.02))
-    m.box("metal_dark", (cx, cy, z + 0.1), (0.17, 0.17, 0.02))
-    m.cyl("metal_dark", (cx, cy, z + 0.135), 0.1, 0.025, 0.055, sides=4)
+    """A black iron carriage lantern on a wall that faces (nx, ny) (B1663; B2552: it was a tube between four sticks): a shaped back
+    plate, a curled arm, four leaning panes in iron bars, a stepped pan with a drop, and a vented cap with a ball."""
+    out, side = Vector((nx, ny, 0)), Vector((-ny, nx, 0))
+    P = lambda o, s_, h: Vector((x, y, z + h)) + out * o + side * s_
+    plate = [(0.0, -0.165), (0.022, -0.15), (0.03, -0.12), (0.052, -0.095), (0.052, 0.155), (0.03, 0.18), (0.022, 0.21), (0.0, 0.225)]
+    ring = plate + [(-a, b) for a, b in plate[-2:0:-1]]
+    m.loft("metal_dark", [[P(o, a * k, 0.03 + (b - 0.03) * k) for a, b in ring] for o, k in ((0.0, 1.0), (0.010, 1.0), (0.018, 0.86), (0.018, 0.02))])
+    def rod(pts, w):
+        for p, q in zip(pts, pts[1:]):
+            d = (q - p).normalized() * (w * 0.3)
+            m.beam("metal_dark", p - d, q + d, w, w)
+    arm = [P(0.010 + 0.14 * math.sin(t), 0, 0.075 + 0.125 * (1 - math.cos(t)) + 0.02 * math.sin(2 * t)) for t in [math.pi / 2 * k / 7 for k in range(8)]]
+    rod(arm, 0.014)                                                              # the arm swings out and up, and the lantern hangs from its tip
+    rod([P(0.062 + 0.030 * (1 - 0.06 * k) * math.cos(t), 0, 0.168 + 0.030 * (1 - 0.06 * k) * math.sin(t)) for k, t in enumerate([-1.2 + 0.62 * k for k in range(10)])], 0.009)
+    rod([P(0.15, 0, 0.20), P(0.15, 0, 0.172)], 0.010)
+    c = lambda sx, sy, h: P(0.15 + sx, sy, h)
+    sq = lambda w, h: [c(-w, -w, h), c(w, -w, h), c(w, w, h), c(-w, w, h)]
+    m.loft("ip_lampglass", [sq(0.040, -0.115), sq(0.060, 0.065)])
+    m.loft("metal_dark", [sq(0.012, -0.150), sq(0.030, -0.142), sq(0.034, -0.130), sq(0.050, -0.126), sq(0.050, -0.113), sq(0.038, -0.1125)])     # the pan
+    m.loft("metal_dark", [[c(r * math.cos(t), r * math.sin(t), h) for t in [math.tau * k / 8 for k in range(8)]] for r, h in ((0.002, -0.180), (0.011, -0.170), (0.011, -0.160), (0.005, -0.148))])
+    m.loft("metal_dark", [sq(0.066, 0.062), sq(0.078, 0.066), sq(0.078, 0.074), sq(0.058, 0.090), sq(0.038, 0.114), sq(0.029, 0.136), sq(0.029, 0.140)])      # the cap
+    m.loft("metal_dark", [[c(r * math.cos(t), r * math.sin(t), h) for t in [math.tau * k / 8 for k in range(8)]] for r, h in ((0.022, 0.138), (0.022, 0.150), (0.034, 0.152), (0.030, 0.160), (0.010, 0.168), (0.012, 0.176), (0.004, 0.186))])
     for sx in (-1, 1):
         for sy in (-1, 1):
-            m.box("metal_dark", (cx + sx * 0.062, cy + sy * 0.062, z - 0.015), (0.014, 0.014, 0.22))
-    m.cyl("ip_lampglass", (cx, cy, z - 0.015), 0.05, 0.05, 0.21, sides=12)
+            m.beam("metal_dark", c(sx * 0.041, sy * 0.041, -0.118), c(sx * 0.0615, sy * 0.0615, 0.068), 0.009, 0.009)
+    for a, b in (((-1, -1), (1, -1)), ((1, -1), (1, 1)), ((1, 1), (-1, 1)), ((-1, 1), (-1, -1))):        # a bar across each pane, two thirds up
+        m.beam("metal_dark", c(a[0] * 0.0545, a[1] * 0.0545, 0.012), c(b[0] * 0.0545, b[1] * 0.0545, 0.012), 0.006, 0.006)
 
 
 for s in (-1, 1):                                                                 # beside the front door
@@ -851,6 +888,19 @@ house.span("ip_rug", (2.3, -1.7, UF), (3.4, 1.7, UF + 0.012))                   
 house.span("ip_rug", (-4.3, -2.9, UF), (-2.0, -0.6, UF + 0.012))                                 # Nina's room
 house.span("ip_runner", (-0.95, -3.2, UF), (-0.1, 2.9, UF + 0.012))                              # upstairs hall
 house.span("ip_rug", (1.6, -1.25, FL), (3.6, 1.25, FL + 0.012))                                   # under the table
+
+
+def fringe(x0, x1, y0, y1, z):
+    """Knotted warp ends lying on the floor along a rag rug's two short edges (B2505)."""
+    k = max(1, round((x1 - x0) / 0.25))
+    w = (x1 - x0) / k
+    for i in range(k):
+        house.decal("ip_fringe", (x0 + (i + 0.5) * w, y1 + 0.029, z + 0.001), "+z", w, 0.064)
+        house.decal("ip_fringe", (x0 + (i + 0.5) * w, y0 - 0.029, z + 0.001), "+z", w, 0.064, spin=math.pi)
+
+
+for r_ in ((-4.25, -1.75, -0.15, 2.35, FL), (2.3, 3.4, -1.7, 1.7, UF), (-4.3, -2.0, -2.9, -0.6, UF), (1.6, 3.6, -1.25, 1.25, FL)):
+    fringe(*r_)
 
 
 # ------------------------------------------------------------------ wear: lived in, just old
@@ -980,7 +1030,8 @@ IP = [
     ("ip_ceiling", tex("house_paint_diff.jpg"), "", [0.96, 0.94, 0.9], 0.05),
     ("ip_trim", tex("house_paint_diff.jpg"), "", [1.0, 0.985, 0.93], 0.26),
     ("ip_stair", tex("stair_planks_diff.jpg"), tex("stair_planks_nor.jpg"), [1.0, 1.0, 1.0], 0.35),
-    ("ip_cabinet", tex("blue_painted_planks_diff.jpg"), tex("blue_painted_planks_nor.jpg"), [0.95, 1.0, 1.0], 0.2),
+    ("ip_cabinet", tex("house_paint_diff.jpg"), "", [0.34, 0.46, 0.50], 0.3),
+    ("ip_cabpanel", tex("beadboard_diff.jpg"), "", [0.33, 0.45, 0.49], 0.3),
     ("ip_counter", tex("oak_wood_planks_diff.jpg"), tex("oak_wood_planks_nor.jpg"), [0.85, 0.72, 0.6], 0.35),
     ("ip_planks", tex("brown_planks_05_diff.jpg"), tex("brown_planks_05_nor.jpg"), [0.96, 0.9, 0.8], 0.1),
     ("ip_floor_planks", tex("old_planks_02_diff.jpg"), tex("old_planks_02_nor.jpg"), [0.95, 0.92, 0.88], 0.1),
@@ -992,10 +1043,6 @@ IP = [
     ("ip_jar", "", "", [0.86, 0.82, 0.73], 0.5),
     ("ip_porcelain", "", "", [0.9, 0.89, 0.85], 0.75),
     ("ip_seat", "", "", [0.93, 0.92, 0.88], 0.55),
-    ("ip_boot_brown", "", "", [0.27, 0.15, 0.08], 0.14),
-    ("ip_boot_black", "", "", [0.07, 0.06, 0.055], 0.18),
-    ("ip_boot_green", "", "", [0.12, 0.18, 0.1], 0.22),
-    ("ip_boot_sole", "", "", [0.045, 0.04, 0.035], 0.04),
     ("ip_chrome", "", "", [0.8, 0.8, 0.82], 0.85),
     ("ip_firebox", "", "", [0.05, 0.045, 0.04], 0.05),
     ("ip_ember", "", "", [1.0, 0.42, 0.1], 0.1),
@@ -1015,7 +1062,7 @@ for (name, base, nrm, color, smooth) in IP:
 specs.append({"name": "window_glass", "base": "", "normal": "", "metallicGloss": "", "occlusion": "",
               "color": [0.42, 0.48, 0.48], "smoothness": 0.9, "metallic": 0.0, "cull": "back", "alphaClip": 0.0,
               "instancing": False, "alpha": 0.07})   # old glass: a pale tint on all four faces of a pane drew it white in the sun (build 3765)
-for (name, img, clip, alpha, cull) in (("ip_decal_grime", "decal_grime.png", 0.0, 0.3, "back"),):
+for (name, img, clip, alpha, cull) in (("ip_decal_grime", "decal_grime.png", 0.0, 0.3, "back"), ("ip_fringe", "rug_fringe.png", 0.45, 1.0, "off")):
     specs.append({"name": name, "base": tex(img), "normal": "", "metallicGloss": "", "occlusion": "",
                   "color": [1.0, 1.0, 1.0], "smoothness": 0.05, "metallic": 0.0, "cull": cull, "alphaClip": clip,
                   "instancing": False, "alpha": alpha})
@@ -1057,10 +1104,18 @@ props = [
     P("book_encyclopedia_set_01", -ix + 0.33, -2.98, FL + 1.278, 90, False),
     P("book_encyclopedia_set_01", -ix + 0.33, -2.42, FL + 0.961, 90, False),
     P("book_encyclopedia_set_01", -ix + 0.33, -2.9, FL + 0.393, 90, False),
+    P("shelf_books", -ix + 0.3, -2.7, FL, 90, False),                                                   # books, a basket and a photograph (B2505)
     P("hanging_picture_frame_01", -HX - e - 0.030, -2.5, FL + 1.3, -90, False),
     # hall
     P("vintage_grandfather_clock_01", -0.62, iy - 0.24, FL, 0),
+    P("hall_coats", -HX + e + 0.03 + 0.077, -2.445, FL + 1.68 + 0.064, 90, False),                       # on the first and third hooks' tips, clear of the living room door
     # kitchen
+    P("bread_board", 1.72, iy - 0.34, FL + 0.89, 8, False),
+    P("spoon_jug", 2.33, iy - 0.19, FL + 0.89, 150, False),
+    P("vintage_electric_kettle", 3.74, iy - 0.25, FL + 0.89, 200, False),
+    P("potted_plant_04", 4.13, iy - 0.17, FL + 0.89, 30, False),
+    P("dish_towel", 3.2, sy0, FL + 0.902, 0, False),
+    P("brass_pan_01", 4.06, iy - 0.006, FL + 1.455, 0, False, tilt=(90.0, 0.0)),
     # The table stands lengthwise in the middle of the room, clear of both doors: 1.0 m from the open side door's leaf,
     # 1.27 m from the door wall and 2.4 m from the hall door's wall (B1970; the user could not get past it twice).
     P("dining_table", 2.6, 0.0, FL, 90),
@@ -1078,6 +1133,10 @@ props = [
     # mudroom
     P("painted_wooden_bench", -7.4, wy_in1 - 0.27, FL, 0),
     P("painted_wooden_shelves", -hw - 0.22, -1.3, FL, -90),
+    P("work_boots", -7.45, wy_in1 - 0.27, SHELF, 0, False),
+    P("rubber_boots", -8.27, wy_in1 - 0.2, FL, 0, False),
+    P("mud_coat", -8.2, wy_in1 - 0.03 - 0.077, FL + 1.7 + 0.064, 0, False),                            # beside the bench, so no one sits with a coat on their head
+    P("lead_rope", -6.92, wy_in1 - 0.03 - 0.060, FL + 1.7 + 0.03, 0, False),
     # your bedroom
     P("GothicBed_01", BED[0], BED[1], UF, -90),
     P("painted_wooden_nightstand", ix - 0.3, -1.05, UF, -90),
@@ -1085,7 +1144,9 @@ props = [
     P("vintage_wooden_drawer_01", HX + e + 0.5, 1.6, UF, 90),
     P("ornate_mirror_01", HX + e + 0.03, 1.6, UF + 1.2, 90, False),
     P("painting_b", ix - 0.042, -2.75, UF + 1.3, 270, False),
+    P("standing_picture_frame_01", HX + e + 0.30, 1.1, UF + 1.091, 12, False),
     # Nina's room
+    P("standing_picture_frame_01", -HX - e - 0.22, -1.1, UF + 1.212, 168, False),
     P("vintage_day_bed", -3.1, 1.0 - PT / 2 - 0.45, UF, 0),
     P("ClassicNightstand_01", -4.6, 0.7, UF, 0),
     P("Rockingchair_01", -4.3, -2.75, UF, 135),

@@ -111,3 +111,81 @@ float3 RoomLight(float2 wall, float4 win, float3 ray, float seed, float share, f
     // same white card; to the power 2.2 they look as they were painted (B2339). Coverage stays as it is: it is an average.
     return pow(max(glow * power, float3(0.0, 0.0, 0.0)), float3(2.2, 2.2, 2.2)) * (pane * bars * lit);
 }
+
+// The lit hall behind the big panes at the foot of a glass wall, two floors high (B2466). Every pane there was cut into single
+// offices, some lit and some dark, a checkerboard in one window. Now it is one room: stone on the back wall washed by lamps from
+// above, lift doors, a desk, a row of columns, rows of ceiling lamps and a polished floor that mirrors them.
+// wall: meters along the wall and up from the building's foot. ray: the line of sight, x along the wall, y up, z into the hall.
+// px: size of a pixel in meters. awake: how late it is, the part of the other windows that are lit.
+float3 HallLight(float2 wall, float3 ray, float seed, float2 px, float awake)
+{
+    float h = RoomHash(float3(seed, 3.0, 11.0)), h2 = RoomHash(float3(seed, 29.0, 5.0));
+    float3 r = float3(ray.x, abs(ray.y) < 0.001 ? 0.001 : ray.y, max(ray.z, 0.02));
+    float top = 6.55, foot = 0.3, deep = 7.0 + 3.0 * h;
+    float ty = ((r.y > 0.0 ? top : foot) - wall.y) / r.y, tz = deep / r.z;
+    float blur = saturate(max(px.x, px.y) * 2.5);                                     // far off: the averages, so nothing sparkles
+    float3 stone = lerp(float3(0.80, 0.72, 0.60), float3(0.74, 0.74, 0.72), h2);
+    float3 tone = lerp(float3(1.0, 0.80, 0.56), float3(1.0, 0.91, 0.76), h);
+    float3 glow;
+    if (tz < ty)
+    {
+        float2 p = float2(wall.x + r.x * tz, wall.y + r.y * tz);
+        float bay = floor(p.x / 5.1), x = p.x - bay * 5.1 - 2.55;                    // what stands along the back wall, every 5.1 m
+        float pick = RoomHash(float3(bay, seed, 7.0));
+        float2 slab = float2(p.x / 1.7, p.y / 1.25);
+        float vein = RoomHash(float3(floor(slab.x), floor(slab.y), seed));
+        float2 joint = abs(frac(slab) - 0.5);
+        glow = stone * (0.88 + 0.16 * vein) * (1.0 - 0.25 * (1.0 - blur) * step(0.492, max(joint.x, joint.y)));
+        float wash = frac(p.x / 1.7) - 0.5, down = max(top - p.y, 0.05);            // each lamp's own arch of light on the stone
+        float arch = exp(-wash * wash * 9.0 / (0.25 + 0.30 * down)) * saturate(down * 1.6);
+        glow *= 0.42 + 0.62 * lerp(arch, 0.72, blur) * exp(-0.16 * down);
+        float lift = step(abs(abs(x) - 1.05), 0.62) * step(p.y, 2.75) * step(0.45, pick);      // two lifts side by side
+        float leaf = abs(abs(x) - 1.05);
+        float3 bronze = float3(0.44, 0.33, 0.20) * (0.70 + 0.25 * cos(leaf * 9.0)) * (leaf < 0.012 ? 0.4 : 1.0);
+        glow = lerp(glow, bronze, lift * step(leaf, 0.55) * step(p.y, 2.65));
+        glow = lerp(glow, float3(0.22, 0.17, 0.12), lift * (1.0 - step(leaf, 0.55) * step(p.y, 2.65)));
+        glow = lerp(glow, float3(1.0, 0.80, 0.50), step(0.45, pick) * step(abs(abs(x) - 1.05), 0.14) * step(abs(p.y - 2.95), 0.05));
+        float art = step(pick, 0.45) * step(abs(x), 1.5) * step(abs(p.y - 3.0), 0.95);         // or a large picture
+        float3 canvas = lerp(float3(0.42, 0.24, 0.16), float3(0.24, 0.34, 0.40), frac(pick * 9.0)) * (0.75 + 0.35 * sin(p.x * 2.3 + 1.7 * sin(p.y * 2.9 + pick * 30.0)));
+        glow = lerp(glow, canvas, art * step(abs(x), 1.43) * step(abs(p.y - 3.0), 0.88));
+        glow = lerp(glow, float3(0.16, 0.12, 0.08), art * (1.0 - step(abs(x), 1.43) * step(abs(p.y - 3.0), 0.88)));
+    }
+    else
+    {
+        float2 p = float2(wall.x + r.x * ty, r.z * ty);                              // on the ceiling, or its lamps in the floor
+        if (r.y > 0.0)
+        {
+            float2 q = frac(float2(p.x / 1.7, p.y / 1.7)) - 0.5;
+            float lamp = smoothstep(0.13, 0.09, length(q));
+            glow = float3(0.52, 0.48, 0.42) + tone * lerp(lamp * 0.9 + 0.20 * exp(-length(q) * 7.0), 0.10, blur);
+        }
+        else
+        {
+            float2 tile = abs(frac(p / 1.2) - 0.5);
+            glow = stone * 0.50 * (1.0 - 0.18 * (1.0 - blur) * step(0.488, max(tile.x, tile.y)));
+            float2 m = float2(p.x + r.x / -r.y * (top - foot), p.y + r.z / -r.y * (top - foot));
+            float2 q = frac(m / 1.7) - 0.5;
+            glow += tone * step(m.y, deep) * lerp(0.30 * exp(-dot(q, q) * 22.0), 0.06, blur);
+        }
+    }
+    float t = min(ty, tz);
+    // the reception desk, and a row of round columns 2.6 m in
+    float td = (deep - 2.0) / r.z;
+    float2 d = float2(wall.x + r.x * td, wall.y + r.y * td);
+    float dx = d.x - 15.3 * (floor(d.x / 15.3) + 0.5);
+    if (td < t && abs(dx) < 2.1 && d.y < foot + 1.12)
+    {
+        glow = d.y > foot + 1.05 ? float3(0.78, 0.74, 0.66) : float3(0.33, 0.24, 0.16) * (0.78 + 0.22 * step(0.06, frac(dx * 1.6)));
+        t = td;
+    }
+    float tc = 2.6 / r.z;
+    float2 c = float2(wall.x + r.x * tc, wall.y + r.y * tc);
+    float cx = (c.x / 5.1 - floor(c.x / 5.1) - 0.5) * 5.1 / 0.34;
+    if (tc < t && abs(cx) < 1.0) glow = stone * (0.34 + 0.46 * sqrt(1.0 - cx * cx)) * (1.0 - 0.3 * step(c.y, foot + 0.25));
+    glow *= tone * lerp(0.62, 0.98, saturate(awake * 3.0));                          // dimmed in the small hours, never off
+    // the panes' thin bars, every 1.7 m, and one across at the upper floor
+    float2 bar = float2(abs(frac(wall.x / 1.7 + 0.5) - 0.5) * 1.7, abs(wall.y - 3.4));
+    float2 soft = max(px, float2(0.004, 0.004));
+    float bars = saturate((bar.x - 0.035) / soft.x + 0.5) * saturate((bar.y - 0.045) / soft.y + 0.5);
+    return pow(max(glow, float3(0.0, 0.0, 0.0)), float3(2.2, 2.2, 2.2)) * bars;
+}

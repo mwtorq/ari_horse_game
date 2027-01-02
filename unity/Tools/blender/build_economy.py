@@ -20,6 +20,8 @@ Run: python3 -I build_economy.py -- <polyhaven_dir> <unity_assets_dir> [--previe
 Blender frame: x right, y back, z up; the stand's front (the customer side) faces -Y, which is Unity +Z.
 """
 import bpy, bmesh, json, math, os, random, shutil, sys
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+import sale_barn_shell
 from mathutils import Vector, Matrix, noise
 from PIL import Image, ImageDraw, ImageFilter, ImageFont
 
@@ -195,6 +197,7 @@ def export(objs, name):
     bpy.ops.export_scene.fbx(filepath=os.path.join(MODELS, name + ".fbx"), use_selection=True,
                              apply_scale_options='FBX_SCALE_ALL', bake_space_transform=True, object_types={'MESH'},
                              mesh_smooth_type='FACE', path_mode='STRIP', embed_textures=False, add_leaf_bones=False)
+    sys.path.insert(0, os.path.normpath(os.path.join(os.path.dirname(os.path.abspath(__file__)), "."))); import turn_faces; turn_faces.after(os.path.join(MODELS, name + ".fbx"))   # no face left pointing inward (B2565)
     print(name, sum(tris(o) for o in objs), "tris")
 
 
@@ -364,6 +367,7 @@ def farm_stand():
     header = link(me, "header", "econ_header")
     header.location = (0, -D / 2 - 0.02, 1.93)
     stand = join([stand, roof, header], "Stand")
+    sale_barn_shell.tin(stand, RW, waves, slope)          # the picture's ribs sit on the real ones (B1984)
 
     # Baskets and an open crate on the counter (kept), produce in them (Goods, shown while stocked).
     basket = import_gltf("wicker_basket_01", "econ_basket", 2200)
@@ -667,7 +671,7 @@ def build_textures():
     cap_png(os.path.join(TEX, "econ_mush_cap_diff.jpg"))
     rt = "Ranch/Art/Textures/"
     spec("econ_planks", rt + "planks_weathered_diff.jpg", rt + "planks_weathered_nor.jpg", (0.92, 0.88, 0.84), 0.06)
-    spec("econ_roof", rt + "corrugated_iron_diff.jpg", rt + "corrugated_iron_nor.jpg", (0.82, 0.72, 0.64), 0.3, 0.55, cull="off")
+    spec("econ_roof", rt + "roof_rust_diff.jpg", rt + "corrugated_iron_nor.jpg", (1, 1, 1), 0.2, 0.3, cull="off")
     spec("econ_header", "Economy/Art/Textures/econ_header_diff.jpg", rt + "planks_weathered_nor.jpg", (1, 1, 1), 0.08)
     b = ph_tex("wicker_basket_01", "basket")
     spec("econ_basket", b.get("diff", ""), b.get("nor", ""), (1, 1, 1), 0.12)

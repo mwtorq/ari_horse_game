@@ -3,8 +3,8 @@
 // roof. The bright look drew it as it draws a horse's coat, with no mirror at all, so cars read as plastic models.
 // It is its own shader, so both looks show the same paint (Style.StyleLook changes only the shaders it knows).
 //
-// The mirrored street is worked out, not looked up: open sky over an uneven line of roofs, walls below it, the road
-// under that, each lit by the game's own sun and sky, so it follows the hour, the weather and the night. That costs a
+// The mirrored street is worked out, not looked up: open sky over the houses on both sides (StreetMirror.hlsl), the road
+// under them, each lit by the game's own sun and sky, so it follows the hour, the weather and the night. That costs a
 // few lines of arithmetic and no picture, for the phones' sake. _MetallicGlossMap (metal in red, gloss in alpha) keeps
 // the tires' rubber and the black trim dull. _Glass is for the windows: see-through, tinted by the color's alpha, with both
 // faces of the pane mirroring.
@@ -12,8 +12,8 @@ Shader "CityLife/CarPaint"
 {
     Properties
     {
-        _BaseMap ("Paint", 2D) = "white" {}
-        _BaseColor ("Color", Color) = (1, 1, 1, 1)
+        [MainTexture] _BaseMap ("Paint", 2D) = "white" {}
+        [MainColor] _BaseColor ("Color", Color) = (1, 1, 1, 1)
         _MetallicGlossMap ("Metal (red) and gloss (alpha)", 2D) = "white" {}
         _Smoothness ("Gloss", Range(0, 1)) = 0.8
         _Metallic ("Metal where there is no picture of it", Range(0, 1)) = 0
@@ -100,8 +100,12 @@ Shader "CityLife/CarPaint"
                 return o;
             }
 
-            // What the lacquer mirrors along r: p is the place on the car, soft how much the gloss blurs it.
-            half3 Street(float3 r, float3 p, half soft, half3 sunDir, half3 sunColor)
+            #include "StreetMirror.hlsl"
+
+            half _CityGlow;                                     // 1 on the city's streets after dark (B2432), set by the day clock
+
+            // What the lacquer mirrors along r: p is the place on the car, foot the road's height, soft and blur how much the gloss blurs it.
+            half3 Street(float3 r, float3 p, float foot, half soft, half2 blur, half3 sunDir, half3 sunColor)
             {
                 half3 up = SampleSH(half3(0.0h, 1.0h, 0.0h));
                 half high = saturate(sunDir.y);
@@ -109,11 +113,10 @@ Shader "CityLife/CarPaint"
                 // the sky: palest over the roofs, deeper overhead, with a few soft clouds
                 half cloud = smoothstep(0.1h, 0.9h, sin(r.x * 5.0 + r.z * 3.1 + 1.3) * sin(r.z * 4.3 - r.x * 2.2 + 0.4));
                 half3 sky = up * (lerp(1.55h, 0.8h, sqrt(saturate(r.y))) + 0.35h * cloud);
-                // the walls of the street, the sunny side of it brighter, and their uneven roofs, which slide by as the car drives
-                half3 wall = 0.34h * (up * 0.6h + sunColor * (0.45h * saturate(dot(sunDir.xz, -way))));
-                half tops = 0.25h + 0.13h * sin(way.x * 9.0 + p.x * 0.06) * sin(way.y * 8.0 + p.z * 0.06 + 1.0);
+                // the houses along the street, the sunny side of it brighter; they slide by as the car drives (B2548)
+                half3 wall = up * 0.6h + sunColor * (0.45h * saturate(dot(sunDir.xz, -way)));
                 half3 road = 0.11h * (up + sunColor * high);
-                half3 c = lerp(wall, sky, smoothstep(tops - 0.03h - soft, tops + 0.03h + soft, (half)r.y));
+                half3 c = DayStreet(r, p, foot, blur, wall, sky);
                 return lerp(road, c, smoothstep(-0.03h - soft, 0.01h + soft, (half)r.y));
             }
 
@@ -164,7 +167,9 @@ Shader "CityLife/CarPaint"
                     clear_ = saturate(_BaseColor.a + bounce);
                 }
                 half3 mirror = lerp(bounce.xxx, max(albedo, bounce.xxx), metal) * (coat * _Lacquer);
-                half3 seen = Street(reflect(-V, N), i.positionWS, saturate(0.8h - gloss) * 0.3h, sun.direction, sun.color);
+                half2 blur = (_Glass > 0.5h ? 0.03h : 0.11h + 0.2h * saturate(1.0h - gloss) + 0.12h * metal).xx;
+                half3 seen = Street(reflect(-V, N), i.positionWS, UNITY_MATRIX_M._m13, saturate(0.8h - gloss) * 0.3h, blur, sun.direction, sun.color);
+                if (_CityGlow > 0.01h) seen += LitStreet(reflect(-V, N), i.positionWS, UNITY_MATRIX_M._m13, blur) * _CityGlow;      // B2502
 
                 half3 col = albedo * light * (1.0h - 0.85h * metal) * (1.0h - bounce * coat * 0.8h);
                 col += seen * mirror + glint * (mirror * 8.0h);

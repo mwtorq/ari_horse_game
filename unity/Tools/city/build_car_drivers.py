@@ -2,7 +2,7 @@
 
 Four of the game's own Rocketbox people are posed at the wheel of the car model, hands closed round the rim, and only the
 part that shows over the sills is kept, thinned out. They use the pictures the people already have, so no new ones load.
-For the taxis: a lit roof sign, and lettering with a checker strip on both front doors, cut from the door's own surface.
+For the taxis: a roof sign and the picture of it lit, and lettering with a checker strip on both front doors, cut from the door's own surface.
 
     /tmp/bv/bin/python -I unity/Tools/city/build_car_drivers.py        (about 20 seconds; needs Blender's bpy)
 
@@ -109,13 +109,18 @@ def driver(name, k):
         an = math.radians((35, 50, 20, 42)[k] if left else (30, 18, 48, 30)[k])
         rim = wheel + LEFT * (sd * 0.19 * math.cos(an)) + tilt * (0.19 * math.sin(an))
         b.hold(left, rim, FWD * 0.8 + UP * 0.5, LEFT * sd + UP * -0.2, UP * -1 + LEFT * (sd * 0.6), 0.02, (45, 110, 160))
+    return show(b, "Driver_" + name, KEEP)
+
+
+def show(b, label, keep):
+    """What shows of a posed body over the sills, thinned to `keep` triangles, as meshes <label>_body, _head and _opacity."""
     parts, dg = [], bpy.context.evaluated_depsgraph_get()
-    bm = {p: bmesh.new() for p in KEEP}
+    bm = {p: bmesh.new() for p in keep}
     for o in [o for o in b.objs if o.type == "MESH"]:
         ev = o.evaluated_get(dg)
         me = bpy.data.meshes.new_from_object(ev, depsgraph=dg)
         me.transform(o.matrix_world)
-        for part in KEEP:
+        for part in keep:
             idx = [i for i, m in enumerate(o.data.materials) if m.name.split(".")[0].endswith("_" + part)]
             if not idx:
                 continue
@@ -130,7 +135,7 @@ def driver(name, k):
     for part, t in bm.items():
         if not t.faces:
             continue
-        me = bpy.data.meshes.new("Driver_%s_%s" % (name, part))
+        me = bpy.data.meshes.new("%s_%s" % (label, part))
         for f in t.faces:
             f.material_index = 0
             f.smooth = True
@@ -138,16 +143,16 @@ def driver(name, k):
         o = bpy.data.objects.new(me.name, me)
         bpy.context.scene.collection.objects.link(o)
         tris = sum(len(p.vertices) - 2 for p in me.polygons)
-        if tris > KEEP[part]:
+        if tris > keep[part]:
             mod = o.modifiers.new("d", "DECIMATE")
-            mod.ratio = KEEP[part] / tris
+            mod.ratio = keep[part] / tris
             mod.use_collapse_triangulate = True
             bpy.context.view_layer.objects.active = o
             bpy.ops.object.modifier_apply(modifier="d")
         top = max(top, max(v.co.z for v in o.data.vertices))
         parts.append(o)
         print(" ", o.name, tris, "->", len(o.data.polygons))
-    print(name, "top of the head %.2f (roof 1.61)" % top, "back %.2f (seat 0.19)" % max(v.co.y for o in parts for v in o.data.vertices))
+    print(label, "top of the head %.2f (roof 1.61)" % top, "back %.2f (seat 0.19)" % max(v.co.y for o in parts for v in o.data.vertices))
     drop(b.objs)
     return parts
 
@@ -173,6 +178,23 @@ def signs():
     n = gaussian_filter(rng.standard_normal(a.shape[:2]), 1.6)
     a[200:][n[200:] / n.std() > 2.5] = (24, 24, 24, 0)
     Image.fromarray(a.astype(np.uint8), "RGBA").save(A + "CityLife/Art/Taxi_Signs.png", optimize=True)
+    lit_sign()
+
+
+def lit_sign():
+    """Taxi_Light.png, 512 x 256, laid out as the top of Taxi_Signs.png: the roof sign lit by a tube inside it (B2486)."""
+    y, x = np.mgrid[0:256, 0:512].astype(np.float32)
+    u, v = (x / 512 - 0.625) / 0.36, (y / 256 - 0.19) / 0.18
+    near = np.exp(-(np.abs(u) / 0.95) ** 4) * np.exp(-(v / 0.9) ** 2)          # dimmer toward the ends and the edges
+    edge, heart = np.array((232, 186, 118), np.float32), np.array((255, 240, 204), np.float32)
+    a = edge + (heart - edge) * near[..., None]
+    a[:, x[0] < 150] = (236, 198, 136)                                      # the sign's ends and top
+    word = Image.new("L", (1024, 512), 0)
+    ImageDraw.Draw(word).text((640, 98), "TAXI", font=ImageFont.truetype(A + "Fonts/Resources/GameFont/Signika-Bold.ttf", 170), fill=255, anchor="mm")
+    k = np.asarray(word.resize((512, 256), Image.LANCZOS)).astype(np.float32) / 255
+    k = np.maximum(k * 0.97, 0)[..., None]
+    a = a * (1 - k) + np.array((52, 30, 14), np.float32) * k                 # black letters, a little light through them
+    Image.fromarray(np.clip(a, 0, 255).astype(np.uint8), "RGB").save(A + "CityLife/Art/Taxi_Light.png", optimize=True)
 
 
 def taxi(body):

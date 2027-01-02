@@ -92,7 +92,7 @@ def floor_shade(m, name, halls, cars=()):
     bm.verts.index_update()
     pts = [tuple(v.co) for v in bm.verts]
     faces, mats = [[v.index for v in f.verts] for f in bm.faces], [f.material_index for f in bm.faces]
-    skip = ("t_corner", "t_glowwash", "lamp_", "t_pane", "t_litglass")
+    skip = ("t_corner", "t_glowwash", "t_lampglow", "lamp_", "t_pane", "t_litglass")
     parts = []
     for part in _loose_parts(pts, faces):
         mt = m.mats[mats[part[0]]]
@@ -118,6 +118,10 @@ def floor_shade(m, name, halls, cars=()):
             if min(hu, hv) < 0.06 or (max(hu, hv) > 3.0 and min(hu, hv) < 0.14):
                 continue                                                 # paneling: the wall's own corner shade is there
             found.append((hu * hv, cx, cy, c, s, hu, hv, under, high))
+        # B2576: a rug laid on a raised floor can top out just where the shade lies, and the two flicker: lie over it then
+        tops = [max(p[2] for p in ps) - z0 for mt, ps, part in parts if z1 > z0 and mt.startswith(("t_persian", "t_weave"))
+                and x0 < ps[0][0] < x1 and y0 < ps[0][1] < y1]
+        lie = max([0.07] + [t + 0.005 for t in tops if 0.066 < t < 0.1])
         kept = []
         for a, cx, cy, c, s, hu, hv, under, high in sorted(found, reverse=True):
             inside = False
@@ -135,7 +139,7 @@ def floor_shade(m, name, halls, cars=()):
             back = min(hu, hv, 0.34)
             us = [(-hu - out, 1.0), (-hu + back, core), (hu - back, core), (hu + out, 1.0)]
             vs = [(-hv - out, 1.0), (-hv + back, core), (hv - back, core), (hv + out, 1.0)]
-            z = z0 + 0.07
+            z = z0 + lie
             for i in range(3):
                 for j in range(3):
                     if us[i + 1][0] - us[i][0] < 0.01 or vs[j + 1][0] - vs[j][0] < 0.01:
@@ -158,6 +162,17 @@ def floor_shade(m, name, halls, cars=()):
 JOINERY = {"t_wood": "t_veneer", "t_wood_floor": "t_veneer", "t_wood_old": "t_veneer_dark", "t_wood_old_floor": "t_veneer_dark", "t_beam_dark": "t_veneer_dark"}
 
 
+def _broad_top(polys, pts, part):
+    """True when a part has a face to stand on over 2 m both ways: a floor or a stage. B2439: a low wainscot round three walls is as wide
+    as a floor but has none, and it kept floor boards on the wall."""
+    for k in part:
+        if polys[k].normal.z > 0.9:
+            vs = [pts[v] for v in polys[k].vertices]
+            if min(max(v[a] for v in vs) - min(v[a] for v in vs) for a in (0, 1)) > 2.0:
+                return True
+    return False
+
+
 def joinery(ob, name, rooms, boards=None):
     """boards(lo, hi): True for a part of the room that keeps its floor-board picture."""
     me = ob.data
@@ -171,7 +186,7 @@ def joinery(ob, name, rooms, boards=None):
         vs = {v for k in part for v in polys[k].vertices}
         lo, hi = [min(pts[v][k] for v in vs) for k in range(3)], [max(pts[v][k] for v in vs) for k in range(3)]
         if not any(x0 - 0.06 < lo[0] and hi[0] < x1 + 0.06 and y0 - 0.06 < lo[1] and hi[1] < y1 + 0.06 and z0 - 0.06 < lo[2] and hi[2] < z1 + 0.3
-                   and not (hi[2] < z0 + 1.3 and min(hi[0] - lo[0], hi[1] - lo[1]) > 2.4) for x0, x1, y0, y1, z0, z1 in rooms):
+                   and not (hi[2] < z0 + 1.3 and min(hi[0] - lo[0], hi[1] - lo[1]) > 2.4 and _broad_top(polys, pts, part)) for x0, x1, y0, y1, z0, z1 in rooms):
             continue                                                     # outside, or a floor or a stage: those are boards
         if boards and boards(lo, hi):
             continue
@@ -227,3 +242,81 @@ def corner_uvs(ob):
         q = min(near, key=lambda e: sum(min((v - w).length for w, _ in e[1]) for v in vs))[1]       # two sheets can share a center
         for li, v in zip(p.loop_indices, vs):
             uvl[li].uv = min(q, key=lambda e: (e[0] - v).length)[1]
+
+
+SHEETS_ = ("t_corner", "t_glowwash", "t_lampglow", "t_floor_wear", "t_shade", "t_pane", "t_tankglass")        # see-through sheets, laid off the surface already
+
+
+def white_ceilings(ob):
+    """B2497: a ceiling or a beam's underside in wall plaster or trim paint takes the white ceiling paint. The wall plaster and the trim paint are tan from below, and by lamplight
+    those ceilings read brown (Tavern), yellow (Crown Hotel) or orange (Majestic Cinema)."""
+    me = ob.data
+    tan = {i for i, mm in enumerate(me.materials) if mm and mm.name.split(".")[0] in ("t_plaster", "t_plaster_rose", "t_trim")}
+    done = [p for p in me.polygons if p.material_index in tan and p.normal.z < -0.9 and p.center.z > 2.3 and p.area > 0.5]
+    if not done:
+        return
+    k = next((i for i, mm in enumerate(me.materials) if mm and mm.name.split(".")[0] == "t_ceiling"), None)
+    if k is None:
+        me.materials.append(bpy.data.materials.get("t_ceiling") or bpy.data.materials.new("t_ceiling"))
+        k = len(me.materials) - 1
+    for p in done:
+        p.material_index = k
+    print("WHITE CEILING", ob.name, len(done), "faces", round(sum(p.area for p in done)), "m2")
+
+
+def lift_coplanar(ob, by=0.003):
+    """Two pieces whose faces lie in one plane and look the same way fight for it, and the surface flickers as you move (B2463). The
+    smaller face steps forward 3 mm, and a third on top of both steps forward again. Undersides are left: nobody sees them."""
+    me = ob.data
+    pts = [v.co.copy() for v in me.vertices]
+    skip = {i for i, mm in enumerate(me.materials) if mm and mm.name.split(".")[0] in SHEETS_}
+    planes = {}
+    for p in me.polygons:
+        if p.material_index in skip or p.area < 0.01:
+            continue
+        n = p.normal
+        ax = max(range(3), key=lambda i: abs(n[i]))
+        if abs(n[ax]) < 0.9999 or (ax == 2 and n.z < 0):
+            continue
+        a, b = [i for i in range(3) if i != ax]
+        vs = [pts[v] for v in p.vertices]
+        r = (min(v[a] for v in vs), max(v[a] for v in vs), min(v[b] for v in vs), max(v[b] for v in vs))
+        full = abs((r[1] - r[0]) * (r[3] - r[2]) - p.area) < 0.02 * p.area + 0.001
+        if not full and len(vs) > 4:
+            continue                                        # a disc or an odd shape: its box would say it overlaps when it does not
+        planes.setdefault((ax, n[ax] > 0), []).append((vs[0][ax], p.index, r, p.area, p.material_index, full))
+    step = {}
+    for (ax, up), L in planes.items():
+        L.sort()
+        i = 0
+        while i < len(L):
+            j = i + 1
+            while j < len(L) and L[j][0] - L[j - 1][0] < 0.0008:
+                j += 1
+            group = sorted(L[i:j], key=lambda t: -t[3])
+            i = j
+            if len(group) < 2 or len({t[4] for t in group}) < 2:
+                continue
+            cells, done = {}, {}
+            size = 2.0
+            for d, k, r, area, mat, full in group:
+                box = [(u, w) for u in range(int(r[0] // size), int(r[1] // size) + 1) for w in range(int(r[2] // size), int(r[3] // size) + 1)]
+                near = {t for c in box for t in cells.get(c, ())}
+                up_ = 0
+                for t in near:
+                    r2, mat2, full2, s2 = done[t]
+                    w, h = min(r[1], r2[1]) - max(r[0], r2[0]), min(r[3], r2[3]) - max(r[2], r2[2])
+                    if mat2 != mat and w > 0.01 and h > 0.01 and w * h > (0.002 if full and full2 else 0.03):
+                        up_ = max(up_, s2 + 1)
+                done[k] = (r, mat, full, min(up_, 4))
+                for c in box:
+                    cells.setdefault(c, []).append(k)
+                if up_:
+                    step[k] = (ax, 1 if up else -1, min(up_, 4))
+    moved = {}
+    for k, (ax, s, n) in step.items():
+        for v in me.polygons[k].vertices:
+            moved[v, ax, s] = max(moved.get((v, ax, s), 0), n)
+    for (v, ax, s), n in moved.items():
+        me.vertices[v].co[ax] += s * n * by
+    print("LIFTED %s %d faces" % (ob.name, len(step)))

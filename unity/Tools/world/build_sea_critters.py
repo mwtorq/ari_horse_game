@@ -200,7 +200,7 @@ class Part:
                           cell(c, u_rep * j / n % 1.0001, v)) for j in range(n + 1)])
         for end in (0, -1):                                             # close both ends to a point
             rows.insert(0 if end == 0 else len(rows), [(Vector(path[end][0]), rows[end][0][1])] * (n + 1))
-        self.grid(rows)
+        self.grid(rows, flip=True)                                     # outward: the game draws only the front of a face
 
     def ball(self, at, r, c, n=6, scale=(1, 1, 1)):
         rows = []
@@ -301,7 +301,7 @@ def crab():
                                   0.045 + face * (0.024 if face > 0 else 0.014) * math.cos(th))),
                           cell(CRAB, 0.5 + 0.34 * math.sin(th) * math.cos(2 * math.pi * j / n), 0.5 + 0.34 * math.sin(th) * math.sin(2 * math.pi * j / n)))
                          for j in range(n + 1)])
-        p.grid(rows, flip=face < 0)
+        p.grid(rows, flip=face > 0)
     for sx in (-1, 1):
         for k in range(4):                                             # walking legs: up from the shell's edge, out, and down to a point
             a = math.radians(-18 + 34 * k)
@@ -354,7 +354,7 @@ def star():
                 row.append((pt, cell(STAR, 0.5 + pt.x / 0.3, 0.5 + pt.y / 0.3)))
             rows.append(row)
         rows.append([(c + Vector((0, 0, 0.001)), rows[-1][3][1])] * 7)      # closed tip
-        p.grid(rows, flip=True)
+        p.grid(rows)
     return [p.finish()]
 
 

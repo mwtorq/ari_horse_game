@@ -63,67 +63,105 @@ def box(material, c, size, rot=(0, 0, 0)):
 
 
 R_WHEEL, HALF = 0.115, 0.23          # wheel radius, half the cutting width
-AX = Vector((0, 0, R_WHEEL))          # reel axle
-for s in (-1, 1):
-    x = s * (HALF + 0.035)
-    # Tire, hub with spokes, and the side plate that carries the reel and the handle.
-    bpy.ops.mesh.primitive_torus_add(major_radius=R_WHEEL - 0.016, minor_radius=0.017, location=(x, 0, R_WHEEL),
-                                     rotation=(0, math.pi / 2, 0), major_segments=28, minor_segments=8)
-    add(bpy.context.active_object, "mower_rubber")
-    cyl("mower_hub", (x - 0.012, 0, R_WHEEL), (x + 0.012, 0, R_WHEEL), R_WHEEL - 0.03, verts=24)
-    cyl("mower_steel", (x - 0.03, 0, R_WHEEL), (x + 0.03, 0, R_WHEEL), 0.022)
-    plate = box("mower_paint", (s * (HALF + 0.005), 0.03, R_WHEEL), (0.008, 0.2, 0.15), rot=(math.radians(12), 0, 0))
-# Reel: shaft, two spiders and five helical blades.
-cyl("mower_steel", (-HALF, 0, R_WHEEL), (HALF, 0, R_WHEEL), 0.012)
 REEL_R = 0.085
-for x in (-HALF + 0.02, 0.0, HALF - 0.02):
-    cyl("mower_paint", (x - 0.006, 0, R_WHEEL), (x + 0.006, 0, R_WHEEL), REEL_R - 0.01, verts=10, smooth=False)
-for k in range(5):
-    pts = []
-    for i in range(13):
-        t = i / 12
-        x = -HALF + 0.01 + t * (2 * HALF - 0.02)
-        ang = k * 2 * math.pi / 5 + t * math.radians(70)
-        pts.append(Vector((x, math.sin(ang) * REEL_R, R_WHEEL + math.cos(ang) * REEL_R)))
-    cu = bpy.data.curves.new(f"blade{k}", 'CURVE')
-    cu.dimensions = '3D'
-    cu.bevel_depth = 0.006
-    cu.bevel_resolution = 1
-    sp = cu.splines.new('POLY')
-    sp.points.add(len(pts) - 1)
-    for p, v in zip(sp.points, pts):
-        p.co = (*v, 1)
-    ob = bpy.data.objects.new(f"blade{k}", cu)
-    bpy.context.scene.collection.objects.link(ob)
-    bpy.context.view_layer.objects.active = ob
-    ob.select_set(True)
-    bpy.ops.object.convert(target='MESH')
-    ob.select_set(False)
-    add(bpy.context.view_layer.objects.active, "mower_steel")
-# Bed knife under the reel and the rear roller that sets the cutting height.
-box("mower_steel", (0, 0.02, 0.028), (2 * HALF, 0.05, 0.006), rot=(math.radians(-10), 0, 0))
-box("mower_paint", (0, 0.05, 0.04), (2 * HALF + 0.01, 0.025, 0.03))
-for s in (-1, 1):
-    box("mower_paint", (s * (HALF + 0.005), 0.13, 0.055), (0.008, 0.16, 0.035), rot=(math.radians(-18), 0, 0))
-cyl("mower_paint", (-HALF + 0.01, 0.2, 0.03), (HALF - 0.01, 0.2, 0.03), 0.028, verts=14)
 
-# Handle: two tubes from the side plates up and back, meeting a cross bar with wooden grips (about 1.05 m high).
-TOP = Vector((0, 1.02, 1.0))
-for s in (-1, 1):
-    base = Vector((s * (HALF + 0.015), 0.02, R_WHEEL))
-    mid = Vector((s * 0.12, 0.42, 0.45))
-    cyl("mower_steel", base, mid, 0.011, verts=10)
-    cyl("mower_steel", mid, TOP + Vector((s * 0.2, 0, 0)), 0.011, verts=10)
-cyl("mower_steel", TOP + Vector((-0.25, 0, 0)), TOP + Vector((0.25, 0, 0)), 0.012, verts=10)
-for s in (-1, 1):
-    cyl("mower_grip", TOP + Vector((s * 0.12, 0, 0)), TOP + Vector((s * 0.3, 0, 0)), 0.018, verts=12)
-cyl("mower_steel", (-0.13, 0.42, 0.45), (0.13, 0.42, 0.45), 0.009, verts=8)     # handle brace
+
+def mower(g):
+    """B1984: flat twisted blades on five-armed spiders, spoked cast wheels and shaped side plates, in place of rods and discs."""
+    steel, paint, red, rubber, wood = "mower_steel", "mower_paint", "mower_hub", "mower_rubber", "mower_grip"
+    ax = R_WHEEL
+    for s in (-1, 1):
+        at, out = (s * (HALF + .035), 0, ax), (s, 0, 0)
+        half = [(.094, .012), (.099, .0165), (.106, .0165), (.1115, .013), (.1125, .0105), (.1105, .0095), (.1105, .0065), (.1145, .0055), (.115, .002)]
+        g.lathe([(r, -x) for r, x in half] + [(r, x) for r, x in half[::-1]], at, out, rubber, 44)
+        rim = [(.0955, -.013), (.0955, .013), (.090, .0135), (.0875, .010), (.0875, -.010), (.090, -.0135), (.0955, -.013)]
+        g.lathe(rim, at, out, red, 36)
+        g.lathe([(0, -.016), (.021, -.016), (.021, .016), (.017, .019), (0, .019)], at, out, red, 20, True)
+        for k in range(6):                                                  # curved cast spokes
+            a = math.tau * k / 6
+            pts = []
+            for t in (0, .25, .5, .75, 1):
+                r, b = .017 + .0725 * t, a + .38 * math.sin(t * math.pi / 2)
+                pts.append((at[0], r * math.cos(b), ax + r * math.sin(b)))
+            g.sweep(pts, [(.010, .015), (.010, .013), (.009, .012), (.010, .013), (.011, .015)], red, 5, 8, ends=False)
+        g.lathe([(.011, .018), (.011, .026), (.008, .029), (0, .029)], at, out, steel, 6, True)
+        # the cast side plate: round at the axle, running back to the roller
+        edge = [(.062 * math.cos(t), ax + .062 * math.sin(t)) for t in [math.radians(a) for a in range(20, 261, 20)]]
+        edge += [(.03, .03), (.10, .018), (.19, .012), (.222, .02), (.226, .04), (.21, .052), (.14, .066), (.085, .09)]
+        x0, x1 = HALF + .002, HALF + .009
+        loop = lambda x, k: [(s * x, y + (.06 - y) * k, z + (.075 - z) * k) for y, z in (edge if s > 0 else edge[::-1])]
+        rows = [loop(x0, .03), loop(x0, 0), loop(x1 - .002, 0), loop(x1, .03)]
+        g.rings(rows, paint, True)
+        g.cap(rows[0], paint, True)
+        g.cap(rows[-1], paint)
+        g.lathe([(.046, 0), (.046, .006), (.040, .010), (.018, .011)], (s * (x1 - .001), 0, ax), out, paint, 28, True)      # the gear housing
+        for y, z in ((.10, .045), (.19, .03)):
+            g.bolt((s * x1, y, z), out, .006, steel)
+    # the reel: shaft, spiders and five flat, twisted blades
+    g.rod((0, 0, ax), (1, 0, 0), .010, 2 * HALF, steel, 14)
+    turn = lambda x, k: k * math.tau / 5 + (x + HALF) / (2 * HALF) * math.radians(75)
+    for x in (-HALF + .025, -.07, .07, HALF - .025):
+        g.rod((x, 0, ax), (1, 0, 0), .019, .016, paint, 14, .002)
+        for k in range(5):
+            a = turn(x, k)
+            d = (math.sin(a), math.cos(a))
+            g.sweep([(x, d[0] * r, ax + d[1] * r) for r in (.014, .04, .071)], [(.005, .020), (.005, .014), (.005, .017)], paint, 6, 8)
+    n = 20
+    for k in range(5):
+        rows = []
+        for i in range(n + 1):
+            x = -HALF + .006 + i / n * (2 * HALF - .012)
+            a = turn(x, k)
+            o, t = (math.sin(a), math.cos(a)), (math.cos(a), -math.sin(a))
+            rows.append([(x, o[0] * r + t[0] * w, ax + o[1] * r + t[1] * w) for r, w in ((.066, -.0016), (REEL_R - .004, -.0016 + .004), (REEL_R, .004), (REEL_R, .007), (REEL_R - .005, .0052), (.066, .0016))])
+        g.rings(rows, steel, False)
+        g.cap(rows[0], steel, True)
+        g.cap(rows[-1], steel)
+    # the bed knife on its bar, a tie rod, and the wooden roller that sets the cutting height
+    g.sweep([(-HALF, .022, .0245), (HALF, .022, .0245)], (.045, .004), steel, 8, 8)
+    g.sweep([(-HALF - .002, .052, .034), (HALF + .002, .052, .034)], (.022, .026), paint, 6, 12)
+    for k in range(5):
+        g.bolt((-.18 + .09 * k, .034, .0262), (0, 0, 1), .005, steel)
+    g.rod((0, .075, .078), (1, 0, 0), .006, 2 * HALF + .01, steel, 10)
+    g.lathe([(0, -HALF + .01), (.024, -HALF + .01), (.027, -HALF + .016), (.027, HALF - .016), (.024, HALF - .01), (0, HALF - .01)], (0, .2, .028), (1, 0, 0), wood, 22, True)
+    g.rod((0, .2, .028), (1, 0, 0), .006, 2 * HALF + .026, steel, 10)
+    # handle: two tubes from the side plates, meeting the brace, then up to a cross bar with turned wooden grips
+    top = (1.02, 1.0)
+    for s in (-1, 1):
+        g.sweep([(s * (HALF + .012), .012, ax + .008), (s * (HALF + .008), .07, ax + .066)], [(.022, .006)] * 2, steel, 6, 8)           # flat end, bolted to the plate
+        g.bolt((s * (HALF + .015), .014, ax + .010), (s, 0, 0), .008, steel)
+        g.pipe([(s * (HALF + .006), .062, ax + .058), (s * .15, .40, .435), (s * .105, top[0], top[1])], .0105, steel, .10, 14)
+        g.lathe([(.0125, 0), (.0165, .004), (.0165, .02), (.0185, .05), (.0175, .10), (.0185, .14), (.020, .165), (.017, .18), (0, .184)], (s * .115, top[0], top[1]), (s, 0, 0), wood, 18)
+    g.rod((0, top[0], top[1]), (1, 0, 0), .0115, .25, steel, 16)
+    g.rod((0, .40, .435), (1, 0, 0), .008, .30, steel, 12)
+    for s in (-1, 1):
+        g.bolt((s * .158, .40, .435), (s, 0, 0), .008, steel)
+
+
+def build():
+    import ranch_gear
+    bm, names, me = bmesh.new(), [], bpy.data.meshes.new("ReelMower")
+
+    def slot(name):
+        if name not in names:
+            names.append(name)
+            me.materials.append(mat(name))
+        return names.index(name)
+    mower(ranch_gear.Gear(bm, bm.loops.layers.uv.verify(), slot))
+    bm.to_mesh(me)
+    bm.free()
+    ob = bpy.data.objects.new("ReelMower", me)
+    bpy.context.scene.collection.objects.link(ob)
+    parts.append(ob)
+
+
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+build()
 
 bpy.ops.object.select_all(action='DESELECT')
 for o in parts:
     o.select_set(True)
 bpy.context.view_layer.objects.active = parts[0]
-bpy.ops.object.join()
 mower = bpy.context.view_layer.objects.active
 mower.name = "ReelMower"
 bpy.ops.object.transform_apply(location=True, rotation=True, scale=True)
@@ -131,5 +169,6 @@ if "--preview" not in argv:
     bpy.ops.export_scene.fbx(filepath=os.path.join(OUT, "ReelMower.fbx"), use_selection=True,
                              apply_scale_options='FBX_SCALE_ALL', bake_space_transform=True, object_types={'MESH'},
                              mesh_smooth_type='FACE', path_mode='STRIP', embed_textures=False, add_leaf_bones=False)
+    sys.path.insert(0, os.path.normpath(os.path.join(os.path.dirname(os.path.abspath(__file__)), "."))); import turn_faces; turn_faces.after(os.path.join(OUT, "ReelMower.fbx"), sheets=True)   # no face left pointing inward (B2565)
 tris = sum(len(p.vertices) - 2 for p in mower.data.polygons)
 print("RESULT ReelMower tris", tris)

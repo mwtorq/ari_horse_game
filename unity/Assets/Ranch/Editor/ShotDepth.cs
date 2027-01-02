@@ -27,7 +27,7 @@ namespace Ranch.EditorTools
         {
             Release();
             if (cam == null || cam.orthographic || SystemInfo.graphicsDeviceType != GraphicsDeviceType.OpenGLCore) return;
-            float near = cam.nearClipPlane, far = cam.farClipPlane, aspect = cam.aspect;
+            float near = cam.nearClipPlane, far = cam.farClipPlane;
             int mask = cam.cullingMask;
             var flags = cam.clearFlags;
             var back = cam.backgroundColor;
@@ -61,7 +61,8 @@ namespace Ranch.EditorTools
                 cam.backgroundColor = back;
                 data.renderPostProcessing = post;
                 data.renderShadows = shadows;
-                cam.aspect = aspect;
+                // Never write cam.aspect back: that fixes it at the build machine's 4 to 3 window, and every 16 to 9 still
+                // was drawn from that and came out a third too wide (B2478).
             }
             if (to <= near) return;
             held = cam; was = near; raised = to;

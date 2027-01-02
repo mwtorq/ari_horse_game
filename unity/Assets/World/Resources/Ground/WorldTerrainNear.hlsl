@@ -10,16 +10,19 @@
 #define WORLD_FAR_GRAIN_ONLY 1
 #define WORLD_TUFT_DEEP 0.88h
 #include "WorldTerrainFar.hlsl"
-#include "WorldGroundWander.hlsl"
 #include "WorldGroundNormal.hlsl"
 
 half3 WorldGroundTone(float3 p, half3 albedo, half3 n)
 {
     if (_WorldFarGrainOn < 0.5h) return 1.0h;
     half up = n.y;
-    half wide = WorldBroad(p, n).g;
+    half4 broad = WorldBroad(p, n);
+    half wide = broad.g;
     half turf = smoothstep(0.1h, 0.35h, (albedo.g - max(albedo.r, albedo.b)) / max(albedo.g, 0.001h));   // a share, since each pass holds only part of the color
-    half3 tone = 1.0h + (wide * 2.0h - 1.0h) * lerp(0.4h, 0.25h, turf);       // the turf's soft patches: the rock's hard-edged ones read as cloud shadows
+    half steep = (1.0h - turf) * smoothstep(0.93h, 0.72h, up);
+    half slope = WorldSlopeTone(p, n, broad, steep * (1.0h - 0.8h * WorldSoftGround(albedo)));
+    half off = steep * (half)smoothstep(60.0, 200.0, distance(p, _WorldSpaceCameraPos));                  // the far ground's slopes have no soft patches
+    half3 tone = slope + (wide * 2.0h - 1.0h) * lerp(0.4h * (1.0h - off), 0.25h, turf);       // the turf's soft patches: the rock's hard-edged ones read as cloud shadows
     half grass = WorldGrassCover(albedo) * smoothstep(0.55h, 0.75h, up) * WorldPastTufts(p);
     float2 dx = ddx(p.xz), dy = ddy(p.xz);
     UNITY_BRANCH

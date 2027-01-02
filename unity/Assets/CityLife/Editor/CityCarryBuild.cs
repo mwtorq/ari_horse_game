@@ -9,7 +9,7 @@ namespace CityLife.EditorTools
     /// open paper bags with something in them, a leather briefcase with brass latches, and a takeaway cup with a card
     /// sleeve and lid, from Art/Carry_Items.fbx (B2109, Tools/city/build_carry_items.py). The plain shapes made in code
     /// below stand in only if that file is missing. Office
-    /// workers mostly carry a briefcase or a coffee; others now and then a shopping bag or a coffee; children nothing.
+    /// workers mostly carry a briefcase or a coffee; others now and then a shopping bag or a coffee; children now and then a balloon or an ice cream cone (B2513).
     /// </summary>
     static class CityCarryBuild
     {
@@ -94,6 +94,89 @@ namespace CityLife.EditorTools
             return cart;
         }
 
+        static readonly string[] Cloths = { "black", "navy", "black", "wine", "black", "green", "navy" };
+
+        /// <summary>An umbrella (B2503, Tools/city/build_umbrella.py), put away until it rains. Every other one or so is black.</summary>
+        public static void Umbrella(GameObject go, int which)
+        {
+            const string art = "Assets/CityLife/Art/Umbrella";
+            string kind = "Umbrella_" + Cloths[which % Cloths.Length];
+            if (!made.TryGetValue(kind, out var m) || m.mesh == null)
+            {
+                var model = AssetDatabase.LoadAssetAtPath<GameObject>(art + ".fbx");
+                var picture = AssetDatabase.LoadAssetAtPath<Texture2D>(art + "_col.jpg");
+                MeshFilter part = null;
+                if (model != null) foreach (var f in model.GetComponentsInChildren<MeshFilter>(true)) if (f.name == kind) part = f;
+                if (part == null || picture == null) { Debug.LogWarning("[CityLife] umbrellas FAIL: no " + kind + " or Umbrella_col.jpg"); return; }
+                var one = new Mesh { name = "City_" + kind };
+                one.CombineMeshes(new[] { new CombineInstance { mesh = part.sharedMesh, transform = part.transform.localToWorldMatrix } }, true, true);
+                var look = Mat("Umbrella", Color.white, 0.42f);               // wet cloth
+                look.SetTexture("_BaseMap", picture);
+                made[kind] = m = (one, new[] { look });
+            }
+            var item = new GameObject(kind) { layer = go.layer };
+            item.transform.SetParent(go.transform, false);
+            item.AddComponent<MeshFilter>().sharedMesh = m.mesh;
+            item.AddComponent<MeshRenderer>().sharedMaterials = m.mats;
+            item.SetActive(false);
+            go.AddComponent<CityUmbrella>().item = item.transform;
+        }
+
+        static readonly string[] Treats = { "red", null, "cone", null, "yellow", "cone", null, "blue" };
+
+        /// <summary>What the city's n-th child has in hand (B2513, Tools/city/build_kid_treats.py): a balloon on a string, an ice cream cone, or nothing.</summary>
+        public static void Treat(GameObject go, int which)
+        {
+            string kind = Treats[which % Treats.Length];
+            if (kind == null) return;
+            var anim = go.GetComponent<Animator>();
+            var hand = anim != null && anim.isHuman ? anim.GetBoneTransform(HumanBodyBones.RightHand) : null;
+            const string art = "Assets/CityLife/Art/Kid_Treats";
+            var model = AssetDatabase.LoadAssetAtPath<GameObject>(art + ".fbx");
+            var picture = AssetDatabase.LoadAssetAtPath<Texture2D>(art + "_col.jpg");
+            if (hand == null || model == null || picture == null) { Debug.LogWarning("[CityLife] treats FAIL: no hand, or Kid_Treats.fbx or Kid_Treats_col.jpg is missing"); return; }
+            bool cone = kind == "cone";
+            if (!made.TryGetValue("Treat_" + kind, out var m) || m.mesh == null)
+            {
+                MeshFilter part = null;
+                foreach (var f in model.GetComponentsInChildren<MeshFilter>(true)) if (f.name == "Treat_" + kind) part = f;
+                if (part == null) { Debug.LogWarning("[CityLife] treats FAIL: no Treat_" + kind); return; }
+                var one = new Mesh { name = "City_Treat_" + kind };
+                one.CombineMeshes(new[] { new CombineInstance { mesh = part.sharedMesh, transform = part.transform.localToWorldMatrix } }, true, true);
+                var look = Mat(cone ? "Cone" : "Balloon", Color.white, cone ? 0.25f : 0.82f);                 // stretched latex shines
+                look.SetTexture("_BaseMap", picture);
+                made["Treat_" + kind] = m = (one, new[] { look });
+            }
+            Transform Piece(string name, Mesh mesh, Material[] mats)
+            {
+                var g = new GameObject(name) { layer = go.layer };
+                g.transform.SetParent(go.transform, false);
+                if (mesh != null) { g.AddComponent<MeshFilter>().sharedMesh = mesh; g.AddComponent<MeshRenderer>().sharedMaterials = mats; }
+                return g.transform;
+            }
+            var c = go.AddComponent<CityCarry>();
+            c.hand = hand;
+            c.cup = cone;
+            c.item = Piece(cone ? "Treat_cone" : "Treat_string_end", cone ? m.mesh : null, m.mats);
+            if (cone) { c.girth = 0.0165f; c.lipUp = 0.124f; c.lipOut = 0.024f; c.sips = new Vector2(5f, 11f); }      // held by the waffle, and tasted often
+            c.Place();
+            if (cone) return;
+            if (!made.TryGetValue("Treat_string", out var s) || s.mesh == null)
+            {
+                var kit = new CityPlayground.Kit();
+                kit.Tube(new List<Vector3> { Vector3.zero, Vector3.up * 0.5f, Vector3.up }, 0.0016f, 4, false);
+                var thread = new Mesh { name = "City_Treat_string" };
+                thread.SetVertices(kit.v); thread.SetNormals(kit.n); thread.SetUVs(0, kit.uv); thread.SetTriangles(kit.t, 0);
+                thread.RecalculateBounds();
+                made["Treat_string"] = s = (thread, new[] { Mat("BalloonString", new Color(0.86f, 0.86f, 0.84f), 0.1f) });
+            }
+            var b = go.AddComponent<CityBalloon>();
+            b.held = c.item;
+            b.balloon = Piece("Treat_balloon", m.mesh, m.mats);
+            b.line = Piece("Treat_string", s.mesh, s.mats);
+            b.Place();
+        }
+
         static CityStroller Pushed(GameObject go, string fabric)
         {
             var cart = Stroller(go.transform, fabric, go.layer, out Transform rear, out Transform front);
@@ -103,6 +186,49 @@ namespace CityLife.EditorTools
             s.cart = cart; s.rear = rear; s.front = front;
             s.Place();
             return s;
+        }
+
+        /// <summary>A kick scooter and a helmet for the city's n-th child (B2530, Tools/city/build_kick_scooter.py), if that is one who rides:
+        /// a boy early in the pool and a girl, both with nothing in hand (<see cref="Treats"/>).</summary>
+        public static void Scooter(GameObject go, int which)
+        {
+            if (which != 1 && which != 6) return;
+            const string art = "Assets/CityLife/Art/Kick_Scooter";
+            var model = AssetDatabase.LoadAssetAtPath<GameObject>(art + ".fbx");
+            var picture = AssetDatabase.LoadAssetAtPath<Texture2D>(art + "_col.png");
+            if (model == null || picture == null) { Debug.LogWarning("[CityLife] scooters FAIL: Kick_Scooter.fbx or Kick_Scooter_col.png is missing"); return; }
+            bool girl = go.name.Contains("Female");
+            Transform Piece(string name, Transform under)
+            {
+                if (!made.TryGetValue(name, out var m) || m.mesh == null)
+                {
+                    MeshFilter part = null;
+                    foreach (var f in model.GetComponentsInChildren<MeshFilter>(true)) if (f.name == name) part = f;
+                    if (part == null) { Debug.LogWarning("[CityLife] scooters FAIL: no " + name); return null; }
+                    var one = new Mesh { name = "City_" + name };
+                    one.CombineMeshes(new[] { new CombineInstance { mesh = part.sharedMesh, transform = part.transform.localToWorldMatrix } }, true, true);
+                    var look = Mat("Scooter", Color.white, 0.55f);
+                    look.SetTexture("_BaseMap", picture);
+                    made[name] = m = (one, new[] { look });
+                }
+                var g = new GameObject(name) { layer = go.layer };
+                g.transform.SetParent(under, false);
+                g.AddComponent<MeshFilter>().sharedMesh = m.mesh;
+                g.AddComponent<MeshRenderer>().sharedMaterials = m.mats;
+                return g.transform;
+            }
+            var s = go.AddComponent<CityScooter>();
+            s.board = Piece(girl ? "Scooter_1" : "Scooter_0", go.transform);
+            var helmet = Piece(girl ? "Helmet_Female" : "Helmet_Male", go.transform);                 // made for the head as the body stands in its model, which is how it stands now
+            Transform head = null;
+            foreach (var t in go.GetComponentsInChildren<Transform>(true)) if (t.name.EndsWith(" Head")) head = t;
+            if (s.board == null || helmet == null || head == null) { Debug.LogWarning("[CityLife] scooters FAIL: parts missing"); return; }
+            float scale = Mathf.Max(0.01f, go.transform.lossyScale.y), high = (head.position.y - go.transform.position.y) / scale, should = girl ? 1.249f : 1.254f;
+            if (Mathf.Abs(high - should) > 0.02f) Debug.LogWarning($"[CityLife] scooters FAIL: the head of {go.name} is {high:0.000} m up, its helmet was made for {should:0.000}");
+            helmet.SetParent(head, true);
+            s.board.localScale = Vector3.one / scale;                                   // children differ in height, scooters don't
+            if (!s.Fit()) { Debug.LogWarning("[CityLife] scooters FAIL: joints missing on " + go.name); return; }
+            s.Place();
         }
 
         static (Mesh, Material[]) Model(string kind)

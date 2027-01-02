@@ -116,13 +116,25 @@ M = {
     'hide': hide('hide', (0.115, 0.058, 0.030)),
     'grip': plain('grip', (0.075, 0.038, 0.020), 0.25, 420, 0.2),
     'brass': plain('brass', (0.52, 0.37, 0.14), 0.12, 200, 0.2),
-    'cup': plain('cup', (0.74, 0.73, 0.70), 0.03, 200),
     'lid': plain('lid', (0.80, 0.80, 0.78)),
     'hole': plain('hole', (0.03, 0.02, 0.015)),
 }
+BARN = (0.170, 0.024, 0.020)
+k = Look('cup', (0.74, 0.73, 0.70))                                       # white card, printed with a wide band and a thin line at each end
+k.times(k.ramp(k.noise(200, detail=2), 0.35, 0.65, 0.97, 1.015))
+for lo, hi in ((0.0345, 0.0410), (0.0440, 0.0452), (-0.0665, -0.0535), (-0.0503, -0.0491)):
+    k.mix(k.op('MULTIPLY', k.op('GREATER_THAN', k.y, lo), k.op('LESS_THAN', k.y, hi)), BARN)
+M['cup'] = k.done()
 k = Look('sleeve', (0.36, 0.22, 0.115))
 k.times(k.ramp(k.op('SINE', k.op('MULTIPLY', k.op('ARCTAN2', k.z, k.x), 46.0)), -0.6, 0.6, 0.80, 1.06))      # corrugated card
 k.times(k.ramp(k.noise(200, detail=2), 0.35, 0.65, 0.9, 1.05))
+# a horseshoe printed on three sides of the sleeve (B2472); u is how far along the sleeve, in meters
+turn = k.op('SUBTRACT', k.op('PINGPONG', k.op('ADD', k.op('ARCTAN2', k.x, k.z), 2 * math.pi), math.pi / 3), 0.0)
+u, v = k.op('MULTIPLY', turn, 0.037), k.op('ADD', k.y, 0.005)
+w = k.op('MULTIPLY', k.op('SUBTRACT', v, 0.0005), 0.86)
+near = k.op('SQRT', k.op('ADD', k.op('MULTIPLY', u, u), k.op('MULTIPLY', w, w)))
+k.mix(k.op('MULTIPLY', k.op('LESS_THAN', k.op('ABSOLUTE', k.op('SUBTRACT', near, 0.0135)), 0.0034),
+           k.op('SUBTRACT', 1.0, k.op('MULTIPLY', k.op('GREATER_THAN', w, 0.0060), k.op('LESS_THAN', u, 0.0084)))), BARN)
 M['sleeve'] = k.done()
 
 
@@ -262,7 +274,7 @@ def cup():
     lathe(parts, 'cup', [(0, -0.066), (0.0285, -0.066), (0.0295, -0.0685), (0.0305, -0.066), (0.0400, 0.058)])
     lathe(parts, 'sleeve', [(0.0335, -0.036), (0.0348, -0.036), (0.0392, 0.026), (0.0379, 0.026)])
     lathe(parts, 'lid', [(0.0402, 0.053), (0.0428, 0.0535), (0.0434, 0.0565), (0.0424, 0.060), (0.0410, 0.0615), (0.0400, 0.070), (0.0385, 0.0725), (0.0365, 0.072), (0.0350, 0.0665), (0.0, 0.0655)])
-    box(parts, 'hole', (0.0, 0.0662, 0.027), (0.011, 0.0012, 0.005), 0.0004, 1)
+    box(parts, 'hole', (0.0, 0.0662, -0.027), (0.011, 0.0012, 0.005), 0.0004, 1)
     return parts
 
 
@@ -287,9 +299,12 @@ for k, (name, parts) in enumerate(groups.items()):
 bpy.ops.object.select_all(action='DESELECT')
 for o in items: o.select_set(True)
 bpy.context.view_layer.objects.active = items[0]
+CUP = 2.4                                                               # the small cup takes a bigger share of the picture, for its print
+for v in (v for o in items if o.name == 'Carry_cup' for v in o.data.vertices): v.co *= CUP
 bpy.ops.object.mode_set(mode='EDIT'); bpy.ops.mesh.select_all(action='SELECT')
 bpy.ops.uv.smart_project(angle_limit=math.radians(60), island_margin=3.0 / SIZE, area_weight=0.0, correct_aspect=True)
 bpy.ops.object.mode_set(mode='OBJECT')
+for v in (v for o in items if o.name == 'Carry_cup' for v in o.data.vertices): v.co /= CUP
 for o in items: print('RESULT', o.name, sum(len(p.vertices) - 2 for p in o.data.polygons), 'triangles')
 for o in items: o.location.x = 0                                        # the coordinates in the materials are each object's own
 w = bpy.data.worlds.new('sky'); sc.world = w; w.use_nodes = True
@@ -325,7 +340,7 @@ def spread(a, on, times, soft=False):
 
 
 lum = bake(SIZE, SAMPLES, {'DIRECT', 'INDIRECT'})
-col = bake(SIZE, 4, {'COLOR'})
+col = bake(SIZE, 32, {'COLOR'})
 on = col[..., 3] > 0.5 if col[..., 3].min() < 0.5 else col[..., :3].sum(-1) > 1e-5
 light = spread(spread(lum[..., :3], on, 2, soft=True), on, 6).mean(-1)
 light = np.clip(light / max(np.percentile(light[on], 88), 1e-6), 0, 1.1)

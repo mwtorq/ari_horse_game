@@ -18,8 +18,8 @@ namespace CityLife.EditorTools
             mi.importCameras = false; mi.importLights = false; mi.importBlendShapes = false; mi.importAnimation = false;
             mi.animationType = ModelImporterAnimationType.None;
             mi.materialImportMode = ModelImporterMaterialImportMode.None;       // BusInsideBuild gives it its materials
-            mi.importTangents = assetPath.EndsWith("/Pocket_Gardens.fbx") ? ModelImporterTangents.CalculateMikk : ModelImporterTangents.None;      // the rest need no relief
-            mi.isReadable = assetPath.EndsWith("Bus_Outside.fbx") || assetPath.EndsWith("Carry_Items.fbx") || assetPath.EndsWith("/Picnic.fbx") || assetPath.EndsWith("/Pretzel_Cart.fbx") || assetPath.EndsWith("/Stroller.fbx") || assetPath.EndsWith("/Ride_Bike.fbx");      // CityLifeBuild and CityCarryBuild join their parts
+            mi.importTangents = assetPath.EndsWith("/Pocket_Gardens.fbx") || assetPath.EndsWith("/Curb_Trash.fbx") ? ModelImporterTangents.CalculateMikk : ModelImporterTangents.None;      // the rest need no relief
+            mi.isReadable = assetPath.EndsWith("Bus_Outside.fbx") || assetPath.EndsWith("Carry_Items.fbx") || assetPath.EndsWith("/Picnic.fbx") || assetPath.EndsWith("/Pretzel_Cart.fbx") || assetPath.EndsWith("/Stroller.fbx") || assetPath.EndsWith("/Umbrella.fbx") || assetPath.EndsWith("/Kid_Treats.fbx") || assetPath.EndsWith("/Ride_Bike.fbx") || assetPath.EndsWith("/Box_Truck.fbx") || assetPath.EndsWith("/Kick_Scooter.fbx") || assetPath.EndsWith("/Busker.fbx");      // CityLifeBuild and CityCarryBuild join their parts
         }
 
         void OnPreprocessTexture()
@@ -32,6 +32,7 @@ namespace CityLife.EditorTools
             ti.maxTextureSize = 2048;
             ti.npotScale = TextureImporterNPOTScale.None;
             if (assetPath.EndsWith("/Garden_Hedge.jpg")) ti.wrapMode = TextureWrapMode.Repeat;      // B2155
+            if (assetPath.EndsWith("/Bus_Grain.png")) { ti.sRGBTexture = false; ti.wrapMode = TextureWrapMode.Repeat; }      // amounts, not a color (B2580)
             if (assetPath.EndsWith("/Steam_Noise.png")) { ti.sRGBTexture = false; ti.wrapMode = TextureWrapMode.Repeat; }      // amounts, not a color (B2390)
             if (assetPath.EndsWith("/Garden_Hedge_nor.jpg")) { ti.textureType = TextureImporterType.NormalMap; ti.wrapMode = TextureWrapMode.Repeat; ti.maxTextureSize = 1024; }      // B2215
             if (assetPath.EndsWith("/Curb_Leaf.png") || assetPath.EndsWith("/Garden_Leaf.png"))
@@ -47,9 +48,20 @@ namespace CityLife.EditorTools
                 ti.anisoLevel = 6;
                 if (assetPath.EndsWith("_nor.jpg")) ti.textureType = TextureImporterType.NormalMap;
             }
+            if (assetPath.EndsWith("/Drain_Grate_nor.jpg") || assetPath.EndsWith("/Curb_Trash_nor.jpg")) ti.textureType = TextureImporterType.NormalMap;      // B2420
             if (assetPath.EndsWith("/Shelter_Glass.png")) ti.alphaIsTransparency = true;      // B2235
-            if (assetPath.EndsWith("/Play_Worn.png")) ti.alphaIsTransparency = true;      // thins out at its edges (B2109)
+            if (assetPath.EndsWith("/Play_Worn.png") || assetPath.EndsWith("/Play_Mud.png")) ti.alphaIsTransparency = true;      // thins out at its edges (B2109)
+            if (assetPath.EndsWith("/Gutter_Leaves.png")) { ti.alphaIsTransparency = true; ti.anisoLevel = 8; ti.maxTextureSize = 1024; }      // B2523
+            if (assetPath.EndsWith("/Road_Marks.png")) { ti.alphaIsTransparency = true; ti.anisoLevel = 9; ti.maxTextureSize = 1024; }      // B2423
             if (assetPath.EndsWith("/Crosswalk_Paint.png")) { ti.alphaIsTransparency = true; ti.anisoLevel = 9; ti.maxTextureSize = 2048; }      // B2278: see-through where worn, seen far down the street
+            if (assetPath.EndsWith("/Lawn_Wear.png") || assetPath.EndsWith("/Lawn_Path.png"))      // B2484: a multiplier too; the lawn repeats both ways, the path along itself
+            {
+                ti.sRGBTexture = false;
+                ti.alphaSource = TextureImporterAlphaSource.None;
+                ti.wrapModeU = TextureWrapMode.Repeat; ti.wrapModeV = assetPath.EndsWith("/Lawn_Wear.png") ? TextureWrapMode.Repeat : TextureWrapMode.Clamp;
+                ti.anisoLevel = 6;
+                ti.textureCompression = TextureImporterCompression.CompressedHQ;
+            }
             if (assetPath.EndsWith("/Sidewalk_Wear.png") || assetPath.EndsWith("/Street_Cracks.png"))      // B2125
             {
                 // Wear and shade on the sidewalks (B2103): a multiplier, not a color, and the strip repeats along the street.
@@ -106,7 +118,7 @@ namespace CityLife.EditorTools
             foreach (var mr in room.GetComponentsInChildren<MeshRenderer>(true))
             {
                 bool cards = mr.name.Contains("Signs");
-                mr.sharedMaterial = Mat(cards ? "Bus_Signs" : "Bus_Inside", cards ? "bus_signs.png" : "Bus_Inside_col.jpg");
+                mr.sharedMaterial = cards ? Mat("Bus_Signs", "bus_signs.png") : Grain(Mat("Bus_Inside", "Bus_Inside_col.jpg"), mr);
                 mr.shadowCastingMode = UnityEngine.Rendering.ShadowCastingMode.Off;
                 mr.receiveShadows = false;
                 if (cards) inside.cards = mr; else inside.room = mr;
@@ -182,6 +194,23 @@ namespace CityLife.EditorTools
             var m = new Material(sh) { name = name };
             m.SetColor("_BaseColor", Color.white);
             m.SetTexture("_BaseMap", tex);
+            return m;
+        }
+
+        /// <summary>The fine grain of cloth, floor and panels over the baked picture (B2580). Without it the room stays as it was.</summary>
+        static Material Grain(Material m, MeshRenderer room)
+        {
+            var sh = Shader.Find("CityLife/BusRoom");
+            var grain = AssetDatabase.LoadAssetAtPath<Texture2D>(Dir + "Art/Bus_Grain.png");
+            var kinds = room.GetComponent<MeshFilter>().sharedMesh.colors32;
+            int cloth = kinds.Count(c => c.r > 127), floor = kinds.Count(c => c.g > 127), panel = kinds.Count(c => c.b > 127);
+            if (sh == null || !sh.isSupported || grain == null || cloth == 0 || floor == 0 || panel == 0)
+            {
+                Debug.LogError($"[CityLife] bus inside FAIL, no grain: shader {(sh == null ? "missing" : sh.isSupported ? "there" : "not compiled")}, picture {(grain == null ? "missing" : "there")}, cloth {cloth}, floor {floor}, panels {panel} corners");
+                return m;
+            }
+            m.shader = sh;
+            m.SetTexture("_Grain", grain);
             return m;
         }
 

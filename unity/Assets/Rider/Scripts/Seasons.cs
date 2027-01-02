@@ -491,7 +491,7 @@ namespace Rider
                             if (IsImpostor(n)) { Keep(m); impostors.Add(m); }
                             if (IsCore(n)) cores.Add(m);
                             if (IsLeaf(n)) { Keep(m); lv.Add(m); }
-                            else if (detail)
+                            else if (detail && !n.StartsWith("ground_stones"))          // stones keep their color all year
                             {
                                 Keep(m);
                                 string p = protoName.ToLowerInvariant();
@@ -621,6 +621,14 @@ namespace Rider
                     if (m.name == "wood_fern")                            // sword ferns stay green all year, duller once the cold comes
                     {
                         if (m.HasProperty(BaseColor)) m.SetColor(BaseColor, mats[m].color * (s == Season.Fall ? new Color(0.98f, 0.92f, 0.78f) : s == Season.Winter ? new Color(0.80f, 0.80f, 0.74f) : Color.white));
+                        continue;
+                    }
+                    if (m.name == "meadow_seed_grass")                    // grass in flower (B1984): green, ripe, then dry stalks with their heads on
+                    {
+                        var dry = s == Season.Fall || s == Season.Winter ? Resources.Load<Texture2D>("Seasons/meadow_seed_fall_atlas") : null;
+                        if (m.HasProperty(BaseMap)) m.SetTexture(BaseMap, dry != null ? dry : mats[m].map);
+                        Color tone = s == Season.Spring ? new Color(0.84f, 1.0f, 0.74f) : s == Season.Winter ? new Color(0.92f, 0.93f, 0.96f) : Color.white;
+                        if (m.HasProperty(BaseColor)) { m.SetColor(BaseColor, mats[m].color * tone); frostBase[m] = mats[m].color * tone; }
                         continue;
                     }
                     bool swap = tufts != null && m.name.ToLowerInvariant().Contains("tuft") && m.HasProperty(BaseMap);

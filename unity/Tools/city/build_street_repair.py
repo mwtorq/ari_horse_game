@@ -59,7 +59,7 @@ def move(parts, at, turn=0.0):
 
 def cone(sides=24):
     p = []; c = 0.029
-    box(p, 'rubber' if sides > 10 else 'orange', (0, 0.018, 0), (0.36, 0.036, 0.36), 0.010, 1) if sides > 10 else None
+    box(p, 'rubber', (0, 0.018, 0), (0.36, 0.036, 0.36), 0.010 if sides > 10 else 0, 1)
     at = lambda y: 0.128 - (0.128 - c) * (y - 0.036) / 0.674              # the cone's radius at a height
     rings = [(0.036, 0.37, 'orange'), (0.37, 0.47, 'white'), (0.47, 0.52, 'orange'), (0.52, 0.62, 'white'), (0.62, 0.71, 'orange')]
     for a, b, m in rings:
@@ -72,7 +72,7 @@ def barricade(far=False):
     """An A-frame with two striped boards on each face, 1.5 m wide, seen from both ends of the street."""
     p = []
     for s in (-1, 1):
-        for y in (0.88, 0.50) if not far else (0.88,):
+        for y in (0.88, 0.50):
             z = s * (0.03 + (0.98 - y) * 0.25)
             box(p, 'stripes', (0, y, z), (1.52, 0.20, 0.024), 0.004 if not far else 0, 1)
         for x in (-0.66, 0.66):
@@ -80,7 +80,9 @@ def barricade(far=False):
             if far: tube(p, 'white', [a, b], 0.02, 4); continue
             tube(p, 'white', [a, b], 0.019, 8)
             box(p, 'rubber', (x, 0.012, s * 0.264), (0.06, 0.024, 0.07), 0.004, 1)
-    if not far:
+    if far:
+        for x in (-0.5, 0.5): box(p, 'iron', (x, 1.025, 0), (0.08, 0.07, 0.08)); box(p, 'yellow', (x, 1.10, 0), (0.085, 0.08, 0.085))
+    else:
         for x in (-0.66, 0.66): tube(p, 'steel', [(x, 0.42, -0.155), (x, 0.42, 0.155)], 0.006, 6)
         for x in (-0.5, 0.5):                                              # amber flashers on top
             lathe_at(p, 'iron', (x, 0.99, 0), [(0, 0), (0.045, 0), (0.045, 0.07), (0, 0.07)], 12)
@@ -122,8 +124,8 @@ def plate(to, m, half, mid, z, thick, r):
 def sign(far=False):
     p = []; y = 1.14
     plate(p, 'orange', 0.54, y, 0, 0.006, 0.04)
-    if far: tube(p, 'steel', [(0, 0, 0.02), (0, 0.7, 0.02)], 0.02, 4); return p
-    plate(p, 'ink', 0.505, y, -0.0040, 0.0022, 0.035); plate(p, 'orange', 0.485, y, -0.0058, 0.0022, 0.03)
+    if not far: plate(p, 'ink', 0.505, y, -0.0040, 0.0022, 0.035); plate(p, 'orange', 0.485, y, -0.0058, 0.0022, 0.03)
+    if far: plate(p, 'ink', 0.505, y, -0.0040, 0.0022, 0.035); plate(p, 'orange', 0.485, y, -0.0058, 0.0022, 0.03)
     words(p, 'ROAD\nWORK', 0.27, (0, y, -0.0080), 'ink')
     box(p, 'steel', (0, 0.86, 0.018), (0.035, 1.40, 0.024), 0.003, 1)
     for a in (35, 145, 215, 325):
@@ -137,11 +139,13 @@ def guard(far=False):
     p = []; h = 0.52
     for x in (-h, h):
         for z in (-h, h): tube(p, 'yellow', [(x, 0.01, z), (x, 1.02, z)], 0.019, 8 if not far else 4)
-    for y in (1.0, 0.56) if far else (1.0, 0.56, 0.12):
+    for y in (1.0, 0.56, 0.12):
         for a, b in (((-h, -h), (h, -h)), ((h, -h), (h, h)), ((h, h), (-h, h)), ((-h, h), (-h, -h))):
             tube(p, 'yellow', [(a[0], y, a[1]), (b[0], y, b[1])], 0.0155, 8 if not far else 4)
-    if far: return p
-    for s in (-1, 1): box(p, 'orange', (0, 0.78, s * (h + 0.018)), (0.62, 0.20, 0.006), 0.002, 1)
+    for s in (-1, 1):
+        box(p, 'orange', (0, 0.78, s * (h + 0.018)), (0.62, 0.20, 0.006), 0.002, 1)
+        for x in (-0.22, 0.22): box(p, 'steel', (x, 0.935, s * (h + 0.0175)), (0.022, 0.16, 0.004), 0.001, 1)      # the straps it hangs by from the top rail
+    if far: lathe(p, 'iron', [(0.30, 0.014), (0.385, 0.022), (0.40, 0.002)], 14); lathe(p, 'hole', [(0, 0.014), (0.30, 0.014)], 14); return p
     lathe(p, 'iron', [(0.30, 0.014), (0.305, 0.022), (0.385, 0.022), (0.40, 0.002)], 32)
     lathe(p, 'hole', [(0, 0.014), (0.30, 0.014)], 32)
     for x in (-0.14, 0.14): tube(p, 'steel', [(x, 0.006, 0.22), (x, 0.50, 0.24)], 0.013, 6)        # the ladder stands out of it
@@ -149,8 +153,9 @@ def guard(far=False):
     return p
 
 
-def cover():
+def cover(far=False):
     p = []
+    if far: lathe(p, 'iron', [(0, 0.045), (0.33, 0.046), (0.335, 0.0)], 14); return p
     lathe(p, 'iron', [(0, 0.045), (0.06, 0.045), (0.062, 0.040), (0.285, 0.040), (0.29, 0.046), (0.33, 0.046), (0.335, 0.040), (0.335, 0.0), (0, 0.0)], 32)
     for i in range(8):
         a = math.pi * 2 * i / 8; box(p, 'iron', (0.17 * math.cos(a), 0.042, 0.17 * math.sin(a)), (0.05, 0.010, 0.05), 0.002, 1)
@@ -178,9 +183,9 @@ def heap(sides=26, rings=8, r=0.66, h=0.44, seed=5):
     return p
 
 
-def barrow():
+def barrow(far=False):
     """A wheelbarrow with earth in it, its wheel toward +z."""
-    p = []
+    p = []; few = lambda a, b: b if far else a
     bm = bmesh.new(); top, bot = [], []
     for x, z in ((-0.33, -0.40), (0.33, -0.40), (0.30, 0.46), (-0.30, 0.46)): top.append((x, 0.66 - (0.02 if z > 0 else 0), z))
     for x, z in ((-0.19, -0.24), (0.19, -0.24), (0.15, 0.16), (-0.15, 0.16)): bot.append((x, 0.36, z))
@@ -194,15 +199,15 @@ def barrow():
         f.normal_update(); out = f.normal.dot(f.calc_center_median() - mid) > 0
         if out != (i < 5): f.normal_flip()
     add(bm, 'green', p, 40, clean=False)
-    tube(p, 'green', [(x, y + 0.004, z) for x, y, z in top], 0.011, 6, True)
-    e = heap(18, 5, 0.34, 0.13, 9)[0]; e.scale = (1, 1, 1); p += move([e], (0, 0.575, 0.02))
+    tube(p, 'green', [(x, y + 0.004, z) for x, y, z in top], 0.011, few(6, 3), True)
+    e = heap(few(18, 8), few(5, 2), 0.34, 0.13, 9)[0]; e.scale = (1, 1, 1); p += move([e], (0, 0.575, 0.02))
     for s in (-1, 1):
-        tube(p, 'wood', [(s * 0.055, 0.215, 0.62), (s * 0.20, 0.345, -0.20), (s * 0.27, 0.56, -0.98)], 0.019, 8)
-        tube(p, 'rubber', [(s * 0.256, 0.515, -0.86), (s * 0.272, 0.565, -1.0)], 0.023, 8)
-        tube(p, 'steel', [(s * 0.20, 0.35, -0.10), (s * 0.235, 0.012, -0.20), (s * 0.235, 0.012, -0.34), (s * 0.225, 0.37, -0.36)], 0.012, 6)
+        tube(p, 'wood', [(s * 0.055, 0.215, 0.62), (s * 0.20, 0.345, -0.20), (s * 0.27, 0.56, -0.98)], 0.019, few(8, 4))
+        tube(p, 'rubber', [(s * 0.256, 0.515, -0.86), (s * 0.272, 0.565, -1.0)], 0.023, few(8, 4))
+        tube(p, 'steel', [(s * 0.20, 0.35, -0.10), (s * 0.235, 0.012, -0.20), (s * 0.235, 0.012, -0.34), (s * 0.225, 0.37, -0.36)], 0.012, few(6, 3))
     R = 0.155; c = (0, R + 0.045, 0.62)
-    tube(p, 'rubber', [(0, c[1] + R * math.sin(a), c[2] + R * math.cos(a)) for a in (2 * math.pi * i / 24 for i in range(24))], 0.045, 8, True)
-    tube(p, 'green', [(-0.02, c[1], c[2]), (0.02, c[1], c[2])], R - 0.03, 18); tube(p, 'steel', [(-0.07, c[1], c[2]), (0.07, c[1], c[2])], 0.012, 8)
+    tube(p, 'rubber', [(0, c[1] + R * math.sin(a), c[2] + R * math.cos(a)) for a in (2 * math.pi * i / few(24, 12) for i in range(few(24, 12)))], 0.045, few(8, 4), True)
+    tube(p, 'green', [(-0.02, c[1], c[2]), (0.02, c[1], c[2])], R - 0.03, few(18, 8)); tube(p, 'steel', [(-0.07, c[1], c[2]), (0.07, c[1], c[2])], 0.012, few(8, 4))
     return p
 
 
@@ -224,9 +229,10 @@ def site():
 def far_site():
     p = []
     p += move(sign(True), (0.12, 0, -5.25)); p += move(barricade(True), (0.0, 0, -4.45)); p += move(barricade(True), (0.0, 0, 5.15))
-    for z in (-3.75, -2.35, -0.95, 0.45, 1.85, 3.25, 4.45): p += move(cone(7), (-0.83, 0, z))
-    p += move(guard(True), (0.28, 0, -2.75)); p += move(heap(9, 3), (0.28, 0, 1.55))
-    box(p, 'steel', (0.16, 0.013, 3.05), (1.20, 0.026, 1.50)); box(p, 'green', (0.12, 0.5, 3.15), (0.5, 0.28, 0.75))
+    for z in (-3.75, -2.35, -0.95, 0.45, 1.85, 3.25, 4.45): p += move(cone(8), (-0.83, 0, z), (z * 37) % 90)
+    p += move(guard(True), (0.28, 0, -2.75)); p += move(cover(True), (0.62, 0, -1.62)); p += move(heap(12, 4), (0.28, 0, 1.55))
+    box(p, 'steel', (0.16, 0.013, 3.05), (1.20, 0.026, 1.50)); p += move(barrow(True), (0.10, 0.026, 3.25), 168); p += move(cone(8), (0.55, 0, 4.55), 20)
+    for i, (x, y) in enumerate(((0.80, 0.055), (0.915, 0.055), (0.857, 0.152))): tube(p, 'clay', [(x, y, 2.45 + 0.05 * i), (x, y, 4.55 - 0.04 * i)], 0.054, 6)
     return p
 
 

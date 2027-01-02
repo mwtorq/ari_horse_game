@@ -309,7 +309,7 @@ for sd in (-1, 1):
     for z0, z1 in spans(sd):
         zm, L = (z0 + z1) / 2, z1 - z0
         box('wall', (sd * (WALL + 0.02), (FLOOR + SILL) / 2, zm), (0.04, SILL - FLOOR, L))
-        box('steel', (sd * (WALL - 0.02), SILL - 0.01, zm), (0.075, 0.028, L), 0.01)
+        box('steel', (sd * (WALL - 0.006), SILL - 0.01, zm), (0.047, 0.028, L), 0.01)              # clear of the window seats' shells, which end 1.163 from the middle
         box('steel', (sd * (WALL - 0.035), FLOOR + 0.07, zm), (0.07, 0.12, L), 0.012)
         box('dark', (sd * (WALL - 0.005), 1.36, zm), (0.014, 0.018, L))
         edges = sorted([p for p in POSTS if z0 + 0.1 < p < z1 - 0.1] + [z0, z1])
@@ -377,7 +377,7 @@ def seat(x, z, aisle):
     for o in (slab('shell', (x, FLOOR + 0.70, z - 0.262), (0.435, 0.66, 0.035), 0.075, 0.0165, turn=-9, step=10, front=(90, 66, 44, 21, 0)),
               slab('cloth', (x, FLOOR + 0.70, z - 0.225), (0.40, 0.59, 0.065), 0.07, 0.026, turn=-9, step=10),
               slab('panel', (x, FLOOR + 0.69, z - 0.2815), (0.33, 0.50, 0.007), 0.05, 0.003, turn=-9, front=(90, 0), back=False),          # the molded panel on its back (B2108)
-              *(slab('bolt', (x + bx, FLOOR + 0.69 + by * 0.988, z - 0.2855 - by * 0.156), (0.016, 0.016, 0.004), 0.0079, 0.0015, turn=-9, step=45, front=(0,), back=False) for bx in (-0.14, 0.14) for by in (-0.225, 0.225))):
+              *(slab('bolt', (x + bx, FLOOR + 0.69 + by * 0.988, z - 0.2855 - by * 0.156), (0.016, 0.016, 0.004), 0.0079, 0.0015, turn=-9, step=18, front=(0,), back=False) for bx in (-0.14, 0.14) for by in (-0.225, 0.225))):
         for v in o.data.vertices:                                       # molded: the sides wrap forward a little (B2044)
             k = (v.co.x + x) / 0.22
             v.co.y -= 0.035 * k * k
@@ -484,6 +484,12 @@ tally = {}
 for q in bus.data.polygons: tally[q.material_index] = tally.get(q.material_index, 0) + len(q.vertices) - 2
 print('BY', {bus.data.materials[k].name: n for k, n in tally.items()})
 print('RESULT', len(bus.data.vertices), 'vertices', sum(len(p.vertices) - 2 for p in bus.data.polygons), 'triangles', len(people), 'seats')
+
+# What each face is made of, in its vertex color, for the fine grain that the picture is too coarse for (CityLife/BusRoom, B2580): red cloth,
+# green rubber floor, blue painted panels and plastic. Metal, lamps and screens have none.
+KIND = {'cloth': (1, 0, 0, 1), 'floor': (0, 1, 0, 1), 'ribs': (0, 1, 0, 1), 'shell': (0, 0, 1, 1), 'panel': (0, 0, 1, 1), 'wall': (0, 0, 1, 1), 'trim': (0, 0, 1, 1), 'dark': (0, 0, 1, 1), 'dash': (0, 0, 1, 1)}
+grain = bus.data.color_attributes.new('Grain', 'FLOAT_COLOR', 'CORNER')
+grain.data.foreach_set('color', np.repeat(np.array([KIND.get(m.name.split('.')[0], (0, 0, 0, 1)) for m in bus.data.materials], np.float32)[which], count, axis=0).ravel())
 
 w = bpy.data.worlds.new('sky'); sc.world = w; w.use_nodes = True      # daylight through the windows: bright above, street gray below
 nt = w.node_tree

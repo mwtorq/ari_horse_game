@@ -34,13 +34,19 @@ ASSETS = ["sofa_02", "ArmChair_01", "Rockingchair_01", "Ottoman_01", "side_table
           "wooden_crate_01", "wooden_broom", "vintage_suitcase", "wicker_basket_02",
           # a home someone lives in (B2151)
           "tea_set_01", "wooden_bowl_01", "food_apple_01", "hanging_picture_frame_02", "mantel_clock_01",
-          "brass_candleholders", "horse_statue_01", "book_encyclopedia_set_01"]
+          "brass_candleholders", "horse_statue_01", "book_encyclopedia_set_01",
+          # things people own, in every room (B2505)
+          "rubber_boots", "fishermans_hat", "jug_01", "wooden_cutting_board", "wooden_spoon", "croissant", "wicker_basket_01",
+          "potted_plant_04", "standing_picture_frame_01", "vintage_electric_kettle", "brass_pan_01"]
 if "--only" in argv:
     ASSETS = argv[argv.index("--only") + 1].split(",")
 SMALL = {"wooden_crate_01": 2500, "wooden_broom": 2000,
          "vintage_suitcase": 3000, "wicker_basket_02": 3000, "wooden_bowl_01": 1500, "food_apple_01": 400, 
-         "mantel_clock_01": 3000, "brass_candleholders": 3000, "horse_statue_01": 3500, "book_encyclopedia_set_01": 2400, "hanging_picture_frame_02": 1200}
-KEEP_PARTS = {"brass_candleholders": ("brass_candleholder_02",)}       # only these objects of a set
+         "mantel_clock_01": 3000, "brass_candleholders": 3000, "horse_statue_01": 3500, "book_encyclopedia_set_01": 2400, "hanging_picture_frame_02": 1200,
+         "rubber_boots": 3000, "fishermans_hat": 1600, "jug_01": 1500, "wooden_cutting_board": 500, "wooden_spoon": 500, "croissant": 500, "wicker_basket_01": 3600,
+         "potted_plant_04": 3000, "standing_picture_frame_01": 500, "vintage_electric_kettle": 3000, "brass_pan_01": 1200}
+SMALL_TEX = {"wooden_cutting_board", "wooden_spoon", "croissant", "wicker_basket_01", "potted_plant_04", "brass_pan_01", "standing_picture_frame_01"}   # 256 px
+KEEP_PARTS = {"brass_candleholders": ("brass_candleholder_02",), "rubber_boots": ("rubber_boots_dirt_r", "rubber_boots_dirty_l")}       # only these objects of a set
 
 
 def linked_image(sock):
@@ -60,8 +66,9 @@ def linked_image(sock):
 
 def save_tex(img_path, out_name, normal=False):
     im = Image.open(img_path).convert("RGB")
-    if max(im.size) > TEX_SIZE:
-        im = im.resize((TEX_SIZE, TEX_SIZE), Image.LANCZOS)
+    size = 256 if any(out_name.startswith(a + "_") for a in SMALL_TEX) else TEX_SIZE
+    if max(im.size) > size:
+        im = im.resize((size, size), Image.LANCZOS)
     im.save(os.path.join(TEX, out_name), quality=90)
     return "House/Textures/" + out_name
 
@@ -148,6 +155,7 @@ for aid in ASSETS:
                              apply_scale_options='FBX_SCALE_ALL', bake_space_transform=True,
                              object_types={'MESH'}, mesh_smooth_type='FACE', use_mesh_modifiers=True,
                              path_mode='STRIP', embed_textures=False, add_leaf_bones=False)
+    sys.path.insert(0, os.path.normpath(os.path.join(os.path.dirname(os.path.abspath(__file__)), "."))); import turn_faces; turn_faces.after(os.path.join(MODELS, "H_" + aid + ".fbx"))   # no face left pointing inward (B2565)
     print("RESULT prop", aid, "tris", tris, "->", tris_after, "size", sizes["H_" + aid])
 
 os.makedirs(os.path.join(ART, "House"), exist_ok=True)

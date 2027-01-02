@@ -105,6 +105,7 @@ def cart():
     words(p, 'Hot & Salty', 0.075, ((x0 + x1) / 2, y1 + 0.058, z1 - 0.0055), 'cream')
     box(p, 'red', ((x0 + x1) / 2, y1 + 0.062, z1 - 0.016), (0.52, 0.10, 0.018), 0.006, 1)
     rnd = random.Random(2384)
+    for x in (x0, x1): box(p, 'steel', (x, y1 - 0.075, (z0 + z1) / 2), (0.014, 0.014, z1 - z0), 0.003, 1)      # the bars that carry the rods
     for z in (-0.06, 0.12):
         tube(p, 'steel', [(x0, y1 - 0.075, z), (x1, y1 - 0.075, z)], 0.006, 6)
         for i in range(6): pretzel(p, x0 + 0.09 + i * 0.116, y1 - 0.125, z, 42 + rnd.uniform(-14, 14))
@@ -132,6 +133,7 @@ def pretzel_flat(to, x, y, z, turn):
         for v in o.data.vertices:
             a, b, c = -v.co.x, v.co.z, -v.co.y                                       # laid on its back
             v.co = U(x + a * math.cos(q) + b * math.sin(q), y + c, z - a * math.sin(q) + b * math.cos(q))
+    for o in new: o.data.flip_normals()                                                  # the turn mirrors them (B2559)
     to += new
 
 

@@ -11,14 +11,15 @@ namespace CityLife.EditorTools
     /// on straight tube legs, linked chains, sagging rubber belt seats, a slide tower with a molded roof, a side panel, upright
     /// bars and a vinyl deck, a molded chute with a flanged seam and rolled rims, a ladder with flat treads, a seesaw on a tube
     /// A-frame with a rounded plank, saddle seats, bent handles and half-buried tire bumpers, a sandbox of lapped timbers with
-    /// uneven sand, a pail, a shovel and sand castles, and a wood-chip surface inside two courses of landscape timbers. Each
-    /// material is one mesh; the swings and the seesaw plank are separate so <see cref="CityPlay"/> can move them. No colliders.
+    /// uneven sand, a pail, a shovel and sand castles, a spring horse, and a wood-chip surface inside two courses of landscape timbers. Each
+    /// material is one mesh; the swings and the seesaw plank are separate so <see cref="CityPlay"/> can move them. Solid() adds the colliders.
     /// </summary>
     static class CityPlayground
     {
         // Local layout (meters, +Z is the direction the swings face and the slide runs).
         public static readonly Vector3 SwingAt = new Vector3(-3.3f, 0f, -0.6f), SlideAt = new Vector3(2.8f, 0f, -0.4f),
-            SeesawAt = new Vector3(0.2f, 0f, 3.1f), SandAt = new Vector3(-0.6f, 0f, -3.1f);
+            SeesawAt = new Vector3(0.2f, 0f, 3.1f), SandAt = new Vector3(-0.6f, 0f, -3.1f), HorseAt = new Vector3(-3.6f, 0f, 3.1f);
+        const float HorseYaw = 35f;
         const float Top = 2.4f, Deck = 1.5f, SeatY = 0.5f;
         const string GenDir = "Assets/CityLife/Generated";
 
@@ -255,6 +256,98 @@ namespace CityLife.EditorTools
             foreach (var c in mr.GetComponents<Collider>()) UnityEngine.Object.DestroyImmediate(c);
         }
 
+        /// <summary>Dried mud on the foot of every painted post (B2487): the post's own faces again, cut off at 0.42 m and 1.5 mm out,
+        /// in a see-through picture of dust and spatter (Tools/city/make_play_mud.py). Rain throws earth up anything that stands
+        /// in wood chips; these posts went into them as clean as new.</summary>
+        static void Mud(Transform root, System.Func<float, float, float> chips, Material paint)
+        {
+            const float high = 0.42f;
+            var tex = AssetDatabase.LoadAssetAtPath<Texture2D>("Assets/CityLife/Art/Play_Mud.png");
+            if (tex == null) { Debug.LogWarning("[CityLife] playground FAIL: Play_Mud.png missing, no mud on the posts"); return; }
+            var kit = new Kit();
+            var cut = new List<(Vector3 p, Vector3 n, float u)>();
+            foreach (var mr in root.GetComponentsInChildren<MeshRenderer>())
+            {
+                if (mr.sharedMaterial != paint || mr.transform.parent != root) continue;                // not on the plank and the seats, which move
+                var mesh = mr.GetComponent<MeshFilter>().sharedMesh;
+                var mv = mesh.vertices; var mn = mesh.normals; var mu = mesh.uv; var mt = mesh.triangles;
+                for (int i = 0; i < mt.Length; i += 3)
+                {
+                    if (mv[mt[i]].y > high && mv[mt[i + 1]].y > high && mv[mt[i + 2]].y > high) continue;
+                    cut.Clear();
+                    for (int k = 0; k < 3; k++)
+                    {
+                        int a = mt[i + k], b = mt[i + (k + 1) % 3];
+                        if (mv[a].y <= high) cut.Add((mv[a], mn[a], mu[a].x));
+                        if (mv[a].y <= high == mv[b].y <= high) continue;
+                        float s = (high - mv[a].y) / (mv[b].y - mv[a].y);
+                        cut.Add((Vector3.Lerp(mv[a], mv[b], s), Vector3.Lerp(mn[a], mn[b], s).normalized, Mathf.Lerp(mu[a].x, mu[b].x, s)));
+                    }
+                    int first = kit.v.Count;
+                    foreach (var (p, n, u) in cut)
+                    {
+                        kit.v.Add(p + n * 0.0015f); kit.n.Add(n);
+                        kit.uv.Add(new Vector2(u * 0.28f, Mathf.Clamp((p.y - chips(p.x, p.z) - 0.02f) / high, 0.01f, 0.99f)));
+                    }
+                    for (int k = 2; k < cut.Count; k++) { kit.t.Add(first); kit.t.Add(first + k - 1); kit.t.Add(first + k); }
+                }
+            }
+            if (kit.v.Count == 0) { Debug.LogWarning("[CityLife] playground FAIL: no post found for the mud"); return; }
+            var mat = Mat("DriedMud", Color.white, 0.03f, 0f, tex);
+            mat.SetFloat("_Surface", 1f); mat.SetFloat("_Blend", 0f);
+            mat.SetFloat("_SrcBlend", (float)UnityEngine.Rendering.BlendMode.SrcAlpha);
+            mat.SetFloat("_DstBlend", (float)UnityEngine.Rendering.BlendMode.OneMinusSrcAlpha);
+            mat.SetFloat("_ZWrite", 0f);
+            mat.EnableKeyword("_SURFACE_TYPE_TRANSPARENT");
+            mat.SetOverrideTag("RenderType", "Transparent");
+            mat.renderQueue = (int)UnityEngine.Rendering.RenderQueue.Transparent - 40;
+            kit.Add(root, "Mud", mat);
+            root.Find("Play_Mud").GetComponent<MeshRenderer>().shadowCastingMode = UnityEngine.Rendering.ShadowCastingMode.Off;
+        }
+
+        /// <summary>Long grass along the outside of the timbers (B2498), where a mower can't reach: low clumps with gaps between them, in
+        /// the world's own long grass (its picture, light and seasons), standing on the lawn and not where brick meets the timbers.
+        /// The lawn stopped at the wood as if cut with a knife.</summary>
+        static void EdgeGrass(Transform root)
+        {
+            var prefab = AssetDatabase.LoadAssetAtPath<GameObject>("Assets/Ranch/Generated/Prefabs/GrassTall.prefab");
+            var mat = prefab != null ? prefab.GetComponentsInChildren<MeshRenderer>(true).SelectMany(r => r.sharedMaterials).FirstOrDefault(m => m != null) : null;
+            if (mat == null) { Debug.LogWarning("[CityLife] playground FAIL: no GrassTall prefab, no grass along the timbers"); return; }
+            const float hx = 5.64f, hz = 4.84f;
+            var kit = new Kit();
+            var rnd = new System.Random(2498);
+            float Any(float a, float b) => a + (b - a) * (float)rnd.NextDouble();
+            for (int side = 0; side < 4; side++)
+            {
+                bool alongX = side < 2;
+                float way = side % 2 == 0 ? 1f : -1f, len = alongX ? hx : hz;
+                Vector3 along = alongX ? Vector3.right : Vector3.forward, away = (alongX ? Vector3.forward : Vector3.right) * way;
+                for (float at = -len; at < len; at += Any(0.10f, 0.20f))
+                {
+                    float thick = Mathf.PerlinNoise(at * 0.8f + side * 17.3f, side * 3.1f + 0.5f);          // clumps, and bare stretches between them
+                    float turn = Any(-20f, 20f), lean = Any(4f, 20f), high = Any(0.10f, 0.15f) + 0.10f * thick, wide = high * Any(1.5f, 2.1f), cell = rnd.Next(2) * 0.25f;
+                    bool flip = rnd.Next(2) == 0;
+                    Vector3 c = along * at + away * ((alongX ? hz : hx) + Any(0.05f, 0.11f));
+                    if (thick < Any(0.30f, 0.56f)) continue;
+                    if (!Physics.Raycast(root.position + c + Vector3.up * 0.6f, Vector3.down, out RaycastHit hit, 1.2f, ~(1 << 2), QueryTriggerInteraction.Ignore) || !(hit.collider is TerrainCollider)) continue;
+                    c.y = hit.point.y - root.position.y - 0.01f;
+                    Vector3 r = Quaternion.Euler(0f, turn, 0f) * along * (wide * 0.5f), up = Quaternion.AngleAxis(lean, Vector3.Cross(Vector3.up, away)) * Vector3.up * high;
+                    int first = kit.v.Count;
+                    kit.v.Add(c - r); kit.v.Add(c + r); kit.v.Add(c + r + up); kit.v.Add(c - r + up);
+                    float u0 = 0.5f + cell + (flip ? 0.248f : 0.002f), u1 = 0.5f + cell + (flip ? 0.002f : 0.248f);      // the long grass's two pictures, top right of the sheet
+                    kit.uv.Add(new Vector2(u0, 0.502f)); kit.uv.Add(new Vector2(u1, 0.502f)); kit.uv.Add(new Vector2(u1, 0.998f)); kit.uv.Add(new Vector2(u0, 0.998f));
+                    for (int k = 0; k < 4; k++) kit.n.Add(Vector3.up);                                      // lit as the lawn is
+                    kit.t.AddRange(new[] { first, first + 2, first + 1, first, first + 3, first + 2 });
+                }
+            }
+            int cards = kit.v.Count / 4;
+            if (cards < 40) Debug.LogWarning($"[CityLife] playground FAIL: grass along the timbers found room for only {cards} clumps");
+            if (cards == 0) return;
+            kit.Add(root, "EdgeGrass", mat);
+            root.Find("Play_EdgeGrass").GetComponent<MeshRenderer>().shadowCastingMode = UnityEngine.Rendering.ShadowCastingMode.Off;
+            Debug.Log($"[CityLife] playground: {cards} clumps of long grass along the timbers");
+        }
+
         const int ShadeW = 480, ShadeH = 424;
 
         /// <summary>How much of the sky the equipment hides from each spot of the ground, 0 to 1 (B2337): the sum over the triangles
@@ -468,10 +561,8 @@ namespace CityLife.EditorTools
             Vector3 sb = SandAt;
             Frame(sb, 1.3f, 1.08f, 0.15f, 0.14f, 0f, 3f);
             kit.Add(root, "Timber", timber);
-            kit.Grid(sb + new Vector3(0f, 0.12f, 0f), 2.3f, 1.86f, 23, 18, (x, z) =>
-                0.05f * Mathf.PerlinNoise(x * 2.2f + 7f, z * 2.2f) + 0.07f * Mathf.Exp(-((x - 0.5f) * (x - 0.5f) + (z + 0.2f) * (z + 0.2f)) * 6f)
-                - 0.05f * Mathf.Exp(-((x + 0.4f) * (x + 0.4f) + (z - 0.3f) * (z - 0.3f)) * 10f), 1.2f);
-            SandToys(kit, root, sb, sand);
+            kit.Grid(sb + new Vector3(0f, 0.12f, 0f), 2.3f, 1.86f, 23, 18, (x, z) => SandHigh(x, z) - 0.12f, 1.2f);
+            var shovel = SandToys(kit, root, sb, sand);
 
             // ---- swing set: a beam carried in a cast fitting at the top of each pair of legs (B2219: it hung 15 cm above bent
             // ones), legs set in the ground, cross braces with end collars, hanger clamps.
@@ -514,6 +605,9 @@ namespace CityLife.EditorTools
             kit.Add(root, "SwingFeet", galv);
 
             var play = root.gameObject.AddComponent<CityPlay>();
+            play.digShovel = shovel;
+            play.digAt = sb + new Vector3(DigKnees.x, SandHigh(DigKnees.x, DigKnees.y), DigKnees.y);
+            play.digWay = DigWay;
             var swings = new List<Transform>(); var seats = new List<Transform>();
             foreach (float x in new[] { -0.8f, 0.8f })
             {
@@ -521,31 +615,45 @@ namespace CityLife.EditorTools
                 pivot.SetParent(root, false);
                 pivot.localPosition = sw + new Vector3(x, Top - 0.06f, 0f);
                 float len = Top - 0.06f - SeatY;
-                // Chains: links 26 mm apart, each turned a quarter round from the last.
+                const float Hang = 0.215f;                     // from the belt's middle up to where the chains begin
+                // Chains: links about 26 mm apart, the last one hooked through the triangle at the belt, each turned a quarter round from the last.
                 foreach (float dx in new[] { -0.22f, 0.22f })
                 {
-                    int links = Mathf.FloorToInt((len - 0.06f) / 0.026f);
+                    float down = len - Hang - 0.033f;
+                    int links = Mathf.RoundToInt(down / 0.026f) + 1;
                     for (int i = 0; i < links; i++)
                     {
-                        Vector3 p = new Vector3(dx, -0.02f - i * 0.026f, 0f);
+                        Vector3 p = new Vector3(dx, -0.02f - down * i / (links - 1), 0f);
                         kit.Ring(p, i % 2 == 0 ? Vector3.forward : Vector3.right, Vector3.up, 0.0175f, 0.0085f, 0.0032f, 10, 5);
                     }
                 }
                 kit.Add(pivot, "Chain", galv);
-                // Belt seat: a sagging strip of rubber, wrapped at each end round a steel clevis.
+                // Belt seat: a strip of black rubber that hangs in a deep U and closes round the hips (B2459: it was almost flat,
+                // between two steel blocks, and read as a plank).
                 var belt = new List<Vector3>();
-                for (int i = 0; i <= 12; i++)
+                for (int i = 0; i <= 24; i++)
                 {
-                    float s = -0.25f + 0.5f * i / 12f;
-                    belt.Add(new Vector3(s, -len + 0.07f * (s / 0.25f) * (s / 0.25f), 0f));
+                    float a = -Mathf.PI * 0.5f + Mathf.PI * i / 24f, s = Mathf.Sin(a);          // closer together where it turns up
+                    belt.Add(new Vector3(0.205f * s, -len + 0.135f * s * s * s * s, 0f));
                 }
-                kit.Sweep(belt, RoundRect(0.014f, 0.17f, 0.006f, 2), Vector3.forward, true);
+                kit.Sweep(belt, RoundRect(0.009f, 0.15f, 0.004f, 2), Vector3.forward, true);
                 kit.Add(pivot, "Seat", rubber);
-                foreach (float dx in new[] { -0.24f, 0.24f }) kit.Box(new Vector3(dx, -len + 0.09f, 0f), new Vector3(0.03f, 0.05f, 0.18f), Quaternion.identity);
+                foreach (float side in new[] { -1f, 1f })
+                {
+                    // At each end a thin steel plate riveted over the rubber, and a wire triangle up to the chain.
+                    var lie = Quaternion.Euler(0f, 0f, side * 68f);
+                    Vector3 end = new Vector3(side * 0.199f, -len + 0.118f, 0f);
+                    foreach (float face in new[] { -1f, 1f }) kit.Box(end + lie * new Vector3(0f, face * 0.0062f, 0f), new Vector3(0.034f, 0.0034f, 0.152f), lie);
+                    foreach (float z in new[] { -0.052f, 0.052f })
+                        kit.Tube(new List<Vector3> { end + lie * new Vector3(0f, -0.011f, 0f) + Vector3.forward * z, end + lie * new Vector3(0f, 0.011f, 0f) + Vector3.forward * z }, 0.0065f, 8);
+                    Vector3 top = new Vector3(side * 0.22f, -len + Hang, 0f), low = new Vector3(side * 0.2065f, -len + 0.140f, 0f);
+                    kit.Tube(new List<Vector3> { top + Vector3.forward * 0.006f, low + Vector3.forward * 0.070f, low + new Vector3(0f, -0.005f, 0.064f),
+                        low + new Vector3(0f, -0.005f, -0.064f), low - Vector3.forward * 0.070f, top - Vector3.forward * 0.006f, top + Vector3.forward * 0.006f }, 0.0042f, 8);
+                }
                 kit.Add(pivot, "SeatClamp", galv);
                 var seat = new GameObject("Play_SwingSeat").transform;
                 seat.SetParent(pivot, false);
-                seat.localPosition = new Vector3(0f, -len + 0.02f, 0f);
+                seat.localPosition = new Vector3(0f, -len + 0.004f, 0f);                // on the rubber
                 swings.Add(pivot); seats.Add(seat);
             }
             play.swings = swings.ToArray(); play.swingSeats = seats.ToArray();
@@ -588,11 +696,42 @@ namespace CityLife.EditorTools
             kit.Add(root, "SlideDeck", Mat("VinylBrown", new Color(0.2f, 0.145f, 0.11f), 0.22f, 0f, worn));
             // One molded side panel with a raised rim, and a pitched roof of the same plastic.
             Vector3 pc = sl + new Vector3(-0.5f, Deck + 0.49f, 0f);
-            kit.Sweep(Line(pc + Vector3.forward * -0.425f, pc + Vector3.forward * 0.425f), RoundRect(0.022f, 0.8f, 0.009f, 2), Vector3.up, true);
+            // The panel holds a tic-tac-toe game, as on most American playgrounds (B2427): nine yellow blocks that turn on three
+            // steel rods in an opening with a rim of its own. It was one blank blue sheet.
+            const float Hole = 0.235f, Cell = 0.15f;
+            foreach (float side in new[] { -1f, 1f })
+            {
+                kit.Sweep(Line(pc + Vector3.forward * (side * Hole), pc + Vector3.forward * (side * 0.425f)), RoundRect(0.022f, 0.8f, 0.009f, 2), Vector3.up, true);
+                kit.Sweep(Line(pc + new Vector3(0f, side * (Hole + 0.4f) * 0.5f, -Hole), pc + new Vector3(0f, side * (Hole + 0.4f) * 0.5f, Hole)), RoundRect(0.022f, 0.4f - Hole, 0.009f, 2), Vector3.up, false);
+                kit.Sweep(Line(pc + new Vector3(0f, side * Hole, -Hole - 0.014f), pc + new Vector3(0f, side * Hole, Hole + 0.014f)), RoundRect(0.04f, 0.03f, 0.01f, 2), Vector3.up, true);
+                kit.Sweep(Line(pc + new Vector3(0f, -Hole, side * Hole), pc + new Vector3(0f, Hole, side * Hole)), RoundRect(0.04f, 0.03f, 0.01f, 2), Vector3.right, true);
+            }
             foreach (float y in new[] { -0.37f, 0.37f }) kit.Sweep(Line(pc + new Vector3(0f, y, -0.43f), pc + new Vector3(0f, y, 0.43f)), RoundRect(0.046f, 0.06f, 0.018f, 3), Vector3.up, true);
             foreach (float z in new[] { -0.4f, 0.4f }) kit.Sweep(Line(pc + new Vector3(0f, -0.35f, z), pc + new Vector3(0f, 0.35f, z)), RoundRect(0.046f, 0.06f, 0.018f, 3), Vector3.right, true);
             Roof(kit, sl + Vector3.up * (Eave + 0.03f), 0.72f, 0.56f);
+            int[] marks = { 1, 2, 0, 2, 1, 1, 0, 2, 1 };                                  // a game half played: 1 is X, 2 is O, 0 a block left between faces
+            float[] turned = { 4f, -7f, 41f, 2f, 9f, -5f, -33f, 6f, -3f };
+            for (int q = 0; q < 9; q++)
+            {
+                if (marks[q] == 0) continue;
+                Vector3 mid = pc + new Vector3(0f, (q / 3 - 1) * Cell, (q % 3 - 1) * Cell);
+                foreach (float side in new[] { -1f, 1f })
+                {
+                    var turn = Quaternion.Euler(0f, turned[q], 0f);
+                    Vector3 face = mid + turn * new Vector3(side * 0.0505f, 0f, 0f);
+                    if (marks[q] == 2) kit.Ring(face, turn * Vector3.right, Vector3.up, 0.033f, 0.033f, 0.0055f, 20, 6);
+                    else foreach (float lean in new[] { -45f, 45f }) kit.Box(face, new Vector3(0.006f, 0.088f, 0.013f), turn * Quaternion.Euler(lean, 0f, 0f));
+                }
+            }
             kit.Add(root, "SlidePanels", blue);
+            for (int q = 0; q < 9; q++)
+            {
+                Vector3 mid = pc + new Vector3(0f, (q / 3 - 1) * Cell, (q % 3 - 1) * Cell);
+                kit.Sweep(Line(mid + Vector3.down * 0.065f, mid + Vector3.up * 0.065f), RoundRect(0.1f, 0.1f, 0.012f, 3), Quaternion.Euler(0f, turned[q], 0f) * Vector3.forward, true);
+            }
+            kit.Add(root, "SlideGame", yellow);
+            for (int q = -1; q <= 1; q++) kit.Tube(Line(pc + new Vector3(0f, -Hole, q * Cell), pc + new Vector3(0f, Hole, q * Cell)), 0.008f, 8, false);
+            kit.Add(root, "SlideGameRods", galv);
             // Chute: a U section with rolled lips, flat entry, a 34 degree run and a flattened run-out.
             var chute = new List<Vector3>();
             Vector3 e0 = new Vector3(0f, Deck + 0.03f, 0.5f), e1 = new Vector3(0f, Deck + 0.03f, 0.85f), e2 = new Vector3(0f, 0.32f, 2.75f), e3 = new Vector3(0f, 0.3f, 3.35f);
@@ -653,7 +792,7 @@ namespace CityLife.EditorTools
                 kit.Tube(Bend(0.06f, new Vector3(hx, 0.03f, -0.13f), new Vector3(hx, 0.33f, -0.13f), new Vector3(hx, 0.33f, 0.13f), new Vector3(hx, 0.03f, 0.13f)), 0.018f);
                 var st = new GameObject("Play_SeesawSeat").transform;
                 st.SetParent(plank, false);
-                st.localPosition = new Vector3(x, 0.09f, 0f);
+                st.localPosition = new Vector3(x + Mathf.Sign(x) * 0.07f, 0.09f, 0f);      // the hip joints go here: well back, so the saddle is under the child and not behind
                 st.localRotation = Quaternion.LookRotation(new Vector3(-Mathf.Sign(x), 0f, 0f), Vector3.up);
                 var hd = new GameObject("Play_SeesawHandle").transform;
                 hd.SetParent(plank, false);
@@ -662,8 +801,190 @@ namespace CityLife.EditorTools
             }
             kit.Add(plank, "SeesawSeats", rubber);
             play.seesaw = plank; play.seesawSeats = sseats.ToArray(); play.seesawHandles = handles.ToArray();
+            SpringHorse(kit, root, Chips, rubber, galv, worn);
             GroundShade(root, Chips);
+            Mud(root, Chips, green);
+            EdgeGrass(root);
             return play;
+        }
+
+        /// <summary>A spring horse to rock on, and what the children put down by the timbers (B2468): two schoolbags and a kick scooter.
+        /// Sizes in meters, each part round its own middle with its front toward +Z, then turned and set in its place.</summary>
+        static void SpringHorse(Kit kit, Transform root, System.Func<float, float, float> chips, Material rubber, Material galv, Texture2D worn)
+        {
+            Vector3 at = HorseAt + Vector3.up * (0.02f + chips(HorseAt.x, HorseAt.z));
+            var turn = Quaternion.Euler(0f, HorseYaw, 0f);
+            void Done(string name, Material mat, Vector3 p, Quaternion q)
+            {
+                for (int i = 0; i < kit.v.Count; i++) { kit.v[i] = p + q * kit.v[i]; kit.n[i] = q * kit.n[i]; }
+                kit.Add(root, name, mat);
+            }
+            // Two boards cut to a horse's outline, from rump (-z) to nose: the height of their upper and lower edge along the way.
+            Vector2[] over = { new Vector2(-0.43f, 0.47f), new Vector2(-0.41f, 0.55f), new Vector2(-0.34f, 0.60f), new Vector2(-0.25f, 0.57f), new Vector2(-0.20f, 0.555f), new Vector2(0.05f, 0.555f), new Vector2(0.10f, 0.575f),
+                new Vector2(0.16f, 0.68f), new Vector2(0.22f, 0.79f), new Vector2(0.27f, 0.855f), new Vector2(0.292f, 0.935f), new Vector2(0.318f, 0.93f), new Vector2(0.335f, 0.855f), new Vector2(0.40f, 0.81f), new Vector2(0.47f, 0.74f), new Vector2(0.52f, 0.69f), new Vector2(0.54f, 0.645f) };
+            Vector2[] under = { new Vector2(-0.43f, 0.47f), new Vector2(-0.425f, 0.37f), new Vector2(-0.40f, 0.27f), new Vector2(-0.34f, 0.235f), new Vector2(-0.27f, 0.25f), new Vector2(-0.235f, 0.33f), new Vector2(-0.10f, 0.345f), new Vector2(0.02f, 0.335f),
+                new Vector2(0.045f, 0.25f), new Vector2(0.10f, 0.235f), new Vector2(0.165f, 0.26f), new Vector2(0.19f, 0.36f), new Vector2(0.235f, 0.47f), new Vector2(0.27f, 0.60f), new Vector2(0.305f, 0.665f), new Vector2(0.37f, 0.665f), new Vector2(0.43f, 0.625f),
+                new Vector2(0.49f, 0.595f), new Vector2(0.53f, 0.605f), new Vector2(0.54f, 0.645f) };
+            Vector2[] hi = Soft(over, 3), lo = Soft(under, 3);
+            const int N = 72;
+            float Edge(Vector2[] line, float z)
+            {
+                for (int i = 1; i < line.Length; i++) if (z <= line[i].x) return Mathf.Lerp(line[i - 1].y, line[i].y, Mathf.InverseLerp(line[i - 1].x, line[i].x, z));
+                return line[line.Length - 1].y;
+            }
+            var zs = Enumerable.Range(0, N + 1).Select(i => Mathf.Lerp(-0.43f, 0.54f, i / (float)N)).ToArray();
+            void Quad(Vector3 a, Vector3 b, Vector3 c, Vector3 d, Vector3 na, Vector3 nb, Vector3 nc, Vector3 nd)
+            {
+                int s = kit.v.Count;
+                foreach (var (p, nn) in new[] { (a, na), (b, nb), (c, nc), (d, nd) }) { kit.v.Add(p); kit.n.Add(nn.normalized); kit.uv.Add(new Vector2(p.z + p.x, p.y)); }
+                bool first = Vector3.Dot(Vector3.Cross(b - a, c - a) + Vector3.Cross(c - a, d - a), na + nb + nc + nd) > 0f;
+                kit.t.AddRange(first ? new[] { s, s + 1, s + 2, s, s + 2, s + 3 } : new[] { s, s + 2, s + 1, s, s + 3, s + 2 });
+            }
+            foreach (float x in new[] { -0.115f, 0.115f })
+                for (int i = 0; i < N; i++)
+                {
+                    float za = zs[i], zb = zs[i + 1];
+                    float[] top = { Edge(hi, za), Edge(hi, zb) }, low = { Edge(lo, za), Edge(lo, zb) };
+                    Vector3 Slope(Vector2[] line, int k, float sign)
+                    {
+                        int p = Mathf.Max(k - 1, 0), q = Mathf.Min(k + 1, N);
+                        return new Vector3(0f, zs[q] - zs[p], Edge(line, zs[p]) - Edge(line, zs[q])).normalized * sign;
+                    }
+                    foreach (float s in new[] { -1f, 1f })
+                    {
+                        Vector3 o = Vector3.right * s;
+                        float ia = Mathf.Min(0.004f, (top[0] - low[0]) * 0.4f), ib = Mathf.Min(0.004f, (top[1] - low[1]) * 0.4f);
+                        Vector3 P(float y, float z) => new Vector3(x + s * 0.011f, y, z);
+                        Quad(P(low[0] + ia, za), P(low[1] + ib, zb), P(top[1] - ib, zb), P(top[0] - ia, za), o, o, o, o);
+                        Vector3 ua = Slope(hi, i, 1f), ub = Slope(hi, i + 1, 1f), da = Slope(lo, i, -1f), db = Slope(lo, i + 1, -1f);
+                        Quad(P(top[0] - ia, za), P(top[1] - ib, zb), new Vector3(x, top[1], zb), new Vector3(x, top[0], za), ua + o * 0.5f, ub + o * 0.5f, ub, ua);          // the rounded rim
+                        Quad(P(low[0] + ia, za), P(low[1] + ib, zb), new Vector3(x, low[1], zb), new Vector3(x, low[0], za), da + o * 0.5f, db + o * 0.5f, db, da);
+                    }
+                }
+            Done("PonyBoards", Mat("PlasticBrown", new Color(0.47f, 0.25f, 0.13f), 0.45f, 0f, worn), at, turn);
+            List<Vector3> Side(float x, float dy, params float[] zy) => Enumerable.Range(0, zy.Length / 2).Select(i => new Vector3(x, zy[i * 2 + 1] + dy, zy[i * 2])).ToList();
+            foreach (float x in new[] { -0.115f, 0.115f })
+            {
+                kit.Sweep(Side(x, -0.012f, 0.085f, 0.565f, 0.13f, 0.62f, 0.17f, 0.70f, 0.21f, 0.775f, 0.25f, 0.835f, 0.28f, 0.865f), RoundRect(0.030f, 0.050f, 0.008f, 2), Vector3.right, true);      // mane
+                kit.Sweep(Side(x, 0f, -0.385f, 0.56f, -0.43f, 0.55f, -0.465f, 0.50f, -0.48f, 0.43f, -0.475f, 0.37f), RoundRect(0.030f, 0.045f, 0.008f, 2), Vector3.right, true);                        // tail
+            }
+            kit.Sweep(Line(new Vector3(0f, 0.5675f, -0.20f), new Vector3(0f, 0.5675f, 0.055f)), RoundRect(0.30f, 0.024f, 0.010f, 3), Vector3.up, true);                                     // seat and its back
+            kit.Sweep(new List<Vector3> { new Vector3(0f, 0.575f, -0.205f), new Vector3(0f, 0.66f, -0.222f), new Vector3(0f, 0.735f, -0.250f) }, RoundRect(0.24f, 0.022f, 0.009f, 3), Vector3.forward, true);
+            Done("PonySeat", Mat("PlasticCream", new Color(0.84f, 0.77f, 0.62f), 0.45f, 0f, worn), at, turn);
+            kit.Tube(Enumerable.Range(0, 81).Select(i => new Vector3(0.072f * Mathf.Cos(i * Mathf.PI / 8f), 0.028f + 0.292f * i / 80f, 0.072f * Mathf.Sin(i * Mathf.PI / 8f))).ToList(), 0.0095f, 8);
+            foreach (float s in new[] { -1f, 1f })
+            {
+                kit.Tube(Line(new Vector3(s * 0.135f, 0.715f, 0.175f), new Vector3(s * 0.245f, 0.715f, 0.175f)), 0.0175f);
+                kit.Tube(Line(new Vector3(s * 0.135f, 0.30f, 0.10f), new Vector3(s * 0.265f, 0.30f, 0.10f)), 0.021f);
+                kit.Tube(Line(new Vector3(s * 0.126f, 0.79f, 0.345f), new Vector3(s * 0.1285f, 0.79f, 0.345f)), 0.014f);                     // an eye
+            }
+            Done("PonySpring", rubber, at, turn);
+            kit.Box(new Vector3(0f, 0.335f, 0f), new Vector3(0.208f, 0.014f, 0.20f), Quaternion.identity);
+            kit.Box(new Vector3(0f, 0.012f, 0f), new Vector3(0.25f, 0.014f, 0.25f), Quaternion.identity);
+            foreach (float s in new[] { -1f, 1f })
+            {
+                kit.Box(new Vector3(s * 0.099f, 0.365f, 0f), new Vector3(0.008f, 0.07f, 0.18f), Quaternion.identity);
+                foreach (float z in new[] { -0.06f, 0.06f }) Bolt(kit, new Vector3(s * 0.126f, 0.375f, z), Vector3.right * s);
+                foreach (float z in new[] { -0.1f, 0.1f }) Bolt(kit, new Vector3(s * 0.1f, 0.019f, z), Vector3.up);
+            }
+            kit.Tube(Line(new Vector3(-0.23f, 0.715f, 0.175f), new Vector3(0.23f, 0.715f, 0.175f)), 0.0125f);
+            kit.Tube(Line(new Vector3(-0.25f, 0.30f, 0.10f), new Vector3(0.25f, 0.30f, 0.10f)), 0.0125f);
+            Done("PonySteel", galv, at, turn);
+
+            // A soft shape of level rounded rectangles one over the other: x, y, z of each one's middle, its width and its depth.
+            void Loft(float round, int per, params float[] r)
+            {
+                int s = kit.v.Count, rows = r.Length / 5, m = 0;
+                for (int i = 0; i < rows; i++)
+                {
+                    float w = r[i * 5 + 3], d = r[i * 5 + 4];
+                    var ring = RoundRect(w, d, Mathf.Min(round, Mathf.Min(w, d) * 0.49f), per);
+                    m = ring.Count;
+                    foreach (var p in ring) { kit.v.Add(new Vector3(r[i * 5] + p.x, r[i * 5 + 1], r[i * 5 + 2] + p.y)); kit.n.Add(Vector3.zero); kit.uv.Add(new Vector2(p.x + p.y, r[i * 5 + 1])); }
+                }
+                Vector3 mid = new Vector3(r[0], (r[1] + r[(rows - 1) * 5 + 1]) * 0.5f, r[2]);
+                void Tri(int a, int b, int c)
+                {
+                    Vector3 nn = Vector3.Cross(kit.v[b] - kit.v[a], kit.v[c] - kit.v[a]);
+                    if (Vector3.Dot(nn, (kit.v[a] + kit.v[b] + kit.v[c]) / 3f - mid) < 0f) { (b, c) = (c, b); nn = -nn; }
+                    kit.t.Add(a); kit.t.Add(b); kit.t.Add(c);
+                    kit.n[a] += nn; kit.n[b] += nn; kit.n[c] += nn;
+                }
+                for (int i = 0; i < rows - 1; i++)
+                    for (int j = 0; j < m; j++)
+                    {
+                        int a = s + i * m + j, b = s + i * m + (j + 1) % m;
+                        Tri(a, b, b + m); Tri(a, b + m, a + m);
+                    }
+                for (int j = 1; j < m - 1; j++) { Tri(s, s + j, s + j + 1); int e = s + (rows - 1) * m; Tri(e, e + j, e + j + 1); }
+                for (int i = s; i < kit.n.Count; i++) kit.n[i] = kit.n[i].normalized;
+            }
+            var web = Mat("Webbing", new Color(0.12f, 0.12f, 0.13f), 0.12f);
+            // The bags stand on the chips and lean back against the timbers on the north side.
+            foreach (var (x, yaw, name, color) in new[] { (-2.35f, 176f, "Blue", new Color(0.13f, 0.19f, 0.34f)), (-1.90f, 187f, "Red", new Color(0.52f, 0.12f, 0.17f)) })
+            {
+                Vector3 foot = new Vector3(x, 0.02f + chips(x, 4.56f), 4.56f);
+                var q = Quaternion.Euler(0f, yaw, 0f) * Quaternion.Euler(-14f, 0f, 0f);
+                Loft(0.055f, 4, 0f, 0f, 0f, 0.24f, 0.10f, 0f, 0.012f, 0f, 0.275f, 0.135f, 0f, 0.06f, 0.004f, 0.295f, 0.155f, 0f, 0.16f, 0.006f, 0.30f, 0.16f, 0f, 0.27f, 0.002f, 0.29f, 0.15f,
+                     0f, 0.335f, -0.006f, 0.265f, 0.125f, 0f, 0.38f, -0.016f, 0.215f, 0.09f, 0f, 0.402f, -0.024f, 0.14f, 0.05f, 0f, 0.408f, -0.026f, 0.07f, 0.02f);
+                Loft(0.025f, 3, 0f, 0.035f, 0.082f, 0.17f, 0.03f, 0f, 0.045f, 0.088f, 0.20f, 0.055f, 0f, 0.11f, 0.094f, 0.21f, 0.066f, 0f, 0.165f, 0.09f, 0.205f, 0.055f, 0f, 0.195f, 0.082f, 0.18f, 0.03f, 0f, 0.202f, 0.078f, 0.15f, 0.012f);
+                Done("Bag" + name, Mat("Bag" + name, color, 0.12f), foot, q);
+                kit.Sweep(new List<Vector3> { new Vector3(-0.145f, 0.10f, 0.030f), new Vector3(-0.144f, 0.24f, 0.026f), new Vector3(-0.128f, 0.325f, 0.018f), new Vector3(-0.09f, 0.376f, 0.004f), new Vector3(0f, 0.393f, -0.008f),
+                    new Vector3(0.09f, 0.376f, 0.004f), new Vector3(0.128f, 0.325f, 0.018f), new Vector3(0.144f, 0.24f, 0.026f), new Vector3(0.145f, 0.10f, 0.030f) }, RoundRect(0.008f, 0.008f, 0.002f, 1), Vector3.forward, true);       // zippers
+                kit.Sweep(new List<Vector3> { new Vector3(-0.095f, 0.168f, 0.116f), new Vector3(0f, 0.170f, 0.121f), new Vector3(0.095f, 0.168f, 0.116f) }, RoundRect(0.006f, 0.008f, 0.002f, 1), Vector3.up, true);
+                kit.Sweep(Bend(0.02f, new Vector3(-0.035f, 0.392f, -0.03f), new Vector3(-0.03f, 0.435f, -0.034f), new Vector3(0.03f, 0.435f, -0.034f), new Vector3(0.035f, 0.392f, -0.03f)), RoundRect(0.022f, 0.005f, 0.002f, 1), Vector3.forward, true);
+                foreach (float s in new[] { -1f, 1f })
+                    kit.Sweep(new List<Vector3> { new Vector3(s * 0.07f, 0.375f, -0.055f), new Vector3(s * 0.085f, 0.33f, -0.090f), new Vector3(s * 0.095f, 0.22f, -0.100f), new Vector3(s * 0.11f, 0.10f, -0.092f), new Vector3(s * 0.12f, 0.045f, -0.060f) },
+                        RoundRect(0.055f, 0.010f, 0.004f, 2), Vector3.back, true);
+                Done("Straps" + name, web, foot, q);
+            }
+            // The scooter stands on its kickstand.
+            Vector3 sc = new Vector3(-0.75f, 0.032f + chips(-0.75f, 4.2f), 4.2f);
+            var lean = Quaternion.Euler(0f, 78f, 0f) * Quaternion.Euler(0f, 0f, -7f);
+            kit.Sweep(new List<Vector3> { new Vector3(0f, 0.088f, -0.235f), new Vector3(0f, 0.088f, 0.16f), new Vector3(0f, 0.115f, 0.215f) }, RoundRect(0.115f, 0.026f, 0.010f, 3), Vector3.up, true);
+            kit.Sweep(Line(new Vector3(0f, 0.10f, 0.19f), new Vector3(0f, 0.205f, 0.288f)), RoundRect(0.045f, 0.03f, 0.008f, 2), Vector3.forward, true);
+            kit.Sweep(new List<Vector3> { new Vector3(0f, 0.135f, -0.21f), new Vector3(0f, 0.152f, -0.28f), new Vector3(0f, 0.135f, -0.345f) }, RoundRect(0.045f, 0.006f, 0.002f, 1), Vector3.up, true);      // the brake over the back wheel
+            Done("ScooterDeck", Mat("DeckTeal", new Color(0.12f, 0.44f, 0.46f), 0.5f, 0f, worn), sc, lean);
+            Vector3 Stem(float k) => new Vector3(0f, 0.10f + 0.74f * k, 0.305f - 0.075f * k);
+            Vector3 bar = Stem(1f);
+            kit.Tube(Line(Stem(0.10f), Stem(0.62f)), 0.0175f); kit.Tube(Line(Stem(0.60f), bar), 0.0135f, 10); kit.Tube(Line(Stem(0.56f), Stem(0.63f)), 0.0225f);
+            kit.Tube(Line(bar - Vector3.right * 0.10f, bar + Vector3.right * 0.10f), 0.0125f, 10);
+            foreach (float s in new[] { -1f, 1f })
+            {
+                kit.Box(new Vector3(s * 0.022f, 0.10f, 0.305f), new Vector3(0.006f, 0.11f, 0.030f), Quaternion.identity);
+                kit.Box(new Vector3(s * 0.022f, 0.075f, -0.265f), new Vector3(0.006f, 0.030f, 0.10f), Quaternion.identity);
+            }
+            foreach (float z in new[] { 0.305f, -0.30f }) kit.Tube(Line(new Vector3(-0.03f, 0.06f, z), new Vector3(0.03f, 0.06f, z)), 0.008f, 8);
+            kit.Tube(Line(new Vector3(0.05f, 0.08f, -0.05f), new Vector3(0.085f, 0f, -0.03f)), 0.006f, 8);
+            Done("ScooterSteel", galv, sc, lean);
+            foreach (float s in new[] { -1f, 1f }) kit.Tube(Line(bar + Vector3.right * (s * 0.085f), bar + Vector3.right * (s * 0.185f)), 0.018f);
+            foreach (float z in new[] { 0.305f, -0.30f }) kit.Tube(Line(new Vector3(-0.014f, 0.06f, z), new Vector3(0.014f, 0.06f, z)), 0.060f, 28);
+            kit.Box(new Vector3(0f, 0.1015f, -0.04f), new Vector3(0.095f, 0.002f, 0.33f), Quaternion.identity);
+            Done("ScooterRubber", rubber, sc, lean);
+        }
+
+        /// <summary>Makes the big pieces solid (B2468): the player and the horse walked straight through the tower, the slide and the swings'
+        /// legs. Called once the children stand in their places. The seats and the plank, which the children move with, stay open.</summary>
+        internal static void Solid(Transform root)
+        {
+            void Box(Vector3 mid, Vector3 size, Quaternion turn)
+            {
+                var go = new GameObject("Play_Solid");
+                go.transform.SetParent(root, false);
+                go.transform.localPosition = mid; go.transform.localRotation = turn;
+                go.AddComponent<BoxCollider>().size = size;
+            }
+            foreach (float x in new[] { -1.75f, 1.75f })
+                foreach (float z in new[] { -0.85f, 0.85f })
+                {
+                    Vector3 foot = SwingAt + new Vector3(x, 0f, z), head = SwingAt + new Vector3(x, Top, 0f);
+                    Box((foot + head) * 0.5f, new Vector3(0.09f, 0.09f, Vector3.Distance(foot, head)), Quaternion.LookRotation(head - foot, Vector3.right));
+                }
+            Box(SlideAt + Vector3.up * 1.6f, new Vector3(1.1f, 3.2f, 1.1f), Quaternion.identity);
+            Vector3 up = SlideAt + new Vector3(0f, Deck, 0.6f), down = SlideAt + new Vector3(0f, 0.3f, 2.7f);
+            Box((up + down) * 0.5f, new Vector3(0.6f, 0.2f, Vector3.Distance(up, down)), Quaternion.LookRotation(down - up, Vector3.up));
+            Box(SeesawAt + Vector3.up * 0.27f, new Vector3(0.9f, 0.54f, 0.4f), Quaternion.identity);
+            Box(HorseAt + Vector3.up * 0.45f, new Vector3(0.3f, 0.9f, 0.96f), Quaternion.Euler(0f, HorseYaw, 0f));
         }
 
         /// <summary>The same line with its corners cut round, twice as many points each time.</summary>
@@ -729,8 +1050,17 @@ namespace CityLife.EditorTools
             kit.Sweep(new List<Vector3> { c + Vector3.up * (rise - 0.03f), c + Vector3.up * (rise + 0.03f) }, Circle(0.06f, 14), Vector3.forward, true);
         }
 
-        /// <summary>What the children left in the sand (B2219): a pail, a shovel and two castles turned out of the pail.</summary>
-        static void SandToys(Kit kit, Transform root, Vector3 sb, Material sand)
+        // Where the child who digs kneels (B2511), from the sandbox's middle: the knees' middle and the way they face, toward the dip,
+        // which is 39 cm ahead of the knees, with the pail beside it on their right.
+        static readonly Vector2 DigKnees = new Vector2(-0.112f, 0.034f);
+        static readonly Vector3 DigWay = new Vector3(-0.8f, 0f, 0.6f);
+
+        /// <summary>How high the sand lies at a place in the sandbox (m over the chips): low mounds, and a dip where a child digs.</summary>
+        static float SandHigh(float x, float z) => 0.12f + 0.05f * Mathf.PerlinNoise(x * 2.2f + 7f, z * 2.2f)
+            + 0.07f * Mathf.Exp(-((x - 0.85f) * (x - 0.85f) + (z - 0.25f) * (z - 0.25f)) * 6f) - 0.05f * Mathf.Exp(-((x + 0.4f) * (x + 0.4f) + (z - 0.3f) * (z - 0.3f)) * 10f);
+
+        /// <summary>What the children play with in the sand (B2219): a pail, two castles turned out of it, and the shovel, whose place and turn CityPlay sets.</summary>
+        static Transform SandToys(Kit kit, Transform root, Vector3 sb, Material sand)
         {
             void Cone(Vector3 foot, float r0, float r1, float high, int sides, bool open)
             {
@@ -766,19 +1096,25 @@ namespace CityLife.EditorTools
             Cone(sb + new Vector3(0.72f, 0.125f, -0.62f), 0.1f, 0.072f, 0.16f, 18, false);
             Cone(sb + new Vector3(0.96f, 0.125f, -0.5f), 0.1f, 0.074f, 0.145f, 18, false);
             kit.Add(root, "Sand", sand);
-            Vector3 pail = sb + new Vector3(-0.82f, 0.135f, 0.58f);
+            Vector2 by = DigKnees + new Vector2(DigWay.z, -DigWay.x) * 0.30f + new Vector2(DigWay.x, DigWay.z) * 0.33f;
+            Vector3 pail = sb + new Vector3(by.x, SandHigh(by.x, by.y) - 0.008f, by.y);
             Cone(pail, 0.07f, 0.095f, 0.16f, 20, true);
             kit.Ring(pail + Vector3.up * 0.16f, Vector3.up, Vector3.right, 0.096f, 0.096f, 0.006f, 20, 6);
             var handle = new List<Vector3>();
             for (int i = 0; i <= 10; i++) { float a = i * Mathf.PI / 10f; handle.Add(pail + new Vector3(Mathf.Cos(a) * 0.1f, 0.152f + Mathf.Sin(a) * 0.045f, Mathf.Sin(a) * 0.09f)); }
             kit.Tube(handle, 0.004f, 6);
             kit.Add(root, "SandPail", Mat("PailRed", new Color(0.72f, 0.16f, 0.12f), 0.42f));
-            // The shovel lies with its blade in the sand.
-            Vector3 sh = sb + new Vector3(-0.72f, 0.185f, -0.42f), sd = new Vector3(0.62f, -0.1f, -0.75f).normalized;
+            // The shovel: from the end of its handle along +z to the blade's tip, the blade's hollow side up.
+            var shovel = new GameObject("DigShovel").transform;
+            shovel.SetParent(root, false);
+            shovel.localPosition = sb + new Vector3(-0.72f, 0.185f, -0.42f);
+            shovel.localRotation = Quaternion.LookRotation(new Vector3(0.62f, -0.1f, -0.75f));
+            Vector3 sh = Vector3.zero, sd = Vector3.forward;
             kit.Tube(Line(sh, sh + sd * 0.16f), 0.009f, 8);
             kit.Tube(Line(sh + Vector3.Cross(Vector3.up, sd) * 0.03f, sh - Vector3.Cross(Vector3.up, sd) * 0.03f), 0.009f, 8);
-            kit.Sweep(Line(sh + sd * 0.15f, sh + sd * 0.27f), RoundRect(0.075f, 0.01f, 0.004f, 2), Vector3.up, true);
-            kit.Add(root, "SandShovel", Mat("ShovelBlue", new Color(0.16f, 0.42f, 0.66f), 0.42f));
+            kit.Sweep(Line(sh + sd * 0.15f, sh + sd * CityPlay.ShovelLong), RoundRect(0.075f, 0.01f, 0.004f, 2), Vector3.up, true);
+            kit.Add(shovel, "SandShovel", Mat("ShovelBlue", new Color(0.16f, 0.42f, 0.66f), 0.42f));
+            return shovel;
         }
 
         /// <summary>The chute's closed section: the inner surface lip to lip, then a 15 mm shell back underneath.</summary>
