@@ -1978,7 +1978,7 @@
    "hgt": 0.24,
    "turned": false,
    "blocked": false,
-   "contrast": 6.92
+   "contrast": 7.0
   },
   {
    "model": "LM_TVTower",
@@ -1998,7 +1998,7 @@
    "hgt": 0.24,
    "turned": false,
    "blocked": false,
-   "contrast": 6.92
+   "contrast": 7.0
   },
   {
    "model": "LM_TVTower",
@@ -2008,7 +2008,7 @@
    "hgt": 0.3,
    "turned": false,
    "blocked": false,
-   "contrast": 6.92
+   "contrast": 7.0
   },
   {
    "model": "LM_TVTower",

@@ -5010,6 +5010,16 @@ def tv_tower(m):
     m.cyl("t_wood", (0, 0, 1.0), 4.34, 0.16, sides=20)
     m.cyl("t_trim", (0, 0, 4.5), 4.36, 0.14, sides=20)
     m.cyl("g_gold", (0, 0, 4.62), 4.38, 0.04, sides=20)
+    # B2385: the shaft between the elevators and the monitors was bare plaster: oak slats on a dark backing, up to the band
+    for q in range(4):
+        for k in range(2):
+            a = 2 * math.pi * (q * 5 + 1.5 + k) / 20                          # the shaft's own flat sides, away from the doors
+            r_ = 4.3 * math.cos(math.pi / 20)
+            ux, uy, tx, ty = math.cos(a), math.sin(a), -math.sin(a), math.cos(a)
+            m.box("t_wood_old", (ux * (r_ + 0.015), uy * (r_ + 0.015), 2.83), (0.03, 1.34, 3.34), rot=(0, 0, a))
+            for j in range(9):
+                o = -0.6 + j * 0.15
+                m.box("t_wood", (ux * (r_ + 0.05) + tx * o, uy * (r_ + 0.05) + ty * o, 2.83), (0.05, 0.085, 3.3), rot=(0, 0, a))
     desk(m, -6.0, -3.0, 1.0, w=3.0, d=0.8, h=1.1, mat="t_red", top="t_white", screens=2)
     m.box("t_red", (6.2, 1.0, 1.55), (0.6, 5.0, 1.1))                     # souvenir shop counter and shelves
     # B1287: the two red counters read as plain boxes in Unity run 51701679494: a steel kick plinth, white-framed
