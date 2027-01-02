@@ -371,6 +371,13 @@ OPEN_INSIDE = {"LM_Carousel", "LmConservatory"}    # seen whole from outside (an
 GATES = {}                 # B2018: stall doors hung in the game (Ranch.RanchGate), per model: (hinge xyz, along xy, length, aisle xy)
 
 
+# B1984: what hangs in a box stall is not baked into the landmark either: town_stall_kit.kit() lists its hay net, bucket,
+# blanket and bales, main() writes the list into landmarks.json as "kitFlat", and WorldTown.StallKit.cs puts the models there.
+KITS = {}
+sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "blender"))
+import town_stall_kit
+
+
 def stall_gate(name, hinge, along, length, aisle):
     """A stall door the game hangs and swings (B2018) instead of one baked into the model: hinge (x, y, z) on its post,
     along = the way the shut leaf runs from the hinge, aisle = the side the stall opens onto."""
@@ -390,7 +397,7 @@ def box_stalls(m, name, fx, ox, edges, dw=1.35, blankets=True, bale=True, hold=(
         sa, sb = edges[k], edges[k + 1]
         sl, sy = sb - sa, (sa + sb) / 2
         mids.append(sy)
-        m.box("t_hay", ((fx + ox) / 2, sy, 0.03), (abs(ox - fx) - 0.1, sl - 0.1, 0.05))            # straw bedding
+        m.box("t_bale", ((fx + ox) / 2, sy, 0.03), (abs(ox - fx) - 0.1, sl - 0.1, 0.05))           # straw bedding
         if k:
             m.box("t_wood", ((fx + ox) / 2, sa, 1.1), (abs(ox - fx), 0.08, 2.2))      # partition boards
             m.box("t_iron", ((fx + ox) / 2, sa, 2.25), (abs(ox - fx), 0.1, 0.08))
@@ -403,16 +410,7 @@ def box_stalls(m, name, fx, ox, edges, dw=1.35, blankets=True, bale=True, hold=(
         hinge = sb - 0.12                                          # the door hangs on the next post
         m.box("t_wood_old", (fx, hinge, 1.15), (0.14, 0.14, 2.3))
         stall_gate(name, (fx, hinge - 0.07, 0.0), (0.0, -1.0), dw - 0.02, (-sx, 0.0))
-        m.cyl("t_blue", (ox - sx * 0.19, sa + 0.45, 0.85), 0.17, 0.3, sides=10)        # bucket on a wall hook
-        m.box("t_iron", (ox - sx * 0.03, sa + 0.45, 1.2), (0.06, 0.03, 0.1))
-        m.box("t_iron", (ox - sx * 0.1, sa + 0.45, 1.17), (0.16, 0.02, 0.02))
-        m.cyl("t_hay", (ox - sx * 0.3, sb - 0.6, 1.3), 0.28, 0.5, sides=8, r1=0.12)    # hay net tied to a wall ring
-        m.box("g_black", (ox - sx * 0.16, sb - 0.6, 1.81), (0.3, 0.03, 0.03))
-        if bale and k not in hold:
-            m.box("t_hay", (ox - sx * 0.9, sy + 0.1, 0.36), (1.0, min(1.2, sl - 1.6), 0.6))
-        if blankets and k % 4 == 1:                                # a blanket over the fixed front (the door swings)
-            m.box(("t_red", "t_blue", "t_green")[k % 3], (fx - sx * 0.08, (fixed_a + fixed_b) / 2, 1.85),
-                  (0.06, (fixed_b - fixed_a) * 0.7, 0.55))
+        KITS.setdefault(name, []).extend(town_stall_kit.kit(fx, ox, sa, sb, k, dw, blankets, bale and k not in hold))
     m.box("t_wood_old", (fx, edges[-1] - 0.06, 1.15), (0.16, 0.16, 2.3))
     return mids
 
@@ -22373,6 +22371,9 @@ def main():
         if GATES.get(name):                                    # B2018: Blender -> Unity local (-x, z, -y)
             out[name]["gatesFlat"] = [round(v, 3) for (hx, hy, hz), (ax, ay), ln, (ox, oy) in GATES[name]
                                       for v in (-hx, hz, -hy, -ax, -ay, ln, -ox, -oy)]
+        out[name].pop("kitFlat", None)
+        if KITS.get(name):                                     # B1984: x, y, z, the way out of the wall, which model
+            out[name]["kitFlat"] = [round(v, 3) for x, y, z, ax, ay, which in KITS[name] for v in (-x, z, -y, -ax, -ay, which)]
         out[name].pop("carsFlat", None)
         if CARS.get(name):
             out[name]["carsFlat"] = [round(v, 3) for x, y, z, model, yaw in CARS[name] for v in (-x, z, -y, yaw, model)]
