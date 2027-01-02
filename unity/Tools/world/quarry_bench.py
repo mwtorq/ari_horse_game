@@ -172,11 +172,39 @@ def blocks(shut):
                                 f += rnd.uniform(0.25, 0.6) if rnd.random() < 0.10 and not pit else rnd.uniform(0.0, 0.05)     # a few blocks were left standing
                                 here[a:b + 1] = True
                                 out.append(dict(a=p[a], b=p[b], n=n[mid], na=n[a], nb=n[b], z0=max(z0, foot - 0.4) if laid[a + 1:b].all() else min(z0, foot) - 0.4, z1=zt, f=f,
-                                                back=min(8.0, max(2.2, f - reach(a, b, min(zt) - 0.12) + 0.8)) if last or min(zt) < z1 - 0.01 else max(2.2, f + 0.8), drilled=rnd.random() < 0.5, tone=weather(x, z, z0, rnd), foot=foot, old=seeps(x, z) + rnd.uniform(-0.55, 0.55) > 0.85))
+                                                back=min(8.0, max(2.2, f - reach(a, b, min(zt) - 0.12) + 0.8)) if last or min(zt) < z1 - 0.01 else max(2.2, f + 0.8), pit=bool(pit), drilled=rnd.random() < 0.5, tone=weather(x, z, z0, rnd), foot=foot, old=seeps(x, z) + rnd.uniform(-0.55, 0.55) > 0.85))
                         a = b
                     laid = here
                 at = end
+    for o in out:
+        clear(h, o)
     return out
+
+
+def drawn(h, x, z):
+    """The ground as the game draws it: each cell is two flat triangles. Cut either way, the higher one."""
+    fx, fz = (x + 4500) / D, (z + 4500) / D
+    j, i = int(fx), int(fz)
+    a, b = fx - j, fz - i
+    p, q, r, s = h[i, j], h[i, j + 1], h[i + 1, j], h[i + 1, j + 1]
+    return max(p + (q - p) * a + (s - q) * b if a > b else p + (s - r) * a + (r - p) * b,
+               p + (q - p) * a + (r - p) * b if a + b < 1 else s + (r - s) * (1 - a) + (q - s) * (1 - b))
+
+
+def clear(h, o):
+    """Brings a face out until the corners of the ground no longer stick through it: rows of gray teeth stood along the feet of the
+    walls (B2454). In the pit it may come out only 20 cm, because the ramp there needs its width."""
+    a, b, n = np.array(o["a"]), np.array(o["b"]), np.array(o["n"])
+    along = [a + (b - a) * u for u in np.linspace(0.02, 0.98, max(8, int(math.hypot(*(b - a)) / 0.3)))]
+    feet = [max(o["z0"] + 0.4, min(drawn(h, *(q + n * (o["f"] + k))) for k in (0.8, 1.6, 2.5))) for q in along]
+    f, most = o["f"], 0.2 if o["pit"] else 2.4
+
+    def teeth(f):
+        return sum(max(0.0, min(drawn(h, *(q + n * f)), min(o["z1"])) - g - 0.25) for q, g in zip(along, feet))
+    tried = [(teeth(f + k), k) for k in np.arange(0.0, most + 0.01, 0.1)]
+    least = min(t for t, _ in tried)
+    k = next(k for t, k in tried if t <= least + 0.3)                     # the nearest place that is as clean as it gets
+    o["f"], o["back"] = f + k, min(9.5, o["back"] + k)
 
 
 def bench(m, quarter, rnd, V):
