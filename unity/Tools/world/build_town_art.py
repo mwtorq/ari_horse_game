@@ -334,7 +334,11 @@ def clock_face():
 
 
 # ------------------------------------------------------------------ mesh building
+<<<<<<< HEAD
 ONE_SIDED = ("t_shade", "t_wallstain", "t_corner", "t_glowwash", "t_pane", "t_art", "t_litglass", "g_leaf", "t_moss", "t_dunegrass", "t_palmleaf", "t_datepalm", "t_palmdry", "t_reed", "t_reed_dead", "t_willow")
+=======
+ONE_SIDED = ("t_shade", "t_corner", "t_glowwash", "t_lampglow", "t_pane", "t_art", "t_litglass", "g_leaf", "t_moss", "t_dunegrass", "t_palmleaf", "t_datepalm", "t_palmdry", "t_reed", "t_reed_dead", "t_willow")
+>>>>>>> origin/claude/project-thread-df4kct
 # soft shadows and glows, clear glass (both would double), pictures, lanterns, and leaves (tens of thousands of them)
 
 
@@ -14364,18 +14368,49 @@ def mer_theater():
             a = half[0] + half[1] + (2 * math.pi - 2 * half[1]) * (i + 0.5) / n_
             seat_at(r_ * math.cos(a), r_ * math.sin(a), 0.45 * (k + 1), -math.cos(a), -math.sin(a), 0.6, 0.6, 0.45, back=False)
     import mer_room_art as soft
-    rim = soft.shell_wall(m, ("m_growth",) * 3, 3.75, math.radians(192), math.radians(348), 0.48, 5.3, 1.7, ribs=17, deep=0.30)   # one great scallop behind the stage
+    rim = soft.shell_wall(m, ("m_growth",) * 3, 3.75, math.radians(192), math.radians(348), 0.48, 5.3, 1.7, ribs=17, deep=0.30, foot=0.60)   # one great scallop behind the stage
     for k in range(7):                                                                         # pearls along its rim
         p = rim((k + 0.5) / 7)
         m.cyl("m_shell", (p.x, p.y, p.z - 0.12), 0.07, 0.16, sides=10, r1=0.15)
         _ball(m, "m_glow", (p.x, p.y, p.z + 0.17), 0.17)
-    for sgn in (-1, 1):                                                                        # an end wall with a scroll closes the tiers on each side
-        a = half[0] + sgn * half[1]
-        _bar(m, "m_shell", soft.wing(m, a, -sgn, 5.75, 11.25, 0.62, 2.05), 0.13, 8)
-    import random                                                                              # B1984: what the sea grows round it
+    import random
+    stone = random.Random("theater ends")
+    for sgn in (-1, 1):                                                                        # B1984: the tiers end in a wall of worn blocks that steps up with them
+        a = half[0] + sgn * half[1]                                                            # (one straight ramp with a pipe along it, before)
+        o, t = Vector((math.cos(a), math.sin(a), 0)), Vector((math.sin(a), -math.cos(a), 0)) * sgn
+        def block(mat, r0, r1, z0, z1, w0, w1, worn):
+            j = [stone.uniform(-0.012, 0.012) for _ in range(3)]
+            pts = [o * r + t * (w + j[0]) + Vector((0, 0, z)) for w in (w0, w1) for r, z in ((r0, z0), (r1, z0), (r1, z1 + j[1]), (r0, z1 + j[2]))]
+            _old_stone(m, mat, pts, stone.random() * 90, worn=worn, size=3.0)
+        for k in range(4):
+            r0, r1, top = 5.8 + 1.3 * k + (0.06 if k else 0), 7.16 + 1.3 * k, 0.45 * (k + 1) + 0.02
+            n = k + 1
+            for c in range(n):
+                z0, z1, x = -0.25 if c == 0 else 0.47 * c - 0.03, 0.45 * (c + 1) + 0.02, r0
+                while x < r1 - 0.01:
+                    e = x + stone.uniform(0.38, 0.8)
+                    e = r1 if r1 - e < 0.3 else e
+                    block("m_growth", x + 0.006, e - 0.006, z0, z1, 0.0, 0.34, 0.022)
+                    x = e
+            x = r0 - 0.05
+            while x < r1 - 0.01:                                                               # its coping, a hand wider than the wall
+                e = x + stone.uniform(0.55, 0.85)
+                e = r1 + 0.01 if r1 - e < 0.35 else e
+                block("m_shell", x + 0.005, e - 0.005, top, top + 0.15, -0.05, 0.39, 0.03)
+                x = e
+    # B1984: what the sea grows round it
     import mer_growth
     wild = random.Random("mer theater outside")
-    mer_growth.barnacles(m, wild, (0, 0, 0.0), lambda z: 3.66 if z > 0.6 else 4.43, 2.2, clumps=30, each=8, skip=(math.radians(90), 2.0), spread=0.03)
+    for k in range(34):                                                                        # barnacles in clumps on the shell's back, most of them low
+        u, v = wild.uniform(0.04, 0.96), 0.02 + 0.75 * wild.random() ** 1.9
+        for q in range(wild.randint(4, 11)):
+            p = rim.back(min(0.99, max(0.01, u + wild.gauss(0, 0.016))), min(0.97, max(0.01, v + wild.gauss(0, 0.022))))
+            mer_growth.barnacle(m, wild, p - p.normalized() * 0.004, Vector((p.x, p.y, 0)).normalized(), wild.uniform(0.016, 0.046))
+    for k in range(13):                                                                        # kelp that took hold on its steps and hangs down its back
+        p = rim.back(wild.uniform(0.06, 0.94), wild.choice((0.47, 0.66, 0.82, 0.94)) - 0.01)
+        face = Vector((p.x, p.y, 0)).normalized()
+        for q in range(wild.randint(1, 3)):
+            soft.strand(m, p + Vector((-face.y, face.x, 0)) * wild.gauss(0, 0.1) + face * 0.03, face, wild.uniform(0.35, 1.0), wild, blades=6, size=0.85)
     for k in range(46):
         a = half[0] + half[1] + 0.1 + (2 * math.pi - 2 * half[1] - 0.2) * (k + wild.uniform(0, 0.9)) / 46
         if wild.random() < 0.75:

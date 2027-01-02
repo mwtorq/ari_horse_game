@@ -528,7 +528,7 @@ def pendant(m, x, y, z_ceil, drop=2.2, shade="t_iron"):
 # B2150 (build 3757's rooms read as drawn, not real: every wall one even tone right into the corners): each hall, shop and
 # inner room gets soft corner shade, one see-through sheet along each edge with its darkness in a picture
 # (town_corner_diff.png, make_surface_tex.corner) instead of room_shade's stacked sheets. corner_uvs lays the picture on.
-from room_finish import lift_coplanar, CORNER, edge_shade, _runs, room_corners, _loose_parts, _tight_rect, floor_shade, joinery, corner_uvs  # noqa: E402
+from room_finish import lift_coplanar, white_ceilings, CORNER, edge_shade, _runs, room_corners, _loose_parts, _tight_rect, floor_shade, joinery, corner_uvs  # noqa: E402
 PARTITIONS, SHADED = [], []
 
 
@@ -3427,29 +3427,38 @@ def medallion(m, x, y, z, r, rings=("t_wood_old", "t_trim", "g_gold", "t_plaster
     m.cyl("g_gold", (x, y, zz + 0.008), r * 0.08, 0.004, sides=16)
 
 
+def _light_sheet(m, faces, nrm):
+    """Faces of a lamp-light sheet: a list of [(corner, u, v)]. u and v run from 0 at the edge of the light to 1 where it is full;
+    the World/LampGlow shader fades between them."""
+    bm = m.bm
+    for f_ in faces:
+        vs = [bm.verts.new(c) for c, _, _ in f_]
+        f = bm.faces.new(vs)
+        m._tag([f], "t_lampglow")
+        m.own_uv[f] = {v: (u, w) for v, (_, u, w) in zip(vs, f_)}
+        m.faced[f] = Vector(nrm)
+
+
 def glow(m, x, y, z, r, axis='z', sgn=1, layers=8):
-    """B1038 lamp-light fake: stacked thin sheets (t_glowwash, each brightens what is behind by about 2.5%, B2402), largest first, so
-    a wall, floor or ceiling brightens softly toward the spot nearest a lamp, whatever URP's per-object light limit.
-    axis is the surface's normal ('x', 'y' or 'z'); sgn is the side the sheets stand out to."""
-    n = int(round(layers * 1.5))                                         # B1038: half again as many, fainter
-    for k in range(n):                                                    # sheets (3% each), so no rings show
-        rr = r * (1.0 - 0.8 * k / n)                                      # evenly shrinking discs
-        o = sgn * (0.012 + 0.002 * k)
-        if axis == 'z':
-            m.cyl("t_glowwash", (x, y, z + o), rr, 0.001, sides=20)
-        elif axis == 'x':
-            m.cyl("t_glowwash", (x + o, y, z), rr, 0.001, sides=20, rot=RY(90))
-        else:
-            m.cyl("t_glowwash", (x, y + o, z), rr, 0.001, sides=20, rot=RXq(90))
+    """B1038 lamp-light fake: one thin disc that brightens what is behind it, full in the middle and fading to nothing at the
+    rim, whatever URP's per-object light limit. axis is the surface's normal ('x', 'y' or 'z'); sgn is the side the disc
+    stands out to. B2496: it was twelve stacked discs, each with its own edge, so the light fell off in rings."""
+    q = min(1.0, 0.62 + 0.045 * (layers - 4))                             # a lamp asked for with fewer layers is fainter
+    n, o = 28, sgn * 0.014
+    at = {'z': lambda a, b: (x + a, y + b, z + o), 'x': lambda a, b: (x + o, y + a, z + b), 'y': lambda a, b: (x + a, y + o, z + b)}[axis]
+    rim = [at(r * math.cos(2 * math.pi * k / n), r * math.sin(2 * math.pi * k / n)) for k in range(n)]
+    _light_sheet(m, [[(at(0, 0), 1, q), (rim[k], 0, q), (rim[(k + 1) % n], 0, q)] for k in range(n)],
+                 [sgn if axis == k else 0 for k in 'xyz'])
 
 
 def glow_rect(m, x, y, z, w, d, layers=6, sgn=1):
-    """glow() for a long light (a strip or a row of panels): stacked warm see-through rectangles on the floor (or,
-    with sgn=-1, hanging under a ceiling), each sheet smaller on every side by the same step."""
-    n = int(round(layers * 1.5))
-    for k in range(n):
-        g = 0.8 * min(w, d) * k / n
-        m.box("t_glowwash", (x, y, z + sgn * (0.012 + 0.002 * k)), (w - g, d - g, 0.001))
+    """glow() for a long light (a strip or a row of panels): a rectangle on the floor (or, with sgn=-1, hanging under a ceiling)
+    that fades out toward all four edges."""
+    e, zz = 0.42 * min(w, d), z + sgn * 0.014
+    xs = [(x - w / 2, 0), (x - w / 2 + e, 1), (x + w / 2 - e, 1), (x + w / 2, 0)]
+    ys = [(y - d / 2, 0), (y - d / 2 + e, 1), (y + d / 2 - e, 1), (y + d / 2, 0)]
+    _light_sheet(m, [[((xs[a][0], ys[b][0], zz), xs[a][1], ys[b][1]) for a, b in ((i, j), (i + 1, j), (i + 1, j + 1), (i, j + 1))]
+                     for i in range(3) for j in range(3)], (0, 0, sgn))
 
 
 def shade(m, x, y, z, w, d, layers=6, grow=0.12):
@@ -22264,6 +22273,8 @@ def main():
         corner_uvs(ob)
         joinery(ob, name, () if name in BOARDED else ROOMS.get(name) or BY_HAND.get(name))
         fix_balls(ob)
+        if name != "LmCathedral":                         # its vaults are bare plaster
+            white_ceilings(ob)
         lift_coplanar(ob)
         check_doorways(ob, name)
         BUILT.append(name)
