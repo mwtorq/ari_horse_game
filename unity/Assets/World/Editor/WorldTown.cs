@@ -485,8 +485,9 @@ namespace World.EditorTools
             { "quarry_wall", new Spec(Tex + "quarry_wall_diff.jpg", Tex + "cave_wall_nor.jpg", C(0.96f, 0.95f, 0.92f), 0.06f) },   // its own repeating rock picture (B1923): rock_face_01 is a scan's sheet of pieces and smeared on every face
             { "t_quarryface", new Spec(Tex + "town_quarry_diff.jpg", Tex + "town_quarry_nor.jpg", C(1f, 1f, 1f), 0.05f) },   // the benches' cut faces (make_quarry_face.py, B1984)
             { "t_quarryface_old", new Spec(Tex + "town_quarry_diff.jpg", Tex + "town_quarry_nor.jpg", C(0.90f, 0.87f, 0.80f), 0.05f) },   // faces cut long ago, stained by the weather
-            { "t_sawn", new Spec(Tex + "rock_boulder_dry_diff.jpg", Tex + "rock_boulder_dry_nor.jpg", C(0.98f, 1f, 1.02f), 0.05f) },          // sawn blocks: the quarry's own stone (B1984; a small painted picture drew them as flat green slabs)
-            { "t_sawn_old", new Spec(Tex + "rock_boulder_dry_diff.jpg", Tex + "rock_boulder_dry_nor.jpg", C(0.84f, 0.86f, 0.86f), 0.05f) },
+            { "t_sawn", new Spec(Tex + "rock_boulder_dry_diff.jpg", Tex + "rock_boulder_dry_nor.jpg", C(1.05f, 1.09f, 1.12f), 0.05f) },          // sawn blocks: the quarry's own stone (B1984; a small painted picture drew them as flat green slabs)
+            { "t_sawn_old", new Spec(Tex + "rock_boulder_dry_diff.jpg", Tex + "rock_boulder_dry_nor.jpg", C(0.91f, 0.945f, 0.95f), 0.05f) },
+            { "quarry_loose", new Spec(Tex + "rock_boulder_dry_diff.jpg", Tex + "rock_boulder_dry_nor.jpg", C(0.98f, 1.02f, 1.04f), 0.05f) },    // waste rock by the faces (B2333), the gray of WorldQuarryStone
             { "cave_water", new Spec(null, null, C(0.17f, 0.25f, 0.28f), 0.9f) },              // every cave pool and its wet brim: one material, the World/CaveWater shader (B1924)
             { "rock_face", new Spec(Tex + "quarry_wall_diff.jpg", Tex + "cave_wall_nor.jpg", C(0.78f, 0.79f, 0.80f), 0.05f) },   // the cave mouths' gray bedded rock, as gray as the hillside around it (B1984)
             { "t_redrock", new Spec(Tex + "red_sandstone_diff.jpg", Tex + "cave_wall_nor.jpg", C(0.96f, 0.96f, 0.96f), 0.05f) },   // red sandstone in level beds (Tools/world/make_red_sandstone.py, B1984): a picture that repeats; rock_face_01 is a scan's sheet of pieces and drew stripes

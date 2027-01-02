@@ -127,6 +127,52 @@ half4 WorldBroad(float3 p, half3 n)
     return c;
 }
 
+// The Old Quarry's faces are cut stone (B2333, build 3769, world-new-quarry): the mountains' mossy crag picture hung on them
+// like wallpaper, its spurs standing in rows of V's. A worked face is paler, fresh rock, taken down in beds about 2.3 m high
+// with a dark seam between them, split into lengths of a few meters that differ a little, ribbed by the drill here and there
+// and streaked by water from the lip; the floors are the same stone as dust and chips. Only within 190 m of the quarry's
+// middle. `lie` is the ground's own slope there. The bright look
+// paints its own rock and does not call this.
+half WorldSeam(float at, float wide, float pixel)
+{
+    pixel = max(pixel, 1e-4);
+    return saturate((wide + 0.5 * pixel - abs(frac(at + 0.5) - 0.5)) / pixel) * min(1.0, 2.0 * wide / pixel + 0.15);
+}
+
+half3 WorldQuarryStone(float3 p, half3 lie, half3 albedo)
+{
+    float3 dx = ddx(p), dy = ddy(p);
+    float2 off = p.xz - float2(1700.0, 3710.0);
+    half here = smoothstep(190.0 * 190.0, 172.0 * 172.0, dot(off, off)) * _WorldFarGrainOn;
+    UNITY_BRANCH
+    if (here < 0.01h) return albedo;
+    half level = dot(albedo, half3(0.3h, 0.59h, 0.11h));
+    here *= smoothstep(0.66h, 0.52h, level);                                // snow stays snow
+    half own = level / 0.325h;                                              // the picture's light and dark around its middle tone
+    if (lie.y >= 0.62h)                                                     // floors and benches: dust and chips, where no grass grows
+    {
+        half chips = SAMPLE_TEXTURE2D_GRAD(_WorldFarGrain, sampler_WorldFarGrain, p.xz / 5.0, dx.xz / 5.0, dy.xz / 5.0).r * 2.0h - 1.0h;
+        half3 dust = half3(1.07h, 1.0h, 0.90h) * (0.42h * pow(max(own, 0.02h), 0.4h) * (1.0h + 0.18h * chips));
+        return lerp(albedo, dust, here * (1.0h - WorldGrassCover(albedo)));
+    }
+    bool east = abs(lie.x) > abs(lie.z) * 1.27h;
+    float along = east ? p.z : p.x, dax = east ? dx.z : dx.x, day = east ? dy.z : dy.x;
+    half4 rough = SAMPLE_TEXTURE2D_GRAD(_WorldFarGrain, sampler_WorldFarGrain, float2(along, p.y) / 23.0, float2(dax, dx.y) / 23.0, float2(day, dy.y) / 23.0);
+    half wet = SAMPLE_TEXTURE2D_GRAD(_WorldFarGrain, sampler_WorldFarGrain, float2(along / 11.0, p.y / 130.0), float2(dax / 11.0, dx.y / 130.0), float2(day / 11.0, dy.y / 130.0)).g * 2.0h - 1.0h;
+    half uneven = rough.r * 2.0h - 1.0h;
+    float up = (p.y - 41.76) / 2.33 + uneven * 0.05, bed = floor(up);
+    float run = along / 3.7 + uneven * 0.05 + frac(bed * 0.618), block = floor(run);
+    float chance = frac(sin(block * 12.99 + bed * 78.23) * 437.58);
+    float wideStep = length(float2(dax, day)), tallStep = length(float2(dx.y, dy.y));
+    half tone = 1.0h + (chance - 0.5) * 0.45h;
+    tone *= 1.0h - 0.58h * WorldSeam(up, 0.03, tallStep / 2.33);
+    tone *= 1.0h - 0.48h * WorldSeam(run, 0.014, wideStep / 3.7) * step(0.25, chance);
+    half rib = 0.5 + 0.5 * cos(along * (6.28318 / 0.34));                   // the halves of the drill holes, 34 cm apart
+    tone *= 1.0h - 0.26h * rib * rib * rib * rib * smoothstep(0.25, 0.6, chance) * smoothstep(0.28, 0.1, wideStep);
+    tone *= 1.0h + wet * 0.4h + uneven * 0.12h;
+    return lerp(albedo, half3(1.03h, 1.0h, 0.93h) * (0.48h * tone * pow(max(own, 0.02h), 0.32h)), here);
+}
+
 void WorldFarGrain(inout InputData inputData, inout half3 albedo)
 {
     if (_WorldFarGrainOn < 0.5h) return;
@@ -180,6 +226,7 @@ void WorldFarNormal(inout InputData inputData)
 half4 WorldFarGroundPBR(InputData inputData, half3 albedo, half metallic, half3 specular, half smoothness, half occlusion, half3 emission, half alpha)
 {
     WorldFarNormal(inputData);
+    albedo = WorldQuarryStone(inputData.positionWS, inputData.normalWS, albedo);
     albedo *= WorldStubbleLook(inputData.positionWS, albedo, inputData.normalWS.y) * WorldTreeShade(inputData.positionWS);
     WorldFarGrain(inputData, albedo);
     return UniversalFragmentPBR(inputData, albedo, metallic, specular, smoothness, occlusion, emission, alpha);
@@ -188,6 +235,7 @@ half4 WorldFarGroundPBR(InputData inputData, half3 albedo, half metallic, half3 
 half4 WorldFarGroundPBR(InputData inputData, SurfaceData surfaceData)
 {
     WorldFarNormal(inputData);
+    surfaceData.albedo = WorldQuarryStone(inputData.positionWS, inputData.normalWS, surfaceData.albedo);
     surfaceData.albedo *= WorldStubbleLook(inputData.positionWS, surfaceData.albedo, inputData.normalWS.y) * WorldTreeShade(inputData.positionWS);
     WorldFarGrain(inputData, surfaceData.albedo);
     return UniversalFragmentPBR(inputData, surfaceData);
