@@ -6497,6 +6497,7 @@ namespace CityLife.EditorTools
                     cam.transform.position = at + new Vector3(-9.5f, 2.2f, 8f);
                     cam.transform.LookAt(at + Vector3.up * 0.8f);
                     if (new[] { 5, 6, 7 }.Any(q => Ranch.EditorTools.ShotFilter.Want(Path.Combine(dir, names[q])))) lawns = GrassAround(at);
+                    StreetAround(cl, at, new[] { (-9f, -83f), (4f, -65f), (16f, -83f), (28f, -83f), (48f, -64f), (48f, -49f), (30f, -53f), (30f, -34f), (48f, -24f), (48f, -11f), (11f, -65f) }, baked, hidden);
                     kids.SetActive(false);
                     PoseCast(at, baked, hidden);          // the park cafe's people, who stood with their arms held out (build 3765)
                     Render(render, cam, dir, names[6]);
@@ -6560,6 +6561,25 @@ namespace CityLife.EditorTools
             Vector3 r = new Vector3(d.z, 0f, -d.x);
             StillCrowd(cl, curb + d * 20f, new[] { (2.4f, 6f), (2.4f, 12.5f), (2.4f, 15f), (2.4f, 23f), (2.4f, 34f), (2.4f, 47f), (-14f, 9f), (-14f, 17f), (-14f, 20f), (-14f, 31f), (-14f, 44f) }
                 .Select(o => curb + r * o.Item1 + d * o.Item2).ToArray(), baked, hidden, "bus ride");
+        }
+
+        /// <summary>The city's life round another place than the crossing, for its stills (B2427): the game keeps its traffic, its
+        /// parked cars and its walkers round you wherever you are, and the playground's pictures showed bare streets behind it.
+        /// Two cars on each of the four nearest streets, and walkers at the spots (meters from the place).</summary>
+        static void StreetAround(CityLife cl, Vector3 at, (float x, float z)[] spots, List<GameObject> baked, List<SkinnedMeshRenderer> hidden)
+        {
+            FillStreet(cl, at);
+            var near = Enumerable.Range(0, cl.segA.Length).OrderBy(e => CityLife.Flat((cl.NodePos(cl.segA[e]) + cl.NodePos(cl.segB[e])) * 0.5f - at).sqrMagnitude).Take(4).ToList();
+            var free = new Queue<CityCar>(cl.cars.Where(c => c != null && !c.bus && !c.bike).OrderByDescending(c => CityLife.Flat(c.transform.position - at).sqrMagnitude));
+            for (int k = 0; k < near.Count * 2 && free.Count > 0; k++)
+            {
+                int e = near[k / 2], a = k % 2 == 0 ? cl.segA[e] : cl.segB[e], b = cl.Other(e, a);
+                float len = Vector3.Distance(cl.NodePos(a), cl.NodePos(b)) - 2f * CityLife.StopBack;
+                var car = free.Dequeue();
+                car.gameObject.SetActive(true);
+                car.Pose(cl, a, b, len * (0.22f + 0.17f * (k % 4)));
+            }
+            StillCrowd(cl, at, spots.Select(o => at + new Vector3(o.x, 0f, o.z)).ToArray(), baked, hidden, "playground");
         }
 
         /// <summary>Stands a walker for a still a little farther along if someone is already there, as they keep apart in the
