@@ -15086,6 +15086,57 @@ def flower_pot(seed):
     return [m.finish()] + garden_plants("FlowerPot", seed, places)
 
 
+def gable_trellis(seed=61):
+    """A creeper on a lattice against a house's side wall, with a border of flowers at its foot (B1984): the first and last houses of
+    every small town's street showed a rider one bare wall of boards. The wall is at y = 0.14, the lattice in front of it (Blender -y)."""
+    import random
+    rng = random.Random(seed)
+    m = Mesh("GableTrellis")
+    W, HT = 1.15, 4.3
+    for k in range(6):                                                            # uprights, a little uneven at the top
+        x = -W + 2 * W * k / 5
+        m.box("t_wood_gray", (x, 0.02, 0.15 + (HT + rng.uniform(-0.12, 0.08)) / 2), (0.032, 0.022, HT))
+    for k in range(13):
+        m.box("t_wood_gray", (0, -0.002, 0.42 + 0.325 * k), (2 * W + 0.12, 0.018, 0.03))
+    for z in (0.75, 2.4, 3.95):                                                   # held off the boards
+        for sx in (-1, 1):
+            m.box("t_wood_gray", (sx * W * 0.6, 0.085, z), (0.05, 0.11, 0.05))
+    stems = []
+    for k in range(5):                                                            # canes from the ground, leaning their own way
+        x0, lean = -0.85 + 0.42 * k + rng.uniform(-0.08, 0.08), rng.uniform(-0.12, 0.12)
+        top, p = rng.uniform(2.9, 4.5), Vector((x0, -0.10, -0.05))
+        for q in range(1, 9):
+            z = top * q / 8
+            n = Vector((x0 + lean * z + 0.09 * math.sin(z * 2.3 + k * 1.7), -0.03 - 0.02 * math.sin(z * 3 + k), z))
+            m.beam("t_bark", p, n, 0.030 - 0.0026 * q, 0.030 - 0.0026 * q)
+            p = n
+            stems.append((n, 1 - 0.55 * q / 8))
+    cards, li = [], m.slot("t_vineleaf")
+    for c_, full in stems:
+        for _ in range(int(8 * full) + 3):
+            c = c_ + Vector((rng.gauss(0, 0.20), rng.uniform(-0.17, 0.0), rng.gauss(0, 0.20)))
+            c.z = max(0.16, c.z)
+            s_, spin, out = rng.uniform(0.26, 0.46) / 2, rng.uniform(-0.8, 0.8), rng.uniform(-0.35, 0.35)
+            a = Vector((math.cos(spin), out, math.sin(spin))).normalized() * s_
+            b = Vector((-math.sin(spin), -rng.uniform(0.0, 0.55), math.cos(spin))).normalized() * s_
+            f = m.bm.faces.new([m.bm.verts.new(c + u * a + v * b) for u, v in ((-1, -1), (1, -1), (1, 1), (-1, 1))])
+            f.material_index = li
+            cards.append((rng.randrange(4), rng.random() < 0.5))
+    _heap(m, "g_soil", (0, -0.42, -0.06), 2.5, 0.55, 0.13, seed)
+    ob = m.finish()
+    uvl, k = ob.data.uv_layers.active.data, 0
+    for poly in ob.data.polygons:                                                  # one spray of the 2 x 2 leaf sheet to a card
+        if ob.data.materials[poly.material_index].name != "t_vineleaf":
+            continue
+        cell, flip = cards[k]
+        k += 1
+        for j, (u, v) in zip(poly.loop_indices, ((0, 0), (1, 0), (1, 1), (0, 1))):
+            uvl[j].uv = ((cell % 2) * 0.5 + (1 - u if flip else u) * 0.5, (cell // 2) * 0.5 + v * 0.5)
+    kinds = ("daisy", "zinnia", "petunia", "marigold", "daisy", "petunia")
+    places = [(kinds[(q * 5 + r) % 6], (-1.6 + 0.46 * q + rng.uniform(-0.1, 0.1), -0.30 - 0.24 * r + rng.uniform(-0.05, 0.05), 0.05), rng.uniform(0.9, 1.25)) for q in range(8) for r in (0, 1)]
+    return [ob] + garden_plants("GableTrellis", seed, places, 0.25)
+
+
 def mailbox():
     """A rural mailbox on a post (B520): a round-topped box with its red flag up."""
     m = Mesh("Mailbox")
@@ -15969,7 +16020,7 @@ def main():
                              ("BeachUmbrellaBlue", lambda: beach_umbrella("BeachUmbrellaBlue", "t_blue"), False),
                              ("BeachChair", beach_chair, False),                       # Driftwood is build_driftwood.py's
                              ("BeachRock", beach_rock, True), ("DuneGrass", dune_grass, False),
-                             ("TownStreet", lambda: town_street("TownStreet", 3.5, 2.35), False), ("TownStreetEnd", lambda: town_street_end(3.5, 2.35), False), ("TownStreetEndB", lambda: town_street_end(3.0, 1.85), False), ("HitchRail", hitch_rail, False), ("WaterTrough", water_trough, False), ("Bench", bench, False), ("Planter", lambda: planter(3), False), ("FlowerPot", lambda: flower_pot(4), False), ("Mailbox", mailbox, False), ("TreeGrate", tree_grate, False), ("StreetSign", lambda: street_blade("StreetSign", 2.62, True), False), ("StreetBlade", lambda: street_blade("StreetBlade", 2.9), False), ("FireHydrant", fire_hydrant, False), ("TrashCan", trash_can, False), ("UtilityPole", utility_pole, False), ("PowerLine", power_line, False), ("TrafficLight", traffic_light, False), ("RoadSignHorse", lambda: road_sign("horse", "RoadSignHorse", 0.95), False), ("RoadSignStop", lambda: road_sign("stop", "RoadSignStop", 0.76), False), ("RoadSignSpeed", lambda: road_sign("speed", "RoadSignSpeed", 0.6), False), ("RoadSignParking", lambda: road_sign("parking", "RoadSignParking", 0.45), False), ("RoadSignYield", lambda: road_sign("yield", "RoadSignYield", 0.9), False), ("ManholeCover", manhole_cover, False), ("StormDrain", storm_drain, False), ("AsphaltPatch", lambda: asphalt_patch(7), False), ("Crosswalk", crosswalk, False), ("TownStreetB", lambda: town_street("TownStreetB", 3.0, 1.85), False), ("PicketFence", picket_fence, False), ("GardenBed", garden_bed, False), ("GardenBedRoots", lambda: garden_bed("GardenBedRoots", 7, (("beans", 5), ("carrot", 6), ("beet", 6))), False),
+                             ("TownStreet", lambda: town_street("TownStreet", 3.5, 2.35), False), ("TownStreetEnd", lambda: town_street_end(3.5, 2.35), False), ("TownStreetEndB", lambda: town_street_end(3.0, 1.85), False), ("HitchRail", hitch_rail, False), ("WaterTrough", water_trough, False), ("Bench", bench, False), ("Planter", lambda: planter(3), False), ("FlowerPot", lambda: flower_pot(4), False), ("GableTrellis", gable_trellis, False), ("Mailbox", mailbox, False), ("TreeGrate", tree_grate, False), ("StreetSign", lambda: street_blade("StreetSign", 2.62, True), False), ("StreetBlade", lambda: street_blade("StreetBlade", 2.9), False), ("FireHydrant", fire_hydrant, False), ("TrashCan", trash_can, False), ("UtilityPole", utility_pole, False), ("PowerLine", power_line, False), ("TrafficLight", traffic_light, False), ("RoadSignHorse", lambda: road_sign("horse", "RoadSignHorse", 0.95), False), ("RoadSignStop", lambda: road_sign("stop", "RoadSignStop", 0.76), False), ("RoadSignSpeed", lambda: road_sign("speed", "RoadSignSpeed", 0.6), False), ("RoadSignParking", lambda: road_sign("parking", "RoadSignParking", 0.45), False), ("RoadSignYield", lambda: road_sign("yield", "RoadSignYield", 0.9), False), ("ManholeCover", manhole_cover, False), ("StormDrain", storm_drain, False), ("AsphaltPatch", lambda: asphalt_patch(7), False), ("Crosswalk", crosswalk, False), ("TownStreetB", lambda: town_street("TownStreetB", 3.0, 1.85), False), ("PicketFence", picket_fence, False), ("GardenBed", garden_bed, False), ("GardenBedRoots", lambda: garden_bed("GardenBedRoots", 7, (("beans", 5), ("carrot", 6), ("beet", 6))), False),
                              ("GardenBedGreens", lambda: garden_bed("GardenBedGreens", 8, (("cabbage", 3), ("chard", 5), ("strawberry", 5))), False), ("BerryRow", berry_row, False), ("PicketGate", picket_gate, False), ("CampTent", camp_tent, False), ("Campfire", campfire, False), ("HayStack", hay_stack, False)]:
         clear()
         ob = fn()
