@@ -5,6 +5,17 @@
 #ifndef WORLD_TERRAIN_FAR_INCLUDED
 #define WORLD_TERRAIN_FAR_INCLUDED
 
+// Dry ground and grass mirror no sky (B1984, build 3767, house-front). URP gives even a wholly matte surface the 4% of the
+// sky that smooth plastic mirrors, more the flatter it is looked along. In linear light that laid a pale blue film over
+// bare lawn and far hills (blue against green 0.38, where the tufts beside them had 0.22), and real turf and soil hide it
+// in their own shade. The sky's own light from above (indirectDiffuse) stays. It also spares phones a sky picture read.
+#include "Packages/com.unity.render-pipelines.universal/ShaderLibrary/Core.hlsl"
+#include "Packages/com.unity.render-pipelines.universal/ShaderLibrary/BRDF.hlsl"
+half3 WorldMatteBRDF(BRDFData brdfData, half3 indirectDiffuse, half3 indirectSpecular, half fresnelTerm)
+{
+    return indirectDiffuse * brdfData.diffuse;
+}
+#define EnvironmentBRDF WorldMatteBRDF
 #include "Packages/com.unity.render-pipelines.universal/ShaderLibrary/Lighting.hlsl"
 
 TEXTURE2D(_WorldFarGrain); SAMPLER(sampler_WorldFarGrain);
