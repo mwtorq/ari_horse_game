@@ -584,7 +584,9 @@ solid = [o for o in solid if o is not None]
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import hay_bales
 rooms = [join(solid, "BarnRoomsSolid"), join(detail, "BarnRoomsDetail")]
+import yard_props
 hay_bales.litter(rooms[1])
+yard_props.dress("BarnRooms", rooms)
 for b in bales:
     hay_bales.bales(b)                                     # packed straw in place of the boxes (B1984)
 export(rooms + bales, "BarnRooms")
@@ -605,7 +607,9 @@ for z in (0.25, H - 0.25):
     parts.append(cyl("Pin", "metal_dark", (0.0, -TH / 2 - 0.02, z), 0.018, 0.018, 0.16, sides=8))
 parts.append(box("Handle", "metal_dark", (W - 0.14, -TH / 2 - 0.04, 1.0), (0.02, 0.02, 0.2)))
 parts.append(box("Latch", "metal_dark", (W - 0.14, TH / 2 + 0.035, 1.0), (0.12, 0.02, 0.04)))
-export([join(parts, "LeanToDoor")], "LeanToDoor")
+leaf = [join(parts, "LeanToDoor")]
+yard_props.dress("LeanToDoor", leaf)
+export(leaf, "LeanToDoor")
 
 # ====================================================================== wheelbarrow
 def tray():
@@ -667,7 +671,9 @@ load = [lump("Load", "br_manure", (0, -0.12, 0.58), (0.52, 0.82, 0.2), noise=0.1
 for k in range(16):
     load.append(box("Straw", "hay", (rng.uniform(-0.2, 0.2), rng.uniform(-0.45, 0.2), 0.62 + rng.uniform(0, 0.06)),
                     (rng.uniform(0.08, 0.22), 0.01, 0.008), rz=rng.uniform(0, 3.14), ry=rng.uniform(-0.3, 0.3)))
-export([join(load, "WheelbarrowMuck")], "WheelbarrowMuck")
+load = [join(load, "WheelbarrowMuck")]
+yard_props.dress("WheelbarrowMuck", load)
+export(load, "WheelbarrowMuck")
 
 # ====================================================================== stall muck
 reset()
@@ -683,7 +689,9 @@ for k in range(110):                                        # wet, trampled bedd
     a, rr = rng.uniform(0, 6.28), abs(rng.gauss(0, 0.22))
     muck.append(box("Soiled", "br_soiled", (px + math.cos(a) * rr, py + math.sin(a) * rr, 0.012),
                     (rng.uniform(0.08, 0.2), 0.01, 0.005), rz=rng.uniform(0, 3.14), ry=rng.uniform(-0.15, 0.15)))
-export([join(muck, "StallMuck")], "StallMuck")
+muck = [join(muck, "StallMuck")]
+yard_props.dress("StallMuck", muck)
+export(muck, "StallMuck")
 
 # ====================================================================== auto-care machine (food room)
 reset()
@@ -847,7 +855,7 @@ spec("br_pipe", color=(0.82, 0.82, 0.8), smooth_=0.4)
 spec("br_bowl", color=(0.22, 0.22, 0.23), smooth_=0.4, metal=0.5)
 spec("br_grain", base="Textures/br_hessian_diff.jpg", color=(0.85, 0.66, 0.36), smooth_=0.1)
 spec("br_dung", base="Textures/br_manure_diff.jpg", color=(0.24, 0.21, 0.13), smooth_=0.25)
-spec("br_soiled", base="Textures/hay_diff.jpg", color=(0.36, 0.28, 0.16), smooth_=0.05)
+spec("br_soiled", base="Textures/straw_bed_diff.jpg", normal="Textures/straw_bed_nor.jpg", color=(0.55, 0.46, 0.36), smooth_=0.05)
 spec("martingale_tack", base="Textures/br_leather_diff.jpg", normal="Textures/br_leather_nor.jpg", color=(0.42, 0.27, 0.17), smooth_=0.28, cull="off")
 spec("martingale_tack_ring", color=(0.7, 0.7, 0.68), smooth_=0.6, metal=0.8, cull="off")
 # Tack sold at Gary's (Backlog/Editor/RanchSceneBuilder.Tack.cs fits them to each horse).

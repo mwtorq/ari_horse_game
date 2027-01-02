@@ -7,7 +7,7 @@ committed CC0 dry-grass photo.
 import bpy, bmesh, sys, os, json, math
 import numpy as np
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
-import hay_bales
+import hay_bales, yard_props
 from mathutils import Vector, Matrix
 from PIL import Image, ImageFilter
 
@@ -133,6 +133,7 @@ for i in range(n):
     m.quad("trough_metal", [(a0, b0, 0.03), (a1, b1, 0.03), (0, 0, 0.03), (0, 0, 0.03)][:3] + [(0, 0, 0.03)],
            [(u0, 0), (u1, 0), (0.5, 0.5), (0.5, 0.5)])
 trough = m.finish()
+yard_props.dress("WaterTrough", [trough])
 export(trough)
 
 m = Mesh("TroughWater")
@@ -158,7 +159,9 @@ m.tube("pump_iron", (0, 0, 1.27), (0, 0, 1.4), 0.018)                      # plu
 m.tube("pump_iron", (0, -0.05, 1.2), (0, -0.12, 1.34), 0.022)              # handle bracket
 m.tube("pump_iron", (0, 0.03, 1.4), (0, -0.62, 1.05), 0.02, 0.016)         # handle
 m.tube("pump_iron", (0, -0.62, 1.05), (0, -0.72, 0.99), 0.024, 0.024)      # hand grip
-export(m.finish())
+pump = m.finish()
+yard_props.dress("WaterPump", [pump])
+export(pump)
 
 # ---------------------------------------------------------------- hay bales
 m = Mesh("HayStack")
@@ -243,7 +246,7 @@ mat("trough_metal", base="Textures/corrugated_iron_diff.jpg", normal="Textures/c
 mat("trough_rim", color=[0.62, 0.64, 0.66], smoothness=0.5, metallic=0.6)
 mat("trough_water", color=[0.16, 0.24, 0.26], smoothness=0.94)
 mat("pump_iron", color=[0.10, 0.17, 0.13], smoothness=0.38, metallic=0.35)
-mat("pump_pad", base="Textures/stone_base_diff.jpg", color=[0.9, 0.9, 0.88], smoothness=0.1)
+mat("pump_pad", base="Assets/World/Art/Textures/Town/town_concrete_floor_diff.jpg", color=[0.84, 0.82, 0.78], smoothness=0.1)
 mat("hay", base="Textures/hay_diff.jpg", color=[1, 1, 1], smoothness=0.05)
 mat("hay_twine", color=[0.85, 0.42, 0.12], smoothness=0.2)
 mat("hay_bale", base="Textures/straw_bed_diff.jpg", normal="Textures/straw_bed_nor.jpg", color=[1.0, 0.95, 0.8], smoothness=0.05)
