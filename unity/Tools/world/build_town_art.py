@@ -5614,8 +5614,11 @@ def c_lighthouse():
     F = 1.2                                                                       # the tower room's floor
     m.cyl("t_stone", (0, 0, 0), 4.4, F, sides=24)                                 # rock-built footing
     DOOR = -math.pi / 2                                                           # the door faces -y, the path
-    _ring_wall(m, "t_whitebrick", (0, 0), 3.25, 0.3, F, 4.6, gap=(DOOR, 1.3), n=72)
-    m.box("t_whitebrick", (0, -3.25, 4.07), (1.9, 0.32, 1.06))                    # over the doorway
+    # one smooth wall, its brick running on around it (build 3769: 72 panels all wore the same patch of brick, and a flat slab
+    # stood out of the curve over the door)
+    laps = round(math.tau * 3.4 / UVS.get("t_whitebrick", 1.0))
+    _round_lining(m, "t_whitebrick", (0, 0), 3.4, 3.1, F, 3.54, gap=(DOOR, 0.235), turns=laps)
+    _round_lining(m, "t_whitebrick", (0, 0), 3.4, 3.1, 3.54, 4.6, turns=laps)
     # B1984: the tower in painted masonry, round and smooth, with a corbeled crown, a railed gallery and a glazed lantern room
     at = lambda z: 3.4 - (3.4 - 2.3) * (z - 4.6) / 15.6
     TS = 48
@@ -5741,14 +5744,17 @@ def c_lighthouse():
     m.cyl("t_iron", (0, 0.4, F), 0.09, 3.4, sides=10)                             # the stair's center post
     for k in range(9):                                                            # iron treads winding round it, from the back
         a = math.radians(20 + 34 * k)
-        m.box("t_iron", (0.95 * math.cos(a), 0.4 + 0.95 * math.sin(a), F + 0.25 + 0.32 * k), (1.7, 0.42, 0.05), rot=(0, 0, a))
-        ca, sa = math.cos(a), math.sin(a)                                         # each tread: a nosing bar along its front edge and a bracket up from the post
+        ca, sa = math.cos(a), math.sin(a)
+        zt_ = F + 0.25 + 0.32 * k                                                 # wedge-shaped, as treads around a post are: narrow at it, deep at the rail
+        plate = [(0.08, -0.10), (1.80, -0.21), (1.80, 0.36), (0.08, 0.10)]
+        lo_, hi_ = [[m.bm.verts.new((u * ca - v * sa, 0.4 + u * sa + v * ca, zt_ + dz)) for u, v in plate] for dz in (-0.02, 0.02)]
+        m._tag({m.bm.faces.new(hi_), m.bm.faces.new(lo_[::-1])} | {m.bm.faces.new((lo_[i], lo_[(i + 1) % 4], hi_[(i + 1) % 4], hi_[i])) for i in range(4)}, "t_iron")                                         # each tread: a nosing bar along its front edge and a bracket up from the post
         z_ = F + 0.25 + 0.32 * k
         m.beam("t_iron", (0.12 * ca + 0.2 * sa, 0.4 + 0.12 * sa - 0.2 * ca, z_ + 0.02), (1.78 * ca + 0.2 * sa, 0.4 + 1.78 * sa - 0.2 * ca, z_ + 0.02), 0.035, 0.07)
         m.beam("t_iron", (0.1 * ca, 0.4 + 0.1 * sa, z_ - 0.32), (0.9 * ca, 0.4 + 0.9 * sa, z_ - 0.03), 0.03, 0.05)
-        for j in range(5):                                                        # raised ribs across the plate, so it reads as cast iron
-            r_ = 0.35 + 0.3 * j
-            m.box("t_iron", (r_ * ca, 0.4 + r_ * sa, z_ + 0.028), (0.02, 0.4, 0.008), rot=(0, 0, a))
+        for j in range(9):                                                        # raised ribs across the plate, so it reads as cast iron
+            r_ = 0.28 + 0.17 * j
+            m.box("t_iron", (r_ * ca - 0.07 * r_ / 1.8 * sa, 0.4 + r_ * sa + 0.07 * r_ / 1.8 * ca, z_ + 0.022), (0.022, 0.16 + 0.33 * r_ / 1.8, 0.008), rot=(0, 0, a))
     m.box("c_dark", (0, 0.4, 4.53), (1.2, 1.2, 0.06))                             # the hatch up into the tower
     tread = [(math.radians(20 + 34 * k), F + 0.25 + 0.32 * k) for k in range(9)]
     for (a0_, z0_), (a1_, z1_) in zip(tread, tread[1:]):                         # outer stringer and hand rail joining the treads
@@ -5760,17 +5766,20 @@ def c_lighthouse():
         m.cyl("t_iron", (1.78 * math.cos(a_), 0.4 + 1.78 * math.sin(a_), z_), 0.02, 0.9, sides=6)
     _round_lining(m, "t_stone", (0, 0), 3.0, 3.1, F, F + 0.96, gap=(DOOR, 0.275))      # a rubble dado around the room in one piece (B1984)
     _round_lining(m, "t_wood", (0, 0), 2.97, 3.08, F + 0.95, F + 1.03, gap=(DOOR, 0.275))
-    m.box("t_wood", (-3.04, -0.4, F + 1.75), (0.04, 1.1, 0.8))                    # a sea chart in a frame
-    m.box("g_cream", (-3.01, -0.4, F + 1.75), (0.02, 0.96, 0.66))
-    coast = ((-0.44, 0.10), (-0.30, 0.16), (-0.18, 0.08), (-0.06, 0.12), (0.08, 0.02), (0.20, 0.06), (0.32, -0.08), (0.44, -0.04))
-    for (y0_, z0_), (y1_, z1_) in zip(coast, coast[1:]):                          # an inked coastline, soundings and a compass rose
-        m.beam("t_timber", (-2.998, -0.4 + y0_, F + 1.75 + z0_), (-2.998, -0.4 + y1_, F + 1.75 + z1_), 0.008)
-    for y_, z_ in ((-0.3, -0.05), (-0.2, -0.18), (-0.05, -0.08), (0.08, -0.2), (0.02, 0.22), (0.3, 0.2)):
-        m.box("t_timber", (-2.998, -0.4 + y_, F + 1.75 + z_), (0.004, 0.02, 0.012))
-    for a_ in (0, 45, 90, 135):
-        r_ = 0.07 if a_ % 90 == 0 else 0.04
-        dy, dz = r_ * math.cos(math.radians(a_)), r_ * math.sin(math.radians(a_))
-        m.beam("t_red", (-2.996, -0.12 - dy, F + 1.55 - dz), (-2.996, -0.12 + dy, F + 1.55 + dz), 0.007)
+    sx_, sy_, sr_ = on_wall(188, 2.985)                                            # the coast's own sea chart, framed, hung flat on the round wall (B1984: half of it was inside the plaster)
+    along, inward = Vector((math.cos(sr_), math.sin(sr_), 0)), Vector((-math.cos(sr_ - math.pi / 2), -math.sin(sr_ - math.pi / 2), 0))
+    hang = lambda u, z, d: Vector((sx_, sy_, F + 1.78)) + along * u + Vector((0, 0, z)) + inward * d
+    m.box("t_wood_old", hang(0, 0, 0), (1.06, 0.02, 0.73), rot=(0, 0, sr_))
+    sheet_ = m.bm.faces.new([m.bm.verts.new(hang(u, z, 0.014)) for u, z in ((-0.5, -0.344), (0.5, -0.344), (0.5, 0.344), (-0.5, 0.344))])
+    sheet_.normal_update()
+    flip_ = sheet_.normal.dot(inward) < 0
+    if flip_:
+        sheet_.normal_flip()
+    m._tag({sheet_}, "t_sea_chart")
+    right_ = along.dot(Vector((-inward.y, inward.x, 0)))                          # +1 when `along` runs to the right as you face the chart
+    m.own_uv[sheet_] = {v: ((0.5 + right_ * (v.co - hang(0, 0, 0.014)).dot(along)), (v.co.z - F - 1.78 + 0.344) / 0.688) for v in sheet_.verts}
+    for u, z, w_, h_ in ((-0.535, 0, 0.07, 0.83), (0.535, 0, 0.07, 0.83), (0, 0.38, 1.0, 0.07), (0, -0.38, 1.0, 0.07)):
+        m.box("t_wood", hang(u, z, 0.022), (w_, 0.045, h_), rot=(0, 0, sr_))
     bx_, by_, br_ = on_wall(-15, 3.04)                                             # the barometer: a turned oak back, brass bezel, white dial and blue steel hands
     n_ = Vector((-math.cos(br_ - math.pi / 2), -math.sin(br_ - math.pi / 2), 0))  # out of the wall, into the room
     r_ax = Vector((-n_.y, n_.x, 0))
@@ -6424,12 +6433,12 @@ def _hung_coat(m, mat, peg, yaw, long=1.05, wide=0.44, seed=0):
     _tube(m, mat, [M @ Vector((0.075 * math.cos(a), 0.058 * math.sin(a), -0.035 + 0.008 * math.sin(a))) for a in [math.tau * k / 12 for k in range(12)]], 0.017, sides=6, closed=True)   # the collar, turned down
 
 
-def _round_lining(m, mat, c, r0, r1, z0, z1, gap=None, seg=72):
+def _round_lining(m, mat, c, r0, r1, z0, z1, gap=None, seg=72, turns=None):
     """A round room's lining in one smooth piece, its picture running on around it: from r0 (the face you see) out to r1.
     gap = (angle, half width in radians) leaves the doorway."""
     a0, a1 = (gap[0] + gap[1], gap[0] + math.tau - gap[1]) if gap else (0.0, math.tau)
     sc = UVS.get(mat, 1.0)
-    turns = max(1, round(math.tau * r0 / sc)) if gap is None else math.tau * r0 / sc
+    turns = turns or (max(1, round(math.tau * r0 / sc)) if gap is None else math.tau * r0 / sc)
     col = []
     for i in range(seg + 1):
         a = a0 + (a1 - a0) * i / seg

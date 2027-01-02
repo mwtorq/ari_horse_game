@@ -109,6 +109,7 @@ namespace World.EditorTools
             trees = EdgeTrees(trees, splat);                       // no leafy trees up the edge's cliffs or on the snow (B1553)
             trees = HillTrees(trees, splat, PlacedSpots());        // woods on the mountain north-west of the city (B1556)
             trees = WorldOrchard.Clear(trees);                     // no wild trees between the orchard's rows (B2220)
+            WorldTreeShade.Draw(trees, meta.half);                 // the shade under trees past the real shadows (B2312)
             var layers = meta.layers.Append(SeaBed).Select(MakeLayer).ToArray();     // the sea bed is not in the world data: BuildTile lays it by depth
             var protos = meta.protos.Append(SageKind).Append(JuniperKind).Append("PineASnow").Append("PineBSnow").Select(MakeTreePrefab).ToArray();
 
@@ -1014,7 +1015,11 @@ namespace World.EditorTools
                     return needles;
                 }
                 case "needle_cards_snow":                            // snow along the boughs (Tools/world/snow_pines.py, B1984)
-                    return Leafy(Cutout("needle_cards_snow", Art + "/Textures/world_needle_snow_atlas.png", 0.4f, Color.white, true));
+                {
+                    var sn = Leafy(Cutout("needle_cards_snow", Art + "/Textures/world_needle_snow_atlas.png", 0.4f, Color.white, true));
+                    if (sn != null && sn.HasProperty("_Snowy")) sn.SetFloat("_Snowy", 1f);      // none on a bough's underside
+                    return sn;
+                }
                 case "needle_cards_snowfar":
                 {
                     // the two pines' far pictures only: columns 2 and 3, rows 2 to 4 of the far trees' atlas

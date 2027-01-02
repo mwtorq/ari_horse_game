@@ -21,6 +21,7 @@ Shader "Style/Leaf"
         _Flat ("Even shade (1 for the solid crown core)", Range(0, 1)) = 0
         _TopLift ("Crown tops seen from above: lift", Range(0, 3)) = 0.4
         _LiftScale ("Share of the lift this material takes (far-tree cards take less)", Range(0, 1)) = 1
+        _Snowy ("Snow on top of the boughs (the snow country's pines)", Float) = 0
     }
     SubShader
     {
@@ -47,6 +48,7 @@ Shader "Style/Leaf"
             half _ShadowSoft;
             half _Puff;
             half _Flat;
+            half _Snowy;
         CBUFFER_END
 
         // Leaf clusters sit a little further out along their rounded normals, so each mass reads fuller.
@@ -107,6 +109,19 @@ Shader "Style/Leaf"
             float keep = max(smoothstep(least + 0.04, least + 0.18, facing), saturate(away / 25.0 - 2.0));
             float n = LeafPatch(uv);
             clip(max(keep, step(0.5, _Flat)) - 0.98 * n - 0.01);
+        }
+
+        // Snow lies on a bough, not under it (B1984, build 3769: the snowy pines drew as gray specks all over). Seen from
+        // below, a snowy card shows its needles; `white` comes back as the share of this spot that is snow.
+        half3 SnowOnTop(half3 albedo, float3 fromEye, out half white)
+        {
+            white = smoothstep(0.5h, 0.72h, min(albedo.r, min(albedo.g, albedo.b)));
+            if (_Snowy < 0.5h) return albedo;
+            float3 face = cross(ddx(fromEye), ddy(fromEye));
+            face *= dot(face, fromEye) > 0.0 ? -1.0 : 1.0;                   // toward the eye
+            half under = smoothstep(0.30h, -0.10h, (half)(face.y / max(length(face), 1e-12))) * white;
+            white -= under;
+            return lerp(albedo, half3(0.028h, 0.058h, 0.030h), under);
         }
 
         half4 LeafSample(float2 uv)
@@ -230,7 +245,8 @@ Shader "Style/Leaf"
                 ViewCut(i.positionWS, i.positionCS);
                 EdgeOn(i.fromEye, i.uv);
                 half share;
-                half3 albedo = LeafSoft(i.uv, share).rgb * _BaseColor.rgb;
+                half white;
+                half3 albedo = SnowOnTop(LeafSoft(i.uv, share).rgb * _BaseColor.rgb, i.fromEye, white);
                 float3 V = normalize(_WorldSpaceCameraPos - i.positionWS);
                 // `high` is 1 from well above the leaves, `seen` also when looking down at them; both are 0 from the ground.
                 // A bush under a rider's eyes counts as seen but not as high, so it keeps the ground's own look.
@@ -242,7 +258,6 @@ Shader "Style/Leaf"
                 half deep = saturate(1.75h - dot(albedo, half3(0.2126h, 0.7152h, 0.0722h)) * 18.0h) * high;
                 half pv = lerp(i.skyPatch.a, 0.5h + 0.6h * (i.skyPatch.a - 0.3h), deep);
                 // Snow on a pine's boughs (B2231) stays as white as the snow on the ground: no leaf color is laid over it.
-                half white = smoothstep(0.5h, 0.72h, min(albedo.r, min(albedo.g, albedo.b)));
                 half3 own = albedo;
                 albedo *= lerp(lerp(half3(0.86h, 0.93h, 1.0h), half3(0.58h, 0.72h, 0.86h), high),
                                lerp(half3(1.06h, 1.03h, 0.92h), half3(1.16h, 1.04h, 0.78h), high), pv);

@@ -127,3 +127,11 @@ if np.ptp(broad) > 0.06:
     for _ in range(2):
         roof = roof / np.stack([gaussian_filter(roof[..., c], roof.shape[0] * 0.09, mode="wrap") for c in range(3)], -1) * mean
     save("town_roof_slate_diff.jpg", roof)
+
+# cast iron: black paint gone gray with handling, a little rust in the pits (build 3769: lamp posts and stairs were one flat near-black)
+cast = even(get("rust_coarse_01"), 40) @ (.3, .59, .11)
+cast = 1 + (cast - 1) * 0.55
+pits = np.clip((gaussian_filter(cast, 1.2, mode="wrap") * -1 + 1 + 0.10 * noise(26) - 0.10) / 0.12, 0, 1)[..., None] * 0.28
+worn = np.clip(0.5 * noise(34) - 0.35, 0, 0.5)[..., None]
+iron = np.array((57.0, 57.0, 58.0)) * (1 - worn) + np.array((88.0, 86.0, 82.0)) * worn
+save("town_iron_diff.jpg", (iron * (1 - pits) + np.array((84.0, 58.0, 42.0)) * pits) * cast[..., None])

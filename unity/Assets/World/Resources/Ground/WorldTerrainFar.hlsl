@@ -51,17 +51,42 @@ half WorldPastTufts(float3 p)
 // shows its clumps: light and dark at 0.3, 1 and 4 m, the dark ones greener and the light ones drier. And a tuft stands
 // in its neighbors' shade, so the whole is a little darker than the bare picture. `wide` is the 231 m sample's turf;
 // `dx` and `dy` are the ground's steps per pixel, handed in so this can sit behind a branch.
+// In fall (`_WorldFallGreen` 1, set by Rider.Seasons) low and damp spots stay green while the rest has dried: one even straw from fence to
+// fence read as a carpet (build 3769, season-overlook-fall).
+half _WorldFallGreen;
 half3 WorldTuftLook(float3 p, half wide, float2 dx, float2 dy)
 {
     // Seen from a rider's height a far field is so foreshortened that the picture blurred to one flat color (build 3765,
     // style-fall-lane): its steps stop at 5 m, so clumps of that size and up still show.
+    // Nearer than that the tufts themselves still show as specks, or a lawn went from grass to smooth felt along the line where
+    // the real tufts stop (build 3769, world-new-river). They are read by the narrow way across the picture, a little soft
+    // so they don't twinkle as you ride, and are gone by 350 m off.
+    float least = lerp(max(2.2 * min(length(dx), length(dy)), 0.02), 5.0, saturate(distance(p, _WorldSpaceCameraPos) / 350.0));
+    half tuft = SAMPLE_TEXTURE2D_LOD(_WorldFarGrain, sampler_WorldFarGrain, p.xz * (1.0 / 5.3), log2(max(least * (512.0 / 5.3), 1.0))).r * 2.0h - 1.0h;
     dx *= min(1.0, 5.0 / max(length(dx), 0.001));
     dy *= min(1.0, 5.0 / max(length(dy), 0.001));
     half clump = SAMPLE_TEXTURE2D_GRAD(_WorldFarGrain, sampler_WorldFarGrain, p.xz * (1.0 / 61.0), dx / 61.0, dy / 61.0).g * 2.0h - 1.0h;
-    half tuft = SAMPLE_TEXTURE2D_GRAD(_WorldFarGrain, sampler_WorldFarGrain, p.xz * (1.0 / 13.0), dx / 13.0, dy / 13.0).g * 2.0h - 1.0h;
-    half n = clamp((wide * 2.0h - 1.0h) * 0.7h + clump * 0.7h + tuft * 0.45h, -0.42h, 0.42h);
+    half n = clamp((wide * 2.0h - 1.0h) * 0.7h + clump * 0.7h + tuft * 0.5h, -0.45h, 0.45h);
     half3 hue = n < 0.0h ? 1.0h - n * half3(-0.12h, 0.03h, -0.06h) : 1.0h + n * half3(0.10h, 0.0h, -0.06h);
+    hue *= lerp(half3(1.0h, 1.0h, 1.0h), half3(0.82h, 1.0h, 0.82h), _WorldFallGreen * smoothstep(-0.1h, 0.28h, (0.5h - wide) * 1.4h - clump * 0.5h));
     return hue * ((1.0h + n) * WORLD_TUFT_DEEP);
+}
+
+// The shade of trees past the reach of the real shadows (B2312): WorldTreeShade.cs draws every crown of the land into one
+// picture. It is read toward the sun at two heights of a crown, so the shade falls away from the sun and grows longer as
+// the sun sinks, and it takes over just where the real shadows fade out. Returns what to multiply the ground by.
+TEXTURE2D(_WorldTreeShade); SAMPLER(sampler_WorldTreeShade);
+half _WorldTreeShadeOn;
+half3 WorldTreeShade(float3 p)
+{
+    half past = _WorldTreeShadeOn * GetMainLightShadowFade(p);
+    half power = saturate(dot(_MainLightColor.rgb, half3(0.3h, 0.59h, 0.11h)) * 1.3h);           // the moon throws hardly any
+    UNITY_BRANCH
+    if (past * power < 0.01h) return 1.0h;
+    float2 lean = _MainLightPosition.xz / max(_MainLightPosition.y, 0.3);
+    float2 low = (p.xz + lean * 2.6) / 9000.0 + 0.5, high = (p.xz + lean * 5.6) / 9000.0 + 0.5;
+    half s = 0.5h * (SAMPLE_TEXTURE2D(_WorldTreeShade, sampler_WorldTreeShade, low).r + SAMPLE_TEXTURE2D(_WorldTreeShade, sampler_WorldTreeShade, high).r);
+    return lerp(1.0h, half3(0.40h, 0.43h, 0.50h), s * past * power);
 }
 
 // Winter: dry grass stands through the snow on every lawn and field, and past the last tuft the field turned clean white
@@ -94,7 +119,7 @@ half4 WorldBroad(float3 p, half3 n)
     const float broad = 1.0 / 231.0;
     half4 c = SAMPLE_TEXTURE2D(_WorldFarGrain, sampler_WorldFarGrain, p.xz * broad);
     half side = smoothstep(0.86h, 0.66h, n.y);
-    bool eastward = abs(n.x) > abs(n.z);
+    bool eastward = abs(n.x) > abs(n.z) * 1.27h;     // not at exactly 45 degrees: the quarry is cut that way
     float2 q = (eastward ? p.zy : p.xy) * broad;
     float2 dx = (eastward ? ddx(p.zy) : ddx(p.xy)) * broad, dy = (eastward ? ddy(p.zy) : ddy(p.xy)) * broad;
     UNITY_BRANCH
@@ -155,7 +180,7 @@ void WorldFarNormal(inout InputData inputData)
 half4 WorldFarGroundPBR(InputData inputData, half3 albedo, half metallic, half3 specular, half smoothness, half occlusion, half3 emission, half alpha)
 {
     WorldFarNormal(inputData);
-    albedo *= WorldStubbleLook(inputData.positionWS, albedo, inputData.normalWS.y);
+    albedo *= WorldStubbleLook(inputData.positionWS, albedo, inputData.normalWS.y) * WorldTreeShade(inputData.positionWS);
     WorldFarGrain(inputData, albedo);
     return UniversalFragmentPBR(inputData, albedo, metallic, specular, smoothness, occlusion, emission, alpha);
 }
@@ -163,7 +188,7 @@ half4 WorldFarGroundPBR(InputData inputData, half3 albedo, half metallic, half3 
 half4 WorldFarGroundPBR(InputData inputData, SurfaceData surfaceData)
 {
     WorldFarNormal(inputData);
-    surfaceData.albedo *= WorldStubbleLook(inputData.positionWS, surfaceData.albedo, inputData.normalWS.y);
+    surfaceData.albedo *= WorldStubbleLook(inputData.positionWS, surfaceData.albedo, inputData.normalWS.y) * WorldTreeShade(inputData.positionWS);
     WorldFarGrain(inputData, surfaceData.albedo);
     return UniversalFragmentPBR(inputData, surfaceData);
 }
