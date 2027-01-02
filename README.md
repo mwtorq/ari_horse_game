@@ -179,6 +179,7 @@ The car comes up the country lane, you step out into the yard, and the game is y
   - Fallen leaves are caught among the blades of fall lawns, in drifts (B2334).
   - They lie thick under the trees and few out in the open, and the grass under far trees turns rust and gold (B2352).
   - On the ranch's dirt lanes a few dry brown leaves lie in loose drifts (B2363).
+  - In winter snow drifts bury some of the dry grass and leave the rest standing in patches (B2365).
   - Spring rain falls in thin, faint streaks (B2358).
   - Trees in full flower are white and pale pink, up close and on the far hills (B2359).
   - On a frosty fall morning cool white rime lies on the tips of the grass (B2349).
