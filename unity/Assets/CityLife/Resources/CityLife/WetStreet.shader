@@ -1,7 +1,8 @@
 // Rain on the city's streets (B2504). A film of water makes asphalt and paving darker and lets them mirror: softly and drawn out on the
 // rough stones, clearly in the puddles, which gather along the curbs and in low places. They mirror the gray sky over the roofs and the
 // buildings on both sides, with their lit windows after dark, as the cars' paint does (StreetMirror.hlsl). Rings spread in the puddles
-// while it rains. CityLife.CityLife shows the mesh while _CityWet (x: how wet, y: it rains now) is over 0. The mesh gives in uv.x
+// while it rains. CityLife.CityLife shows the mesh while _CityWet (x: how wet, y: it rains now) is over 0. On small devices _CityWet.z
+// is how far off it ends, in meters: there it reads the noise once and draws no rings. The mesh gives in uv.x
 // how near the curb a place is and in uv.y 1 on the sidewalks.
 Shader "CityLife/WetStreet"
 {
@@ -64,12 +65,20 @@ Shader "CityLife/WetStreet"
                 float far = length(eye);
                 float3 V = eye / max(far, 0.01);
                 half wet = saturate(_CityWet.x);
-                half low = SAMPLE_TEXTURE2D(_Noise, sampler_Noise, p.xz / 11.3).r * 0.62h + SAMPLE_TEXTURE2D(_Noise, sampler_Noise, p.zx / 3.7 + 0.37).r * 0.38h;
+                bool small = _CityWet.z > 0.5;
+                half low = SAMPLE_TEXTURE2D(_Noise, sampler_Noise, p.xz / 11.3).r;
+                if (!small) low = low * 0.62h + SAMPLE_TEXTURE2D(_Noise, sampler_Noise, p.zx / 3.7 + 0.37).r * 0.38h;
+                else
+                {
+                    low = low * 0.73h + 0.123h;                     // as even as the two together
+                    wet *= (half)saturate((_CityWet.z - far) / 15.0);
+                    if (far >= _CityWet.z) return half4(0.0h, 0.0h, 0.0h, 0.0h);
+                }
                 half pool = smoothstep(0.57h, 0.66h, low + 0.20h * (half)i.uv.x - 0.03h - 0.03h * (half)i.uv.y) * smoothstep(0.3h, 0.9h, wet);
 
                 float2 tilt = float2(0.10, 0.10) * ((low - 0.46h) * (1.0h - pool));
                 float near = saturate(1.0 - far / 22.0) * pool * saturate(_CityWet.y);
-                if (near > 0.01) tilt += (Ring(p.xz * 3.1, 0.0) + Ring(p.xz * 4.7 + 0.5, 3.0)) * (0.10 * near);
+                if (near > 0.01 && !small) tilt += (Ring(p.xz * 3.1, 0.0) + Ring(p.xz * 4.7 + 0.5, 3.0)) * (0.10 * near);
                 float3 N = normalize(float3(tilt.x, 1.0, tilt.y));
                 float3 r = reflect(-V, N);
                 r.y = abs(r.y) + 0.002;
