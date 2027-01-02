@@ -77,7 +77,9 @@ namespace Ranch.EditorTools
             var d = rt.descriptor;
             d.msaaSamples = Mathf.Max(1, wanted);
             samples = Mathf.Max(1, SystemInfo.GetRenderTextureSupportedMSAASampleCount(d));
-            Debug.Log($"[Ranch] stills are drawn with {samples} samples to a pixel (the game asks for {wanted})");
+            Debug.Log($"[Ranch] stills are drawn with {samples} samples to a pixel (the game asks for {wanted}), " +
+                      // Without the setting the machine's driver rounds dark colors into bands (B2323, build.yml).
+                      $"{((Environment.GetEnvironmentVariable("GALLIVM_PERF") ?? "").Contains("no_aos_sampling") ? "exact" : "ROUNDED")} color blending");
             return samples;
         }
 
