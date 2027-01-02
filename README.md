@@ -209,6 +209,7 @@ The car comes up the country lane, you step out into the yard, and the game is y
   - Horses' eyes are a dark, soft brown with a level oval pupil and shade under the upper lid.
   - Nostrils are dark inside on every coat, white faces and grays too.
   - Blazes and white faces end in short white hairs that lie down the face, with pink skin showing at the nose.
+  - White socks and stockings end in short hairs around the leg and reach right down to the hoof.
   - A white neck runs from the withers to the ears in one even color, with no line across it.
   - Every other coat has fine strokes of hair too, a little deeper in the hollows and lighter over each muscle, with legs that run evenly into the body.
   - Hooves are horn, pale under a white leg, slate under a dark one and striped on spotted horses.
