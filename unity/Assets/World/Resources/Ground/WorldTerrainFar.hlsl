@@ -174,6 +174,13 @@ half WorldHorseShade(float3 p)
     return light;
 }
 
+// The bare ground already has the soft spot under the belly (StallShade.cs, 30%): with half of this on top, ground and tufts
+// come out equally dark, and a horse on a dirt yard stands in no dark pit.
+half WorldHorseShadeGround(float3 p)
+{
+    return 0.5h + 0.5h * WorldHorseShade(p);
+}
+
 // Winter: old snow lies on the dirt lanes and yards in loose patches with ragged rims, and the trodden ground between them
 // is bare (B2380, build 3769, season-yard-winter: an even brown-and-white speckle from fence to fence). Laid by the place
 // in the world, so no patch comes back with the picture's tile. Only the snowy middle of the world: the desert and the far
