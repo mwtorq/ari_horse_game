@@ -853,8 +853,17 @@ def _cap(name, body, trim):
     m.lathe(prof, body, n=24)
     for k in range(6):                            # panel seams
         a = math.pi / 6 + k * math.pi / 3
-        m.tube([Vector((R * 1.004 * math.cos(t) * math.cos(a), R * 1.004 * math.cos(t) * math.sin(a), 0.004 + HT * math.sin(t) ** 0.9 + 0.0005)) for t in [math.pi / 2 * i / 9 for i in range(1, 10)]], 0.0014, trim, 4, caps=False)
-    m.lathe([(0.0, 0.0), (0.011, 0.001), (0.011, 0.005), (0.0, 0.007)], trim, n=10, origin=Vector((0, 0, HT + 0.002)), caps=False)
+        m.tube([Vector((R * 1.004 * math.cos(t) * math.cos(a), R * 1.004 * math.cos(t) * math.sin(a), 0.004 + HT * math.sin(t) ** 0.9 + 0.0005)) for t in [math.pi / 2 * i / 9 for i in range(1, 10)]], 0.0011, body, 4, caps=False)      # stitched in the cap's own color (build 3766: gold piping read as a toy)
+    m.lathe([(0.0, 0.0), (0.011, 0.001), (0.011, 0.005), (0.0, 0.007)], body, n=10, origin=Vector((0, 0, HT + 0.002)), caps=False)
+    # the team's letter embroidered on the front: a raised "C" in the trim color, lying on the crown
+    def on_crown(az, el, lift=0.0015):
+        rr_ = R * math.cos(el) + lift
+        return Vector((rr_ * math.cos(az), rr_ * math.sin(az), 0.004 + HT * math.sin(el) ** 0.9 + lift))
+    letter = []
+    for k in range(15):
+        q = math.radians(50 + 260 * k / 14)                  # the open side of the C toward the wearer's right
+        letter.append(on_crown(-math.pi / 2 + 0.2 * math.cos(q), 0.5 + 0.26 * math.sin(q)))
+    m.tube(letter, 0.0032, trim, 6, caps=True)
     # the bill: a curved plate out of the front, bowed down at its sides
     rows = []
     for j in range(9):

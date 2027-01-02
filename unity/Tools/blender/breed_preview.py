@@ -725,7 +725,7 @@ def feathers(o, arm, b, _hair):
     print("feathers", b.get("name"), len(faces) // 4, "strands")
     return ob
 
-LIE = dict(roll=10, gap=0.065, barrel=0.22, legroom=0.05,
+LIE = dict(roll=10, gap=0.065, barrel=0.22, legroom=-0.037,
            UpperArm=((.12, .03, 1), (.28, .12, 1)), Forearm=((.18, -.12, -1), (.38, -.07, -1)), Hand=((.1, -.15, -1), (.1, -.08, -1)),
            Thing=((.10, -.55, .8), (.50, -.55, .8)), Calf=((0, -.10, -1), (.25, -.22, -1)),
            HorseLink=((.05, -.05, 1), (.22, -.05, 1)), Foot=((0, -.1, 1), (0, -.1, 1)),
@@ -840,25 +840,39 @@ def place(spec_name, x, y=0.0):
             if "pitch" in e: horse_space_edit(arm, bone, Matrix.Rotation(math.radians(e["pitch"]), 4, 'X'))
             if "scale" in e and bone in tops: horse_space_edit(arm, bone, Matrix.Scale(e["scale"], 4))
             if e.get("roll"): horse_space_edit(arm, bone, Matrix.Rotation(math.radians(e["roll"]), 4, 'Y'))
+    # Blender reads the idle clip a few centimeters low. The game sets each hoof on the ground (RanchHoofIK): here the
+    # whole horse is raised until its hoof bones are as high over the soles as the model was made.
+    toes_ = [c.name for p_ in arm.pose.bones if "Hand" in p_.name or "Foot" in p_.name for c in p_.children if "Toe" in c.name]
+    seat = .078 - sum((arm.matrix_world @ arm.pose.bones[t].matrix).translation.z for t in toes_) / len(toes_) if toes_ else 0.0
+    print("hooves raised by %.3f" % seat)
     # longer or shorter legs: scale from the elbow and stifle down, and raise the body to keep hooves on the ground
     ls = b.get("legLength", 1.0)
     if ls != 1.0:
         hs = []
         for key in (roles["fore"], roles["hind"]):
             for bone in find(arm, key):
-                hs.append((arm.matrix_world @ arm.pose.bones[bone].matrix).translation.z)
+                hs.append((arm.matrix_world @ arm.pose.bones[bone].matrix).translation.z + seat)
                 horse_space_edit(arm, bone, Matrix.Scale(ls, 4))
         lift = (ls - 1) * sum(hs) / len(hs)
     root = [o for o in new if o.parent is None]
     s = b.get("size", 1.0)
     stretch = (1.0, 1.0, 1.0)
     if foal:
-        # FoalBuild: local bone scales, then the whole model narrower and shorter.
-        hs = []
-        for key in (roles["fore"], roles["hind"]):
-            for bone in find(arm, key):
-                hs.append((arm.matrix_world @ arm.pose.bones[bone].matrix).translation.z); horse_space_edit(arm, bone, Matrix.Scale(FOAL["legs"], 4))
-        lift += (FOAL["legs"] - 1) * sum(hs) / len(hs)
+        # FoalBuild: local bone scales, then the whole model narrower and shorter. Each end's legs gain just the lift
+        # (FoalBuild.Grow), and the hooves keep the foal's own growth.
+        ends = []
+        at = lambda bone: (arm.matrix_world @ arm.pose.bones[bone].matrix).translation.z + seat + lift
+        for key, toe in ((roles["fore"], "Hand"), (roles["hind"], "Foot")):
+            top = find(arm, key)
+            toes = [c.name for p_ in arm.pose.bones if toe in p_.name for c in p_.children if "Toe" in c.name]
+            ends.append((top, toes, sum(map(at, top)) / len(top), sum(map(at, toes)) / max(1, len(toes))))
+        up = (FOAL["legs"] - 1) * sum(e[2] for e in ends) / 2
+        for top, toes, h_, t_ in ends:
+            k_ = (h_ + up - t_ * FOAL["legs"]) / (h_ - t_)
+            print("foal legs: scale %.3f, upper bone %.3f, hoof bone %.3f" % (k_, h_, t_))
+            for bone in top: horse_space_edit(arm, bone, Matrix.Scale(k_, 4))
+            for bone in toes: horse_space_edit(arm, bone, Matrix.Scale(FOAL["legs"] / k_, 4))
+        lift += up
         horse_space_edit(arm, find(arm, roles["neck_base"])[0], Matrix.Scale(FOAL["neck"], 4))
         hb = arm.pose.bones[find(arm, roles["head"])[0]]
         far = max((c.head - hb.head for c in hb.children_recursive), key=lambda d: d.length)
@@ -866,6 +880,7 @@ def place(spec_name, x, y=0.0):
         hb.scale = [hb.scale[k] * FOAL["head"] * (FOAL["face"] if k == ai else FOAL["jaw"]) for k in range(3)]
         for bone in find(arm, roles["tail_hair"])[:1]: horse_space_edit(arm, bone, Matrix.Scale(FOAL["tail"], 4))
         s *= FOAL["size"]; stretch = (FOAL["width"], FOAL["length"], 1.0)
+    lift += seat
     if os.environ.get("LYING"): lift += lie(arm, foal, lift, b)
     for o in root:
         o.location.x += x; o.location.y += y; o.location.z += lift * s
