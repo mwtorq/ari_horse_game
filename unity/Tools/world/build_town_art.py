@@ -9458,80 +9458,6 @@ def c_railtrack():
     return m.finish()
 
 
-def _hug(core, sheets, lift):
-    """Cuts off every part of a scanned rock sheet that hangs in the air, and draws the edge that is left in to the rock.
-    The sheets are square cuts of a scan: where one reached past the top or the end of a cliff its edge curled into the
-    air like a card, with daylight under it (B1984, build 3748: dark flaps against the sky over the canyon camp)."""
-    import bmesh
-    from mathutils.bvhtree import BVHTree
-    tree = BVHTree.FromPolygons([core.matrix_world @ v.co for v in core.data.vertices], [list(p.vertices) for p in core.data.polygons])
-    for o in sheets:
-        back = o.matrix_world.inverted()
-        bm = bmesh.new()
-        bm.from_mesh(o.data)
-        off = {}
-        for v in bm.verts:
-            co = o.matrix_world @ v.co
-            near, normal, _, dist = tree.find_nearest(co)
-            off[v] = (dist if (co - near).dot(normal) > 0 else 0.0, near, co)
-        loose = [f for f in bm.faces if min(off[v][0] for v in f.verts) > lift]
-        bmesh.ops.delete(bm, geom=loose, context='FACES')
-        for v in bm.verts:
-            dist, near, co = off[v]
-            if dist > lift or (v.is_boundary and dist > 0.1):             # the cut edge goes into the rock
-                v.co = back @ (near + (co - near) * ((-0.05 if v.is_boundary else lift) / dist))
-        bm.to_mesh(o.data)
-        bm.free()
-
-
-def _red_sheets(core, spots, lift=None, size=5.0):
-    """Clads a red rock model with the shapes of scanned rock (Poly Haven rock_face_01, CC0), as cave_mouth() does (B1984).
-    The sheets wear the model's own bedded rock picture, size meters to a repeat: thinned to a few hundred faces, the
-    scan's own layout ran across the smears between its pieces and drew fans of stripes (build 3756, canyon camp).
-    spots = [(loc, (rx, ry, rz) in degrees, (sx, sy, sz))]; rx about 45 stands a sheet upright facing -y, rz turns it."""
-    from mathutils import Euler
-    bpy.ops.import_scene.gltf(filepath=os.path.join(PH, "rock_face_01", "rock_face_01.gltf"))
-    src = [o for o in bpy.context.selected_objects if o.type == 'MESH'][0]
-    src.parent = None
-    decimate(src, 0.04)
-    bpy.ops.object.select_all(action='DESELECT')
-    src.select_set(True)
-    bpy.context.view_layer.objects.active = src
-    bpy.ops.object.transform_apply(location=True, rotation=True, scale=True)
-    bb = [Vector(v) for v in src.bound_box]
-    ctr = sum(bb, Vector()) / 8
-    for v in src.data.vertices:
-        v.co -= ctr
-    src.data.materials[0] = bpy.data.materials.get("t_redrock_bed") or bpy.data.materials.new("t_redrock_bed")
-    sheets = []
-    for k, (loc, rot, scale) in enumerate(spots):
-        o = src.copy()
-        o.data = src.data.copy()
-        bpy.context.scene.collection.objects.link(o)
-        o.matrix_world = Matrix.Translation(loc) @ Euler([math.radians(a) for a in rot]).to_matrix().to_4x4() @ Matrix.Diagonal((*scale, 1))
-        o.name = "RedRock%d" % k
-        sheets.append(o)
-    bpy.data.objects.remove(src, do_unlink=True)
-    bpy.context.view_layer.update()
-    if lift is not None:
-        _hug(core, sheets, lift)
-    # One object for all the sheets (Android frame rate, Jan 1, 2027, B2069): 19 to 29 sheets were a draw call each on
-    # every hoodoo, arch and canyon wall. The core stays its own object, first, and the cladding's name still starts
-    # with RedRock: WorldTown.cs makes a canyon wall solid from the child that is neither *_Far nor RedRock*.
-    if not sheets:
-        return [core]
-    clad = join_objects(sheets, "RedRock")
-    bm = bmesh.new()                                                              # the thinned scan's rims end in needles that stick out of the rock: cut them off
-    bm.from_mesh(clad.data)
-    thin = [f for f in bm.faces if sum(len(e.link_faces) == 1 for e in f.edges) >= 2
-            and f.calc_area() < 0.11 * max(e.calc_length() for e in f.edges) ** 2]
-    bmesh.ops.delete(bm, geom=thin, context='FACES')
-    bm.to_mesh(clad.data)
-    bm.free()
-    _box_uv(clad, size)
-    return [core, clad]
-
-
 def c_rockarch():
     """A natural red sandstone arch a rider passes under: 17 m between the feet, 10 m high. Spans along x. Finer rings
     and facets than the first one, bedding ledges up each leg, and fallen blocks at the feet (B1984)."""
@@ -9580,10 +9506,21 @@ def c_rockarch():
         sx = -9.6 if k % 2 == 0 else 9.4
         d = 4.2 + 1.9 * ((k * 0.618) % 1.0)
         # they stay under the sand where the road goes through
-        _blob(m, "t_redrock_bed", (sx + d * math.cos(a), d * 0.8 * math.sin(a), 0.2 if abs(sx + d * math.cos(a)) > 9.0 else -0.15), (1.3 + 0.35 * (k % 3), 1.0 + 0.2 * (k % 2), 0.34), 180 + k, sub=3, rough=0.36, freq=1.7)
+        _blob(m, "t_redrock_bed", (sx + d * math.cos(a), d * 0.8 * math.sin(a), -0.32 if abs(sx + d * math.cos(a)) > 9.0 else -0.15), (1.3 + 0.35 * (k % 3), 1.0 + 0.2 * (k % 2), 0.86 if abs(sx + d * math.cos(a)) > 9.0 else 0.34), 180 + k, sub=3, rough=0.36, freq=1.7)
     ob = m.finish()
-    _box_uv(ob, 4.0)
+    _worn_rock(ob, 84, 0.8, 32000)
     return ob
+
+
+def _worn_rock(ob, seed, size, tris, voxel=0.09):
+    """Lumps of rock piled through each other made into one weathered mass (B1984, Jan 2, 2027: the Stone Arch and Hidden
+    Falls were smooth lumps with sheets of scanned rock stuck on): one skin, worn into beds by _ledges(), thinned to tris."""
+    _one_skin(ob, voxel)
+    _ledges(ob, seed, size, 0.9)
+    _one_skin(ob, voxel)
+    decimate(ob, min(1.0, tris / len(ob.data.polygons)))
+    soften(ob, 48.0)
+    _box_uv(ob, 4.0)
 
 def c_hoodoo():
     """A red rock spire with a harder cap stone, 10 m tall. Beds of sandstone, hard over soft, broken into
@@ -9607,6 +9544,7 @@ def c_hoodoo():
         _blob(m, "t_redrock_bed", (d_ * math.cos(a_), d_ * math.sin(a_), 0.1), (r_, r_ * 0.85, r_ * 0.55), 4 + q, sub=6, rough=0.45, freq=1.7)
     ob = m.finish()
     _ledges(ob, 3762, 0.62)
+    _one_skin(ob, 0.055)
     decimate(ob, 18000.0 / len(ob.data.polygons))
     soften(ob, 55.0)
     _box_uv(ob, 3.5)
@@ -9646,28 +9584,50 @@ def c_redboulders():
     return _near_and_far(ob, "RedBoulders", 5200, 900)
 
 
-def _near_and_far(ob, name, near, far):
-    """A rock worn by _ledges() at two weights: near triangles for one you stand beside, and <name>_Far with far triangles
-    for the rest. In one copy of 1,100 triangles the blocks, set out at up to twice their size, showed flat faces 2 m
-    across (B1984, Jan 2, 2027, by the canyon camp)."""
-    # The worn surface folds over itself at the deep joints, which left torn slivers: drawn again as one skin, worn a little smooth.
+def _one_skin(ob, voxel, wear=0.35):
+    """The surface _ledges() wears folds over itself at the deep joints, and thinned it showed torn slivers: this draws it
+    again as one skin, worn a little smooth, in triangles. Lay its picture and sharpen its edges afterwards."""
     bpy.ops.object.select_all(action='DESELECT')
     ob.select_set(True)
     bpy.context.view_layer.objects.active = ob
     mats = [mt for mt in ob.data.materials]
-    skin = ob.modifiers.new("skin", 'REMESH')
-    skin.mode, skin.voxel_size = 'VOXEL', 0.02
-    bpy.ops.object.modifier_apply(modifier="skin")
-    wear = ob.modifiers.new("wear", 'SMOOTH')
-    wear.factor, wear.iterations = 0.35, 1
-    bpy.ops.object.modifier_apply(modifier="wear")
-    tri = ob.modifiers.new("tri", 'TRIANGULATE')
-    bpy.ops.object.modifier_apply(modifier="tri")
+    for kind, settings in (('REMESH', {"mode": 'VOXEL', "voxel_size": voxel}), ('SMOOTH', {"factor": wear, "iterations": 1}), ('TRIANGULATE', {})):
+        mod = ob.modifiers.new(kind, kind)
+        for key, value in settings.items():
+            setattr(mod, key, value)
+        bpy.ops.object.modifier_apply(modifier=mod.name)
+    bm = bmesh.new()                                                                  # crumbs: closed-off hollows and chips a few cells across
+    bm.from_mesh(ob.data)
+    seen, crumbs = set(), []
+    for v in bm.verts:
+        if v in seen:
+            continue
+        seen.add(v)
+        piece = [v]
+        for a in piece:
+            for e in a.link_edges:
+                b = e.other_vert(a)
+                if b not in seen:
+                    seen.add(b)
+                    piece.append(b)
+        wide = max(max(q.co[i] for q in piece) - min(q.co[i] for q in piece) for i in range(3))
+        if wide < 9 * voxel or (wide < 25 * voxel and min(q.co.z for q in piece) > 0.5):          # the second: one that hangs over the ground
+            crumbs += piece
+    bmesh.ops.delete(bm, geom=crumbs, context='VERTS')
+    bm.to_mesh(ob.data)
+    bm.free()
     ob.data.materials.clear()
     for mt in mats:
         ob.data.materials.append(mt)
     if not ob.data.uv_layers:
         ob.data.uv_layers.new(name="UVMap")                                           # the new skin has none
+
+
+def _near_and_far(ob, name, near, far):
+    """A rock worn by _ledges() at two weights: near triangles for one you stand beside, and <name>_Far with far triangles
+    for the rest. In one copy of 1,100 triangles the blocks, set out at up to twice their size, showed flat faces 2 m
+    across (B1984, Jan 2, 2027, by the canyon camp)."""
+    _one_skin(ob, 0.02)
     decimate(ob, near / len(ob.data.polygons))
     lite = far_join([ob], name, far / len(ob.data.polygons))
     for o in (ob, lite):
@@ -9782,13 +9742,22 @@ def c_canyonwall():
         ob = m.finish()
         if close:
             _ledges(ob)
+            _one_skin(ob, 0.09)
+            # Its back is in the slope: a quarter of the triangles went there. Thinned first, the rest go to the face.
+            bpy.ops.object.mode_set(mode='OBJECT')
+            for p in ob.data.polygons:
+                p.select = p.center.y > 5.6 and p.center.z < 13.0
+            bpy.ops.object.mode_set(mode='EDIT')
+            bpy.ops.mesh.select_mode(type='FACE')
+            bpy.ops.mesh.decimate(ratio=0.03)
+            bpy.ops.object.mode_set(mode='OBJECT')
             decimate(ob, min(1.0, 92000.0 / len(ob.data.polygons)))
             near = far_join([ob], "CanyonWall", 27000.0 / len(ob.data.polygons))
             mid = far_join([near], "CanyonWall", 7000.0 / 27000.0)
             for o, name in ((near, "CanyonWall"), (mid, "CanyonWall_Mid")):
                 o.name = o.data.name = name
         for o in ([near, mid, ob] if close else [ob]):
-            soften(o, 62.0 if o is ob and close else 50.0)
+            soften(o, 48.0 if o is ob and close else 50.0)
             # The rock picture laid across the whole wall from three sides, 5 m to a repeat, so its grain runs on from slab
             # to slab. Laid face by face at 1 m it showed as fish scales on the wall's back and top (build 3748, overlook).
             _box_uv(o, 5.0)
@@ -9849,18 +9818,6 @@ def c_waterfall():
         at, sz = (5.2 * math.cos(a) * (1.0 + 0.25 * rng.random()), -1.2 + 2.6 * math.sin(a), -0.1), (0.7 + 0.8 * rng.random(), 0.6 + 0.6 * rng.random(), 0.45 + 0.4 * rng.random())
         if abs(at[0]) > 2.9:                                                      # none where the water lands: they hid its foot
             _blob(m, "t_redrock_bed", at, sz, 60 + k, sub=2, rough=0.4, freq=2.2)
-    spots = []                                                                    # scanned rock over the face, either side of the fall
-    for row, (z, sc) in enumerate(((2.4, 2.0), (6.6, 2.1), (10.6, 1.9))):
-        for sx in (-1, 1):
-            for col, x in enumerate((3.9, 8.6, 12.6)):
-                if row == 2 and col == 2:
-                    continue
-                face = 4.2 - 4.6 * math.sqrt(max(0.05, 1.0 - ((z - 5.5) / 9.5) ** 2 - (x / 11.5) ** 2))
-                spots.append(((sx * x, face - 0.2 + (1.4 if col == 2 else 0.0), z), (44 - 6 * row, 0, sx * (8 + 24 * col)), (sc, 1.5, sc * 0.95)))
-    for sx in (-1, 1):                                                            # and round the two buttresses beside it
-        spots += [((sx * 8.7, -2.3, 2.4), (44, 0, sx * 6), (2.2, 1.5, 2.0)), ((sx * 8.7, -1.5, 6.4), (30, 0, sx * 10), (2.0, 1.5, 1.5)),
-                  ((sx * 12.6, -0.6, 2.6), (44, 0, sx * 62), (2.0, 1.5, 2.0)), ((sx * 5.0, -1.6, 2.2), (44, 0, -sx * 48), (1.5, 1.4, 1.7))]
-    spots += [((-6.5, 5.4, 12.4), (8, 0, -30), (2.2, 1.5, 1.2)), ((6.5, 5.4, 12.4), (8, 0, 30), (2.2, 1.5, 1.2))]
     # Build 3738: the ground behind the fall is only 3 m above the pool, so the 14 m face stood alone like a dropped
     # block. Shoulders of rock now step down from it on both sides and behind, to the ground: an outcrop, not a chunk.
     for sx in (-1, 1):
@@ -9868,15 +9825,12 @@ def c_waterfall():
             x, top = sx * (15.5 + 5.2 * k), 10.2 - 2.7 * k
             y = 2.5 + 1.2 * k
             _blob(m, "t_redrock_bed", (x, y, top * 0.35), (5.2, 5.4 - 0.4 * k, top * 0.72), 300 + 10 * k + sx, sub=4, rough=0.3, freq=1.5)
-            spots.append(((x, y - 4.3 + 0.3 * k, top * 0.42), (42, 0, sx * (14 + 9 * k)), (1.9 - 0.2 * k, 1.5, max(0.8, top / 6.2))))
-            spots.append(((x + sx * 2.0, y + 1.0, top * 0.98), (8, 0, sx * 25), (1.7, 1.4, 1.0)))
     for k in range(5):                                                            # and a broken back slope behind the lip
         x, y, top = -12.0 + 6.0 * k, 11.5 + 2.5 * (k % 2), 8.5 - 1.6 * abs(k - 2)
         _blob(m, "t_redrock_bed", (x, y, top * 0.3), (5.5, 5.0, top * 0.75), 340 + k, sub=4, rough=0.3, freq=1.5)
-        spots.append(((x, y + 3.6, top * 0.4), (40, 0, 180 + 12 * (k - 2)), (1.9, 1.5, max(0.8, top / 6.0))))
     ob = m.finish()
-    _box_uv(ob, 5.0, "t_redrock_bed")                                             # laid face by face the picture read as fish scales on every boulder
-    rock = _red_sheets(ob, spots, lift=1.5)
+    _worn_rock(ob, 1984, 1.0, 62000, 0.11)
+    rock = [ob]
     return rock + fall_water(rock)
 
 
