@@ -85,7 +85,9 @@ namespace Style
             public Texture lookedAt;                       // the picture it carried at the last look, and whether that is a winter one
             public bool wintry;
             string name;                                   // asking a material its name makes a new copy of it each time
-            public string Name(Material m) => name ??= m.name;
+            /// <summary>A season's copy of a tree's leaves goes by the name of the leaves it copies.</summary>
+            public string Name(Material m) => name ??= Rider.Seasons.Look.LeafName(m.name);
+            public bool variant;                           // such a copy: it may still carry the picture of a season gone by
         }
 
         // Leaf cards get the style's own leaf shader (Resources/Style/Leaf.shader): light wraps round the crown and
@@ -218,6 +220,10 @@ namespace Style
 
         static bool IsLeaf(string n)
         {
+            // The scarlet, rust, late-green and blossom trees carry copies of the leaf material (Seasons.VariantOf). Not known
+            // for leaves, they were shaded as painted wood: pale flat cards and long streaks in every such crown (B2413,
+            // build 3770, style-fall-forest).
+            n = Rider.Seasons.Look.LeafName(n);
             foreach (var w in LeafWords) if (n.StartsWith(w)) return true;
             return false;
         }
@@ -475,6 +481,7 @@ namespace Style
             profile = null;
             hueCurve = null;
             satCurve = null;
+            Rider.Seasons.Look.VariantsFollow();
             Rider.Seasons.Look.Cores();       // the crown cores are the seasons' again: brown in fall, gray-brown in winter
         }
 
@@ -774,6 +781,7 @@ namespace Style
                 {
                     hasBump = m.HasProperty(BumpScale),
                     hasSmooth = m.HasProperty(Smoothness),
+                    variant = Rider.Seasons.Look.IsVariant(m.name),
                 };
                 if (keep.hasBump) { keep.bump = m.GetFloat(BumpScale); m.SetFloat(BumpScale, keep.bump * BumpGain); }
                 if (keep.hasSmooth) { keep.smooth = m.GetFloat(Smoothness); m.SetFloat(Smoothness, keep.smooth * SmoothGain); }
@@ -981,7 +989,7 @@ namespace Style
             int turned = 0;                          // 0 green, 1 fall, 2 winter
             foreach (var kv in mats)
             {
-                if (kv.Key == null || !kv.Value.Name(kv.Key).StartsWith("leaf_cards") || !kv.Key.HasProperty(BaseMap)) continue;
+                if (kv.Key == null || kv.Value.variant || !kv.Value.Name(kv.Key).StartsWith("leaf_cards") || !kv.Key.HasProperty(BaseMap)) continue;
                 var map = kv.Key.GetTexture(BaseMap);
                 if (map == null) continue;
                 if (map.name.Contains("winter")) { turned = 2; break; }

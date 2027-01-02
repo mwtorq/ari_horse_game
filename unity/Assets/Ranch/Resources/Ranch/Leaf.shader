@@ -341,6 +341,11 @@ Shader "Ranch/Leaf"
                 // beside leafy trees at (50, 73, 21). Spruce is darker than birch, but not black.
                 lit *= lerp(half3(1.0h, 1.0h, 1.0h), half3(2.1h, 1.95h, 1.9h), dark * (1.0h - high) * _CNeedle);
 
+                // By moonlight (its light is bluer than red; no other is) an eye sees hardly any color: crowns stood leaf green and
+                // near black over gray, lighter grass (B2415, build 3770, season-yard-summer-night).
+                half moon = saturate((sun.color.b - sun.color.r) * 8.0h);
+                lit = lerp(lit, dot(lit, half3(0.2126h, 0.7152h, 0.0722h)) * half3(0.90h, 1.0h, 1.15h), 0.45h * moon) * (1.0h + 0.7h * moon);
+
                 lit = MixFog(lit, i.fogFactor);
                 return half4(lit, share);
             }
