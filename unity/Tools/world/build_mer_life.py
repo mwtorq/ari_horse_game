@@ -4,7 +4,7 @@ Run (pip bpy works):  python3 -I build_mer_life.py -- <world_art_dir> [--preview
 
 They replace the first coral (jagged pipes) and kelp (flat ribbons) of build_town_art.py, in the same places and at the
 same size, so make_world.py's layout stays as it is. The dive reefs' own plants are in Tools/blender/build_dive.py; these
-share their textures through Assets/World/Editor/WorldTown.cs (m_reef_rose, m_reef_ochre, m_brain, m_reefrock, m_kelpleaf, m_kelpstem).
+share their textures through Assets/World/Editor/WorldTown.cs (m_reef_stag and m_reef_staggold by make_staghorn_tex.py, m_reef_rose, m_reef_ochre, m_brain, m_reefrock, m_kelpleaf, m_kelpstem).
 """
 import bpy
 import bmesh
@@ -21,7 +21,8 @@ argv = sys.argv[sys.argv.index("--") + 1:]
 PREVIEW = argv.pop(argv.index("--preview") + 1) if "--preview" in argv else None
 MODELS = os.path.join(argv[0], "Models", "Town")
 TEX = os.path.join(argv[0], "..", "..", "Economy", "Art", "Textures")
-LOOK = {"m_reef_rose": ("dive_reef", (0.92, 0.45, 0.42)), "m_reef_tip": ("dive_reef", (1.0, 0.86, 0.80)), "m_reef_ochre": ("dive_reef", (0.86, 0.62, 0.32)), "m_brain": ("dive_brain", (0.60, 0.64, 0.42)),
+LOOK = {"m_reef_rose": ("dive_reef", (0.92, 0.45, 0.42)), "m_reef_ochre": ("dive_reef", (0.86, 0.62, 0.32)), "m_brain": ("dive_brain", (0.60, 0.64, 0.42)),
+        "m_reef_stag": ("../../../World/Art/Textures/Town/mer_staghorn", (1.0, 0.62, 0.58)), "m_reef_staggold": ("../../../World/Art/Textures/Town/mer_staghorn", (1.0, 0.76, 0.42)),
         "m_reefrock": ("dive_reefrock", (1, 1, 1)), "m_kelpleaf": ("dive_weed", (1.3, 0.92, 0.42)), "m_kelpstem": (None, (0.30, 0.27, 0.10)),
         "m_seagrass": ("dive_weed", (0.75, 0.82, 0.55))}
 
@@ -75,78 +76,86 @@ def join(objs, name):
     return objs[0]
 
 
-def antlers(bm, r, at, starts, length, rad, depth, spread, tips=None):
-    """A colony of branching coral: arms that bend up toward the light, fork, and end in round tips. The growing ends of a living
-    branch coral are pale: with `tips` they are built there, for a material of their own (B1984, build 3765: one even
-    brown from root to end read as charred sticks)."""
-    def limb(p, d, L, q, left):
+def staghorn(bm, r, at, starts, length, rad, depth, spread):
+    """A branching coral as it grows (B1984, build 3769: the arms read as thick, smooth plastic pipes with white caps): slim
+    arms that fork off one another's sides, lean out and turn up to the light, and thin to a blunt tip. It wears one picture,
+    make_staghorn_tex.py, laid from the colony's dark foot (v 0) to its pale growing ends (v 1)."""
+    span = {depth: (0.02, 0.34), 0: (0.58, 1.0)}             # the part of the picture each order of arms wears; the ones between share the middle
+
+    def limb(p, d, L, q0, q1, left, turn):
         s = d.orthogonal().normalized()
         t = d.cross(s)
-        bend = Vector((r.uniform(-0.1, 0.1), r.uniform(-0.1, 0.1), 0.22)) * L
-        P, UV = [], []
-        m, rows = (5, 4) if left > 1 else (4, 4) if left else (4, 3)      # fewer sides on the thin arms: 150 of these stand in the city
-        for i in range(rows):                             # B1984: knuckles and waists, so an arm is grown, not a length of pipe
+        sides, rows = (7, 5) if left == depth else (6, 4) if left else (5, 4)
+        lift = Vector((r.uniform(-0.16, 0.16), r.uniform(-0.16, 0.16), 0.30)) * L
+        v0, v1 = span.get(left, (0.24 + 0.05 * (depth - left), 0.66))
+        P, UV, mid = [], [], []
+        for i in range(rows):
             e = i / (rows - 1)
-            c = p + d * L * e + bend * e * e + (s * r.uniform(-1, 1) + t * r.uniform(-1, 1)) * q * (0.22 if 0 < i < rows - 1 else 0)
-            w = q * (1 - 0.30 * e) * (1.0 if left or i < rows - 1 else 0.86) * (1.16 if i == 0 and left == depth else r.uniform(0.86, 1.14) if 0 < i < rows - 1 else 1.0)
-            P.append([c + (s * math.cos(j / m * math.tau) + t * math.sin(j / m * math.tau)) * w * r.uniform(0.9, 1.1) for j in range(m)])
-            UV.append([(j / m, (left * 0.7 + e * L) * 3.0) for j in range(m)])
-        end = p + d * L + bend
-        on = (d + bend / L).normalized()
-        for _ in range(2 if left else 0):                 # the buds of new arms along it
-            e, a = r.uniform(0.25, 0.9), r.uniform(0, math.tau)
-            o2 = (s * math.cos(a) + t * math.sin(a)) * 0.9 + d * 0.55
-            c, x = p + d * L * e + bend * e * e + o2 * q * 0.45, o2.cross(d).normalized()
-            y = o2.cross(x).normalized()
-            P2 = [[c + o2 * q * h + (x * math.cos(j / 4 * math.tau) + y * math.sin(j / 4 * math.tau)) * q * w2 for j in range(4)] for h, w2 in ((0, 0.52), (1.1, 0.40))]
-            grid(bm, P2, [[(j / 4, (h * q + e) * 3) for j in range(4)] for h in (0, 1.1)], wrap=True, tip=c + o2 * q * 1.55)
-        if not left:                                      # a round tip: one more ring drawn in, then the point
-            P.append([(c - end) * 0.72 + end + on * q * 0.42 for c in P[-1]])
-            UV.append([(u, v + 0.1) for u, v in UV[-1]])
-        if not left and tips is not None:
-            grid(bm, P[:-1], UV[:-1], wrap=True)
-            at_ = 0.38                                    # the pale end starts a little way down the last arm
-            ring = [b_.lerp(c_, 1 - at_) for b_, c_ in zip(P[-3], P[-2])]
-            mid_ = sum(ring, Vector()) / len(ring)
-            ring = [mid_ + (c_ - mid_) * 1.05 for c_ in ring]      # a hair outside the arm it caps
-            cap = [end + (c_ - end) * 1.05 for c_ in P[-2]]
-            grid(tips, [ring, cap, P[-1]], [UV[-3], UV[-2], UV[-1]], wrap=True, tip=end + on * q * 0.72)
-        else:
-            grid(bm, P, UV, wrap=True, tip=end + on * q * (0.55 if left else 0.66))
-        if left:
-            for _ in range(r.choice((2, 2, 3))):
-                v = Vector((d.x + r.uniform(-0.9, 0.9), d.y + r.uniform(-0.9, 0.9), d.z + r.uniform(0.0, 0.6))).normalized()
-                limb(p + (d * L + bend) * r.uniform(0.80, 0.97), v, L * r.uniform(0.66, 0.90), q * 0.76, left - 1)
+            c = p + d * L * e + lift * e * e + (s * r.uniform(-1, 1) + t * r.uniform(-1, 1)) * q0 * (0.35 if 0 < i < rows - 1 else 0)
+            w = (q0 + (q1 - q0) * e) * (1.35 if i == 0 and left == depth else r.uniform(0.92, 1.12) if 0 < i < rows - 1 else 1.0)
+            mid.append((c, w))
+            P.append([c + (s * math.cos(j / sides * math.tau) + t * math.sin(j / sides * math.tau)) * w * r.uniform(0.94, 1.06) for j in range(sides)])
+            UV.append([(turn + j / sides, v0 + (v1 - v0) * e * (0.93 if left == 0 else 1)) for j in range(sides)])
+        on = (d * L + lift * 2).normalized()
+        end, w = mid[-1]
+        P.append([(c - end) * 0.62 + end + on * w * 0.55 for c in P[-1]])
+        UV.append([(u, v + 0.03) for u, v in UV[-1]])
+        grid(bm, P, UV, wrap=True, tip=end + on * w * 0.95)
+        if not left:
+            return
+        for k in range(r.choice((2, 3, 3)) if left < depth else 3):
+            e = (0.98, r.uniform(0.66, 0.86), r.uniform(0.40, 0.62))[k]                     # one carries on from the end, the others fork off its sides
+            a = turn * 9 + k * 2.5 + r.uniform(-0.5, 0.5)
+            side = s * math.cos(a) + t * math.sin(a)
+            go = (d * (1.0 if k else 1.5) + side * (0.85 if k else 0.45) + Vector((0, 0, 0.25))).normalized()
+            if go.z < 0.08:
+                go = Vector((go.x, go.y, 0.08)).normalized()
+            q = q0 + (q1 - q0) * e
+            limb(p + d * L * e + lift * e * e, go, L * r.uniform(0.62, 0.92), q * (0.98 if k == 0 else 0.84), q * (0.74 if left > 1 else 0.60), left - 1, r.random())
     for k in range(starts):
-        a = (k + r.uniform(-0.25, 0.25)) / starts * math.tau
+        a = (k + r.uniform(-0.3, 0.3)) / starts * math.tau
         out = Vector((math.cos(a), math.sin(a), 0))
-        limb(Vector(at) + out * rad * 1.5, (out * spread + Vector((0, 0, 1))).normalized(), length * r.uniform(0.85, 1.15), rad, depth)
+        lean = spread * r.uniform(0.35, 1.1)
+        limb(Vector(at) + out * length * 0.28 * r.uniform(0.3, 1), (out * lean + Vector((0, 0, 1))).normalized(), length * r.uniform(0.8, 1.15), rad, rad * 0.8, depth, r.random())
 
 
-def dome(bm, at, q, seed, rows=8, seg=16):
-    """A boulder coral: a lumpy dome that tucks in under itself where it meets the rock."""
+def boulder(bm, at, q, seed, on, rows=13, seg=26):
+    """A boulder coral that has grown onto the rock: a low, lumpy mound whose skirt runs out and down over the stone (`on`
+    gives the rock's height), with its ridges the size of a finger (B1984: a ball with a pattern as wide as a hand)."""
     P, UV = [], []
     for i in range(rows):
-        ph = 0.12 + i / (rows - 1) * 1.75
+        e = i / (rows - 1)
         row, tx = [], []
         for j in range(seg):
             a = j / seg * math.tau
-            n = Vector((math.sin(ph) * math.cos(a), math.sin(ph) * math.sin(a), math.cos(ph) * 0.8))
-            row.append(Vector(at) + n * q * (1 + 0.16 * noise.noise(n * 1.7 + Vector((seed, 0, 0)))))
-            tx.append((0.5 + ph * q * 1.7 * math.cos(a), 0.5 + ph * q * 1.7 * math.sin(a)))
+            k = Vector((math.cos(a), math.sin(a), 0))
+            lump = 1 + 0.20 * noise.noise(k * 1.3 + Vector((seed, 2, 0))) + 0.07 * noise.noise(k * 3.4 + Vector((seed, 5, 0)))
+            ph = 0.05 + e * 1.62
+            x, y, z = math.sin(ph) * k.x * lump, math.sin(ph) * k.y * lump, math.cos(ph) * 0.74
+            n = Vector((x, y, z))
+            z += 0.10 * noise.noise(n * 2.3 + Vector((seed, 9, 1))) + 0.045 * noise.noise(n * 5.5 + Vector((0, seed, 1)))
+            c = Vector(at) + Vector((x, y, z)) * q * (1 + 0.16 * max(0.0, e - 0.8) / 0.2)
+            if e > 0.68:                                     # the skirt settles onto the stone, and its last ring goes under it
+                low = max(on(c.x, c.y) + (0.012 if i < rows - 1 else -0.03), at[2] - 0.30 * q)      # where the rock falls away it curls in under itself instead
+                c.z += (low - c.z) * ((e - 0.68) / 0.32) ** 1.4
+                if low > on(c.x, c.y) + 0.02 and i == rows - 1:
+                    c = Vector(at) + (c - Vector(at)) * 0.80
+            row.append(c)
+            far = ((c - P[-1][j]).length + math.hypot(UV[-1][j][0] - 0.5, UV[-1][j][1] - 0.5) / 2.9) if P else (Vector((c.x, c.y, 0)) - Vector((at[0], at[1], 0))).length
+            tx.append((0.5 + far * 2.9 * math.cos(a), 0.5 + far * 2.9 * math.sin(a)))      # laid by the length along the surface, so a steep side does not stretch it
         P.append(row)
         UV.append(tx)
+    grid(bm, P, UV, wrap=False)
     uv = bm.loops.layers.uv.verify()
-    V = [[bm.verts.new(p) for p in row] for row in P]
-    for i in range(rows - 1):
-        for j in range(seg):
-            m = (j + 1) % seg
-            f = bm.faces.new((V[i][j], V[i][m], V[i + 1][m], V[i + 1][j]))
-            for l, (a, b) in zip(f.loops, ((i, j), (i, m), (i + 1, m), (i + 1, j))):
-                l[uv].uv = UV[a][b]
-    f = bm.faces.new(V[0])
+    V = lambda i, j: P[i][j]
+    for i in range(rows - 1):                                # the seam: the last column back to the first, its picture running straight on
+        f = bm.faces.new([bm.verts.new(V(i, seg - 1)), bm.verts.new(V(i, 0)), bm.verts.new(V(i + 1, 0)), bm.verts.new(V(i + 1, seg - 1))])
+        for l, (a, b) in zip(f.loops, ((i, seg - 1), (i, 0), (i + 1, 0), (i + 1, seg - 1))):
+            l[uv].uv = UV[a][b]
+    f = bm.faces.new([bm.verts.new(p) for p in P[0]])
     for l, t in zip(f.loops, UV[0]):
         l[uv].uv = t
+    bmesh.ops.remove_doubles(bm, verts=bm.verts, dist=0.0005)
 
 
 def knobby(bm, at, q, seed, knobs=15, fine=3):
@@ -213,24 +222,25 @@ def foot():
 
 
 def coral():
-    """A coral head 2 m across: rose antlers over a rock, a lower ochre colony, and three boulder corals."""
+    """A coral head 2 m across: a thicket of rose staghorn over a rock, a lower golden one, and three boulder corals."""
     r = random.Random(17)
-    rose, ochre, brain, tips = bmesh.new(), bmesh.new(), bmesh.new(), bmesh.new()
-    antlers(rose, r, (-0.12, 0.05, 0.20), 7, 0.36, 0.050, 3, 0.95, tips)
-    antlers(ochre, r, (0.55, -0.42, 0.10), 6, 0.24, 0.042, 2, 1.05, tips)
-    for k, (x, y, z, q) in enumerate(((0.72, 0.36, 0.10, 0.36), (-0.74, -0.34, 0.06, 0.30), (-0.30, -0.72, 0.02, 0.21))):
-        dome(brain, (x, y, z), q, k * 3.1)
+    stag, gold, rose, ochre, brain = (bmesh.new() for _ in range(5))
     rock = foot()
     weed = bmesh.new()
 
     def on(x, y):                                            # the top of the rock there
         hit, p, _, _ = rock.ray_cast(Vector((x, y, 3)), Vector((0, 0, -1)))
         return p.z if hit else -0.1
+    staghorn(stag, r, (-0.14, 0.10, on(-0.14, 0.10) - 0.04), 8, 0.34, 0.030, 3, 1.15)
+    staghorn(gold, r, (0.52, -0.40, on(0.52, -0.40) - 0.04), 6, 0.20, 0.022, 2, 1.25)
+    for k, (x, y, q) in enumerate(((0.66, 0.34, 0.30), (-0.66, -0.30, 0.25), (-0.22, -0.60, 0.17))):
+        boulder(brain, (x, y, on(x, y) - 0.10 * q), q, k * 3.1, on)
     for k, (x, y, q, where) in enumerate(((0.16, -0.62, 0.17, ochre), (-0.52, 0.52, 0.22, rose), (-0.58, 0.02, 0.15, ochre))):
         knobby(where, (x, y, on(x, y) - 0.02), q, 31 + k)
     for x, y, q in ((0.30, -0.52, 0.24), (-0.05, -0.74, 0.2), (-0.72, 0.28, 0.24), (0.12, 0.66, 0.22), (0.86, -0.02, 0.2), (-0.34, -0.36, 0.2)):
         tuft(weed, r, (x, y, on(x, y) - 0.02), q)
-    return join([rock, obj(rose, "m_reef_rose"), obj(tips, "m_reef_tip"), obj(ochre, "m_reef_ochre"), obj(brain, "m_brain"), obj(weed, "m_kelpleaf", closed=False)], "Coral")
+    return join([rock, obj(stag, "m_reef_stag"), obj(gold, "m_reef_staggold"), obj(rose, "m_reef_rose"), obj(ochre, "m_reef_ochre"), obj(brain, "m_brain"), obj(weed, "m_kelpleaf", closed=False)], "Coral")
+
 
 def kelp(far=False):
     """A stand of giant kelp 7 to 12 m tall: four stems with a ruffled blade at every joint, leaning together.
@@ -353,7 +363,7 @@ def outcrop():
     sand, tube sponges, a small branch coral, knobs of coral and weed (B1984: rocks and columns stood on bare sand with
     nothing at their feet, as if set down an hour ago)."""
     r = random.Random(88)
-    stone, rose, ochre, tips, weed = bmesh.new(), bmesh.new(), bmesh.new(), bmesh.new(), bmesh.new()
+    stone, rose, ochre, stag, weed = bmesh.new(), bmesh.new(), bmesh.new(), bmesh.new(), bmesh.new()
     uv = stone.loops.layers.uv.verify()
     rocks = ((0.0, 0.05, 0.34, 3), (0.42, -0.14, 0.20, 2), (-0.40, -0.10, 0.23, 2), (0.16, -0.40, 0.13, 2), (-0.20, 0.42, 0.15, 2), (0.66, 0.16, 0.09, 1), (-0.66, 0.16, 0.10, 1), (-0.12, -0.56, 0.07, 1), (0.48, 0.42, 0.11, 1))
     for k, (x, y, q, fine) in enumerate(rocks):
@@ -386,12 +396,12 @@ def outcrop():
             c = Vector((x, y, z)) + lean * (h + 0.03) * t + Vector((turn * h * math.sin(3 * t), turn * h * t * t, 0))
             P.append([c + Vector((math.cos(j / 7 * math.tau), math.sin(j / 7 * math.tau), 0)) * q * w * (1 + 0.35 * noise.noise(Vector((j * 1.3, t * 4, k)))) for j in range(7)])
         grid(ochre, P, [[(j / 7 * 0.5, i * 0.14 + k * 0.2) for j in range(7)] for i in range(6)], wrap=True, tip=Vector((x, y, z)) + lean * h * 0.55)
-    antlers(rose, r, (-0.10, 0.16, on(-0.10, 0.16) - 0.02), 5, 0.13, 0.018, 2, 0.85, tips)
+    staghorn(stag, r, (-0.10, 0.16, on(-0.10, 0.16) - 0.02), 5, 0.12, 0.012, 2, 1.15)
     for k, (x, y, q, where) in enumerate(((0.02, -0.16, 0.10, rose), (0.44, -0.18, 0.08, ochre), (-0.30, -0.20, 0.07, rose))):
         knobby(where, (x, y, on(x, y) - 0.02), q, 51 + k, 11, 2)
     for x, y, q in ((-0.22, 0.02, 0.17), (0.56, -0.02, 0.15), (0.06, -0.52, 0.17), (-0.58, -0.02, 0.19), (0.20, 0.42, 0.20), (-0.34, 0.46, 0.15), (0.74, 0.28, 0.13)):
         tuft(weed, r, (x, y, on(x, y) - 0.02), q)
-    return join([rock, obj(rose, "m_reef_rose"), obj(tips, "m_reef_tip"), obj(ochre, "m_reef_ochre"), obj(weed, "m_kelpleaf", closed=False)], "SeaOutcrop")
+    return join([rock, obj(rose, "m_reef_rose"), obj(stag, "m_reef_stag"), obj(ochre, "m_reef_ochre"), obj(weed, "m_kelpleaf", closed=False)], "SeaOutcrop")
 
 
 def lighter(o, share):
@@ -546,7 +556,7 @@ def preview(c, k):
 
 bpy.ops.wm.read_factory_settings(use_empty=True)
 C, K, F, M, L, O, W, T = coral(), kelp(), kelp(far=True), meadow(), litter(), outcrop(), wrack(), scatter()
-export(C)
+export(C, lighter(C, 0.35))
 export(K, F)
 export(M)
 export(L)
