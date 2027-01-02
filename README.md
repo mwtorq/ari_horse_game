@@ -1327,6 +1327,7 @@ No roof, beam, post or lamp cuts through a sign's letters any more (the horse ma
   - Red crabs scuttle sideways over the plaza's tiles in short runs, stepping with all eight legs, and stop for a while between them.
   - Orange sea stars lie on the plaza's rim and on the sea floor in the Coral Garden and the coral fields.
   - Seahorses hover and sway in the Coral Garden.
+  - Each coral head grows on a broken table of old reef rock whose sides run out under the sand, with rubble about its foot and weed on its sides.
   - The silvery schools that were there before still circle over the city.
   - The sea life is drawn and moved only while you are in or near the sea city, so it costs nothing anywhere else.
   - Its round windows are glazed with sheets of thin oyster shell, grown over at the rim, in shell frames with scallop ribs, and the lamplight shows through them.
