@@ -84,7 +84,7 @@ if "far" in DO:
                 cell = draw_tree(s, mask, (mid, top + 4), rng, max(6, len(xs) * 0.55))
                 old = sheet[r * s:r * s + s, c * s:c * s + s].copy()
                 keep = np.zeros((s, s), bool); keep[top - 2:foot + 1] = True
-                keep &= (a > 100) & (np.abs(np.arange(s)[None] - mid) < len(xs) * 0.75)
+                keep &= wood & (np.abs(np.arange(s)[None] - mid) < len(xs) * 0.75)
                 bark = np.stack([full[..., i] for i in range(4)], 2)
                 lum = rgb.mean(2, keepdims=True)
                 bark[..., :3] = lum / max(lum[keep].mean(), 1) * np.array([107, 98, 88])          # with the lighter bark (B2396)
