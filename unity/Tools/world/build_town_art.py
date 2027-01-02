@@ -15085,6 +15085,37 @@ def beach_rock():
     return m.finish()
 
 
+def snow_rocks():
+    """Gray rock standing out of the snow (B1984, the tundra: smooth white ground from hill to hill): a split block and two smaller
+    ones, snow lying thick on their tops and blown into a drift on the far side."""
+    m = Mesh("SnowRocks")
+    _slab(m, "rock_face", (0, 0, 0.30), (1.15, 0.80, 0.74), 5, sub=3, rough=0.42, freq=1.5)
+    _slab(m, "rock_face", (1.22, 0.42, 0.10), (0.62, 0.52, 0.40), 8, sub=3, rough=0.42, freq=1.6)
+    _slab(m, "rock_face", (-1.05, -0.62, 0.04), (0.44, 0.38, 0.27), 11, sub=2, rough=0.40, freq=1.6)
+    bm = m.bm
+    bm.normal_update()
+    from mathutils import noise
+    top = {f for f in bm.faces if f.normal.z > 0.52 + 0.3 * noise.noise(f.calc_center_median() * 2.1) and f.calc_center_median().z > 0.12}
+    for _ in range(2):
+        top = {f for f in bm.faces if sum(l.link_loop_radial_next.face in top for l in f.loops) + (f in top) >= 2}
+    twin, skin = {}, []
+    for f in top:
+        for v in f.verts:
+            if v not in twin:
+                inner = all(g in top for g in v.link_faces)
+                lift = 0.11 * (1 + 0.5 * noise.noise(v.co * 1.7)) if inner else -0.02
+                twin[v] = (v.co + v.normal * lift * 0.35 + Vector((0, 0, lift * 0.75)))
+    made = {v: bm.verts.new(c) for v, c in twin.items()}
+    for f in top:
+        skin.append(bm.faces.new([made[v] for v in f.verts]))
+    for f in skin:
+        f.smooth = True
+    m._tag(skin, "t_snow_pack")
+    _blob(m, "t_snow_pack", (0.25, 0.85, -0.10), (1.75, 0.85, 0.34), 21, sub=3, rough=0.22, freq=1.2)
+    _blob(m, "t_snow_pack", (-1.0, -0.15, -0.08), (0.95, 0.60, 0.20), 23, sub=2, rough=0.22, freq=1.3)
+    return m.finish()
+
+
 def hay_stack():
     """Square hay bales stacked by a farm shed (B406 haystacks): five on the ground, three on top, two strings each."""
     m = Mesh("HayStack")
@@ -16530,7 +16561,7 @@ def main():
                              ("BeachUmbrellaRed", lambda: beach_umbrella("BeachUmbrellaRed", "t_red"), False),
                              ("BeachUmbrellaBlue", lambda: beach_umbrella("BeachUmbrellaBlue", "t_blue"), False),
                              ("BeachChair", beach_chair, False),                       # Driftwood is build_driftwood.py's
-                             ("BeachRock", beach_rock, True), ("DuneGrass", dune_grass, False),
+                             ("BeachRock", beach_rock, True), ("SnowRocks", snow_rocks, True), ("DuneGrass", dune_grass, False),
                              ("TownStreet", lambda: town_street("TownStreet", 3.5, 2.35), False), ("TownStreetEnd", lambda: town_street_end(3.5, 2.35), False), ("TownStreetEndB", lambda: town_street_end(3.0, 1.85), False), ("HitchRail", hitch_rail, False), ("WaterTrough", water_trough, False), ("Bench", bench, False), ("Planter", lambda: planter(3), False), ("FlowerPot", lambda: flower_pot(4), False), ("GableTrellis", gable_trellis, False), ("Mailbox", mailbox, False), ("TreeGrate", tree_grate, False), ("StreetSign", lambda: street_blade("StreetSign", 2.62, True), False), ("StreetBlade", lambda: street_blade("StreetBlade", 2.9), False), ("FireHydrant", fire_hydrant, False), ("TrashCan", trash_can, False), ("UtilityPole", utility_pole, False), ("PowerLine", power_line, False), ("TrafficLight", traffic_light, False), ("RoadSignHorse", lambda: road_sign("horse", "RoadSignHorse", 0.95), False), ("RoadSignStop", lambda: road_sign("stop", "RoadSignStop", 0.76), False), ("RoadSignSpeed", lambda: road_sign("speed", "RoadSignSpeed", 0.6), False), ("RoadSignParking", lambda: road_sign("parking", "RoadSignParking", 0.45), False), ("RoadSignYield", lambda: road_sign("yield", "RoadSignYield", 0.9), False), ("ManholeCover", manhole_cover, False), ("StormDrain", storm_drain, False), ("AsphaltPatch", lambda: asphalt_patch(7), False), ("Crosswalk", crosswalk, False), ("TownStreetB", lambda: town_street("TownStreetB", 3.0, 1.85), False), ("PicketFence", picket_fence, False), ("GardenBed", garden_bed, False), ("GardenBedRoots", lambda: garden_bed("GardenBedRoots", 7, (("beans", 5), ("carrot", 6), ("beet", 6))), False),
                              ("GardenBedGreens", lambda: garden_bed("GardenBedGreens", 8, (("cabbage", 3), ("chard", 5), ("strawberry", 5))), False), ("BerryRow", berry_row, False), ("PicketGate", picket_gate, False), ("CampTent", camp_tent, False), ("Campfire", campfire, False), ("HayStack", hay_stack, False)]:
         clear()

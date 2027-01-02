@@ -2123,7 +2123,7 @@ namespace World.EditorTools
                     ("world-cave-inside-canyon", new Vector2(-2892.9f, -2938.7f), new Vector2(-2905.2f, -2930.3f), 1023.12f),
                     ("world-cave-inside-canyon-branch", new Vector2(-2909.2f, -2940.1f), new Vector2(-2910.0f, -2959.5f), 1021.30f),
                     // Trapper's Cabin, walk-in now (B1437): from the trail, and inside at standing eye height (floor 1.26 m up)
-                    ("world-trapper-cabin", new Vector2(3887.4f, -2599.1f), new Vector2(3878.6f, -2590.8f), 2.0f),
+                    ("world-trapper-cabin", new Vector2(3891.0f, -2599.5f), new Vector2(3879.5f, -2592.0f), 2.0f),
                     ("world-trapper-cabin-inside", new Vector2(3879.9f, -2591.3f), new Vector2(3875.1f, -2590.3f), 1049.86f),
                     ("world-trapper-cabin-fire", new Vector2(3877.6f, -2592.4f), new Vector2(3879.0f, -2586.5f), 1049.76f),
                     // the lighthouse's tower room and the Juniper Junction depot's waiting room, walk-in now (B1438)
