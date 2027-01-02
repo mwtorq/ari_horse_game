@@ -178,6 +178,7 @@ The car comes up the country lane, you step out into the yard, and the game is y
   - Low, damp spots of a fall meadow stay green while the rest dries, and tree crowns show light and shaded boughs (B2318).
   - Fallen leaves are caught among the blades of fall lawns, in drifts (B2334).
   - They lie thick under the trees and few out in the open, and the grass under far trees turns rust and gold (B2352).
+  - On the ranch's dirt lanes a few dry brown leaves lie in loose drifts (B2363).
   - Spring rain falls in thin, faint streaks (B2358).
   - Trees in full flower are white and pale pink, up close and on the far hills (B2359).
   - On a frosty fall morning cool white rime lies on the tips of the grass (B2349).
@@ -200,6 +201,7 @@ The car comes up the country lane, you step out into the yard, and the game is y
   - A horse lying down folds its front legs under it with the knees and hooves resting in the straw, and lays both hind feet out to one side.
   - White and cream manes and tails are as pale as a white coat, with soft locks and darker hair only deep between them.
   - White markings, grays and the Lipizzaner are one warm white that keeps its fine strokes and muscles in full sun and stays white in the shade.
+  - Along the top of the neck the mane is one even line of fine hair combed over to its side, so it also looks right from the far side.
   - A white neck runs from the withers to the ears in one even color, with no line across it.
   - Every other coat has fine strokes of hair too, a little deeper in the hollows and lighter over each muscle, with legs that run evenly into the body.
   - Hooves are horn, pale under a white leg, slate under a dark one and striped on spotted horses.
@@ -1087,6 +1089,7 @@ No roof, beam, post or lamp cuts through a sign's letters any more (the horse ma
   - Grass ends in loose, uneven blades beside paths and yards.
   - In the ranch yard the grass starts right at the dirt, first as single tufts and then as full lawn.
   - Flowering bushes carry blossoms with veined petals in loose clusters in both looks, and the bright look's grass has fine blades with daisies, pinks and gold wildflowers on thin stems.
+  - Near your feet grass clumps thin out blade by blade as they turn side-on, so none stands in the lawn as a flat green plank (B2361).
   - In the everyday look, wildflowers on thin stems have real petals: pinks, daisies, gold and purple in spring and summer, asters and brown seed heads in fall, and dry seed heads in the frost.
   - Seen from above (a lookout, the air, a hilltop), the sunlit tops of the crowns are lighter and warmer, so forests no longer read as dark patches on the grass (B1984).
   - Crowns vary from one to the next across a wood, some lighter and yellower, some darker and bluer, and a wood's edge no longer shows a dark rim against the grass from above.
