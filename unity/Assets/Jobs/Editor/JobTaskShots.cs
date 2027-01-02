@@ -475,7 +475,7 @@ namespace Jobs.EditorTools
                                 cam.fieldOfView = 46f;
                                 cam.transform.position = eye;
                                 cam.transform.LookAt(mid);
-                                render(cam, Path.Combine(dir, $"jobs-site-{id}-{k + 1}.png"));
+                                using (JobsBuild.NearPeople(where, 90f)) render(cam, Path.Combine(dir, $"jobs-site-{id}-{k + 1}.png"));      // with the grass grown (build 3770)
                                 sites++;
                                 Debug.Log($"[Jobs] site still {id} {k + 1} ({g.move}): you at {where}, looking at {look}, view blocked by colliders {blockedA}, by props {blockedB}");
                                 foreach (var b in bits) if (b != null) UnityEngine.Object.DestroyImmediate(b);
