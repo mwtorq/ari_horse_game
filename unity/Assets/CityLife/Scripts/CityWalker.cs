@@ -80,6 +80,8 @@ namespace CityLife
             from = leader.from; to = leader.to; cross = leader.cross; a = leader.a; b = leader.b;
             Transform t = leader.transform;
             Vector3 f = CityLife.Flat(t.forward).normalized, want = t.position + new Vector3(f.z, 0f, -f.x) * 0.72f - f * 0.3f;
+            // No room for two side by side between the shops and the curb: a step behind instead (B2368).
+            if (!cross && !leader.via && !leader.detour && life.WallBeside(from, to) > 0f) want = t.position - f * 0.95f;
             // Caught up at a walk, not in a jump, after it stood for you while its parent went on (B2035).
             Vector3 p = snap ? want : Vector3.MoveTowards(CityLife.Flat(transform.position), CityLife.Flat(want), 2.5f * Time.deltaTime);
             p.y = Ground(p);
@@ -556,6 +558,7 @@ namespace CityLife
         {
             Vector3 p = a + CityLife.Flat(b - a).normalized * s;
             if (aside != 0f && !snap) { var f = CityLife.Flat(b - a).normalized; p += new Vector3(f.z, 0f, -f.x) * aside; }
+            if (aside != 0f && !snap && !cross && !via && !detour) p = life.OffTheWall(from, to, p);
             p.y = Ground(p);
             Vector3 dir = CityLife.Flat(b - a);
             var rot = dir.sqrMagnitude > 1e-4f ? Quaternion.LookRotation(dir, Vector3.up) : transform.rotation;
