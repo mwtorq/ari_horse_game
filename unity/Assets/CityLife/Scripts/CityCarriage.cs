@@ -33,7 +33,7 @@ namespace CityLife
         Transform horse;
         Animator horseMoves;
         SkinnedMeshRenderer harness;
-        float lookAt;
+        float lookAt, blowAt;
         bool fresh;
         int met;
         // The reins: the bit's two rings in the head bone's space, and the rings on the back pad and the top of the rump in the horse's.
@@ -73,6 +73,15 @@ namespace CityLife
             bool moves = d2 < Near * Near;
             if (driver != null && driver.enabled != moves) driver.enabled = moves;
             if (horseMoves != null && horseMoves.enabled != moves) horseMoves.enabled = moves;
+            // Now and then a soft blow through the nose while you stand near.
+            if (horse != null && rig.activeSelf && Time.time >= blowAt)
+            {
+                if (blowAt > 0f && d2 < 18f * 18f && head != null)
+                {
+                    GameSound.SoundOut.Play(GameSound.SoundBank.PickFirst(Random.value < 0.6f ? "Horse/Voice/blow" : "Horse/Voice/snort"), head.position, GameSound.Bus.Horse, 0.45f, 0.05f, 0.12f, 2f, 20f, 1f, 0f);
+                }
+                blowAt = Time.time + Random.Range(18f, 50f);
+            }
             // Once more after some frames: its breed's shape and its standing pose are only on it once it has moved.
             if (horse != null && rig.activeSelf && moves && met < 2) { met++; Meet(); }
         }
