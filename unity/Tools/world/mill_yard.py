@@ -60,6 +60,12 @@ if high and not any(p["m"] == "LogPile" for p in near((high["x"], high["z"]), 25
     put("Cairn", high, 1.5, 17.0, 0)
     for k, (x, z) in enumerate(((-4.9, -4.6), (4.9, -4.4), (-5.6, 4.6))):
         put("YardShrubB" if k % 3 else "YardShrubA", high, x, z, 47 * k)
+pen = P["barrel"]
+steel = [p for p in data["props"] if p["m"] == "Barrel" and math.hypot(p["x"] - pen[0], p["z"] - pen[1]) > 60]
+for p in steel:                                                                 # blue steel drums stood by every old cabin, shop and dock: oak there, steel only in the barrel pen
+    p["m"] = "OakBarrel"
+if steel:
+    told.append("%d steel drums are oak barrels now" % len(steel))
 if told:
     json.dump(data, open(path, "w", encoding="utf-8"))
 print("mill yard:", told or "already there")
