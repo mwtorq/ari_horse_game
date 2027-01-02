@@ -40,3 +40,6 @@
 | B2563 | Shoes and boots in the department store are flat house-paint colors | built, not yet seen in Unity: oxblood, saddle leather and canvas |
 | B2564 | The arena cafe's lower wall is a pure red | built, not yet seen in Unity: a duller brick-red glazed tile |
 | B2566 | Tomatoes, peppers, lemons, SALE signs and toys in the shops are neon | built, not yet seen in Unity: the shop goods, garden plants, seed packet and stadium seat pictures have duller paints |
+| B2567 | Checkered floors in the diner, shops and some city halls look like blurry felt squares in eight colors | built, not yet seen in Unity: honed cream and black marble tiles with fine veins and thin grout |
+| B2568 | Carrots at the treat shop are orange spikes, salt blocks are plain pink boxes, and the enamel pots seem to glow | built, not yet seen in Unity: crates of carrots with tops, pressed salt blocks with a dish, a brick-red pattern on the pots; six shops rebuilt |
+| B2569 | Shop pictures of a ribbon, bread and flowers are flat cartoons | built, not yet seen in Unity: small oil paintings made from our own models and the shops' free goods scans |
