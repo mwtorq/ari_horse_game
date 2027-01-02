@@ -38,7 +38,7 @@ def net(g):
     from mathutils import Vector, noise
     rnd = random.Random(7)
     top, low, out = 1.62, .98, -.245
-    prof = ((0, .0), (.09, .012), (.17, .07), (.222, .17), (.238, .28), (.22, .4), (.165, .51), (.1, .58), (.05, .625), (.022, .64))
+    prof = ((0, .0), (.11, .012), (.195, .065), (.24, .15), (.243, .25), (.205, .37), (.14, .48), (.085, .56), (.045, .615), (.022, .64))
     N = 16
 
     def skin(a, h, lift=0.0):
@@ -49,7 +49,7 @@ def net(g):
                 r = r0 + (r1 - r0) * t
                 break
         d = Vector((math.cos(a), math.sin(a), 0))
-        lump = noise.noise(d * 2.3 + Vector((0, 0, h * 7))) * .028 * min(1, r / .1)
+        lump = (noise.noise(d * 1.6 + Vector((3, 0, h * 5))) * .05 + noise.noise(d * 3.5 + Vector((0, 5, h * 11))) * .022) * min(1, r / .1)
         r = r + lump + lift
         y = d.y * r
         if y > 0:                                # pressed flat against the wall
@@ -61,15 +61,15 @@ def net(g):
     g.rings(rows, "t_bale", uvs=uvs)
     g.cap(rows[0], "t_bale", True)
     # the net: two sets of strands that cross and make diamonds, close together where it is drawn shut
-    S, steps = 9, 9
+    S, steps = 9, 12
     for way in (-1, 1):
         for q in range(S):
             pts = []
             for i in range(steps + 1):
                 t = i / steps
                 h = .004 + .634 * t
-                pts.append(skin(math.tau * (q / S + way * .30 * t), h, .005))
-            g.sweep(pts, (.0075, .0075), "t_rope_laid", 2, 4, rope=12)
+                pts.append(skin(math.tau * (q / S + way * .30 * t), h, .010))
+            g.sweep(pts, (.0095, .0095), "t_rope_laid", 2, 4, rope=12)
     # the drawstring up to the ring, its knot and the loose end
     neck = Vector((0, out, top))
     ring = Vector((0, -.045, 1.84))

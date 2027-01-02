@@ -612,7 +612,7 @@ namespace World.EditorTools
         // B1715: cinema screens (landmarks.json "filmsFlat" = x, y, z of the picture's middle, its width, the hall's min x, min z, max x, max z)
         static readonly Dictionary<string, float[]> ModelFilms = new Dictionary<string, float[]>();
         static readonly Dictionary<string, LmSet> ModelShops = new Dictionary<string, LmSet>();    // B1568: counters that sell inside a landmark
-        [Serializable] class LmSet { public string m; public float[] lampsFlat; public bool shadowLamp; public float[] swimFlat; public float[] filmsFlat; public float[] carsFlat; public string[] shopNames; public float[] shopsFlat; public float[] animalsFlat; public float[] treesFlat; public float[] nightFlat; public float[] clearFlat; public float[] poolsFlat, laddersFlat, slideFlat, rinkFlat, rideFlat; public float[] gatesFlat; public float[] doorsFlat; }
+        [Serializable] class LmSet { public string m; public float[] lampsFlat; public bool shadowLamp; public float[] swimFlat; public float[] filmsFlat; public float[] carsFlat; public string[] shopNames; public float[] shopsFlat; public float[] animalsFlat; public float[] treesFlat; public float[] nightFlat; public float[] clearFlat; public float[] poolsFlat, laddersFlat, slideFlat, rinkFlat, rideFlat; public float[] gatesFlat; public float[] doorsFlat; public float[] kitFlat; }
         [Serializable] class LmFile { public LmSet[] landmarks; }
 
         /// <summary>How far across a river's strip (-1 to 1, 0 in the middle) the water is still at least `deep` meters deep,
@@ -818,6 +818,7 @@ namespace World.EditorTools
             LoadSeats(true);
             ModelLamps.Clear();
             ModelGates.Clear();
+            ModelKits.Clear();
             ModelDoors.Clear();
             ShadowLampModels.Clear();
             ModelSwim.Clear();
@@ -832,6 +833,7 @@ namespace World.EditorTools
                 {
                     if (lm.lampsFlat != null && lm.lampsFlat.Length >= 5) ModelLamps[lm.m] = lm.lampsFlat;
                     if (lm.gatesFlat != null && lm.gatesFlat.Length >= 8) ModelGates[lm.m] = lm.gatesFlat;     // B2018
+                    if (lm.kitFlat != null && lm.kitFlat.Length >= 6) ModelKits[lm.m] = lm.kitFlat;            // B1984
                     if (lm.doorsFlat != null && lm.doorsFlat.Length >= 7) ModelDoors[lm.m] = lm.doorsFlat;     // B2022
                     if (lm.shadowLamp) ShadowLampModels.Add(lm.m);
                     if (lm.filmsFlat != null && lm.filmsFlat.Length >= 8) ModelFilms[lm.m] = lm.filmsFlat;
@@ -2757,6 +2759,7 @@ namespace World.EditorTools
             AddSaleCrowd(inst, model);                               // B1388: people watching the sale from the stands
             AddSeats(inst, model);                                   // B1444: places to sit on its built-in seats
             AddStallGates(inst, model);                              // B2018: stall doors that open
+            AddStallKit(inst, model);                                // B1984: hay nets, buckets, blankets and bales in the stalls
             AddShutDoors(inst, model);                               // B2022: shut doors while it is closed
             TakeSeats(inst);                                         // B1806: the cinema's audience has some of them
             if (ModelLamps.TryGetValue(model, out var hallLamps))
