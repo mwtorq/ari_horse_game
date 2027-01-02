@@ -1000,6 +1000,31 @@ if stone:
     if cells:
         open(sp, "wb").write(zlib.compress(np.ascontiguousarray(splat).tobytes(), 9))
     print("seabed life: the road's verge at the Old Stone Bridge, %d cells changed" % cells)
+# The drive up to Blackberry Homestead is two wheels wide, with grass coming in from both sides (B1984, build 3770: a bare strip 9 m
+# wide ran up to the porch and filled the lower half of the view).
+sp = os.path.join(OUT, "splat.bin")
+raw = zlib.decompress(open(sp, "rb").read())
+S = int(round((len(raw) / 10) ** 0.5))
+splat = np.frombuffer(raw, np.uint8).reshape(S, S, 10).copy()
+DS, cells = 2 * HALF / S, 0
+for i in range(int((3700 + HALF) / DS), int((3871 + HALF) / DS) + 1):
+    for j in range(int((-2809 + HALF) / DS), int((-2790 + HALF) / DS) + 1):
+        x, z = (j + 0.5) * DS - HALF, (i + 0.5) * DS - HALF
+        d = abs(x + 2799.4 + 0.5 * math.sin(z * 0.11) + 0.35 * math.sin(z * 0.31 + 1.0))
+        keep = 255.0 * 0.82 * min(1.0, max(0.0, 1.0 - (d - 0.75 - 0.35 * math.sin(z * 0.53)) / 1.9))
+        keep = max(keep, 255.0 * 0.82 * min(1.0, max(0.0, (z - 3866.5) / 4.0)) * min(1.0, max(0.0, (5.5 - d) / 2.0)))      # it opens out before the porch steps
+        cell = splat[i, j].astype(float)
+        if cell[2] <= keep + 3:
+            continue
+        free, mead = cell[2] - keep, 0.35 + 0.2 * math.sin(x * 0.7 + z * 0.3)
+        cell[2] = keep
+        cell[0] += free * (1 - mead)
+        cell[1] += free * mead
+        splat[i, j] = np.round(cell).clip(0, 255).astype(np.uint8)
+        cells += 1
+if cells:
+    open(sp, "wb").write(zlib.compress(np.ascontiguousarray(splat).tobytes(), 9))
+print("seabed life: the drive at Blackberry Homestead, %d cells changed" % cells)
 # The river's and the brooks' banks are earth, not a beach (B1984, build 3770): pale sand ran along both sides of Fern River like a resort's shore, and along Pine Brook. The
 # sand stays as bars here and there; the rest is dark earth with the twigs and leaves the water leaves behind. Its mouth keeps its beach.
 sp = os.path.join(OUT, "splat.bin")
