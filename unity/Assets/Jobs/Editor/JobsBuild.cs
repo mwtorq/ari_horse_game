@@ -497,14 +497,33 @@ namespace Jobs.EditorTools
                 w.gameObject.SetActive(false);
                 off.Add(w.gameObject);
             }
-            return new Back(off);
+            // The grass blades grow only around the player, and a still has none: grown here for the tiles by the spot, so
+            // the park's lawn is not a flat, even green (build 3770; as StyleShots and CityLifeBuild do), and cleared after.
+            var grown = new List<Terrain>();
+            var grower = UnityEngine.Object.FindFirstObjectByType<World.WorldGrass>();
+            if (grower != null)
+                foreach (var t in Terrain.activeTerrains)
+                {
+                    if (t == null || t.terrainData == null || t.GetComponentInParent<World.WorldGrass>() == null) continue;
+                    Vector3 o = t.transform.position, sz = t.terrainData.size;
+                    if (!new Rect(o.x - 60f, o.z - 60f, sz.x + 120f, sz.z + 120f).Contains(new Vector2(at.x, at.z))) continue;
+                    try { grower.Grow(t); grown.Add(t); } catch (Exception e) { Debug.LogWarning("[Jobs] grass for a still: " + e.Message); }
+                }
+            return new Back(off, grown);
         }
 
         sealed class Back : IDisposable
         {
             readonly List<GameObject> off;
-            public Back(List<GameObject> o) { off = o; }
-            public void Dispose() { foreach (var g in off) if (g != null) g.SetActive(true); off.Clear(); }
+            readonly List<Terrain> grown;
+            public Back(List<GameObject> o, List<Terrain> g) { off = o; grown = g; }
+            public void Dispose()
+            {
+                foreach (var g in off) if (g != null) g.SetActive(true);
+                off.Clear();
+                foreach (var t in grown) if (t != null) World.WorldGrass.Clear(t);
+                grown.Clear();
+            }
         }
 
         internal static void Memory(string after, bool release)
