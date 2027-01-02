@@ -69,8 +69,9 @@ namespace Ranch
         /// <summary>How much more fill light a city street has by day (about a third to a half more light; these are screen values).
         /// It was twice as much, set from pictures drawn in the wrong color space: in true color a sunlit street came out only 1.7
         /// times as bright as its shade, and the city looked overcast under a blue sky (B2302). From the sides and the ground it
-        /// is nearly gray, as walls and paving throw it: open country's is green with grass and made every wall in the shade olive (B2397).</summary>
-        public static readonly Color StreetDaySky = new Color(1.24f, 1.24f, 1.22f), StreetDaySide = new Color(1.327f, 1.267f, 1.281f), StreetDayGround = new Color(1.23f, 1.21f, 1.36f);
+        /// is nearly gray, as walls and paving throw it: open country's is green with grass and made every wall in the shade olive (B2397).
+        /// From above it is less blue than the open sky, since sunlit walls fill much of it: roads in the shade looked navy (B2550).</summary>
+        public static readonly Color StreetDaySky = new Color(1.30f, 1.24f, 1.149f), StreetDaySide = new Color(1.327f, 1.267f, 1.281f), StreetDayGround = new Color(1.23f, 1.21f, 1.36f);
         /// <summary>How much stronger the sun is there (B2302): an eye, or a camera, set for a street that is mostly in shade sees
         /// its sunny side bright. With the fill above, sunlit pavement has about 2.5 times the light of pavement in shade, and the
         /// shade is as light as it was.</summary>
