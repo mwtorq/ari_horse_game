@@ -102,6 +102,7 @@ namespace CityLife.EditorTools
                 lods.RecalculateBounds();
                 lods.SetLODs(new[] { new LOD(Mathf.Min(0.9f, lods.size / (22f * view)), new Renderer[] { close, poles }), new LOD(lods.size / (Shown * view), new Renderer[] { off, poles }) });
                 size = lods.size;
+                carriage.lamps = Lamps(rig);
                 // The reins and the traces; CityCarriage hangs them once the horse is there.
                 carriage.straps = new[] { "ReinL", "ReinR", "TraceL", "TraceR" }.Select(n =>
                 {
@@ -184,6 +185,67 @@ namespace CityLife.EditorTools
             return $"{at.Count} places beside Central Park, a pool of {pool.Count} with {drivers} drivers";
         }
 
+        static Mesh flame, glow;
+        static Material flameLook, glowLook;
+
+        /// <summary>The two lamps after dark: their panes lit warm, and the halo an eye sees round them (CityLife/LampGlare, from
+        /// ahead, behind and the side each lamp is on). CityCarriage switches them on.</summary>
+        static GameObject Lamps(Transform rig)
+        {
+            var go = new GameObject("Lamps") { layer = 2 };
+            go.transform.SetParent(rig, false);
+            var unlit = Shader.Find("Universal Render Pipeline/Unlit"); var halo = Shader.Find("CityLife/LampGlare");
+            if (unlit == null || halo == null || !halo.isSupported) { Debug.LogWarning("[CityLife] carriages FAIL: no shader for the lamps"); return go; }
+            if (flame == null)
+            {
+                flameLook = new Material(unlit) { name = "City_CarriageLamp" };
+                flameLook.SetColor("_BaseColor", new Color(2.3f, 1.35f, 0.52f));
+                glowLook = new Material(halo) { name = "City_CarriageGlow" };
+                foreach (string c in new[] { "_Head", "_Tail" }) glowLook.SetColor(c, new Color(1f, 0.74f, 0.42f));
+                glowLook.SetFloat("_Strength", 0.55f);
+                glowLook.SetFloat("_Sheen", 0f);
+                // The panes: four sides of a box a hair outside the glass (build_carriage.py: 9.5 by 14.5 cm).
+                var v = new List<Vector3>(); var t = new List<int>();
+                var gv = new List<Vector3>(); var gn = new List<Vector3>(); var uv = new List<Vector2>(); var kind = new List<Vector2>(); var gt = new List<int>();
+                foreach (float side in new[] { -1f, 1f })
+                {
+                    var c = new Vector3(side * 0.505f, 1.30f, 1.00f);
+                    for (int k = 0; k < 4; k++)
+                    {
+                        var turn = Quaternion.Euler(0f, 90f * k, 0f);
+                        Vector3 f = turn * Vector3.forward * 0.049f, r = turn * Vector3.right * 0.043f, u = Vector3.up * 0.068f;
+                        int i = v.Count;
+                        v.Add(c + f - r - u); v.Add(c + f + r - u); v.Add(c + f + r + u); v.Add(c + f - r + u);
+                        t.AddRange(new[] { i, i + 1, i + 2, i, i + 2, i + 3 });
+                    }
+                    foreach (var way in new[] { Vector3.forward, Vector3.back, Vector3.right * side })
+                    {
+                        int i = gv.Count;
+                        foreach (var corner in new[] { new Vector2(-1f, -1f), new Vector2(-1f, 1f), new Vector2(1f, 1f), new Vector2(1f, -1f) })
+                        { gv.Add(c); gn.Add(way); uv.Add(corner); kind.Add(new Vector2(0.34f, 1f)); }
+                        gt.AddRange(new[] { i, i + 1, i + 2, i, i + 2, i + 3 });
+                    }
+                }
+                flame = new Mesh { name = "CarriageLamps" };
+                flame.SetVertices(v); flame.SetTriangles(t, 0); flame.RecalculateNormals(); flame.RecalculateBounds();
+                glow = new Mesh { name = "CarriageGlow" };
+                glow.SetVertices(gv); glow.SetNormals(gn); glow.SetUVs(0, uv); glow.SetUVs(1, kind); glow.SetTriangles(gt, 0); glow.RecalculateBounds();
+                var box = glow.bounds; box.Expand(1.5f); glow.bounds = box;
+            }
+            foreach (var (mesh, look) in new[] { (flame, flameLook), (glow, glowLook) })
+            {
+                var part = new GameObject(mesh.name) { layer = 2 };
+                part.transform.SetParent(go.transform, false);
+                part.AddComponent<MeshFilter>().sharedMesh = mesh;
+                var mr = part.AddComponent<MeshRenderer>();
+                mr.sharedMaterial = look;
+                mr.shadowCastingMode = UnityEngine.Rendering.ShadowCastingMode.Off;
+                mr.receiveShadows = false;
+            }
+            go.SetActive(false);
+            return go;
+        }
+
         // ------------------------------------------------------------------ the build's stills
 
         internal static CityParking Places(CityLife cl) => cl.GetComponentsInChildren<CityParking>(true).FirstOrDefault(p => p.name == "Carriages");
@@ -200,6 +262,7 @@ namespace CityLife.EditorTools
             {
                 if (!c.Hitch(roads)) { Debug.LogWarning("[CityLife] carriages FAIL: no traveler's horse for a still"); continue; }
                 c.Show(true);
+                c.Light();
                 CityLifeBuild.Bake(c.driver, 0.4f, baked, hidden, "Idle");
             }
         }

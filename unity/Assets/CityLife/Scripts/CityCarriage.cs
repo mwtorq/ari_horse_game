@@ -4,7 +4,7 @@ namespace CityLife
 {
     /// <summary>
     /// A horse-drawn carriage waiting at the curb of Central Park with its horse and driver (B2430, Tools/city/build_carriage.py),
-    /// from 9 AM to 7 PM in dry weather. A <see cref="CityParking"/> moves the whole place to the curb near you; the carriage and its
+    /// from 9 AM to 9 PM in dry weather, its two lamps lit after dark. A <see cref="CityParking"/> moves the whole place to the curb near you; the carriage and its
     /// horse come and go with the hour only where you don't look, and never while you are beside it or on its seats.
     /// The horse is a copy of one of the travelers' horses in the driving harness, made the first time it is needed: the travelers
     /// are built after the city, and a copy shares all its meshes and pictures. It stands where its harness's loops meet the shafts,
@@ -16,6 +16,8 @@ namespace CityLife
         public GameObject rig;
         public Transform shafts;
         public Animator driver;
+        [Tooltip("The lit glass and glow of its two lamps, on after dark.")]
+        public GameObject lamps;
         [Tooltip("The reins and the traces: left rein, right rein, left trace, right trace.")]
         public LineRenderer[] straps = new LineRenderer[0];
         [Tooltip("Which coat this one's horse wears.")]
@@ -23,10 +25,11 @@ namespace CityLife
 
         /// <summary>build_carriage.py: the shafts' hinge (height, along) and the harness's loops from it (up, forward).</summary>
         public static readonly Vector2 Hinge = new Vector2(0.50f, 1.14f), Tug = new Vector2(0.445f, 2.21f);
-        const float From = 9f, Until = 19f, Near = 55f;
+        const float From = 9f, Until = 21f, Near = 55f;
         static readonly string[] Kinds = { "Haflinger", "Morgan", "Quarter Horse", "Fjord" };
         static readonly string[][] Coats = { new[] { "bay", "dark bay", "chestnut" }, new[] { "gray", "dapple gray", "palomino", "black" } };
 
+        static readonly int NightId = Shader.PropertyToID("_CityNight");      // set by World.WorldLamps
         Transform horse;
         Animator horseMoves;
         SkinnedMeshRenderer harness;
@@ -65,12 +68,19 @@ namespace CityLife
                 else if (Hitch(Object.FindFirstObjectByType<Travelers.TravelerRoads>(FindObjectsInactive.Include))) Show(true);
             }
             fresh = false;
+            Light();
             // Farther off they stand still: nobody can see them breathe.
             bool moves = d2 < Near * Near;
             if (driver != null && driver.enabled != moves) driver.enabled = moves;
             if (horseMoves != null && horseMoves.enabled != moves) horseMoves.enabled = moves;
             // Once more after some frames: its breed's shape and its standing pose are only on it once it has moved.
             if (horse != null && rig.activeSelf && moves && met < 2) { met++; Meet(); }
+        }
+
+        public void Light()
+        {
+            bool lit = Shader.GetGlobalFloat(NightId) > 0.3f;
+            if (lamps != null && lamps.activeSelf != lit) lamps.SetActive(lit);
         }
 
         void LateUpdate()
