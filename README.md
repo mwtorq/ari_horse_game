@@ -2646,6 +2646,7 @@ Use those only for testing a branch.
   - Some buildings have a cafe table or two outside with a pair of chairs you can sit on (B2041).
   - By day the shade of the city's streets is lit by the light that sunlit walls and pavement throw back, so people, horses, cars and shop fronts read clearly in it (B2132).
   - The sunny side of a street stands out bright against its shade, and both are easy to see (B2302).
+  - Roads and sidewalks in the shade by day are gray, not blue (B2550).
   - Fire hydrants, mailboxes, trash cans, benches, cafe tables and newspaper boxes show their years on the street: faded and chipped paint, a little rust, silvered wood and dust near the pavement, with the day's front page in the newspaper box (B2134).
   - Cafe menu boards are lettered by hand in chalk with the day's dishes and prices, parking meters have a dial, a coin slot and their hours, and mailboxes and newspaper boxes carry their names on every side (B2236).
   - Canvas umbrellas in cream, green, brick red or navy shade the sidewalk cafe tables, and guests sit over their coffee at some of them from 7:30 AM to 9:30 PM (B2130).
