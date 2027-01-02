@@ -837,6 +837,7 @@ namespace World.EditorTools
             var parent = new GameObject("Places").transform;
             parent.SetParent(holder, false);
             int placed = 0, missing = 0;
+            leaned = airBefore = airAfter = 0;
             var poolsAt = file.props.Where(q => ModelWater.TryGetValue(q.m, out var w) && w.poolsFlat != null && w.poolsFlat.Length > 0).Select(q => new Vector3(q.x, q.r, q.z)).ToList();
             foreach (var p in file.props)
             {
@@ -850,6 +851,7 @@ namespace World.EditorTools
                 if (p.s != null && p.s.Length == 3) h.localScale = new Vector3(p.s[0], p.s[1], p.s[2]);
                 var inst = (GameObject)PrefabUtility.InstantiatePrefab(prefab, h);
                 inst.transform.localPosition = Vector3.zero;
+                LieOnSlope(h, p.m, prefab);                              // B2519: stones and plants follow the slope
                 if (p.c >= 0) ApplySign(inst, p.c);
                 if (p.m == "Grandstand") AddStandCrowd(inst, p, file.props);     // B1984: people on the benches at polo and the rodeo
                 AddColliders(inst, p.col, p.m);
@@ -875,6 +877,8 @@ namespace World.EditorTools
                         GameObjectUtility.SetStaticEditorFlags(r.gameObject, StaticEditorFlags.BatchingStatic);
                 placed++;
             }
+
+            Debug.Log($"[World] lying with the slope: {leaned} stones and plants; with more than 0.3 m of air under one side: {airBefore} before, {airAfter} now");
 
             try { PlaceStreetTrees(holder); }
             catch (Exception e) { Debug.LogError("[World] street trees failed: " + e); }
