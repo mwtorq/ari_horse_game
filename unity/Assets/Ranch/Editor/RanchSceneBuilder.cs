@@ -421,6 +421,13 @@ namespace Ranch.EditorTools
                 m.SetFloat("_OcclusionStrength", 1f);
                 m.EnableKeyword("_OCCLUSIONMAP");
             }
+            // Hair and leather mirror no sky (B1984, build 3769): inside a barn the sky showed as a blue and purple rim along the
+            // edges of a horse, and as a blue sheen on a black saddle seat. People's skin and hair have had it off all along.
+            if (s.name.StartsWith("horse_coat") || s.name.StartsWith("akhal_coat") || s.name.EndsWith("_hair") || s.name == "horse_tack")
+            {
+                m.SetFloat("_EnvironmentReflections", 0f);
+                m.EnableKeyword("_ENVIRONMENTREFLECTIONS_OFF");
+            }
             if (s.cull == "off")
             {
                 m.SetFloat("_Cull", (float)CullMode.Off);
@@ -838,8 +845,11 @@ namespace Ranch.EditorTools
             RenderSettings.fog = true;
             RenderSettings.fogMode = FogMode.Linear;
             RenderSettings.fogColor = new Color(0.72f, 0.83f, 0.95f);
-            RenderSettings.fogStartDistance = 150f;
-            RenderSettings.fogEndDistance = 1400f;
+            // Mixed in true color the same haze covers dark woods and hills about twice as thickly as it did on a screen's own
+            // numbers, and wide views went to flat gray bands from 400 m out (B2320, build 3769). So it starts later: about as
+            // much as before at every distance to the eye, and all of it still where the view ends.
+            RenderSettings.fogStartDistance = 420f;
+            RenderSettings.fogEndDistance = 1500f;
         }
 
         static void BuildCamera(CameraSpec c)

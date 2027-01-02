@@ -17,7 +17,7 @@ Shader "Ranch/Leaf"
         _CTopTint ("Top tint", Color) = (1, 1, 1, 1)
         _CShadeTint ("Underside tint", Color) = (1.3, 1.25, 1.1, 1)
         _CGlow ("Back light glow", Range(0, 2)) = 0.7
-        _CShadowSoft ("Shadow strength inside the crown", Range(0, 1)) = 0.88
+        _CShadowSoft ("Shadow strength inside the crown", Range(0, 1)) = 0.8
         _CPuff ("Push leaves outward (m)", Range(-0.5, 0.5)) = 0
         _CFlat ("Even leaf shade (1 for the solid crown core)", Range(0, 1)) = 0
         // _CTopLift has its own name: a value saved under a name Style/Leaf shares would stay on the material when the
@@ -247,7 +247,7 @@ Shader "Ranch/Leaf"
                 // real crown is masses of leaves about a meter and a half across, each with shade beneath it. Worked out per
                 // corner, as above; not on a far tree's two cards, whose corners are too far apart.
                 float3 b = (o.positionWS - foot) * 0.7 + foot * 0.13;
-                o.mass = lerp(1.0h, lerp(0.64h, 1.2h, smoothstep(0.32h, 0.68h, Dabs(b))), step(0.9h, _LiftScale) * (1.0h - _CFlat));
+                o.mass = lerp(1.0h, lerp(0.72h, 1.2h, smoothstep(0.32h, 0.68h, Dabs(b))), step(0.9h, _LiftScale) * (1.0h - _CFlat));
                 return o;
             }
 
