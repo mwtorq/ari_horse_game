@@ -165,6 +165,7 @@ namespace World.EditorTools
             { "t_clock", new Spec(Tex + "town_clock_diff.png", null, Color.white, 0.2f) },
             { "t_art", new Spec(Tex + "town_art_diff.png", null, Color.white, 0.12f) },          // B1452: paintings and globe map
             { "t_transit", new Spec(Tex + "town_transit_diff.jpg", null, Color.white, 0.12f) },    // B1693: departures board, route map, newspapers
+            { "t_toybox", new Spec(Tex + "town_toybox_diff.jpg", null, Color.white, 0.3f) },          // B2425: printed fronts of boxed toys (Tools/world/make_toy_boxes.py)
             { "t_mallprint", new Spec(Tex + "town_mallprints_diff.jpg", null, Color.white, 0.2f) },   // B1699: the mall's phone and sports pictures
             { "t_sportball", new Spec(Tex + "town_mallprints_diff.jpg", null, Color.white, 0.22f) },  // and its balls
             { "t_station", new Spec(Tex + "town_station_diff.jpg", null, Color.white, 0.1f) },    // B1696: Union Station's board, map and mural
@@ -464,6 +465,15 @@ namespace World.EditorTools
             { "x_coat", new Spec(RanchTex + "horse_coat_diff.jpg", RanchTex + "horse_coat_nor.jpg", Color.white, 0.18f) },
             { "x_coatswatch", new Spec(RanchTex + "horse_coat_diff.jpg", RanchTex + "horse_coat_nor.jpg", Color.white, 0.18f) },
             { "x_hair", new Spec(RanchTex + "horse_hair_cut.png", null, Color.white, 0.08f) },
+            // the saddle shops' saddles (B2425): the leather, quilting and woven blanket the horses wear
+            { "x_hide", new Spec(RanchTex + "tack_saddle_diff.jpg", null, Color.white, 0.34f) },
+            { "x_hidetan", new Spec(RanchTex + "tack_saddle_diff.jpg", null, C(1.55f, 1.6f, 1.6f), 0.3f) },
+            { "x_hideblack", new Spec(RanchTex + "tack_saddle_diff.jpg", null, C(0.36f, 0.46f, 0.62f), 0.36f) },
+            { "x_quilt", new Spec(RanchTex + "tack_quilt_diff.png", RanchTex + "tack_quilt_nor.png", Color.white, 0.05f) },
+            { "x_quiltblue", new Spec(RanchTex + "tack_quilt_diff.png", RanchTex + "tack_quilt_nor.png", C(0.17f, 0.26f, 0.42f), 0.05f) },
+            { "x_quiltred", new Spec(RanchTex + "tack_quilt_diff.png", RanchTex + "tack_quilt_nor.png", C(0.47f, 0.16f, 0.17f), 0.05f) },
+            { "x_quiltgreen", new Spec(RanchTex + "tack_quilt_diff.png", RanchTex + "tack_quilt_nor.png", C(0.18f, 0.32f, 0.22f), 0.05f) },
+            { "x_blanket", new Spec(RanchTex + "tack_blanket_diff.png", RanchTex + "tack_blanket_nor.png", Color.white, 0.03f) },
             { "x_tack", new Spec(RanchTex + "horse_tack_diff.jpg", RanchTex + "horse_tack_nor.jpg", Color.white, 0.25f) },
             { "x_shoe", new Spec(RanchTex + "horse_shoe_diff.jpg", null, Color.white, 0.4f) },
             { "x_eye", new Spec(null, null, C(0.06f, 0.045f, 0.035f), 0.85f) },

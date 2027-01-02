@@ -44,7 +44,7 @@ Changes made: meshes reduced from about 162k to about 31k triangles, facial morp
 
 The Sleipner horse used in the first Milestone 1 run was removed: its licence does not allow publishing the files in a repository. Any further model must be free and licensed for redistribution in a public repo, and must be recorded here before it is committed.
 
-The saddle on the Akhal-Teke is the paint horse's saddle ("Horse" by henrysteve973, CC BY 4.0, credited above), refitted to this horse's back by `Tools/blender/build_horse_akhal.py`. The saddles on the tack room racks (`Models/BarnRooms.fbx`) are the same paint horse saddle, by `Tools/blender/build_barnrooms.py`. Its Walk, Canter and Jump clips are derived from the download's Trot and Gallop by `Tools/blender/gait_synth.py`; the face morphs are baked in and the mesh is reduced.
+The saddle on the Akhal-Teke is the paint horse's saddle ("Horse" by henrysteve973, CC BY 4.0, credited above), refitted to this horse's back by `Tools/blender/build_horse_akhal.py`. The saddles on the tack room racks (`Models/BarnRooms.fbx`) are the same paint horse saddle, by `Tools/blender/build_barnrooms.py`, and so are the Western saddles in Westgate Mall and the Convention Center (`Models/Town/LmMall.fbx`, `LmConvention.fbx`; reduced, by `Tools/world/build_landmarks.py`). Its Walk, Canter and Jump clips are derived from the download's Trot and Gallop by `Tools/blender/gait_synth.py`; the face morphs are baked in and the mesh is reduced.
 
 ## Horse breeds (derived from the two horses above)
 
