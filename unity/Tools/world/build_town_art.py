@@ -11205,6 +11205,21 @@ def c_stonebridge():
     return ob
 
 
+def _wet_foot(m, line, tilt, seed):
+    """Cuts the stone made last (every face still in the dry picture and not cut yet) at its waterline, `line` above z = 0 and a
+    little askew, and gives the part below the same picture wet: dark and shiny, the line the water leaves on any stone (B1984)."""
+    import random
+    rnd = random.Random(seed)
+    no = Vector((rnd.uniform(-tilt, tilt), rnd.uniform(-tilt, tilt), 1)).normalized()
+    fs = m.last_blob
+    vs = {v for f in fs for v in f.verts}
+    mid = sum((v.co for v in vs), Vector()) / len(vs)
+    co = Vector((mid.x, mid.y, line))
+    geom = list(fs) + list({e for f in fs for e in f.edges}) + list(vs)
+    out = bmesh.ops.bisect_plane(m.bm, geom=geom, plane_co=co, plane_no=no, dist=0.002)
+    m._tag({f for f in out["geom"] if isinstance(f, bmesh.types.BMFace) and (f.calc_center_median() - co).dot(no) < 0}, "t_lichenrock_wet")
+
+
 def c_brookstones():
     """A run of stones at a brook's edge (B1686), 4.2 m along y and about a meter wide, z = 0 at the water: big ones half in
     the bank (+x is the bank's side), small ones trailing into the water. Worn round by the water, lichen on the dry ones
@@ -11217,11 +11232,13 @@ def c_brookstones():
         r_ = rnd.uniform(0.34, 0.5) if big else rnd.uniform(0.12, 0.26)
         x = rnd.uniform(0.15, 0.55) if big else rnd.uniform(-0.7, 0.35)
         dry = big or k % 3 == 0
-        _blob(m, "t_lichenrock" if dry else "t_wetrock", (x, -2.0 + 0.4 * k + rnd.uniform(-0.15, 0.15), 0.02 + (0.05 if big else -0.03)),
+        _blob(m, "t_lichenrock" if dry else "t_lichenrock_wet", (x, -2.0 + 0.4 * k + rnd.uniform(-0.15, 0.15), 0.02 + (0.05 if big else -0.03)),
               (r_ * rnd.uniform(0.9, 1.3), r_, r_ * rnd.uniform(0.5, 0.7)), 60 + k, sub=3 if k == 5 else 2, rough=0.34 if big else 0.24, freq=1.25)
+        if dry:
+            _wet_foot(m, 0.085 if big else 0.05, 0.12, 300 + k)
     for k in range(9):                                                            # cobbles between them
         q = rnd.uniform(0.05, 0.10)
-        _blob(m, "t_wetrock", (rnd.uniform(-0.75, 0.15), rnd.uniform(-2.0, 2.0), -0.01), (q * 1.3, q, q * 0.65), 90 + k, sub=1, rough=0.15, freq=1.2)
+        _blob(m, "t_lichenrock_wet", (rnd.uniform(-0.75, 0.15), rnd.uniform(-2.0, 2.0), -0.01), (q * 1.3, q, q * 0.65), 90 + k, sub=1, rough=0.15, freq=1.2)
     ob = m.finish()
     for poly in ob.data.polygons:
         poly.use_smooth = True
@@ -11242,8 +11259,10 @@ def c_bankgravel():
         x = edge + rnd.gauss(0.22, 0.44) * (1 - 0.14 * abs(y))
         q = rnd.uniform(0.13, 0.22) if k < 6 else rnd.uniform(0.07, 0.14) if k < 30 else rnd.uniform(0.035, 0.07)
         wet = x < 0.32 + rnd.uniform(-0.12, 0.1)
-        _blob(m, "t_wetrock" if wet else "t_lichenrock", (x, y, 0.28 * x + q * 0.06), (q * rnd.uniform(1.0, 1.45), q * rnd.uniform(0.8, 1.2), q * rnd.uniform(0.5, 0.75)),
+        _blob(m, "t_lichenrock_wet" if wet else "t_lichenrock", (x, y, 0.28 * x + q * 0.06), (q * rnd.uniform(1.0, 1.45), q * rnd.uniform(0.8, 1.2), q * rnd.uniform(0.5, 0.75)),
               200 + k, sub=3 if k < 6 else 2 if k < 30 else 1, rough=0.24, freq=1.2)
+        if k < 6 and not wet:
+            _wet_foot(m, 0.28 * x + q * 0.04, 0.2, 300 + k)                       # damp where it sits in the gravel
     for k in range(2):                                                            # drift sticks at the high mark, lying along the bank
         y, x = rnd.uniform(-1.3, 1.3), rnd.uniform(0.75, 1.15)
         a, ln, rr = rnd.uniform(-0.45, 0.45), rnd.uniform(0.35, 0.8), rnd.uniform(0.009, 0.017)
@@ -13549,7 +13568,8 @@ def _blob(m, mat, c, sz, seed, sub=3, rough=0.22, freq=1.1):
         k = 1 + rough * noise.noise(d * freq + Vector((seed * 7.3, seed * 1.9, seed * 4.1))) \
             + rough * 0.4 * noise.noise(d * freq * 3.1 + Vector((seed, 0, 0)))
         v.co = Vector((c[0] + d.x * k * sz[0], c[1] + d.y * k * sz[1], c[2] + d.z * k * sz[2]))
-    m._tag({f for v in r["verts"] for f in v.link_faces}, mat)
+    m.last_blob = {f for v in r["verts"] for f in v.link_faces}
+    m._tag(m.last_blob, mat)
 
 
 def beach_rock():
