@@ -690,23 +690,53 @@ namespace CityLife.EditorTools
         static Mesh BusBeams()
         {
             const int Sides = 16;
-            var v = new List<Vector3>(); var t = new List<int>();
+            var v = new List<Vector3>(); var uv = new List<Vector2>(); var t = new List<int>();
             foreach (float x in new[] { -0.805f, -0.635f, 0.635f, 0.805f })
             {
                 int at = v.Count;
                 var mid = new Vector3(x, 0.99f, 6.0295f);
-                v.Add(mid);
+                v.Add(mid); uv.Add(new Vector2(0.5f, 0.5f));
                 for (int k = 0; k < Sides; k++)
                 {
                     float q = Mathf.PI * 2f * k / Sides;
                     v.Add(mid + new Vector3(Mathf.Cos(q), Mathf.Sin(q), 0f) * 0.068f);
+                    uv.Add(new Vector2(0.5f + Mathf.Cos(q) * 0.49f, 0.5f + Mathf.Sin(q) * 0.49f));
                     t.AddRange(new[] { at, at + 1 + k, at + 1 + (k + 1) % Sides });           // seen from ahead of the bus
                 }
             }
             var mesh = new Mesh { name = "CityBus_Beams" };
-            mesh.SetVertices(v); mesh.SetTriangles(t, 0);
+            mesh.SetVertices(v); mesh.SetUVs(0, uv); mesh.SetTriangles(t, 0);
             mesh.RecalculateNormals(); mesh.RecalculateBounds();
             return mesh;
+        }
+
+        /// <summary>A lit sealed-beam headlamp seen from ahead (B2345): the white-hot bulb, its light spread in the reflector, the fluted
+        /// glass and a darker rim. Each beam was one flat cream disc.</summary>
+        static Texture2D BeamPicture()
+        {
+            const string dir = "Assets/CityLife/Generated", path = dir + "/Bus_Beam.png";
+            if (!File.Exists(path))
+            {
+                Directory.CreateDirectory(dir);
+                const int N = 64;
+                var tex = new Texture2D(N, N, TextureFormat.RGBA32, false);
+                var px = new Color[N * N];
+                for (int y = 0; y < N; y++)
+                    for (int x = 0; x < N; x++)
+                    {
+                        float a = (x + 0.5f) / N * 2f - 1f, b = (y + 0.5f) / N * 2f - 1f, d = Mathf.Sqrt(a * a + b * b);
+                        float flute = 0.90f + 0.10f * Mathf.Cos(a * 30f);
+                        float k = (0.50f + 0.50f * Mathf.Exp(-d * d * 7f)) * Mathf.Lerp(flute, 1f, Mathf.Exp(-d * d * 12f));
+                        k *= Mathf.Lerp(1f, 0.42f, Mathf.InverseLerp(0.80f, 0.97f, d));
+                        px[y * N + x] = new Color(k, k * Mathf.Lerp(0.93f, 1f, k), k * Mathf.Lerp(0.78f, 1f, k), 1f);
+                    }
+                tex.SetPixels(px); tex.Apply();
+                File.WriteAllBytes(path, tex.EncodeToPNG());
+                UnityEngine.Object.DestroyImmediate(tex);
+                AssetDatabase.ImportAsset(path);
+                if (AssetImporter.GetAtPath(path) is TextureImporter ti) { ti.wrapMode = TextureWrapMode.Clamp; ti.SaveAndReimport(); }
+            }
+            return AssetDatabase.LoadAssetAtPath<Texture2D>(path);
         }
 
         /// <summary>Head and tail lamps (B1054), switched on after dark by CityCar. They were glowing cards at the corners of
@@ -723,7 +753,9 @@ namespace CityLife.EditorTools
                 if (busHead == null)
                 {
                     busHead = new Material(unlit) { name = "CityBus_HeadLamp" };
-                    busHead.SetColor("_BaseColor", new Color(1f, 0.95f, 0.82f));
+                    busHead.SetColor("_BaseColor", new Color(1.9f, 1.8f, 1.56f));     // as bright as the cars' lamps, so they glare a little
+                    var beam = BeamPicture();
+                    if (beam != null) busHead.SetTexture("_BaseMap", beam);
                     busTail = new Material(unlit) { name = "CityBus_TailLamp" };
                     busTail.SetColor("_BaseColor", new Color(0.85f, 0.05f, 0.04f));
                 }
@@ -1870,6 +1902,20 @@ namespace CityLife.EditorTools
             return $"{spots.Count} windows, {kinds.Length} displays, a pool of {pool.Count}";
         }
 
+        /// <summary>A material of CityLife/ShopSpill: lamplight that falls on the city's own paving and shows its bricks, squares and
+        /// joints (B2343).</summary>
+        static Material GroundLight(Shader shader, string name)
+        {
+            var m = new Material(shader) { name = name };
+            const string town = "Assets/World/Art/Textures/Town/";
+            var brick = AssetDatabase.LoadAssetAtPath<Texture2D>(town + "city_court_diff.jpg");
+            var pave = AssetDatabase.LoadAssetAtPath<Texture2D>(town + "city_pave_diff.jpg");
+            if (brick != null) m.SetTexture("_Brick", brick);
+            if (pave != null) m.SetTexture("_Pave", pave);
+            if (brick == null || pave == null) Debug.LogWarning("[CityLife] light on the paving FAIL: a paving picture is missing, so it stays plain");
+            return m;
+        }
+
         /// <summary>After dark the shop windows of the plain city buildings throw warm light on the sidewalk in front of them
         /// (B2161): a patch of CityLife/ShopSpill before every window that has paving outside, in one mesh for each 222 m of the
         /// city. Each is named NightGlow, so <see cref="CityLife.nightGlows"/> shows it from dusk to dawn only.</summary>
@@ -1878,7 +1924,7 @@ namespace CityLife.EditorTools
             var shader = Shader.Find("CityLife/ShopSpill");
             if (shader == null || !shader.isSupported) { Debug.LogWarning("[CityLife] shop window light FAIL: the CityLife/ShopSpill shader did not compile"); return 0; }
             const float Bay = 3.4f, Out = 3.3f;
-            var mat = new Material(shader) { name = "City_ShopSpill" };
+            var mat = GroundLight(shader, "City_ShopSpill");
             var holder = new GameObject("Shop window light").transform;
             holder.SetParent(root, false);
             holder.position = Vector3.zero;
@@ -2508,6 +2554,25 @@ namespace CityLife.EditorTools
                     spots.Add(c); yaws.Add(yaw);
                 }
             }
+            // Lots left open on a block that has a landmark, shops or a fountain as well as plain buildings (B2350): these blocks were passed
+            // over whole, and the two bare lots beside the Downtown Tower lie at the very middle of the city.
+            int mixed = 0;
+            var turn = new System.Random(2350);
+            foreach (var p in props)
+            {
+                if (p.m != "CityBlock" || !built.TryGetValue(Grid(cl.center, p.x, p.z), out int there) || there > 0) continue;
+                var on = props.Where(q => q.m != null && q.m != "CityBlock" && q.m != "StreetLamp" && Mathf.Abs(q.x - p.x) < 30f && Mathf.Abs(q.z - p.z) < 30f).ToArray();
+                if (!on.Any(q => q.m.StartsWith("CityLow") || q.m.StartsWith("CityMid") || q.m.StartsWith("CityTower"))) continue;
+                for (int k = 0; k < 4; k++)
+                {
+                    float yaw = turn.Next(4) * 90f;
+                    var c = new Vector3(p.x + (k % 2 == 0 ? -Lot : Lot), cl.walkY, p.z + (k < 2 ? -Lot : Lot));
+                    if (on.Any(q => Mathf.Abs(q.x - c.x) < Half + 1f && Mathf.Abs(q.z - c.z) < Half + 1f) || Roofed(c)) continue;
+                    if (!Clear(c + Vector3.up * 1.0f, new Vector3(Half + 0.3f, 0.75f, Half + 0.3f), Quaternion.identity)) continue;
+                    if (people.Any(q => Mathf.Abs(q.x - c.x) < Half + 1.5f && Mathf.Abs(q.z - c.z) < Half + 1.5f)) { peopled++; continue; }
+                    spots.Add(c); yaws.Add(yaw); mixed++;
+                }
+            }
             foreach (var c in CityLawnParks.Gardens)                             // and the brick square in each small park (B2241)
             {
                 float yaw = rnd.Next(4) * 90f;
@@ -2641,7 +2706,7 @@ namespace CityLife.EditorTools
             mover.placeSorts = Enumerable.Range(0, spots.Count).Select(i => i / 2 % 2).ToArray();
             mover.poolSorts = pool.Select(g => int.Parse(g.name.Substring("CityGarden_".Length)) % 2).ToArray();
             if (size > 0f) { mover.lodSize = size; mover.lodEnd = size / (GardenTo * view); }
-            return $"{spots.Count} empty lots get one ({taken} lots built on, {peopled} where people stand, {parks} blocks that stood empty), a pool of {pool.Count}; planted beds round the landmarks: {strips}";
+            return $"{spots.Count} empty lots get one ({taken} lots built on, {peopled} where people stand, {parks} blocks that stood empty, {mixed} beside a landmark or shops), a pool of {pool.Count}; planted beds round the landmarks: {strips}";
         }
 
         /// <summary>
@@ -2661,7 +2726,9 @@ namespace CityLife.EditorTools
             int halls = 0, taken = 0;
             foreach (var p in props)
             {
-                if (p.m == null || !(p.m.StartsWith("LM_") || p.m.StartsWith("Lm")) || drives.Any(w => p.m.Contains(w))) continue;
+                // A plain tower alone in the middle of its block gets them too (B2350): the 15 of them stand round the city's center, each
+                // in 10 m of bare brick, where a garden does not fit.
+                if (p.m == null || !(p.m.StartsWith("LM_") || p.m.StartsWith("Lm") || p.m.StartsWith("CityTower")) || drives.Any(w => p.m.Contains(w))) continue;
                 if (!blocks.Any(b => Mathf.Abs(b.x - p.x) < 1f && Mathf.Abs(b.z - p.z) < 1f)) continue;       // in the middle of a block of its own
                 halls++;
                 for (int k = 0; k < 8; k++)
@@ -2716,7 +2783,7 @@ namespace CityLife.EditorTools
             mover.radius = 6f;
             float size = pool.Count > 0 ? pool.Max(g => g.GetComponent<LODGroup>().size) : 0f;
             if (size > 0f) { mover.lodSize = size; mover.lodEnd = size / (PlazaTo * 2f * Mathf.Tan(30f * Mathf.Deg2Rad)); }
-            return $"{round} round {halls} landmarks ({taken} places taken) and {spots.Count - round} in the courts of {courts} blocks, a pool of {pool.Count}" + (round < halls * 2 || pool.Count < Pool ? " (FAIL: most sides should have room)" : "");
+            return $"{round} round {halls} landmarks and lone towers ({taken} places taken) and {spots.Count - round} in the courts of {courts} blocks, a pool of {pool.Count}" + (round < halls * 2 || pool.Count < Pool ? " (FAIL: most sides should have room)" : "");
         }
 
         /// <summary>How far the lot gardens, the street trees and the landmarks' planted beds are drawn for real (m, at a 60 degree view and LOD bias 1).</summary>
@@ -4483,7 +4550,7 @@ namespace CityLife.EditorTools
             ShelterLamp(shelter, unlit != null ? unlit : lit);
         }
 
-        static Material lampMat, glowMat;
+        static Material lampMat, glowMat, groundGlow;
 
         /// <summary>A lamp under the shelter roof (B2045: the shelter stood dark at night in build 3738, only its poster
         /// lit): a long diffuser along the front of the roof, and at night a soft pool of its light on the paving and the
@@ -4496,6 +4563,17 @@ namespace CityLife.EditorTools
                 lampMat.SetColor("_BaseColor", new Color(0.96f, 0.93f, 0.84f));
             }
             if (glowMat == null) glowMat = GlowMaterial(unlit);
+            if (groundGlow == null && glowMat != null)
+            {
+                var spill = Shader.Find("CityLife/ShopSpill");
+                if (spill != null && spill.isSupported)
+                {
+                    groundGlow = GroundLight(spill, "BusShelter_GroundGlow");
+                    groundGlow.SetTexture("_Shape", glowMat.GetTexture("_BaseMap"));
+                    groundGlow.SetFloat("_Pictured", 1f);
+                    groundGlow.SetColor("_Color", Color.white);
+                }
+            }
             GameObject Quad(string name, Vector3 c, Vector2 size, bool down, Material m)
             {
                 var v = new[] { new Vector3(-size.x, 0f, -size.y), new Vector3(size.x, 0f, -size.y), new Vector3(size.x, 0f, size.y), new Vector3(-size.x, 0f, size.y) };
@@ -4520,7 +4598,7 @@ namespace CityLife.EditorTools
             if (glowMat == null) return;
             // The pool of light on the sidewalk, from the back glass out to the curb (B2077: in build 3748 it was a
             // patch a meter wide, and the shelter itself stood dark).
-            Quad("NightGlow", new Vector3(0f, 0.025f, 0.75f), new Vector2(3.0f, 1.55f), false, glowMat).SetActive(false);
+            Quad("NightGlow", new Vector3(0f, 0.025f, 0.75f), new Vector2(3.0f, 1.55f), false, groundGlow != null ? groundGlow : glowMat).SetActive(false);
             // The lamp's light on the back glass: brightest under the lamp, fading down and toward the ends; seen from
             // both sides, as lit glass is.
             {
@@ -4717,7 +4795,9 @@ namespace CityLife.EditorTools
                     busGlassDay.EnableKeyword("_EMISSION");
                     busGlassDay.globalIlluminationFlags = MaterialGlobalIlluminationFlags.None;
                 }
-                busGlassLit = Make("CityBus_GlassLit", unlit, win, new Color(0.9f, 0.84f, 0.72f), 0f);
+                var deep = Shader.Find("CityLife/BusGlassNight");               // the riders stand inside, not on the glass (B2348)
+                if (deep == null || !deep.isSupported) { Debug.LogWarning("[CityLife] bus windows at night FAIL: the CityLife/BusGlassNight shader did not compile"); deep = unlit; }
+                busGlassLit = Make("CityBus_GlassLit", deep, win, new Color(0.9f, 0.84f, 0.72f), 0f);
                 busSign = Make("CityBus_Sign", unlit, win, Color.white, 0f);
                 Debug.Log($"[CityLife] bus model: {busMesh.vertexCount} vertices, wheel {busWheelMesh.vertexCount}, size {busMesh.bounds.size}");
             }

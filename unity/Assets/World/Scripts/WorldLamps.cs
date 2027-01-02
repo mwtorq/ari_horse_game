@@ -42,6 +42,8 @@ namespace World
         Transform[] halos, pools;
         MeshRenderer[] haloR, poolR;
         Material haloMat, poolMat;
+        float[] poolShown;                  // how strong each pool was last drawn
+        MaterialPropertyBlock poolTint;
         Mesh quad;
         int[] order;
         float[] dist;
@@ -111,6 +113,19 @@ namespace World
                 if (haloR[k].enabled != ring) haloR[k].enabled = ring;
                 if (poolR[k].enabled != pool) poolR[k].enabled = pool;
                 if (!on) continue;
+                if (pool)
+                {
+                    // Where a real light falls on the ground the painted pool only hid the paving under a haze (B2343), so it
+                    // is faint there and takes over as the real light fades out with distance.
+                    bool real = k < lights.Length && lights[k].enabled;
+                    float show = night * (real ? Mathf.Lerp(0.25f, 1f, Mathf.InverseLerp(lightReach * 0.65f, lightReach, dist[i])) : 1f);
+                    if (Mathf.Abs(show - poolShown[k]) > 0.01f)
+                    {
+                        poolShown[k] = show;
+                        poolTint.SetColor(BaseColorId, new Color(Warm.r, Warm.g, Warm.b, 0.13f * show));
+                        poolR[k].SetPropertyBlock(poolTint);
+                    }
+                }
                 Vector3 head = lamps[i] + Vector3.up * Mathf.Abs(Head(i));
                 float s = Mathf.Lerp(2.2f, 6f, Mathf.InverseLerp(10f, 250f, dist[i]));   // holds its size on screen a little
                 halos[k].SetPositionAndRotation(head, look);
@@ -210,11 +225,8 @@ namespace World
         {
             if (facades == null || facadeNight == null || !facadeNight.isSupported) return;
             bool on = night > 0.05f;
-            if (on)
-            {
-                Shader.SetGlobalFloat(CityNightId, night);
-                Shader.SetGlobalFloat(CityAwakeId, LitShare());
-            }
+            Shader.SetGlobalFloat(CityNightId, night);                  // back to 0 by day too: the traffic signals read it (B2341)
+            if (on) Shader.SetGlobalFloat(CityAwakeId, LitShare());
             if (on == (facadesOf != null)) return;
             if (!on) { DayFacades(); return; }
             facadeDay = new Shader[facades.Length];
@@ -364,6 +376,9 @@ namespace World
             int ng = Mathf.Max(1, maxGlows);
             halos = new Transform[ng]; pools = new Transform[ng];
             haloR = new MeshRenderer[ng]; poolR = new MeshRenderer[ng];
+            poolShown = new float[ng];
+            poolTint = new MaterialPropertyBlock();
+            for (int k = 0; k < ng; k++) poolShown[k] = -1f;
             for (int k = 0; k < ng; k++)
             {
                 halos[k] = Quad("Halo", haloMat, out haloR[k]);

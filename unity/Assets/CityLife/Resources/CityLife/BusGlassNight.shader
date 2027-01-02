@@ -1,0 +1,111 @@
+// A city bus's windows after dark (B2348): the lit inside behind the glass. The picture of the inside (Bus_Windows.jpg,
+// Tools/city/build_bus_windows.py) was glued to the panes, so from along the street the riders were squeezed into thin strips.
+// Here it stands a little way inside the bus, so it slides behind the window posts as you pass; looking up into the bus you see
+// its lit ceiling, and at a flat angle the glass mirrors the dark street instead. CityCar puts this on the glass at dusk.
+Shader "CityLife/BusGlassNight"
+{
+    Properties
+    {
+        _BaseMap ("Inside", 2D) = "black" {}
+        _BaseColor ("Light", Color) = (0.9, 0.84, 0.72, 1)
+        _Deep ("How far in the picture stands (m)", Float) = 0.6
+    }
+    SubShader
+    {
+        Tags { "RenderPipeline" = "UniversalPipeline" "Queue" = "Geometry" "RenderType" = "Opaque" }
+
+        HLSLINCLUDE
+        #include "Packages/com.unity.render-pipelines.universal/ShaderLibrary/Core.hlsl"
+        #include "Packages/com.unity.render-pipelines.universal/ShaderLibrary/Lighting.hlsl"
+        CBUFFER_START(UnityPerMaterial)
+            float4 _BaseMap_ST;
+            half4 _BaseColor;
+            float _Deep;
+        CBUFFER_END
+        TEXTURE2D(_BaseMap); SAMPLER(sampler_BaseMap);
+        ENDHLSL
+
+        Pass
+        {
+            Name "Glass"
+            Tags { "LightMode" = "UniversalForward" }
+            Cull Back
+
+            HLSLPROGRAM
+            #pragma vertex vert
+            #pragma fragment frag
+            #pragma multi_compile_fog
+
+            struct Attributes { float4 positionOS : POSITION; float3 normalOS : NORMAL; float2 uv : TEXCOORD0; };
+            struct Varyings
+            {
+                float4 positionCS : SV_POSITION;
+                float2 uv : TEXCOORD0;
+                float3 placeOS : TEXCOORD1;
+                float3 normalOS : TEXCOORD2;
+                float fog : TEXCOORD3;
+            };
+
+            Varyings vert(Attributes v)
+            {
+                Varyings o;
+                o.positionCS = TransformObjectToHClip(v.positionOS.xyz);
+                o.uv = v.uv;
+                o.placeOS = v.positionOS.xyz;
+                o.normalOS = v.normalOS;
+                o.fog = ComputeFogFactor(o.positionCS.z);
+                return o;
+            }
+
+            half4 frag(Varyings i) : SV_Target
+            {
+                float3 n = normalize(i.normalOS);                                     // the bus's own axes: x to the curb, y up, z ahead
+                float3 look = normalize(i.placeOS - TransformWorldToObject(_WorldSpaceCameraPos));
+                float straight = saturate(-dot(look, n));                             // 1 looking straight in
+                float2 uv = i.uv;
+                half3 col;
+                float2 dx = ddx(uv), dy = ddy(uv);
+                if (abs(n.x) > 0.9)
+                {
+                    // Each side has a row of the sheet: 12 m of bus across, y 0.4 to 3.0 over 384 of its 1024 lines.
+                    float3 in_ = look * (_Deep / max(straight, 0.2));
+                    float top = n.x > 0.0 ? 1.0 : 0.625;
+                    uv.x = clamp(uv.x + in_.z / 12.0, 0.004, 0.996);
+                    float high = uv.y + in_.y * (0.375 / 2.6);
+                    float roof = top - 0.0165;                                        // y 2.885, under the ceiling's edge
+                    uv.y = clamp(high, top - 0.37, roof);
+                    col = SAMPLE_TEXTURE2D_GRAD(_BaseMap, sampler_BaseMap, uv, dx, dy).rgb;
+                    float over = (high - roof) / 0.006;
+                    if (over > 0.0)
+                    {
+                        // over the far edge: the ceiling, with its strip of lamps
+                        float lamp = step(0.08, frac(uv.x * 9.0)) * step(1.5, over) * step(over, 7.0);
+                        col = lerp(half3(0.34, 0.33, 0.30), half3(1.0, 0.98, 0.92), lamp);
+                    }
+                }
+                else col = SAMPLE_TEXTURE2D(_BaseMap, sampler_BaseMap, uv).rgb;
+                float away = 1.0 - straight;
+                half mirror = saturate(0.08 + 0.9 * away * away * away * away * away);  // both faces of the pane
+                col = col * _BaseColor.rgb * (1.0 - mirror) + SampleSH(TransformObjectToWorldNormal(n)) * (0.35 * mirror);
+                return half4(MixFog(col, i.fog), 1.0);
+            }
+            ENDHLSL
+        }
+
+        Pass
+        {
+            Name "DepthOnly"
+            Tags { "LightMode" = "DepthOnly" }
+            ZWrite On
+            ColorMask R
+            Cull Back
+            HLSLPROGRAM
+            #pragma vertex vert
+            #pragma fragment frag
+            float4 vert(float4 positionOS : POSITION) : SV_POSITION { return TransformObjectToHClip(positionOS.xyz); }
+            half4 frag(float4 p : SV_POSITION) : SV_Target { return p.z; }
+            ENDHLSL
+        }
+    }
+    FallBack Off
+}

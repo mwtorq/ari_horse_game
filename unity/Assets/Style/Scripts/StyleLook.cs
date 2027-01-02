@@ -853,6 +853,14 @@ namespace Style
                     keep.tinted = true;
                     m.SetColor(BaseColor, new Color(keep.color.r * 0.68f, keep.color.g * 0.66f, keep.color.b * 0.62f, keep.color.a));
                 }
+                else if ((m.name == "Town_t_snow" || m.name.StartsWith("Town_t_snow_pack")) && m.HasProperty(BaseColor))
+                {
+                    // Snow on roofs and ledges: the drawn sun's yellow made it cream, (226,220,207), beside the ground's snow, which takes
+                    // the same light without the yellow (build 3769, world-village-winter-air-style; B2336).
+                    keep.color = m.GetColor(BaseColor);
+                    keep.tinted = true;
+                    m.SetColor(BaseColor, new Color(keep.color.r * 0.94f, keep.color.g * 0.97f, keep.color.b * 1.05f, keep.color.a));
+                }
                 else if (m.name.StartsWith("Town_") && m.HasProperty(BaseColor))
                 {
                     // Town paint: the colored walls, doors, awnings and trim go a step more cheerful; whites and
