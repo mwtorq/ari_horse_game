@@ -1,2 +1,0 @@
-## backlog: Open
-| B2148 | Leafy trees have domed crowns with uneven outlines | built, not yet seen in Unity | Coordinator → Ridge Vineyard thread | 2027-01-01 | Part of B1984: in build 3756's stills (`world-ridge-lane`, `world-ridge-lookout`) the near trees read as boxes of leaves. `fit()` in `make_tree` of `Tools/blender/build_env.py` keeps each leaf mass inside a dome; TreeHero, TreeA, TreeB and TreeC rebuilt (up to about 130 more triangles each). The light far trees and the flat far pictures are unchanged | B1984, B2146 |
