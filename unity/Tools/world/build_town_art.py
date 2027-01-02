@@ -6972,7 +6972,15 @@ def c_lighthouse():
         m.box("t_trim", (x, yf - 0.06, 1.48), (1.3, 0.18, 0.06))
         m.box("t_trim", (x, yf - 0.02, 2.0), (0.035, 0.03, 0.9))
         m.box("t_trim", (x, yf - 0.02, 2.02), (1.0, 0.03, 0.045))
-    m.box("t_wood", (CX + 0.62, CY - D / 2 + 0.55, 1.15), (0.06, 0.95, 2.1))      # the door, open inward
+    # the door, open inward, as tall and wide as its frame (it was a slab 80 cm short of it): six upright boards, two ledges and a brace, strap hinges and a latch
+    for k in range(6):
+        m.box("t_wood", (CX + 0.62, CY - D / 2 + 0.315 + 0.2 * k, 1.51), (0.04 + 0.004 * (k % 2), 0.194, 2.76))
+    for z in (0.55, 2.45):
+        m.box("t_wood", (CX + 0.585, CY - D / 2 + 0.815, z), (0.032, 1.12, 0.17))
+        m.box("t_iron", (CX + 0.648, CY - D / 2 + 0.6, z), (0.012, 0.72, 0.05))
+    m.beam("t_wood", (CX + 0.585, CY - D / 2 + 0.34, 0.66), (CX + 0.585, CY - D / 2 + 1.29, 2.34), 0.03, 0.15)
+    for sx in (-1, 1):
+        m.box("t_iron", (CX + 0.62 + sx * 0.045, CY - D / 2 + 1.27, 1.2), (0.04, 0.035, 0.16))
     for x in (CX - 1.9, CX + 1.9):
         m.box("t_glass", (x, CY - D / 2 + 0.02, 2.0), (1.0, 0.06, 0.9))
         m.box("t_glass", (x, CY - D / 2 + 0.22, 2.0), (1.0, 0.04, 0.9))
