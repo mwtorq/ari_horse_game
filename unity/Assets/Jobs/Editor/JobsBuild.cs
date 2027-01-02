@@ -46,7 +46,7 @@ namespace Jobs.EditorTools
                     ("R:H_wicker_basket_02", 4.1f, -12.3f, 0f), ("R:WashRack", 7.5f, 14.5f, 0f),
                     ("HitchRail", 5f, 2f, 0f), ("HayStack", 8.2f, -12.8f, 25f), ("Barrel", 5.1f, -5.4f, 0f), ("R:H_wooden_broom", 4.3f, -8.8f, 80f),
                     ("JumpVertical", 34f, -3f, 70f), ("JumpOxer", 54f, -5f, 110f), ("StreetLamp", 3f, 6.5f, 0f), ("StreetLamp", 3f, -6.5f, 0f), ("Bench", 3f, 9f, 180f), ("R:H_wooden_crate_01", 8.8f, -10.6f, 40f),
-                    ("J:SaddleRack", 3.6f, 4.6f, 90f), ("J:FeedSacks", 7.4f, -6.6f, 0f) },      // a lesson saddle on its stand between the rails, feed by the grain barrels
+                    ("J:SaddleRack", 3.6f, 4.6f, 90f), ("J:FeedSacks", 7.4f, -6.6f, 0f), ("J:MountingBlock", 4.0f, -0.2f, 90f) },      // a lesson saddle on its stand between the rails, feed by the grain barrels
                 coworker = ("Hannah", "Background_Female_Adult_09", "barn manager", 3f, -4f) },
             new Site { id = "plaza", name = "Horse and Rider Plaza", x = 3154f, z = 3073f, face = 0f,
                 kit = new[] { ("HitchRail", 6f, -8f, 0f), ("WaterTrough", 6f, -11.5f, 0f), ("Bench", 4f, 8f, 180f),
@@ -62,7 +62,7 @@ namespace Jobs.EditorTools
             new Site { id = "farrier", name = "Finn's Farrier", x = 3322.4f, z = 3248.5f, face = 180f,
                 kit = new[] { ("HitchRail", 2.9f, -5.8f, 0f), ("Anvil", 1.4f, -0.8f, 90f), ("Barrel", 1.3f, 1.4f, 0f),
                     ("R:H_wooden_crate_01", 1.2f, 2.4f, 10f), ("R:H_wicker_basket_02", 1.1f, -7.2f, 0f),
-                    ("J:Bucket", 1.2f, -1.85f, 15f) } },      // the quench bucket beside the anvil
+                    ("J:Bucket", 1.2f, -1.85f, 15f), ("J:ShoeingBox", 1.0f, -3.0f, 80f) } },      // and the shoeing box, shoes hung on its rail      // the quench bucket beside the anvil
             new Site { id = "stadium", name = "City Stadium", x = 4046f, z = 3489f, face = 180f,      // the open corner left of the gate (B1586)
                 kit = new[] { ("FairTent", 12f, 14f, 0f), ("Bench", 9f, 9f, 90f), ("TrashCan", 9f, 18f, 0f),
                     ("R:H_wooden_crate_01", 12.6f, 15.4f, 0f), ("R:H_wooden_crate_01", 13.2f, 12.8f, 20f), ("Planter", 9f, 6f, 0f), ("Planter", 9f, 21f, 0f),
@@ -87,7 +87,7 @@ namespace Jobs.EditorTools
                 kit = new[] { ("HitchRail", 5f, 8f, 0f), ("WaterTrough", 5f, 11.5f, 0f), ("HayStack", 6f, -9f, 0f),
                     ("R:Wheelbarrow", 4.6f, -6f, 30f), ("Barrel", 4.4f, 14f, 0f), ("Planter", 2.5f, 3f, 0f),
                     ("HitchRail", 5f, 2f, 0f), ("Barrel", 4.6f, 14.8f, 20f), ("Bench", 3f, -6f, 180f), ("StreetLamp", 3f, 7f, 0f), ("R:H_wooden_crate_01", 6.4f, -11.2f, 15f),
-                    ("J:SaddleRack", 3.8f, 10f, 0f) },      // a police saddle set out on its stand by the rail (build 3743: a bare forecourt)
+                    ("J:SaddleRack", 3.8f, 10f, 0f), ("J:MountingBlock", 3.0f, -0.6f, 90f) },      // a police saddle set out on its stand by the rail (build 3743: a bare forecourt)
                 coworker = ("Rivera", "Background_Police_Male_01", "mounted police", 3f, 5f) },
             // Ridge Vineyard (B1685): Elena by the winery door, and the crates of the grape harvest at the cart and by the first row.
             new Site { id = "vineyard", name = "Ridge Vineyard", x = 3415.5f, z = 330f, face = 270f,
