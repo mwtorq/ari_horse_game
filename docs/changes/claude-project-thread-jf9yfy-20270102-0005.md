@@ -1,0 +1,2 @@
+## backlog: Open
+| B2431 | Leafy trees are round balls with smooth tops, above all in rows at a distance | in progress: built for the PR after 1474, not seen in Unity yet | Audit thread, build 3770 (run 53235512957) | 2027-01-01 | Five tree models regrown with one-sided crowns, bays and shoulders; their distant pictures in every season, the winter outlines and the orchard's apples redrawn to match |
