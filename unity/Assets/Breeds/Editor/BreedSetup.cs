@@ -270,6 +270,8 @@ namespace Breeds.EditorTools
             return true;
         }
 
+        const float OutFlap = 0.2f;
+
         /// <summary>Gives every point of a piece of tack the move of the coat nearest to it, for each breed shape.</summary>
         static void FollowHide(SkinnedMeshRenderer smr, Vector3[] verts, SkinnedMeshRenderer hide, Mesh coat, Vector3[] wide, Vector3[] deep, Vector3[] neck, Vector3[] legs, Vector3[] foal, bool[] only = null)
         {
@@ -294,6 +296,9 @@ namespace Breeds.EditorTools
                 int shape = coat.GetBlendShapeIndex(names[s]);
                 if (shape >= 0) coat.GetBlendShapeFrameVertices(shape, 0, from[s], new Vector3[at.Length], new Vector3[at.Length]);
             }
+            // The saddle's stirrup flaps go out a little farther than the coat, or a wide barrel comes through them (B1984).
+            var loose = smr.bones.Select(t => t != null && t.name.Contains("Stirrup") ? OutFlap : 0f).ToArray();
+            var held = smr.sharedMesh.boneWeights;
             const int Near = 6;
             var best = new int[Near];
             var dist = new float[Near];
@@ -310,13 +315,15 @@ namespace Breeds.EditorTools
                     dist[k] = d; best[k] = i;
                 }
                 if (best[Near - 1] < 0) continue;
-                float least = dist[0] * 0.05f + 1e-10f;
+                float least = dist[0] * 0.05f + 1e-10f, more = 1f;
+                if (held.Length == verts.Length)
+                    more += loose[held[v].boneIndex0] * held[v].weight0 + loose[held[v].boneIndex1] * held[v].weight1 + loose[held[v].boneIndex2] * held[v].weight2 + loose[held[v].boneIndex3] * held[v].weight3;
                 for (int s = 0; s < names.Length; s++)
                 {
                     Vector3 sum = Vector3.zero;
                     float all = 0f;
                     for (int k = 0; k < Near; k++) { float w = 1f / (dist[k] + least); sum += from[s][best[k]] * w; all += w; }
-                    to[s][v] = into.MultiplyVector(sum / all);
+                    to[s][v] = into.MultiplyVector(sum / all) * more;
                 }
             }
         }
@@ -327,6 +334,7 @@ namespace Breeds.EditorTools
         /// The belly straps of the Paint model's Western saddle, fitted to the coat (B1984, build 3765: the front one sank into
         /// the coat behind the elbow, most of all with the one or two bones a point that small phones and the stills use).
         /// Made in Blender by Tools/blender/fit_western_straps.py: a new rest place and new weights for each strap point.
+        /// The stirrup flaps are in the file too: the blanket under the saddle cut through the back edge of the right one.
         /// </summary>
         static void FitStraps(SkinnedMeshRenderer smr, Vector3[] verts, BoneWeight[] weights)
         {
@@ -386,7 +394,7 @@ namespace Breeds.EditorTools
                 };
                 done++;
             }
-            Debug.Log($"[Breeds] western straps fitted to the coat: {done} points of {smr.name} ({points} in the file, off by {best:0.00000} of its size)");
+            Debug.Log($"[Breeds] western straps fitted to the coat: {done} strap and flap points of {smr.name} ({points} in the file, off by {best:0.00000} of its size)");
         }
 
         /// <summary>Points of the eye's glass by their place in its picture, and how much deeper each lies, as a share of the eye's size.</summary>
