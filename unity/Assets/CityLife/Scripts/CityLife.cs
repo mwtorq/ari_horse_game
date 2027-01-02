@@ -478,10 +478,50 @@ namespace CityLife
             return Mathf.Clamp01(Mathf.Max(night, cars ? 0.35f + day * 0.65f : 0.2f + day * 0.8f));
         }
 
+        // ------------------------------------------------------------------ rain (B2503)
+
+        /// <summary>It rains now, in the city as everywhere: a spring shower (Rider.SeasonFall), not snow.</summary>
+        public static bool Raining { get; private set; }
+
+        /// <summary>For the stills too, which run no clock.</summary>
+        public void SetRain(bool rain)
+        {
+            Raining = rain;
+            Soak(rain ? 1f : 0f);
+        }
+
+        /// <summary>The film of water over the streets (B2504, CityLife/WetStreet), off while they are dry.</summary>
+        public GameObject wetStreets;
+        float wet = -1f, wetAt;
+        static readonly int WetId = Shader.PropertyToID("_CityWet");
+
+        void Soak(float how)
+        {
+            wet = how;
+            Shader.SetGlobalVector(WetId, new Vector4(wet, Raining ? 1f : 0f, 0f, 0f));
+            if (wetStreets != null && wetStreets.activeSelf != wet > 0.01f) wetStreets.SetActive(wet > 0.01f);
+        }
+
+        /// <summary>A shower wets the streets in half a minute; they dry in about three. Whoever arrives in the rain finds them wet.</summary>
+        void TendWet()
+        {
+            float gone = Time.time - wetAt;
+            wetAt = Time.time;
+            if (wet < 0f || gone > 60f) Soak(Raining ? 1f : 0f);
+            else Soak(Mathf.MoveTowards(wet, Raining ? 1f : 0f, gone / (Raining ? 30f : 180f)));
+        }
+
+        static bool RainNow()
+        {
+            var c = RanchClock.Instance;
+            return c != null && Rider.Seasons.Now == Rider.Seasons.Season.Spring && RanchClock.Overcast > 0.15f
+                && Rider.SeasonFall.RainToday(c.day) * Rider.SeasonFall.Shower(c.day, c.hour) > 0.06f;
+        }
+
         // ------------------------------------------------------------------ the loop
 
         Camera viewer; float fillWant, fillAt; Vector3 fillFrom;
-        void OnDisable() { RanchClock.StreetDay = 0f; }
+        void OnDisable() { RanchClock.StreetDay = 0f; Raining = false; Soak(0f); wet = -1f; }
         void Update() { long t0 = DeviceFit.ScriptClock.Start(); try { TimedUpdate(); } finally { DeviceFit.ScriptClock.Stop(DeviceFit.ScriptClock.CityTraffic, t0); } }      // B2042
         void TimedUpdate()
         {
@@ -546,6 +586,8 @@ namespace CityLife
             var cam = Camera.main;
             float hour = Hour;
             Tend<CityCar>(cars, carCap, Busy(hour, true), CarGone, cam, me, SpawnCar);
+            Raining = RainNow();
+            TendWet();
             bool cycling = hour >= 7f && hour < 19f && RanchClock.Overcast < 0.6f;
             Tend<CityCar>(bikes, bikeCap, cycling ? 1f : 0f, CarGone, cam, me, SpawnCar);
             Tend<CityWalker>(walkers, walkerCap, Mathf.Max(0f, Busy(hour, false) * WalkerShare - riding / Mathf.Max(1f, walkerCap)), WalkGone, cam, me, SpawnWalker);
@@ -578,6 +620,8 @@ namespace CityLife
             foreach (var b in bikes) if (b != null) b.gameObject.SetActive(false);
             foreach (var w in walkers) if (w != null) w.gameObject.SetActive(false);
             for (int i = riders.Count - 1; i >= 0; i--) Release(i);
+            Soak(0f);
+            wet = -1f;                          // as wet as the weather then, when you come back
         }
 
         void Tend<T>(T[] pool, int cap, float share, float gone, Camera cam, Vector3 me, System.Func<T, Vector3, Camera, bool> spawn) where T : Component
