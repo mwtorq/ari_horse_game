@@ -29,7 +29,7 @@ namespace World.EditorTools
             var low = new Dictionary<Vector2Int, Vector3>();
             foreach (var mf in prefab.GetComponentsInChildren<MeshFilter>(true))
             {
-                if (mf.sharedMesh == null || mf.name.Contains("_LOD1") || mf.name.Contains("_LOD2")) continue;
+                if (mf.sharedMesh == null || mf.name.Contains("_LOD1") || mf.name.Contains("_LOD2") || mf.name.EndsWith("_Far")) continue;
                 foreach (var v in mf.sharedMesh.vertices)
                 {
                     Vector3 q = mf.transform.TransformPoint(v) - prefab.transform.position;
