@@ -9,7 +9,7 @@
    "hgt": 1.25,
    "turned": false,
    "blocked": false,
-   "contrast": 8.04
+   "contrast": 7.51
   },
   {
    "model": "LM_Aquarium",
@@ -39,7 +39,7 @@
    "hgt": 0.26,
    "turned": false,
    "blocked": false,
-   "contrast": 9.35
+   "contrast": 7.04
   },
   {
    "model": "LM_Aquarium",
@@ -49,7 +49,7 @@
    "hgt": 0.45,
    "turned": false,
    "blocked": false,
-   "contrast": 8.04
+   "contrast": 7.51
   },
   {
    "model": "LM_Aquarium",
@@ -59,7 +59,7 @@
    "hgt": 0.2,
    "turned": false,
    "blocked": false,
-   "contrast": 8.04
+   "contrast": 7.51
   },
   {
    "model": "LM_Aquarium",
@@ -119,7 +119,7 @@
    "hgt": 0.4,
    "turned": false,
    "blocked": false,
-   "contrast": 7.82
+   "contrast": 7.3
   },
   {
    "model": "LM_Aquarium",
@@ -129,7 +129,7 @@
    "hgt": 0.42,
    "turned": false,
    "blocked": false,
-   "contrast": 8.04
+   "contrast": 7.51
   },
   {
    "model": "LM_Aquarium",
@@ -139,7 +139,7 @@
    "hgt": 0.42,
    "turned": false,
    "blocked": false,
-   "contrast": 8.04
+   "contrast": 7.51
   },
   {
    "model": "LM_Aquarium",
@@ -149,7 +149,7 @@
    "hgt": 0.4,
    "turned": false,
    "blocked": false,
-   "contrast": 7.82
+   "contrast": 7.3
   },
   {
    "model": "LM_Aquarium",
@@ -159,7 +159,7 @@
    "hgt": 0.4,
    "turned": false,
    "blocked": false,
-   "contrast": 8.04
+   "contrast": 7.51
   },
   {
    "model": "LM_Aquarium",
@@ -169,7 +169,7 @@
    "hgt": 0.2,
    "turned": false,
    "blocked": false,
-   "contrast": 8.04
+   "contrast": 7.51
   },
   {
    "model": "LM_Aquarium",
@@ -179,7 +179,7 @@
    "hgt": 0.2,
    "turned": false,
    "blocked": false,
-   "contrast": 8.04
+   "contrast": 7.51
   },
   {
    "model": "LM_Aquarium",
@@ -189,7 +189,7 @@
    "hgt": 0.4,
    "turned": false,
    "blocked": false,
-   "contrast": 7.82
+   "contrast": 7.3
   },
   {
    "model": "LM_Aquarium",
@@ -269,17 +269,17 @@
    "hgt": 0.95,
    "turned": false,
    "blocked": false,
-   "contrast": 5.36
+   "contrast": 5.18
   },
   {
    "model": "LM_Bank",
    "text": "TELLERS",
    "ink": "g_gold",
-   "back": "t_wood_old",
+   "back": "g_black",
    "hgt": 0.2,
    "turned": false,
    "blocked": false,
-   "contrast": 4.93
+   "contrast": 10.58
   },
   {
    "model": "LM_Carousel",
@@ -598,7 +598,7 @@
    "hgt": 0.76,
    "turned": false,
    "blocked": false,
-   "contrast": 8.04
+   "contrast": 7.51
   },
   {
    "model": "LM_CityPool",
@@ -608,7 +608,7 @@
    "hgt": 0.2,
    "turned": false,
    "blocked": false,
-   "contrast": 8.04
+   "contrast": 7.51
   },
   {
    "model": "LM_CityPool",
@@ -618,7 +618,7 @@
    "hgt": 0.45,
    "turned": false,
    "blocked": false,
-   "contrast": 6.92
+   "contrast": 7.0
   },
   {
    "model": "LM_ConcertHall",
@@ -808,7 +808,7 @@
    "hgt": 0.22,
    "turned": false,
    "blocked": false,
-   "contrast": 6.92
+   "contrast": 7.0
   },
   {
    "model": "LM_GlassTower",
@@ -1378,7 +1378,7 @@
    "hgt": 0.55,
    "turned": false,
    "blocked": false,
-   "contrast": 5.6
+   "contrast": 5.23
   },
   {
    "model": "LM_Observatory",
@@ -1388,7 +1388,7 @@
    "hgt": 0.24,
    "turned": false,
    "blocked": false,
-   "contrast": 8.04
+   "contrast": 7.51
   },
   {
    "model": "LM_OldTownHall",
@@ -1618,7 +1618,7 @@
    "hgt": 0.4,
    "turned": false,
    "blocked": false,
-   "contrast": 5.1
+   "contrast": 5.02
   },
   {
    "model": "LM_PetCenter",
@@ -1628,7 +1628,7 @@
    "hgt": 0.3,
    "turned": false,
    "blocked": false,
-   "contrast": 5.1
+   "contrast": 5.02
   },
   {
    "model": "LM_PetCenter",
@@ -1638,7 +1638,7 @@
    "hgt": 0.2,
    "turned": false,
    "blocked": false,
-   "contrast": 5.1
+   "contrast": 5.02
   },
   {
    "model": "LM_PetCenter",
@@ -1648,7 +1648,7 @@
    "hgt": 0.3,
    "turned": false,
    "blocked": false,
-   "contrast": 5.1
+   "contrast": 5.02
   },
   {
    "model": "LM_PetCenter",
@@ -1658,7 +1658,7 @@
    "hgt": 0.34,
    "turned": false,
    "blocked": false,
-   "contrast": 5.1
+   "contrast": 5.02
   },
   {
    "model": "LM_PetCenter",
@@ -1668,7 +1668,7 @@
    "hgt": 0.2,
    "turned": false,
    "blocked": false,
-   "contrast": 5.1
+   "contrast": 5.02
   },
   {
    "model": "LM_PetCenter",
@@ -1678,7 +1678,7 @@
    "hgt": 0.44,
    "turned": false,
    "blocked": false,
-   "contrast": 5.1
+   "contrast": 5.02
   },
   {
    "model": "LM_PetCenter",
@@ -1688,7 +1688,7 @@
    "hgt": 0.2,
    "turned": false,
    "blocked": false,
-   "contrast": 5.1
+   "contrast": 5.02
   },
   {
    "model": "LM_PetCenter",
@@ -1698,7 +1698,7 @@
    "hgt": 0.2,
    "turned": false,
    "blocked": false,
-   "contrast": 5.1
+   "contrast": 5.02
   },
   {
    "model": "LM_PostOffice",
@@ -2038,7 +2038,7 @@
    "hgt": 0.38,
    "turned": false,
    "blocked": false,
-   "contrast": 7.19
+   "contrast": 6.89
   },
   {
    "model": "LM_Zoo",
@@ -2048,7 +2048,7 @@
    "hgt": 1.2,
    "turned": false,
    "blocked": false,
-   "contrast": 5.0
+   "contrast": 4.8
   },
   {
    "model": "LM_Zoo",
@@ -2058,7 +2058,7 @@
    "hgt": 0.38,
    "turned": false,
    "blocked": false,
-   "contrast": 7.19
+   "contrast": 6.89
   },
   {
    "model": "LM_Zoo",
@@ -2078,7 +2078,7 @@
    "hgt": 0.38,
    "turned": false,
    "blocked": false,
-   "contrast": 7.19
+   "contrast": 6.89
   },
   {
    "model": "LM_Zoo",
@@ -2088,7 +2088,7 @@
    "hgt": 0.38,
    "turned": false,
    "blocked": false,
-   "contrast": 7.19
+   "contrast": 6.89
   },
   {
    "model": "LM_Zoo",
@@ -2098,7 +2098,7 @@
    "hgt": 0.5,
    "turned": false,
    "blocked": false,
-   "contrast": 7.19
+   "contrast": 6.89
   },
   {
    "model": "LM_Zoo",
@@ -2108,7 +2108,7 @@
    "hgt": 0.24,
    "turned": false,
    "blocked": false,
-   "contrast": 5.0
+   "contrast": 4.8
   },
   {
    "model": "LM_Zoo",
@@ -2118,7 +2118,7 @@
    "hgt": 0.24,
    "turned": false,
    "blocked": false,
-   "contrast": 5.0
+   "contrast": 4.8
   },
   {
    "model": "LM_Zoo",
@@ -2128,7 +2128,7 @@
    "hgt": 0.38,
    "turned": false,
    "blocked": false,
-   "contrast": 7.19
+   "contrast": 6.89
   },
   {
    "model": "LmBandshell",
@@ -2138,7 +2138,7 @@
    "hgt": 0.5,
    "turned": false,
    "blocked": false,
-   "contrast": 9.35
+   "contrast": 7.04
   },
   {
    "model": "LmBandshell",
@@ -2148,7 +2148,7 @@
    "hgt": 0.24,
    "turned": false,
    "blocked": false,
-   "contrast": 9.35
+   "contrast": 7.04
   },
   {
    "model": "LmBusDepot",
@@ -2158,7 +2158,7 @@
    "hgt": 0.22,
    "turned": false,
    "blocked": false,
-   "contrast": 8.04
+   "contrast": 7.51
   },
   {
    "model": "LmBusDepot",
@@ -2168,7 +2168,7 @@
    "hgt": 0.22,
    "turned": false,
    "blocked": false,
-   "contrast": 8.04
+   "contrast": 7.51
   },
   {
    "model": "LmBusDepot",
@@ -2178,7 +2178,7 @@
    "hgt": 0.22,
    "turned": false,
    "blocked": false,
-   "contrast": 8.04
+   "contrast": 7.51
   },
   {
    "model": "LmBusDepot",
@@ -2188,7 +2188,7 @@
    "hgt": 0.22,
    "turned": false,
    "blocked": false,
-   "contrast": 8.04
+   "contrast": 7.51
   },
   {
    "model": "LmBusDepot",
@@ -2198,7 +2198,7 @@
    "hgt": 0.22,
    "turned": false,
    "blocked": false,
-   "contrast": 8.04
+   "contrast": 7.51
   },
   {
    "model": "LmBusDepot",
@@ -2208,7 +2208,7 @@
    "hgt": 0.22,
    "turned": false,
    "blocked": false,
-   "contrast": 8.04
+   "contrast": 7.51
   },
   {
    "model": "LmBusDepot",
@@ -2218,7 +2218,7 @@
    "hgt": 0.22,
    "turned": false,
    "blocked": false,
-   "contrast": 8.04
+   "contrast": 7.51
   },
   {
    "model": "LmBusDepot",
@@ -2228,7 +2228,7 @@
    "hgt": 0.22,
    "turned": false,
    "blocked": false,
-   "contrast": 8.04
+   "contrast": 7.51
   },
   {
    "model": "LmBusDepot",
@@ -2238,7 +2238,7 @@
    "hgt": 0.22,
    "turned": false,
    "blocked": false,
-   "contrast": 8.04
+   "contrast": 7.51
   },
   {
    "model": "LmBusDepot",
@@ -2248,7 +2248,7 @@
    "hgt": 0.22,
    "turned": false,
    "blocked": false,
-   "contrast": 8.04
+   "contrast": 7.51
   },
   {
    "model": "LmBusDepot",
@@ -2258,7 +2258,7 @@
    "hgt": 0.22,
    "turned": false,
    "blocked": false,
-   "contrast": 8.04
+   "contrast": 7.51
   },
   {
    "model": "LmBusDepot",
@@ -2268,7 +2268,7 @@
    "hgt": 0.22,
    "turned": false,
    "blocked": false,
-   "contrast": 8.04
+   "contrast": 7.51
   },
   {
    "model": "LmBusDepot",
@@ -2278,7 +2278,7 @@
    "hgt": 0.82,
    "turned": false,
    "blocked": false,
-   "contrast": 8.04
+   "contrast": 7.51
   },
   {
    "model": "LmBusDepot",
@@ -2288,7 +2288,7 @@
    "hgt": 0.26,
    "turned": false,
    "blocked": false,
-   "contrast": 9.35
+   "contrast": 7.04
   },
   {
    "model": "LmBusDepot",
@@ -2298,7 +2298,7 @@
    "hgt": 0.26,
    "turned": false,
    "blocked": false,
-   "contrast": 8.04
+   "contrast": 7.51
   },
   {
    "model": "LmBusDepot",
@@ -2308,7 +2308,7 @@
    "hgt": 0.27,
    "turned": false,
    "blocked": false,
-   "contrast": 8.04
+   "contrast": 7.51
   },
   {
    "model": "LmBusDepot",
@@ -2318,7 +2318,7 @@
    "hgt": 0.28,
    "turned": false,
    "blocked": false,
-   "contrast": 6.92
+   "contrast": 7.0
   },
   {
    "model": "LmBusDepot",
@@ -2328,7 +2328,7 @@
    "hgt": 0.32,
    "turned": false,
    "blocked": false,
-   "contrast": 8.04
+   "contrast": 7.51
   },
   {
    "model": "LmCanal",
@@ -2624,11 +2624,11 @@
    "model": "LmCourthouse",
    "text": "DEEDS",
    "ink": "g_gold",
-   "back": "t_wood_old",
+   "back": "g_black",
    "hgt": 0.2,
    "turned": false,
    "blocked": false,
-   "contrast": 4.93
+   "contrast": 10.58
   },
   {
    "model": "LmCourthouse",
@@ -2664,21 +2664,21 @@
    "model": "LmCourthouse",
    "text": "PERMITS",
    "ink": "g_gold",
-   "back": "t_wood_old",
+   "back": "g_black",
    "hgt": 0.2,
    "turned": false,
    "blocked": false,
-   "contrast": 4.93
+   "contrast": 10.58
   },
   {
    "model": "LmCourthouse",
    "text": "RECORDS",
    "ink": "g_gold",
-   "back": "t_wood_old",
+   "back": "g_black",
    "hgt": 0.2,
    "turned": false,
    "blocked": false,
-   "contrast": 4.93
+   "contrast": 10.58
   },
   {
    "model": "LmEquestrian",
@@ -2698,7 +2698,7 @@
    "hgt": 0.6,
    "turned": false,
    "blocked": false,
-   "contrast": 9.35
+   "contrast": 7.04
   },
   {
    "model": "LmEquestrian",
@@ -2728,7 +2728,7 @@
    "hgt": 0.2,
    "turned": false,
    "blocked": false,
-   "contrast": 6.92
+   "contrast": 7.0
   },
   {
    "model": "LmFire",
@@ -2738,7 +2738,7 @@
    "hgt": 0.28,
    "turned": false,
    "blocked": false,
-   "contrast": 6.92
+   "contrast": 7.0
   },
   {
    "model": "LmFire",
@@ -2748,7 +2748,7 @@
    "hgt": 0.28,
    "turned": false,
    "blocked": false,
-   "contrast": 6.92
+   "contrast": 7.0
   },
   {
    "model": "LmFire",
@@ -2758,7 +2758,7 @@
    "hgt": 0.2,
    "turned": false,
    "blocked": false,
-   "contrast": 6.92
+   "contrast": 7.0
   },
   {
    "model": "LmFire",
@@ -2768,7 +2768,7 @@
    "hgt": 0.95,
    "turned": false,
    "blocked": false,
-   "contrast": 6.92
+   "contrast": 7.0
   },
   {
    "model": "LmFire",
@@ -2778,7 +2778,7 @@
    "hgt": 0.2,
    "turned": false,
    "blocked": false,
-   "contrast": 6.92
+   "contrast": 7.0
   },
   {
    "model": "LmFire",
@@ -2788,7 +2788,7 @@
    "hgt": 0.28,
    "turned": false,
    "blocked": false,
-   "contrast": 6.92
+   "contrast": 7.0
   },
   {
    "model": "LmGallery",
@@ -3408,7 +3408,7 @@
    "hgt": 0.26,
    "turned": true,
    "blocked": false,
-   "contrast": 7.09
+   "contrast": 5.75
   },
   {
    "model": "LmMarketHall",
@@ -3418,7 +3418,7 @@
    "hgt": 0.26,
    "turned": false,
    "blocked": false,
-   "contrast": 7.09
+   "contrast": 5.75
   },
   {
    "model": "LmMarketHall",
@@ -3428,7 +3428,7 @@
    "hgt": 0.26,
    "turned": false,
    "blocked": false,
-   "contrast": 7.09
+   "contrast": 5.75
   },
   {
    "model": "LmMarketHall",
@@ -3438,7 +3438,7 @@
    "hgt": 0.26,
    "turned": false,
    "blocked": false,
-   "contrast": 7.09
+   "contrast": 5.75
   },
   {
    "model": "LmMarketHall",
@@ -3448,7 +3448,7 @@
    "hgt": 0.26,
    "turned": true,
    "blocked": false,
-   "contrast": 7.09
+   "contrast": 5.75
   },
   {
    "model": "LmMarketHall",
@@ -3458,7 +3458,7 @@
    "hgt": 0.26,
    "turned": true,
    "blocked": false,
-   "contrast": 7.09
+   "contrast": 5.75
   },
   {
    "model": "LmMarketHall",
@@ -3468,7 +3468,7 @@
    "hgt": 0.26,
    "turned": true,
    "blocked": false,
-   "contrast": 7.09
+   "contrast": 5.75
   },
   {
    "model": "LmMarketHall",
@@ -3478,7 +3478,7 @@
    "hgt": 0.88,
    "turned": false,
    "blocked": false,
-   "contrast": 4.76
+   "contrast": 3.44
   },
   {
    "model": "LmMarketHall",
@@ -3488,7 +3488,7 @@
    "hgt": 0.26,
    "turned": false,
    "blocked": false,
-   "contrast": 7.09
+   "contrast": 5.75
   },
   {
    "model": "LmMarketHall",
@@ -3498,7 +3498,7 @@
    "hgt": 0.26,
    "turned": true,
    "blocked": false,
-   "contrast": 7.09
+   "contrast": 5.75
   },
   {
    "model": "LmMarketHall",
@@ -3508,7 +3508,7 @@
    "hgt": 0.26,
    "turned": false,
    "blocked": false,
-   "contrast": 7.09
+   "contrast": 5.75
   },
   {
    "model": "LmMonument",
@@ -3518,7 +3518,7 @@
    "hgt": 0.32,
    "turned": false,
    "blocked": false,
-   "contrast": 7.85
+   "contrast": 5.91
   },
   {
    "model": "LmMonument",
@@ -3528,7 +3528,7 @@
    "hgt": 0.42,
    "turned": false,
    "blocked": false,
-   "contrast": 9.35
+   "contrast": 7.04
   },
   {
    "model": "LmMuseum",
@@ -4168,7 +4168,7 @@
    "hgt": 0.24,
    "turned": false,
    "blocked": false,
-   "contrast": 10.33
+   "contrast": 10.29
   },
   {
    "model": "LmStation",
@@ -4178,7 +4178,7 @@
    "hgt": 0.24,
    "turned": false,
    "blocked": false,
-   "contrast": 10.33
+   "contrast": 10.29
   },
   {
    "model": "LmStation",
@@ -4188,7 +4188,7 @@
    "hgt": 0.24,
    "turned": false,
    "blocked": false,
-   "contrast": 10.33
+   "contrast": 10.29
   },
   {
    "model": "LmStation",
@@ -4198,7 +4198,7 @@
    "hgt": 0.24,
    "turned": false,
    "blocked": false,
-   "contrast": 10.33
+   "contrast": 10.29
   },
   {
    "model": "LmStation",
@@ -4317,7 +4317,7 @@
    "back": "t_red",
    "hgt": 1.2,
    "turned": false,
-   "contrast": 6.92
+   "contrast": 7.0
   },
   {
    "model": "LmTheater",
@@ -4326,7 +4326,7 @@
    "back": "t_red",
    "hgt": 1.2,
    "turned": false,
-   "contrast": 6.92
+   "contrast": 7.0
   },
   {
    "model": "LmTheater",
@@ -4346,7 +4346,7 @@
    "hgt": 0.3,
    "turned": false,
    "blocked": false,
-   "contrast": 7.04
+   "contrast": 7.12
   },
   {
    "model": "LmTheater",
@@ -4396,7 +4396,7 @@
    "hgt": 0.27,
    "turned": false,
    "blocked": false,
-   "contrast": 10.21
+   "contrast": 9.1
   },
   {
    "model": "LmWaterTower",
@@ -4406,7 +4406,7 @@
    "hgt": 0.36,
    "turned": false,
    "blocked": false,
-   "contrast": 5.0
+   "contrast": 4.8
   }
  ]
 }
