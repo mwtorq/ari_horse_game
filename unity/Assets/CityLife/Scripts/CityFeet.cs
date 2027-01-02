@@ -4,12 +4,12 @@ using UnityEngine;
 namespace CityLife
 {
     /// <summary>
-    /// Soft shade where the feet of the city's people and horses meet the ground (B2451). In the shade of a street nobody cast any
-    /// shadow, so they looked pasted onto the paving. Every frame this finds the feet of the people and the hooves of the horses
-    /// nearest you (you and your own horse too) and lays one small patch under each, darker the nearer the foot is to the ground,
-    /// and a wide faint one under the body: one mesh, one draw, no physics but a look at the ground under each twice a second.
-    /// Anyone not standing on ground (a rider, a driver, a child on a swing) gets none. It works in the city only, where the
-    /// ground is level. Devices with 3 GB or less, and any device on the lighter setting, do the nearest ten instead of 24.
+    /// Soft shade where the feet of the city's walkers meet the ground (B2451). Everyone else near you, and every horse, has it from
+    /// Backlog.StallShade, which leaves the sidewalk's walkers out because they bring a patch of their own; that patch is one faint
+    /// round spot under the body, so in the shade of a street they looked pasted onto the paving. Every frame this finds the feet of
+    /// the walkers nearest you and lays one small patch under each, darker the nearer the foot is to the ground: one mesh, one draw,
+    /// no physics but a look at the ground under each twice a second. Devices with 3 GB or less, and any device on the lighter
+    /// setting, do the nearest ten instead of 24.
     /// </summary>
     [DefaultExecutionOrder(200)]                 // after everything that poses a body
     public class CityFeet : MonoBehaviour
@@ -22,11 +22,12 @@ namespace CityLife
         class Body
         {
             public Transform root;
-            public Transform[] foot, toe;        // ankle and toe of a person; hooves of a horse (no toe)
-            public float sole;                   // how high the ankle or hoof bone is with the foot flat on the ground
-            public bool horse, patched;          // patched: the scene build gave it a shade under the body already
+            public Transform[] foot, toe;
+            public SkinnedMeshRenderer[] skins;
+            public bool patched;                 // the scene build gave it a shade under the body already
             public float ground, far;
             public bool stands;
+            public bool Shown() { foreach (var r in skins) if (r != null && r.enabled && !r.forceRenderingOff && r.gameObject.activeInHierarchy) return true; return false; }
         }
 
         readonly List<Body> all = new List<Body>(), near = new List<Body>();
@@ -77,15 +78,9 @@ namespace CityLife
         void Find()
         {
             all.Clear();
-            foreach (var a in FindObjectsByType<Animator>(FindObjectsInactive.Exclude, FindObjectsSortMode.None))
+            foreach (var w in FindObjectsByType<CityWalker>(FindObjectsInactive.Exclude, FindObjectsSortMode.None))
             {
-                if (!a.isHuman) continue;
-                if (!known.TryGetValue(a.transform, out var b)) known[a.transform] = b = Person(a);
-                if (b != null) all.Add(b);
-            }
-            foreach (var h in FindObjectsByType<Ranch.RanchHoofIK>(FindObjectsInactive.Exclude, FindObjectsSortMode.None))
-            {
-                if (!known.TryGetValue(h.transform, out var b)) known[h.transform] = b = Horse(h.transform);
+                if (!known.TryGetValue(w.transform, out var b)) known[w.transform] = b = Person(w.GetComponentInChildren<Animator>());
                 if (b != null) all.Add(b);
             }
             if (known.Count > all.Count * 2 + 200) known.Clear();          // places come and go as the world streams in
@@ -93,23 +88,15 @@ namespace CityLife
 
         static Body Person(Animator a)
         {
+            if (a == null || !a.isHuman) return null;
             Transform l = a.GetBoneTransform(HumanBodyBones.LeftFoot), r = a.GetBoneTransform(HumanBodyBones.RightFoot);
             if (l == null || r == null) return null;
             return new Body
             {
                 root = a.transform, foot = new[] { l, r },
                 toe = new[] { a.GetBoneTransform(HumanBodyBones.LeftToes), a.GetBoneTransform(HumanBodyBones.RightToes) },
-                sole = 0.10f, patched = a.transform.Find("UnderShade") != null
+                skins = a.GetComponentsInChildren<SkinnedMeshRenderer>(true), patched = a.transform.Find("UnderShade") != null
             };
-        }
-
-        static Body Horse(Transform t)
-        {
-            var hooves = new List<Transform>();
-            float sole = 0.08f;
-            foreach (var c in t.GetComponentsInChildren<Transform>(true))
-                if (Ranch.RanchHoofIK.IsHoof(c, out _, out float s)) { hooves.Add(c); sole = Mathf.Max(sole, s); }
-            return hooves.Count < 4 ? null : new Body { root = t, foot = hooves.ToArray(), sole = sole, horse = true };
         }
 
         void Choose(Vector3 eye, int most)
@@ -137,28 +124,25 @@ namespace CityLife
             v.Clear(); uv.Clear(); dark.Clear(); tri.Clear();
             foreach (var b in near)
             {
-                if (!b.stands || b.root == null || !b.root.gameObject.activeInHierarchy) continue;
+                if (!b.stands || b.root == null || !b.Shown()) continue;
                 float size = b.root.lossyScale.y, off = Mathf.Clamp01((Reach - Mathf.Sqrt(b.far)) / 6f);      // fades in toward you
                 Vector3 ahead = CityLife.Flat(b.root.forward).normalized;
-                if (!b.patched) Patch(b.root.position, b.ground, ahead, b.horse ? new Vector2(0.62f, 1.35f) * size : new Vector2(0.42f, 0.42f), (b.horse ? 0.40f : 0.30f) * off);
+                if (!b.patched) Patch(b.root.position, b.ground, ahead, new Vector2(0.42f, 0.42f), 0.30f * off);
                 for (int i = 0; i < b.foot.Length; i++)
                 {
                     var f = b.foot[i];
                     if (f == null) continue;
-                    float up = f.position.y - b.ground - b.sole * size, down = 1f - Mathf.Clamp01(up / 0.13f);
+                    float up = f.position.y - b.ground - 0.10f * size, down = 1f - Mathf.Clamp01(up / 0.13f);
                     if (down <= 0f || up < -0.3f) continue;
                     Vector3 way = ahead, mid = f.position;
-                    if (!b.horse)
-                    {
-                        // From the heel to the tip of the toes.
-                        var toe = b.toe[i];
-                        Vector3 d = toe != null ? CityLife.Flat(toe.position - f.position) : Vector3.zero;
-                        if (d.sqrMagnitude > 1e-4f) way = d.normalized;
-                        mid += way * 0.065f * size;
-                    }
+                    // From the heel to the tip of the toes.
+                    var toe = b.toe[i];
+                    Vector3 d = toe != null ? CityLife.Flat(toe.position - f.position) : Vector3.zero;
+                    if (d.sqrMagnitude > 1e-4f) way = d.normalized;
+                    mid += way * 0.065f * size;
                     // A foot off the ground shades a wider patch, and fainter.
                     float wide = 1f + 0.5f * (1f - down);
-                    Patch(mid, b.ground, way, (b.horse ? new Vector2(0.15f, 0.16f) : new Vector2(0.105f, 0.20f)) * (size * wide), 0.72f * down * down * off);
+                    Patch(mid, b.ground, way, new Vector2(0.105f, 0.20f) * (size * wide), 0.72f * down * down * off);
                 }
             }
             if (mesh == null)
