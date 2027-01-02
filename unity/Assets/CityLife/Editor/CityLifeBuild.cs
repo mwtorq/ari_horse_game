@@ -7047,7 +7047,8 @@ namespace CityLife.EditorTools
         // park's south side): this far either way from its middle, with the grown-up off to one side of the throw.
         static readonly Vector3 CatchLine = new Vector3(0.64f, 0f, 0.768f) * 2.6f, CatchWatch = new Vector3(0.768f, 0f, -0.64f) * 3.1f;
         static readonly string[] KidBodies = { "Female_Child_01", "Male_Child_01", "Female_Child_02", "Male_Child_02" };
-        static readonly string[] ParentBodies = { "Female_Adult_02", "Male_Adult_09", "Female_Adult_15", "Male_Adult_17", "Female_Adult_17" };
+        // In long pants and flat shoes: a narrow skirt and pumps don't suit wood chips, and the one who pushes stands with a foot ahead (B2549).
+        static readonly string[] ParentBodies = { "Female_Adult_01", "Male_Adult_09", "Female_Adult_09", "Male_Adult_17", "Female_Adult_17" };
         public const string KidsRoot = "CityKids";
 
         static int PlayKids(Transform world)
