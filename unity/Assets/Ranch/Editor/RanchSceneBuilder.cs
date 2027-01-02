@@ -263,6 +263,9 @@ namespace Ranch.EditorTools
             }
             catch (Exception e) { Debug.LogWarning("[Ranch] opening set skipped: " + e); }
 
+            try { Rider.EditorTools.SnowCapsBuild.Build(Gen); }               // snow on the fences in winter (B2338)
+            catch (Exception e) { Debug.LogWarning("[Ranch] snow caps skipped: " + e); }
+
             EditorSceneManager.SaveScene(scene, ScenePath);
             EditorBuildSettings.scenes = new[] { new EditorBuildSettingsScene(ScenePath, true) };
             AssetDatabase.SaveAssets();
