@@ -760,7 +760,7 @@ def _show_fronts(ob, others=()):
 
 def export(obs, name, smooth=False):
     if name in SHEETS and not SEATS_ONLY:
-        alone = [o for o in obs if o.type == 'MESH' and ("_Far" in o.name or "_Close" in o.name)]
+        alone = [o for o in obs if o.type == 'MESH' and ("_Far" in o.name or "_Close" in o.name or o.name == "CanyonWall_Mid")]
         for o in [o for o in obs if o.type == 'MESH']:
             if not all(any(t in (m.name if m else "") for t in SHOWN_BOTH) for m in o.data.materials):
                 _show_fronts(o, [] if o in alone else [q for q in obs if q.type == 'MESH' and q is not o and q not in alone])
@@ -8397,7 +8397,10 @@ def c_canyonwall():
     The beds have their own material, t_redrock_bed, as light as the scanned sheets on them: in build 3748 they were
     chocolate brown under bright orange sheets, and a wall read as a stack of dark pancakes.
     CanyonWall_Close is the same beds four times as fine and weathered, drawn only for a wall that fills the screen
-    (build 3756, canyon camp: the wall over the tents was a few broad flat facets)."""
+    (build 3756, canyon camp: the wall over the tents was a few broad flat facets).
+    CanyonWall_Mid (B2042) is the near copy, scanned rock and all, thinned to under a quarter of its faces, for a wall
+    between the two: with 617 walls placed, a phone at the canyon camp had 14 near copies in view, 34,000 triangles
+    each. The beds alone at that distance read as a stack of pancakes again."""
     import random as _r
     out = []
     for kind in ("CanyonWall", "CanyonWall_Far", "CanyonWall_Close"):
@@ -8449,6 +8452,10 @@ def c_canyonwall():
         # to slab. Laid face by face at 1 m it showed as fish scales on the wall's back and top (build 3748, overlook).
         _box_uv(ob, 5.0)
         out += _red_sheets(ob, spots, lift=0.8) if kind == "CanyonWall" else [ob]
+        if kind == "CanyonWall":
+            thin = far_join(out, kind, 0.2)
+            thin.name = thin.data.name = "CanyonWall_Mid"
+            out.append(thin)
     return out
 
 

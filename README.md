@@ -1348,6 +1348,7 @@ Use those only for testing a branch.
   - City streets have a solid double yellow center line, as American two-way streets do, in place of white dashes; it stops before each crossing (B2070).
   - Hoodoos, canyon walls and campfires cost far fewer draws on phones (B2069).
     - The scanned rock on a hoodoo or a canyon wall is one piece now: 2 draws in place of 30 on a hoodoo and 20 on a canyon wall, with the same look.
+    - A canyon wall between about 50 and 170 m off on a phone is a thinned copy of the same scanned rock, with a fifth of the triangles, and only its beds cast its shadow (B2042).
     - A hoodoo becomes a lighter copy past about 70 m, with a fifth of the triangles.
     - A campfire past about 30 m keeps its stone ring, embers, two moving flames and two smoke puffs: 11 draws in place of 33.
     - The seven Ridge farm buildings become a lighter copy past about 110 m: 7 to 12 draws in place of 26 to 65, with their bushes, creepers and arbor leaves still green and still turning with the seasons.
