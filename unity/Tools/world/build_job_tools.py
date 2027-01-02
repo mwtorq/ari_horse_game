@@ -1274,9 +1274,19 @@ def _words(m, text, size, M, kind):
 
 
 def pony_sign():
-    """A sandwich-board sign for the pony rides: two chalkboards 56 x 80 cm in wooden frames, hinged at the top and
-    standing splayed, lettered in chalk both sides. Origin on the ground under its middle; the boards face +y and -y."""
-    m = Model("PonySign")
+    """A sandwich-board sign for the pony rides."""
+    return _sandwich("PonySign", (("PONY", 0.15, 0.78), ("RIDES", 0.15, 0.61), ("for kids", 0.075, 0.42), ("Ask Theo", 0.06, 0.27)))
+
+
+def fan_sign():
+    """The stadium fan stall's sandwich board (the stall's tents came with a fair stall's own boards)."""
+    return _sandwich("FanSign", (("FAN", 0.15, 0.78), ("SHOP", 0.15, 0.61), ("jerseys caps", 0.065, 0.44), ("signed balls", 0.065, 0.33)))
+
+
+def _sandwich(name, lines):
+    """A sandwich-board sign: two chalkboards 56 x 80 cm in wooden frames, hinged at the top and standing splayed,
+    lettered in chalk both sides. Origin on the ground under its middle; the boards face +y and -y."""
+    m = Model(name)
     Hh, Wd, sp = 0.95, 0.31, 0.22                  # height at the hinge, half width, half the spread at the feet
     for sy in (-1, 1):
         tilt = math.atan2(sp, Hh)
@@ -1298,10 +1308,8 @@ def pony_sign():
             c = at(0, h, d)
             xx = Vector((-1, 0, 0)) if sy > 0 else Vector((1, 0, 0))
             return Matrix(((xx.x, up.x, out.x, c.x), (xx.y, up.y, out.y, c.y), (xx.z, up.z, out.z, c.z), (0, 0, 0, 1)))
-        _words(m, "PONY", 0.15, M(0.78), "chalk")
-        _words(m, "RIDES", 0.15, M(0.61), "chalk")
-        _words(m, "for kids", 0.075, M(0.42), "chalk")
-        _words(m, "Ask Theo", 0.06, M(0.27), "chalk")
+        for text, size, h in lines:
+            _words(m, text, size, M(h), "chalk")
     m.tube([Vector((-Wd, 0, Hh)), Vector((Wd, 0, Hh))], 0.01, "steel", 6)          # the hinge pin
     for sx in (-1, 1):                                                              # the chain that keeps it from spreading
         m.tube([Vector((sx * (Wd - 0.03), -sp * 0.55, 0.45)), Vector((sx * (Wd - 0.03), 0, 0.43)), Vector((sx * (Wd - 0.03), sp * 0.55, 0.45))], 0.003, "steel", 4)
@@ -1309,7 +1317,7 @@ def pony_sign():
 
 
 BUILDERS = [pitchfork, body_brush, hammer, rasp, bandage, bucket, hay_flake, lunch_bag, crate,
-            hay_bale, jersey_navy, jersey_red, jersey_hung_navy, jersey_hung_red, cap_navy, cap_red, ball_white, ball_gold, anvil, hay_wad, fallen_branch, feed_sacks, saddle_rack, shoeing_box, mounting_block, pony_sign]
+            hay_bale, jersey_navy, jersey_red, jersey_hung_navy, jersey_hung_red, cap_navy, cap_red, ball_white, ball_gold, anvil, hay_wad, fallen_branch, feed_sacks, saddle_rack, shoeing_box, mounting_block, pony_sign, fan_sign]
 os.makedirs(OUT, exist_ok=True)
 objs = []
 for b in BUILDERS:
@@ -1350,7 +1358,7 @@ if PREVIEW:
     sc.render.resolution_x, sc.render.resolution_y = 640, 480
     # How each lies or stands for its picture: rotation, and how high its origin is over the floor.
     lay = {"Pitchfork": ((90, 0, 0), 0.02), "BodyBrush": ((0, 0, 0), 0.031), "Hammer": ((90, 0, 0), 0.02), "Rasp": ((90, 0, 0), 0.016),
-           "Bandage": ((0, 0, 0), 0.029), "FallenBranch": ((0, 0, 0), 0.0), "FeedSacks": ((0, 0, 0), 0.0), "SaddleRack": ((0, 0, 0), 0.0), "ShoeingBox": ((0, 0, 0), 0.0), "MountingBlock": ((0, 0, 0), 0.0), "PonySign": ((0, 0, 0), 0.0), "Bucket": ((0, 0, 0), 0.405), "HayFlake": ((0, 0, 0), 0.085), "HayWad": ((0, 0, 0), 0.075), "LunchBag": ((0, 0, 0), 0.25), "Crate": ((0, 0, 0), 0.13),
+           "Bandage": ((0, 0, 0), 0.029), "FallenBranch": ((0, 0, 0), 0.0), "FeedSacks": ((0, 0, 0), 0.0), "SaddleRack": ((0, 0, 0), 0.0), "ShoeingBox": ((0, 0, 0), 0.0), "MountingBlock": ((0, 0, 0), 0.0), "PonySign": ((0, 0, 0), 0.0), "FanSign": ((0, 0, 0), 0.0), "Bucket": ((0, 0, 0), 0.405), "HayFlake": ((0, 0, 0), 0.085), "HayWad": ((0, 0, 0), 0.075), "LunchBag": ((0, 0, 0), 0.25), "Crate": ((0, 0, 0), 0.13),
            "HayBale": ((0, 0, 0), 0.185), "FanJerseyNavy": ((0, 0, 0), 0.0), "FanJerseyRed": ((0, 0, 0), 0.0), "FanJerseyHungNavy": ((0, 0, 0), 0.8),
            "FanJerseyHungRed": ((0, 0, 0), 0.8), "FanCapNavy": ((0, 0, 0), 0.0), "FanCapRed": ((0, 0, 0), 0.0), "FanBallWhite": ((0, 0, 0), 0.11), "FanBallGold": ((0, 0, 0), 0.11), "Anvil": ((0, 0, 0), 0.0)}
     for o in objs:
