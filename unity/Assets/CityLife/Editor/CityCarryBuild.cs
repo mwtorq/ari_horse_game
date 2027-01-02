@@ -39,6 +39,7 @@ namespace CityLife.EditorTools
             string kind = office ? (r < 0.4 ? "brief" : r < 0.6 ? "cup" : null) : (r < 0.28 ? (rnd.Next(2) == 0 ? "bag_kraft" : "bag_white") : r < 0.42 ? "cup" : null);
             kind = sure ?? kind;
             if (kind == null) return;
+            if (kind.StartsWith("stroller_")) { var w = go.GetComponent<CityWalker>(); if (w != null) w.push = Pushed(go, kind.Substring(9)); return; }
             var (mesh, ms) = Model(kind);
             var item = new GameObject("Carry_" + kind);
             item.transform.SetParent(go.transform, false);
@@ -52,6 +53,56 @@ namespace CityLife.EditorTools
             // Pivots are at the grip: handles for bags and the case, the middle of the cup.
             c.cup = kind == "cup";
             c.Place();
+        }
+
+        /// <summary>A stroller (B2387) in the navy or sand fabric: the body, and the two pairs of wheels about their axles.</summary>
+        public static Transform Stroller(Transform parent, string fabric, int layer, out Transform rear, out Transform front)
+        {
+            rear = front = null;
+            const string art = "Assets/CityLife/Art/Stroller";
+            var model = AssetDatabase.LoadAssetAtPath<GameObject>(art + ".fbx");
+            var picture = AssetDatabase.LoadAssetAtPath<Texture2D>(art + "_col.jpg");
+            if (model == null || picture == null) { Debug.LogWarning("[CityLife] strollers FAIL: Stroller.fbx or Stroller_col.jpg is missing"); return null; }
+            var look = Mat("Stroller", Color.white, 0.22f);
+            look.SetTexture("_BaseMap", picture);
+            var cart = new GameObject("Stroller_" + fabric) { layer = layer }.transform;
+            cart.SetParent(parent, false);
+            Transform Part(string name, Vector3 axle)
+            {
+                string key = "stroller_" + name;
+                if (!made.TryGetValue(key, out var m) || m.mesh == null)
+                {
+                    MeshFilter part = null;
+                    foreach (var f in model.GetComponentsInChildren<MeshFilter>(true)) if (f.name == "Stroller_" + name) part = f;
+                    if (part == null) { Debug.LogWarning("[CityLife] strollers FAIL: no Stroller_" + name); return null; }
+                    var one = new Mesh { name = "City_" + key };
+                    one.CombineMeshes(new[] { new CombineInstance { mesh = part.sharedMesh, transform = Matrix4x4.Translate(-axle) * part.transform.localToWorldMatrix } }, true, true);
+                    made[key] = m = (one, new[] { look });
+                }
+                var go = new GameObject(name) { layer = layer };
+                go.transform.SetParent(cart, false);
+                go.transform.localPosition = axle;
+                go.AddComponent<MeshFilter>().sharedMesh = m.mesh;
+                go.AddComponent<MeshRenderer>().sharedMaterials = m.mats;
+                return go.transform;
+            }
+            Part(fabric, Vector3.zero);
+            rear = Part("Rear", new Vector3(0f, CityStroller.Rear.x, CityStroller.Rear.y));
+            front = Part("Front", new Vector3(0f, CityStroller.Front.x, CityStroller.Front.y));
+            var solid = cart.gameObject.AddComponent<BoxCollider>();
+            solid.center = new Vector3(0f, 0.52f, 0.52f); solid.size = new Vector3(0.50f, 0.98f, 0.76f);
+            return cart;
+        }
+
+        static CityStroller Pushed(GameObject go, string fabric)
+        {
+            var cart = Stroller(go.transform, fabric, go.layer, out Transform rear, out Transform front);
+            if (cart == null) return null;
+            cart.localScale = Vector3.one / Mathf.Max(0.01f, go.transform.lossyScale.y);          // people differ in height, strollers don't
+            var s = go.AddComponent<CityStroller>();
+            s.cart = cart; s.rear = rear; s.front = front;
+            s.Place();
+            return s;
         }
 
         static (Mesh, Material[]) Model(string kind)

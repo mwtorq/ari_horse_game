@@ -36,7 +36,8 @@ namespace CityLife.EditorTools
             "Male_Adult_01", "Male_Child_02", "Business_Male_01", "Female_Adult_13", "Male_Adult_04", "Female_Child_01",
             "Female_Adult_07", "Male_Adult_03", "Business_Female_01", "Male_Child_01" };
         // One of each carried thing for certain, early in the pool; the rest is by chance.
-        static readonly Dictionary<int, string> Carries = new Dictionary<int, string> { { 0, "bag_kraft" }, { 2, "cup" }, { 4, "brief" } };
+        static readonly Dictionary<int, string> Carries = new Dictionary<int, string> { { 0, "bag_kraft" }, { 2, "cup" }, { 4, "brief" },
+            { 5, "stroller_navy" }, { 9, "stroller_sand" } };        // a mother and a father with a baby in a stroller (B2387)
 
         [Serializable] class Prop { public string m; public float x, y, z, r; }
         [Serializable] class Landmark { public string name, model; public float x, z; public int blocks; }
@@ -2153,6 +2154,17 @@ namespace CityLife.EditorTools
                 watch++;
             }
             if (watch < 2) Debug.LogWarning($"[CityLife] sidewalk benches FAIL: {watch} of 2 benches beside the playground");
+            // A stroller stands between the two (B2387), facing away from the playground.
+            Vector3 by = new Vector3(CityLawnParks.Central.x + CityLawnParks.PlayEast - 0.6f, 0f, CityLawnParks.Central.y - CityLawnParks.PlayBenches + 0.85f);
+            var aside = Quaternion.Euler(0f, 186f, 0f);
+            Vector3 stood = by + aside * new Vector3(0f, 0f, 0.5f);
+            if (watch == 2 && Ground(ref by) && Clear(new Vector3(stood.x, by.y + 0.65f, stood.z), new Vector3(0.3f, 0.5f, 0.5f), aside))
+            {
+                var cart = CityCarryBuild.Stroller(holder, "sand", 0, out _, out _);
+                if (cart != null) { cart.name = "PlayStroller"; cart.SetPositionAndRotation(by, aside); watch++; }
+            }
+            if (watch == 2) Debug.LogWarning("[CityLife] strollers FAIL: no room between the playground's benches");
+            watch = Mathf.Min(watch, 2);
             return made + watch;
         }
 
@@ -3429,7 +3441,7 @@ namespace CityLife.EditorTools
                 m.SetFloat("_Smoothness", 0.25f);
                 return m;
             }).ToArray();
-            int free = cl.walkers == null ? 0 : cl.walkers.Count(w => w != null && !w.child && w.GetComponent<CityCarry>() == null);
+            int free = cl.walkers == null ? 0 : cl.walkers.Count(w => w != null && !w.child && w.push == null && w.GetComponent<CityCarry>() == null);
             return $"up to three, for {free} grown-up walkers with a free hand";
         }
 
@@ -5907,6 +5919,7 @@ namespace CityLife.EditorTools
                     Bake(w.GetComponent<Animator>(), (float)rnd.NextDouble(), baked, hidden);
                 }
                 // Two people stopped on the sidewalk for a chat, one talking and one listening.
+                while (wi + 1 < cl.walkers.Length && (cl.walkers[wi]?.push != null || cl.walkers[wi + 1]?.push != null)) wi++;            // not with a stroller between them
                 if (near.Count > 2 && wi + 1 < cl.walkers.Length)
                 {
                     var p1 = cl.walkers[wi++]; var p2 = cl.walkers[wi++];
@@ -5953,7 +5966,7 @@ namespace CityLife.EditorTools
                     for (int k = 0; k < 2 && wi < cl.walkers.Length; k++)
                     {
                         var w = cl.walkers[wi++];
-                        if (w == null) continue;
+                        if (w == null || w.push != null) continue;
                         w.gameObject.SetActive(true);
                         Vector3 at = door + side * (0.35f + 0.5f * k) - fwd * (0.1f + 0.95f * k);
                         at.y = cl.walkY;
@@ -6170,13 +6183,20 @@ namespace CityLife.EditorTools
 
         /// <summary>Stands a walker for a still a little farther along if someone is already there, as they keep apart in the
         /// game (B2198): two picked the same spot by chance and were drawn inside each other.</summary>
+        static bool Close(CityWalker o, CityWalker w)
+        {
+            bool Within(Vector3 a, Vector3 b, float r) => CityLife.Flat(a - b).sqrMagnitude < r * r;
+            return Within(o.transform.position, w.transform.position, 1.5f) || (w.push != null && Within(o.transform.position, w.push.Middle, 1.1f)) ||
+                   (o.push != null && Within(o.push.Middle, w.transform.position, 1.1f)) || (o.push != null && w.push != null && Within(o.push.Middle, w.push.Middle, 1.3f));
+        }
+
         static void PoseApart(CityLife cl, CityWalker w, int a, int b, float t)
         {
             float len = Mathf.Max(5f, CityLife.Flat(cl.CornerPos(b) - cl.CornerPos(a)).magnitude);
             for (int k = 0; k < 15; k++)
             {
                 w.Pose(cl, a, b, Mathf.Clamp(t + (k % 2 == 0 ? 1f : -1f) * ((k + 1) / 2) * 1.5f / len, 0.02f, 0.98f));
-                if (!cl.walkers.Any(o => o != null && o != w && o.gameObject.activeSelf && CityLife.Flat(o.transform.position - w.transform.position).sqrMagnitude < 1.5f * 1.5f)) return;
+                if (!cl.walkers.Any(o => o != null && o != w && o.gameObject.activeSelf && Close(o, w))) return;
             }
         }
 
@@ -6263,6 +6283,7 @@ namespace CityLife.EditorTools
                 anim.transform.SetPositionAndRotation(keep, keepR);
                 Loose(anim);
                 var carry = anim.GetComponent<CityCarry>();
+                if (anim.TryGetComponent(out CityStroller stroller)) stroller.Place();
                 if (carry != null) carry.Place();   // the arm and fingers round what they carry, before the skin is baked
                 foreach (var smr in anim.GetComponentsInChildren<SkinnedMeshRenderer>())
                 {
