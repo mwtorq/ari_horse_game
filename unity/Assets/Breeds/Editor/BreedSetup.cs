@@ -1361,7 +1361,7 @@ namespace Breeds.EditorTools
         static Material featherMat;
 
         /// <summary>Feather strands to a square unit of leg, on a horse 1.6 units tall.</summary>
-        const float FeatherDensity = 5400f;
+        const float FeatherDensity = 8640f;
 
         /// <summary>
         /// Feathering: hair cards that hang from the coat around and behind the fetlocks down over the hooves, skinned
@@ -1421,7 +1421,7 @@ namespace Breeds.EditorTools
                     onLeg[leg[v]].Add(v);
                 }
                 const int Steps = 4;
-                float[] outward = { 0.34f, 0.20f, 0.05f, -0.02f }, pull = { 0f, 0f, 0.10f, 0.28f, 0.50f }, wide = { 0.8f, 1f, 0.95f, 0.7f, 0.12f }, mixed = { 0f, 0.15f, 0.35f, 0.5f, 0.5f };
+                float[] outward = { 0.34f, 0.20f, 0.05f, -0.02f }, pull = { 0f, 0f, 0.10f, 0.28f, 0.50f }, wide = { 0.15f, 0.9f, 1f, 0.7f, 0.08f }, mixed = { 0f, 0.15f, 0.35f, 0.5f, 0.5f };
                 var lines = new List<(Vector3[] line, int[] near, Vector3 n)>();
                 var ofLeg = new List<int>[4];
                 for (int c = 0; c < 4; c++) ofLeg[c] = new List<int>();
@@ -1436,7 +1436,7 @@ namespace Breeds.EditorTools
                     if (nh.magnitude < 0.3f) continue;
                     nh.Normalize();
                     float behind = Vector3.Dot(nh, back);
-                    float want = 0.5f * Vector3.Cross(e1, e2).magnitude / (k * k) * FeatherDensity * (0.10f + 0.90f * Ease(behind + 0.55f));
+                    float want = 0.5f * Vector3.Cross(e1, e2).magnitude / (k * k) * FeatherDensity * Ease((behind + 0.30f) / 0.9f);
                     for (int c = Mathf.FloorToInt(want + Rnd()); c > 0; c--)
                     {
                         float u = Rnd(), w = Rnd();
@@ -1490,7 +1490,7 @@ namespace Breeds.EditorTools
                 foreach (var (line, near, nh) in lines)
                 {
                     Vector3 t = Vector3.Cross(nh, up).normalized;
-                    float w = 0.0028f * k * (0.75f + 0.5f * Rnd());
+                    float w = 0.0017f * k * (0.7f + 0.6f * Rnd());
                     Vector3 lean = (nh + t * ((Rnd() - 0.5f) * 0.9f)).normalized;      // the light breaks up over the hair
                     int i = cv.Count;
                     for (int s = 0; s <= Steps; s++)

@@ -226,6 +226,10 @@ The car comes up the country lane, you step out into the yard, and the game is y
   - Black and white horses have clean white hair with no dark smudges.
   - Palominos, duns and buckskins are a warm gold with no green tint.
   - On the Saddlebred and Tennessee Walking Horse pintos, the brown of the thigh runs down to a ragged edge at the hock.
+  - Up close the short hair of the coat lies along the body and legs and catches the light.
+  - Hoof walls show faint growth rings, one even color and a soft edge where the hair meets the horn.
+  - Draft breeds' feathering is fine, tapered hair from the back of the leg that leaves the front of the hoof clear.
+  - A gallop runs on smoothly from stride to stride, with no skip where one ends and the next begins.
   - Every other coat has fine strokes of hair too, a little deeper in the hollows and lighter over each muscle, with legs that run evenly into the body.
   - Hooves are horn, pale under a white leg, slate under a dark one and striped on spotted horses.
   - A lifted hoof shows its sole, the wall's edge and the frog between its two grooves.
