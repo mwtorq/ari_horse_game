@@ -2314,7 +2314,7 @@ Use those only for testing a branch.
   - The Police Station's rails, hay and trough stand in its forecourt, Marcus's fan stall stands in the open corner beside the stadium's gate, and the pony rides start on the Horse and Rider Plaza itself, so the sidewalks stay clear.
   - The fan stall sells real-looking goods: folded and hanging team jerseys, ball caps and soccer balls, and the hay bales at the workplaces are pressed flakes tied with twine (B1984).
     - Ida's Horse Feed has a pallet of feed sacks stacked out front.
-    - The Equestrian Center's yard has a lesson saddle on its stand between the rails and a pallet of feed by the grain barrels, and Finn's Farrier keeps a quench bucket and a shoeing box beside the anvil.
+    - The Equestrian Center's yard has a lesson saddle on its stand between the rails and a pallet of feed by the grain barrels and a wheelbarrow heaped with the stalls' muck, and Finn's Farrier keeps a quench bucket and a shoeing box beside the anvil.
     - Wooden mounting blocks stand by the rails at the Equestrian Center and the Police Station.
     - The stadium stall has a FAN SHOP sandwich board out front and keeps boxes of stock behind its counter, and Ridge Vineyard has a wheelbarrow by the rows and a second cask by the winery door.
     - The Police Station's forecourt has a black saddle set out on its stand by the rail.
