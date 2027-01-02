@@ -423,8 +423,9 @@ spec("barn_trim", rt + "paint_white_diff.jpg", "", (0.93, 0.92, 0.88), 0.12)
 spec("barn_roof_green", rt + "corrugated_iron_diff.jpg", rt + "corrugated_iron_nor.jpg", (0.36, 0.52, 0.42), 0.28, 0.35, cull="off")
 spec("barn_base_concrete", rt + "wash_concrete_diff.jpg", rt + "wash_concrete_nor.jpg", (0.8, 0.8, 0.78), 0.1)
 spec("barn_walk", rt + "wash_concrete_diff.jpg", rt + "wash_concrete_nor.jpg", (0.72, 0.7, 0.66), 0.1)
-spec("barn_bedding", rt + "hay_diff.jpg", "", (0.82, 0.76, 0.6), 0.03)
-spec("barn_hay", rt + "hay_diff.jpg", "", (1, 1, 1), 0.03)
+spec("barn_bedding", rt + "straw_bed_diff.jpg", rt + "straw_bed_nor.jpg", (0.95, 0.9, 0.78), 0.03)
+spec("barn_hay", rt + "straw_bed_diff.jpg", rt + "straw_bed_nor.jpg", (1, 0.95, 0.8), 0.03)
+spec("barn_string", "", "", (0.5, 0.4, 0.27), 0.1)
 spec("barn_glass", "", "", (0.16, 0.2, 0.24), 0.85, 0.0)
 spec("barn_timber", rt + "stall_boards_diff.jpg", rt + "stall_boards_nor.jpg", (0.74, 0.51, 0.38), 0.08)
 spec("barn_timber_dark", rt + "stall_boards_diff.jpg", rt + "stall_boards_nor.jpg", (0.5, 0.36, 0.28), 0.08)
@@ -445,9 +446,10 @@ def tris(ob):
 
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
-import sale_barn_shell
+import sale_barn_shell, hay_bales
 for ob in (rosa, juan):
     sale_barn_shell.barn(ob)          # which way roofs, boards and painted trim run (B1984)
+    hay_bales.sale(ob)
 
 if not PREVIEW:
     for ob in (rosa, juan):

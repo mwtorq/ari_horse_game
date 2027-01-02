@@ -877,13 +877,14 @@ namespace Ranch.EditorTools
                     if (m == null || m.name.StartsWith("HayWeathered")) continue;
                     bool twine = m.name.Contains("twine");
                     if (!twine && !m.name.StartsWith("hay")) continue;
-                    string key = twine ? "twine" : "hay" + (k % tints.Length);
+                    bool bale = m.name.StartsWith("hay_bale");        // real bales (B1984) carry their own straw picture: only the shade changes
+                    string key = twine ? "twine" : (bale ? "bale" : "hay") + (k % tints.Length);
                     if (!made.TryGetValue(key, out var v) || v == null)
                     {
                         v = new Material(m) { name = "HayWeathered_" + key };
                         Color c = twine ? new Color(0.46f, 0.39f, 0.31f) : tints[k % tints.Length];
                         if (v.HasProperty("_BaseColor")) v.SetColor("_BaseColor", c);
-                        if (!twine && worn != null && v.HasProperty("_BaseMap")) v.SetTexture("_BaseMap", worn);
+                        if (!twine && !bale && worn != null && v.HasProperty("_BaseMap")) v.SetTexture("_BaseMap", worn);
                         if (v.HasProperty("_Smoothness")) v.SetFloat("_Smoothness", 0.02f);
                         AssetDatabase.CreateAsset(v, $"{Gen}/HayWeathered_{key}.mat");
                         made[key] = v;

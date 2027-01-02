@@ -581,7 +581,13 @@ detail.append(beam("ForkHandle", "porch_wood", fork_base, fork_base + Vector((0.
 for dx in (-0.06, -0.02, 0.02, 0.06):
     detail.append(beam("Tine", "metal_dark", fork_base + Vector((dx, 0, 0.02)), fork_base + Vector((dx * 1.2, 0.04, -0.3)), 0.01, 0.01))
 solid = [o for o in solid if o is not None]
-export([join(solid, "BarnRoomsSolid"), join(detail, "BarnRoomsDetail")] + bales, "BarnRooms")
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+import hay_bales
+rooms = [join(solid, "BarnRoomsSolid"), join(detail, "BarnRoomsDetail")]
+hay_bales.litter(rooms[1])
+for b in bales:
+    hay_bales.bales(b)                                     # packed straw in place of the boxes (B1984)
+export(rooms + bales, "BarnRooms")
 
 # ====================================================================== door
 reset()

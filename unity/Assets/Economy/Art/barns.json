@@ -77,12 +77,12 @@
   },
   {
    "name": "barn_bedding",
-   "base": "Ranch/Art/Textures/hay_diff.jpg",
-   "normal": "",
+   "base": "Ranch/Art/Textures/straw_bed_diff.jpg",
+   "normal": "Ranch/Art/Textures/straw_bed_nor.jpg",
    "color": [
-    0.82,
-    0.76,
-    0.6
+    0.95,
+    0.9,
+    0.78
    ],
    "smoothness": 0.03,
    "metallic": 0.0,
@@ -92,14 +92,29 @@
   },
   {
    "name": "barn_hay",
-   "base": "Ranch/Art/Textures/hay_diff.jpg",
-   "normal": "",
+   "base": "Ranch/Art/Textures/straw_bed_diff.jpg",
+   "normal": "Ranch/Art/Textures/straw_bed_nor.jpg",
    "color": [
     1,
-    1,
-    1
+    0.95,
+    0.8
    ],
    "smoothness": 0.03,
+   "metallic": 0.0,
+   "cull": "back",
+   "alphaClip": 0.0,
+   "emission": 0.0
+  },
+  {
+   "name": "barn_string",
+   "base": "",
+   "normal": "",
+   "color": [
+    0.5,
+    0.4,
+    0.27
+   ],
+   "smoothness": 0.1,
    "metallic": 0.0,
    "cull": "back",
    "alphaClip": 0.0,
