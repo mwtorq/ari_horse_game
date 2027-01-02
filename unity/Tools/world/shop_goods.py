@@ -12,6 +12,8 @@ import bpy, bmesh, json, math, os, random
 from mathutils import Vector, Matrix
 from PIL import Image, ImageDraw, ImageFont, ImageFilter, ImageOps
 
+import goods_pictures as gp
+
 FONT = "/usr/share/fonts/truetype/dejavu/DejaVuSans-Bold.ttf"
 SERIF = "/usr/share/fonts/truetype/crosextra/Caladea-Bold.ttf"
 A, G = 2048, 12                       # atlas size and cells per side
@@ -107,21 +109,6 @@ def _columns(items, draw):
     for i, it in enumerate(items):
         draw(d, (int(i * w), 0, int((i + 1) * w), S), it)
     return im
-
-
-def _label_strip(d, box, it):
-    """Jar or tin: lid on top, a printed label in the middle, contents below."""
-    x0, y0, x1, y1 = box
-    name, label_col, contents = it
-    d.rectangle([x0, y0, x1, y0 + 70], fill=(150, 150, 150))
-    d.rectangle([x0, y0 + 70, x1, y1], fill=contents)
-    d.rectangle([x0, y0 + 170, x1, y0 + 380], fill=label_col)
-    d.rectangle([x0 + 6, y0 + 180, x1 - 6, y0 + 370], outline=(250, 245, 230), width=4)
-    f = _font(30)
-    words = name.split()
-    for k, wd in enumerate(words):
-        tw = d.textlength(wd, font=f)
-        d.text(((x0 + x1 - tw) / 2, y0 + 240 + k * 40 - 20 * (len(words) - 1)), wd, font=f, fill=(250, 245, 230))
 
 
 # Painted trade boards over the back shelves (B511: the walls say what the shop sells). Six boards per atlas block.
@@ -267,50 +254,20 @@ TRADE_PRINTS = {"tack": (0, 1), "feed": (0, 1), "treats": (0, 1), "sales": (0, 1
                 "fish": (3,)}
 
 
-def _paintings():
-    """Four small framed landscapes, 2 x 2 (original, procedural): meadow with a fence, mountains, red barn, sunset."""
-    S, h = 512, 256
-    im = Image.new("RGB", (S, S))
-    d = ImageDraw.Draw(im)
-    rnd = random.Random(31)
-    def sky(x0, y0, top, bot):
-        for y in range(h):
-            t = y / h
-            d.line([(x0, y0 + y), (x0 + h, y0 + y)], fill=tuple(int(a + (b - a) * t) for a, b in zip(top, bot)))
-    for k in range(4):
-        x0, y0 = (k % 2) * h, (k // 2) * h
-        if k == 3:
-            sky(x0, y0, (250, 150, 70), (120, 60, 90))
-            d.ellipse([x0 + 100, y0 + 120, x0 + 156, y0 + 176], fill=(255, 210, 120))
-        else:
-            sky(x0, y0, (110, 160, 215), (215, 230, 240))
-        if k == 1:
-            for j in range(3):
-                cx = x0 + 40 + j * 80 + rnd.randint(-10, 10)
-                d.polygon([(cx - 70, y0 + 170), (cx, y0 + 70 + rnd.randint(0, 30)), (cx + 70, y0 + 170)], fill=(95, 100, 120))
-                d.polygon([(cx - 16, y0 + 100), (cx, y0 + 78), (cx + 16, y0 + 100)], fill=(240, 240, 245))
-        ground = (110, 140, 60) if k != 3 else (70, 60, 45)
-        d.polygon([(x0, y0 + 170), (x0 + 90, y0 + 150), (x0 + 180, y0 + 165), (x0 + h, y0 + 150), (x0 + h, y0 + h), (x0, y0 + h)], fill=ground)
-        if k == 0:
-            for j in range(9):
-                fx = x0 + 10 + j * 30
-                d.rectangle([fx, y0 + 175, fx + 5, y0 + 215], fill=(240, 235, 225))
-            for fy in (183, 200):
-                d.rectangle([x0, y0 + fy, x0 + h, y0 + fy + 4], fill=(240, 235, 225))
-        if k == 2:
-            d.rectangle([x0 + 80, y0 + 120, x0 + 180, y0 + 190], fill=(150, 35, 30))
-            d.polygon([(x0 + 72, y0 + 122), (x0 + 130, y0 + 85), (x0 + 188, y0 + 122)], fill=(80, 75, 70))
-            d.rectangle([x0 + 115, y0 + 145, x0 + 145, y0 + 190], fill=(235, 225, 210))
-        if k == 3:
-            # a horse and rider seen against the sunset
-            hx, hy = x0 + 150, y0 + 190
-            d.ellipse([hx - 30, hy - 22, hx + 26, hy + 2], fill=(25, 20, 25))
-            d.polygon([(hx + 20, hy - 18), (hx + 42, hy - 44), (hx + 52, hy - 38), (hx + 30, hy - 8)], fill=(25, 20, 25))
-            for lx in (-24, -12, 10, 20):
-                d.rectangle([hx + lx, hy - 4, hx + lx + 4, hy + 26], fill=(25, 20, 25))
-            d.rectangle([hx - 6, hy - 46, hx + 4, hy - 18], fill=(25, 20, 25))
-            d.ellipse([hx - 8, hy - 58, hx + 6, hy - 44], fill=(25, 20, 25))
-    return im.filter(ImageFilter.GaussianBlur(1.2))
+def _town_art(tex_dir, col, row, box=(0.0, 0.0, 1.0, 1.0), size=256):
+    """Part of one of the game's own oil paintings (town_art_diff.png, 4 x 4), as the halls and homes hang."""
+    im = Image.open(os.path.join(tex_dir, "town_art_diff.png")).convert("RGB")
+    t = im.width / 4
+    a, b, c, d = box
+    return im.crop((int((col + a) * t), int((row + b) * t), int((col + c) * t), int((row + d) * t))).resize((size, size), Image.LANCZOS)
+
+
+def _paintings(tex_dir):
+    """Four small framed pictures, 2 x 2: a gray horse, hills, a log cabin and a pinto's head (B2516: they were flat cartoons)."""
+    im = Image.new("RGB", (512, 512))
+    for k, (col, row) in enumerate(((0, 0), (1, 2), (2, 2), (3, 2))):
+        im.paste(_town_art(tex_dir, col, row, (0.02, 0.02, 0.98, 0.98)), ((k % 2) * 256, (k // 2) * 256))
+    return im
 
 
 # Chalkboard price lists, by kind of shop (4 boards, 2 x 2 in one block).
@@ -476,19 +433,6 @@ def _seed_packets():
     return im
 
 
-def _boxes_grocery():
-    items = [("OATS", (200, 160, 70)), ("FLOUR", (235, 230, 215)), ("SUGAR", (60, 110, 170)), ("CRACKERS", (190, 50, 40))]
-    def draw(d, box, it):
-        x0, y0, x1, y1 = box
-        n, c = it
-        d.rectangle(box, fill=c)
-        d.ellipse([x0 + 20, y0 + 230, x1 - 20, y0 + 400], fill=(250, 245, 230))
-        f = _font(26 if len(n) > 6 else 34)
-        tw = d.textlength(n, font=f)
-        d.text(((x0 + x1 - tw) / 2, y0 + 120), n, font=f, fill=(250, 245, 230) if sum(c) < 500 else (60, 40, 20))
-    return _columns(items, draw)
-
-
 def _rosettes():
     cols = [(30, 60, 160), (190, 30, 30), (240, 240, 240), (230, 190, 40)]
     S = 512
@@ -554,6 +498,15 @@ class Atlas:
         pad = 2.0
         self.cells[key] = ((px + pad) / A, 1.0 - (py + sz - pad) / A, (sz - 2 * pad) / A)
 
+    def repaint(self, key, diff, smooth=0.25):
+        """A new picture on a cell that is already laid out."""
+        u0, v0, s = self.cells[key]
+        sz = round(s * A + 4)
+        px, py = round(u0 * A - 2), round((1 - v0) * A + 2) - sz
+        self.diff.paste(diff.convert("RGB").resize((sz, sz), Image.LANCZOS), (px, py))
+        self.nor.paste((128, 128, 255), (px, py, px + sz, py + sz))
+        self.mask.paste((0, 0, 0, int(smooth * 255)), (px, py, px + sz, py + sz))
+
     def uv(self, key, u, v, sub=None):
         u0, v0, s = self.cells[key]
         u, v = min(1.0, max(0.0, u)), min(1.0, max(0.0, v))
@@ -607,29 +560,26 @@ class Library:
         at.add("sack_bran", _sack("BRAN", "WHEAT MASH", (100, 70, 30), hessian, 4), rimg("br_hessian_nor.jpg"), smooth=0.05)
         at.add("sack_seed", _sack("GRASS SEED", "PASTURE MIX", (50, 100, 40), hessian, 5), rimg("br_hessian_nor.jpg"), smooth=0.05)
         at.add("sack_flour", _sack("FLOUR", "STONE GROUND", (60, 60, 60), _noise(256, (232, 226, 210), 8, 11), 6), smooth=0.05)
-        at.add("jars_treat", _columns([("APPLE BITS", (170, 40, 30), (200, 90, 60)), ("PEPPER MINTS", (40, 120, 60), (240, 240, 240)),
-                                       ("OAT COOKIES", (140, 90, 40), (190, 150, 90)), ("SUGAR CUBES", (60, 90, 160), (245, 245, 245))],
-                                      _label_strip), smooth=0.6)
-        at.add("jars_food", _columns([("HONEY", (190, 140, 30), (210, 150, 40)), ("JAM", (130, 30, 60), (150, 30, 50)),
-                                      ("PICKLES", (70, 110, 40), (110, 140, 60)), ("PEACHES", (210, 120, 50), (240, 160, 80))],
-                                     _label_strip), smooth=0.6)
-        at.add("tins_care", _columns([("HOOF OIL", (30, 30, 30), (60, 60, 60)), ("FLY SPRAY", (200, 160, 30), (230, 230, 230)),
-                                      ("SHAMPOO", (40, 120, 170), (230, 230, 230)), ("LINIMENT", (150, 40, 40), (230, 230, 230))],
-                                     _label_strip), smooth=0.5, metal=0.3)
-        at.add("tins_vet", _columns([("ELECTRO LYTES", (40, 110, 170), (240, 240, 240)), ("CALM TEA", (90, 130, 70), (240, 240, 240)),
-                                     ("TONIC", (130, 40, 120), (240, 240, 240)), ("WORMER", (180, 60, 30), (240, 240, 240))],
-                                    _label_strip), smooth=0.5)
+        # B2533: cream paper labels with a small picture, their words fitted (they were loud blocks of color with the names cut off)
+        at.add("jars_treat", gp.strips([("APPLE BITS", "HORSE TREATS", (132, 46, 38), "fruit", (168, 92, 62), True), ("PEPPERMINTS", "HARD CANDY", (52, 94, 70), "seal", (212, 196, 186), True),
+                                        ("OAT COOKIES", "HORSE TREATS", (104, 66, 38), "wheat", (172, 134, 86), True), ("SUGAR CUBES", "PURE CANE", (62, 86, 126), "seal", (222, 216, 202), True)], SERIF, 41), smooth=0.5)
+        at.add("jars_food", gp.strips([("HONEY", "WILDFLOWER", (134, 88, 32), "seal", (176, 112, 38), False), ("BERRY JAM", "HOME COOKED", (112, 36, 52), "fruit", (98, 32, 42), False),
+                                       ("PICKLES", "DILL", (66, 88, 48), "leaf", (112, 122, 66), True), ("PEACHES", "IN SYRUP", (160, 86, 44), "fruit", (202, 140, 76), True)], SERIF, 42), smooth=0.5)
+        at.add("tins_care", gp.strips([("HOOF OIL", "PINE TAR", (52, 46, 42), "horse", (72, 62, 52), False), ("FLY SPRAY", "STABLE USE", (150, 112, 40), "horse", (186, 176, 152), False),
+                                       ("SHAMPOO", "COAT & MANE", (52, 94, 118), "horse", (178, 186, 186), False), ("LINIMENT", "RUB IN WELL", (128, 48, 42), "horse", (192, 178, 156), False)], SERIF, 43), smooth=0.45, metal=0.15)
+        at.add("tins_vet", gp.strips([("ELECTROLYTES", "ADD TO WATER", (54, 92, 122), "seal", (200, 200, 194), False), ("CALM TEA", "CHAMOMILE", (86, 104, 66), "leaf", (196, 190, 168), False),
+                                      ("TONIC", "IRON & HERBS", (98, 52, 88), "leaf", (190, 182, 180), False), ("WORMER", "SPRING & FALL", (146, 72, 42), "horse", (204, 194, 174), False)], FONT, 44), smooth=0.45)
         at.add("books", _books(12), bump=0.8, smooth=0.25)
         at.add("seeds", _seed_packets(), smooth=0.2)
-        at.add("grocery", _boxes_grocery(), smooth=0.2)
+        at.add("grocery", gp.cartons(SERIF, 45), smooth=0.2)
         at.add("rosette", _rosettes(), smooth=0.3)
         at.add("lick", _noise(128, (175, 120, 90), 18, 13), bump=1.5, smooth=0.1)
         at.add("carrot", _noise(128, (225, 115, 30), 14, 14), bump=1.0, smooth=0.3)
         at.add("leafy", _noise(128, (70, 120, 40), 22, 15), smooth=0.3)
-        at.add("bread", _noise(128, (175, 110, 50), 16, 16), bump=1.0, smooth=0.25)
+        at.add("bread", gp.crust(46), bump=1.0, smooth=0.2)                               # B2534: a baked crust (the loaves were plain orange)
         at.add("iron", _noise(128, (58, 58, 60), 14, 17), metal=0.9, smooth=0.35)
         at.add("steel", _noise(128, (175, 178, 182), 6, 18), metal=1.0, smooth=0.6)
-        at.add("gold", _noise(128, (215, 170, 70), 6, 19), metal=1.0, smooth=0.8)
+        at.add("gold", _noise(128, (190, 148, 84), 7, 19), metal=1.0, smooth=0.68)             # B2516: aged brass (it read as yellow plastic)
         at.add("silver", _noise(128, (210, 210, 215), 4, 20), metal=1.0, smooth=0.85)
         at.add("gem", _columns([(c,) for c in ((180, 20, 40), (30, 60, 190), (30, 150, 80), (240, 240, 250))],
                                lambda d, b, it: d.rectangle(b, fill=it[0])), smooth=0.95)
@@ -643,10 +593,12 @@ class Library:
         at.add("rack_wood", Image.open(os.path.join(tex_dir, "town_wood_diff.jpg")), Image.open(os.path.join(tex_dir, "town_wood_nor.jpg")),
                smooth=0.2)
         at.add("tack", rimg("horse_tack_diff.jpg"), rimg("horse_tack_nor.jpg"), smooth=0.4, span=2)
-        at.add("paintings", _paintings(), smooth=0.4)
+        at.add("paintings", _paintings(tex_dir), smooth=0.25)
         at.add("chalk", _chalkboards(), smooth=0.1, span=2)
         at.add("signs", _signs(), smooth=0.3, span=2)
-        at.add("prints", _trade_prints(), smooth=0.35)
+        prints = _trade_prints()
+        prints.paste(_town_art(tex_dir, 0, 1, (0.1, 0.06, 1.0, 0.96)), (0, 0))                # B2516: a painted chestnut in place of a cartoon horse
+        at.add("prints", prints, smooth=0.35)
         for b in range(0, len(SIGN_ORDER), BOARD_ROWS):
             sheet = _trade_boards(SIGN_ORDER[b:b + BOARD_ROWS])
             if "trade%d" % (b // BOARD_ROWS) == _aisle_cell()[0]:             # B1961: the grocery's aisle boards on its unused strips
@@ -666,6 +618,8 @@ class Library:
             g = Goods(self, 0)
             draw(g)
             self._keep(key, g.finish("PG_" + key + "_drawn"))
+        self.fish_cell = "boots_rubber:0"                                                  # B2532: nothing uses the scanned boots' cell now, so the fish lie on it
+        at.repaint(self.fish_cell, gp.fish_skin([p[:2] for p in FISH_PROFILE], FISH_REACH, 47), smooth=0.6)
 
     def _keep(self, key, ob):
         me = ob.data
@@ -1188,8 +1142,19 @@ class Goods:
             out = [(-0.2, -0.02), (-0.05, 0.02), (0.05, 0.02), (0.2, -0.02), (0.29, -0.1), (0.34, -0.42), (0.26, -0.44), (0.21, -0.2),
                    (0.2, -0.72), (-0.2, -0.72), (-0.21, -0.2), (-0.26, -0.44), (-0.34, -0.42), (-0.29, -0.1)]
         out = [(a * s, b * s) for a, b in out]
-        # hung side-on: its flat face looks along the rail
-        self.slab(out, 0.05, (x, y, z - 0.05), along + math.pi / 2, cell)
+        # hung side-on: its flat face looks along the rail; full in the middle and thin at the seams (B2517: it was a flat board)
+        c, R = Vector((x, y, z - 0.05)), Matrix.Rotation(along + math.pi / 2, 3, 'Z')
+        my = sum(b for a, b in out) / len(out)
+        rows = [(-0.026, 0.9), (0.0, 1.0), (0.026, 0.9)]
+        V = [[self.bm.verts.new(c + R @ Vector((a * k, d, my + (b - my) * (0.5 + 0.5 * k)))) for a, b in out] for d, k in rows]
+        uv = [(0.5 + a / 0.8, 1.0 + b / 1.05) for a, b in out]
+        n = len(out)
+        for lo, hi in zip(V, V[1:]):
+            for q in range(n):
+                e = (q + 1) % n
+                self._face([lo[q], hi[q], hi[e], lo[e]], cell, [uv[q], uv[q], uv[e], uv[e]], smooth=True)
+        self._face(V[0], cell, uv, smooth=True)
+        self._face(V[-1][::-1], cell, uv[::-1], smooth=True)
         self.tube([(x, y, z - 0.04), (x, y, z + 0.04)], 0.004, "steel", sides=4)       # hanger hook
 
     def folded(self, x, y, z, rz, cells, n=None, w=0.34, d=0.28):
@@ -1198,8 +1163,27 @@ class Goods:
         h = 0
         for k in range(n):
             t = 0.06 + self.rnd.uniform(-0.01, 0.01)
-            self.box((x + self.rnd.uniform(-0.01, 0.01), y, z + h + t / 2), (w, d, t), rz + self.rnd.uniform(-0.05, 0.05),
-                     cells[self.rnd.randrange(len(cells))])
+            c, R = Vector((x + self.rnd.uniform(-0.01, 0.01), y, z + h)), Matrix.Rotation(rz + self.rnd.uniform(-0.05, 0.05), 3, 'Z')
+            cell = cells[self.rnd.randrange(len(cells))]
+            if k:                                                # the dark crease under each garment (B2517: they were sharp blocks)
+                a, b = w / 2 - 0.015, d / 2 - 0.015
+                E = [[self.bm.verts.new(c + R @ Vector((px, py, zz))) for px, py in ((-a, -b), (a, -b), (a, b), (-a, b))] for zz in (-0.006, 0.006)]
+                for i in range(4):
+                    e = (i + 1) % 4
+                    self._face([E[0][i], E[0][e], E[1][e], E[1][i]], "felt_black", [(0.2, 0.2), (0.8, 0.2), (0.8, 0.8), (0.2, 0.8)])
+            V = []
+            for zz, g in ((0.005, 0.014), (t * 0.55, 0.0), (t, 0.014)):
+                a, b, q = w / 2 - g, d / 2 - g, 0.035
+                V.append([(px, py, zz) for px, py in ((a, -b), (a, b), (-a, b), (-a, -b))] if k < n - 1 else          # only the top one shows its round corners
+                         [(px, py, zz) for px, py in ((a, q - b), (a, b - q), (a - q, b), (q - a, b), (-a, b - q), (-a, q - b), (q - a, -b), (a - q, -b))])
+            W = [[self.bm.verts.new(c + R @ Vector(p)) for p in lp] for lp in V]
+            for lo in range(2):
+                for i in range(len(V[0])):
+                    e = (i + 1) % len(V[0])
+                    ax = 0 if abs(V[lo][e][0] - V[lo][i][0]) > abs(V[lo][e][1] - V[lo][i][1]) else 1      # the cloth's own size on every side, so a plaid keeps its squares
+                    self._face([W[lo][i], W[lo][e], W[lo + 1][e], W[lo + 1][i]], cell,
+                               [(0.5 + V[j][m][ax] / w, V[j][m][2] / w) for j, m in ((lo, i), (lo, e), (lo + 1, e), (lo + 1, i))], smooth=True)
+            self._face(W[-1], cell, [(0.5 + px / w, 0.5 + py / w) for px, py, _ in V[-1]])
             h += t
         return h
 
@@ -1983,10 +1967,13 @@ def chair(g, c, s):
         g.sub = None
 
 
-def table(g, c, rz=0.0, w=1.1, d=0.65, h=0.78, cell="rack_wood"):
+def table(g, c, rz=0.0, w=1.1, d=0.65, h=0.78, cell="rack_wood", top=None):
     """A table with a thin overhanging top, an apron under it and legs that taper (B2456: it was a slab on four sticks)."""
     R = Matrix.Rotation(rz, 3, 'Z')
-    g.box((c.x, c.y, c.z + h - 0.016), (w, d, 0.032), rz, cell)
+    if top:
+        plank(g, (c.x, c.y, c.z + h - 0.016), (w, d, 0.032), rz, top)                       # B2535: a wooden top on painted legs
+    else:
+        g.box((c.x, c.y, c.z + h - 0.016), (w, d, 0.032), rz, cell)
     for s in (-1, 1):
         q = c + R @ Vector((0, s * (d / 2 - 0.055), h - 0.077))
         plank(g, q, (w - 0.14, 0.02, 0.09), rz, cell)
@@ -2594,7 +2581,7 @@ def _bakery(g, rows, hw, hd, fl, cols, H, WT, CEIL):
 def _dining(g, hw, fl, cols, food):
     """Café or diner tables with chairs and a meal on each."""
     for i, c in enumerate(_islands(hw, fl)):
-        top = table(g, c, w=0.9, d=0.9, h=0.76, cell="paint_white")
+        top = table(g, c, w=0.9, d=0.9, h=0.76, cell="paint_white", top="rack_wood")
         for s in (-1, 1):
             ch = c + Vector((s * 0.7, 0, 0))
             chair(g, ch, s)
@@ -2705,63 +2692,65 @@ def _gifts(g, rows, hw, hd, fl, cols, H, WT, CEIL):
 
 # ====================================================================== sea city rooms (B511 for the mer city)
 # ------------------------------------------------------------------ fish market (Gull Harbor, B681/B683)
-FISH_KINDS = (  # (back, belly, depth of body / length, tail spread): mackerel, trout, snapper, cod, bass, sea bream
-    ("wool_navy", "steel", 0.2, 1.0), ("felt_brown", "knit_cream", 0.21, 0.8), ("paint_red", "knit_cream", 0.3, 0.9),
-    ("knit_gray", "knit_cream", 0.22, 0.7), ("wool_navy", "steel", 0.26, 0.8), ("steel", "knit_cream", 0.33, 0.9))
+FISH_KINDS = (0.2, 1.0), (0.21, 0.8), (0.3, 0.9), (0.22, 0.7), (0.26, 0.8), (0.33, 0.9)          # (depth of body / length, tail spread): see goods_pictures.FISH
+FISH_PROFILE = [(0.0, 0.08, 0.2), (0.03, 0.45, 0.45), (0.09, 0.72, 0.7), (0.18, 0.9, 0.9), (0.3, 1.0, 1.0), (0.45, 0.95, 0.92),
+                (0.6, 0.78, 0.72), (0.74, 0.52, 0.48), (0.85, 0.3, 0.3), (0.9, 0.22, 0.22)]       # from the snout: (place along, depth, thickness)
+FISH_REACH = 1.6
 
 
 def fish(g, x, y, z, rz, L=0.34, kind=0):
     """A whole fish lying on its side on the ice: a body that is deep behind the head and narrows to the tail stalk,
-    flattened side to side, with a dark back shading to a pale belly, a gill line, an eye, a side fin, a back fin
-    standing off the top edge and a forked tail."""
-    back, belly, deep, spread = FISH_KINDS[kind % len(FISH_KINDS)]
+    flattened side to side, with an eye, a side fin, a back fin standing off the top edge and a forked tail. Its skin is one painted
+    picture seen from the side (B2532: scales, markings, gill and fin rays; it was two flat colors of cloth and paint)."""
+    kind %= len(FISH_KINDS)
+    deep, spread = FISH_KINDS[kind]
     R = Matrix.Rotation(rz, 3, 'Z')
     c = Vector((x, y, z))
     H, W = L * deep * 0.7, L * 0.05               # half the body depth (across y as it lies) and half its thickness (up)
-    # (place along the fish from the snout, depth, thickness): a blunt head, deepest a third back, a slim tail stalk
-    prof = [(0.0, 0.08, 0.2), (0.03, 0.45, 0.45), (0.09, 0.72, 0.7), (0.18, 0.9, 0.9), (0.3, 1.0, 1.0), (0.45, 0.95, 0.92),
-            (0.6, 0.78, 0.72), (0.74, 0.52, 0.48), (0.85, 0.3, 0.3), (0.9, 0.22, 0.22)]
     sides = 12
-    g.sub = None
+    cell = g.lib.fish_cell
+    def skin(pts):
+        g.sub = gp.fish_cell(kind)
+        out = []
+        for p in pts:
+            q = R.transposed() @ (p.co - c)
+            out.append(((0.5 - q.x / L) / 1.12, 0.5 + q.y / (2 * H * FISH_REACH)))
+        return out
     rings = []
-    for t, r, th in prof:
+    for t, r, th in FISH_PROFILE:
         ring = []
         for k in range(sides):
-            a = 2 * math.pi * k / sides
+            v = math.sin(2 * math.pi * k / sides)
             # a lens-shaped section: deep across y, thin vertically, its lower side flat on the ice
-            v = math.sin(a)
-            ring.append(g.bm.verts.new(c + R @ Vector(((0.5 - t) * L, math.cos(a) * H * r, W * th * (1 + v * (0.9 if v > 0 else 0.6))))))
+            ring.append(g.bm.verts.new(c + R @ Vector(((0.5 - t) * L, math.cos(2 * math.pi * k / sides) * H * r, W * th * (1 + v * (0.9 if v > 0 else 0.6))))))
         rings.append(ring)
-    for i in range(len(prof) - 1):
+    for lo, hi in zip(rings, rings[1:]):
         for k in range(sides):
             k2 = (k + 1) % sides
-            mid = math.cos(2 * math.pi * (k + 0.5) / sides)
-            cell = back if mid > 0.05 else belly              # the +y edge is the fish's back
-            q = [rings[i][k], rings[i][k2], rings[i + 1][k2], rings[i + 1][k]]
-            uv = [(prof[i][0], k / sides), (prof[i][0], (k + 1) / sides), (prof[i + 1][0], (k + 1) / sides), (prof[i + 1][0], k / sides)]
-            g._face(q, cell, uv, smooth=True)
-    g._face(rings[0][::-1], belly, [(0.0, 0.5)] * sides)        # the snout
+            q = [lo[k], lo[k2], hi[k2], hi[k]]
+            g._face(q, cell, skin(q), smooth=True)
+    g._face(rings[0][::-1], cell, skin(rings[0][::-1]))         # the snout
     def P(u, v, w):
         return c + R @ Vector(((0.5 - u) * L, v, w))
     top = W * 1.85
-    # the eye and the gill cover's edge on the upturned side
-    e = P(0.07, H * 0.25, top * 0.62)
-    g.lathe((e.x, e.y, e.z - 0.004), [(0.0, 0.0), (L * 0.026, 0.004), (L * 0.022, 0.009), (0.0, 0.011)], "iron", sides=8)
-    g.tube([P(0.15, H * (0.85 - 0.3 * j), top * (0.45 + 0.22 * math.sin(math.pi * j / 4)) + 0.002) for j in range(5)], L * 0.006, back, sides=4)
-    def flap(pts, cell):
+    e = P(0.07, H * 0.25, top * 0.62)                                # the eye, on the upturned side: a pale ring and a dark pupil
+    g.sub = None
+    g.lathe((e.x, e.y, e.z - 0.004), [(0.0, 0.0), (L * 0.026, 0.004), (L * 0.022, 0.0085), (0.0, 0.0095)], "steel", sides=8)
+    g.lathe((e.x, e.y, e.z), [(0.0, 0.0), (L * 0.015, 0.005), (0.0, 0.0075)], "iron", sides=6)
+    def flap(pts):
         # a thin fin: a face each way up, a millimeter apart, so it shows from above whichever way it was wound
-        g._face([g.bm.verts.new(p + Vector((0, 0, 0.0015))) for p in pts], cell, [(0.5, 0.9)] * len(pts))
-        g._face([g.bm.verts.new(p) for p in pts[::-1]], cell, [(0.5, 0.9)] * len(pts))
+        for q in ([g.bm.verts.new(p + Vector((0, 0, 0.0015))) for p in pts], [g.bm.verts.new(p) for p in pts[::-1]]):
+            g._face(q, cell, skin(q))
     # side fin behind the gill, lying on the upturned flank
-    flap([P(0.19, -H * 0.1, top * 0.66), P(0.33, -H * 0.05, top * 0.6), P(0.3, -H * 0.45, top * 0.58)], back)
+    flap([P(0.19, -H * 0.1, top * 0.66), P(0.33, -H * 0.05, top * 0.6), P(0.3, -H * 0.45, top * 0.58)])
     # back fin standing off the top edge (lying flat on the ice beside the body) and the belly fin opposite
-    flap([P(0.3, H * 0.95, W * 0.9), P(0.38, H * 1.45, W * 0.7), P(0.6, H * 1.25, W * 0.7), P(0.64, H * 0.78, W * 0.8)], back)
-    flap([P(0.62, -H * 0.72, W * 0.6), P(0.7, -H * 1.1, W * 0.5), P(0.78, -H * 0.5, W * 0.5)], belly)
-    # tail: a forked fan past the stalk, lying on the ice
+    flap([P(0.3, H * 0.95, W * 0.9), P(0.38, H * 1.45, W * 0.7), P(0.6, H * 1.25, W * 0.7), P(0.64, H * 0.78, W * 0.8)])
+    flap([P(0.62, -H * 0.72, W * 0.6), P(0.7, -H * 1.1, W * 0.5), P(0.78, -H * 0.5, W * 0.5)])
     # tail: two lobes of a forked fan past the stalk, lying on the ice (two convex faces, so any triangulation holds)
     sp = L * 0.14 * spread
-    flap([P(0.89, 0.0, W * 0.4), P(0.89, -H * 0.22, W * 0.4), P(1.1, -sp, W * 0.35), P(1.03, -sp * 0.2, W * 0.36)], back)
-    flap([P(0.89, H * 0.22, W * 0.4), P(0.89, 0.0, W * 0.4), P(1.03, sp * 0.2, W * 0.36), P(1.1, sp, W * 0.35)], back)
+    flap([P(0.89, 0.0, W * 0.4), P(0.89, -H * 0.22, W * 0.4), P(1.1, -sp, W * 0.35), P(1.03, -sp * 0.2, W * 0.36)])
+    flap([P(0.89, H * 0.22, W * 0.4), P(0.89, 0.0, W * 0.4), P(1.03, sp * 0.2, W * 0.36), P(1.1, sp, W * 0.35)])
+    g.sub = None
 
 
 def ice_bed(g, c, w, d, rz=0.0, tilt=0.0):

@@ -30,6 +30,7 @@ namespace CityLife
         public Animator digKid;                            // kneels in the sandbox and fills the pail (B2511)
         public Transform digShovel;
         public Vector3 digAt, digWay = Vector3.forward;    // local: the sand between the knees, and the way the child faces
+        public Animator pusher;                           // a parent behind the first swing who pushes the child (B2518)
         public float activeDistance = 90f;
         public float swingAmp = 30f, seesawAmp = 11f;
 
@@ -64,6 +65,7 @@ namespace CityLife
             foreach (var a in seesawKids) if (a != null && a.gameObject.activeSelf != on) a.gameObject.SetActive(on);
             if (slideKid != null && slideKid.gameObject.activeSelf != on) slideKid.gameObject.SetActive(on);
             if (digKid != null && digKid.gameObject.activeSelf != on) digKid.gameObject.SetActive(on);
+            if (pusher != null && pusher.gameObject.activeSelf != on) pusher.gameObject.SetActive(on);
             foreach (var a in catchKids) if (a != null && a.gameObject.activeSelf != on) a.gameObject.SetActive(on);
             if (ball != null && ball.gameObject.activeSelf != on) ball.gameObject.SetActive(on);
         }
@@ -83,7 +85,7 @@ namespace CityLife
         /// <summary>Children at play look it (B2509): a smile all the time, a laugh at the best moment.</summary>
         void Mood(int i, Animator kid, float smile, float laugh)
         {
-            if (faces == null) faces = new People.LivelyFace[8];
+            if (faces == null) faces = new People.LivelyFace[9];
             if (faces[i] == null && !kid.TryGetComponent(out faces[i])) return;
             faces[i].smile = smile; faces[i].laugh = laugh;
         }
@@ -99,7 +101,9 @@ namespace CityLife
                 var k = swingKids[i]; var seat = swingSeats[i];
                 if (k == null || seat == null || !k.gameObject.activeInHierarchy) continue;
                 // Legs out on the way forward, tucked under on the way back.
-                float v = Mathf.Cos(t * SwingRate + i * 1.9f);
+                // (A turn about x over 0 takes the seat back, so the swing comes forward while the angle falls: the legs went out on
+                // the way back until B2518.)
+                float v = -Mathf.Cos(t * SwingRate + i * 1.9f);
                 Vector3 f = seat.forward, u = seat.up, r = seat.right;
                 Vector3 foot = seat.position + f * Mathf.Lerp(0.27f, 0.6f, (v + 1f) * 0.5f) - u * Mathf.Lerp(0.40f, 0.18f, (v + 1f) * 0.5f);
                 // Lean back with the legs out going forward, sit up and tuck in coming back (how a child pumps a swing).
@@ -113,6 +117,7 @@ namespace CityLife
                 for (int s = 0; s < 2; s++)
                     Hold(k, s == 0, seat.position + u * grasp + r * (s == 0 ? -0.22f : 0.22f), f, -u, f * 0.9f - u + r * (s == 0 ? 0.12f : -0.12f), 0.022f, 50f, 120f, 175f);
             }
+            if (pusher != null && pusher.gameObject.activeInHierarchy && swings.Length > 0 && swingSeats.Length > 0 && swingSeats[0] != null) Push(t);
             for (int i = 0; i < seesawKids.Length && i < seesawSeats.Length; i++)
             {
                 var k = seesawKids[i]; var seat = seesawSeats[i];
@@ -139,6 +144,61 @@ namespace CityLife
             if (slideKid != null && slideKid.gameObject.activeInHierarchy && chute.Length > 1) Slide(t);
             if (digKid != null && digKid.gameObject.activeInHierarchy) Dig(t);
             if (ball != null && catchKids.Length == 2 && catchKids[0] != null && catchKids[1] != null && catchKids[0].gameObject.activeInHierarchy && catchKids[1].gameObject.activeInHierarchy) Catch(t);
+        }
+
+        /// <summary>Where the parent who pushes stands (B2518): this far behind the seat when it hangs still.</summary>
+        public const float PushStand = 1.19f;
+        readonly Vector3[] pushFeet = new Vector3[2]; readonly Quaternion[] pushTurn = new Quaternion[2];
+
+        /// <summary>Pushes the child on the first swing (B2518): both palms meet the child's back as the swing comes up to them, go
+        /// along with it to the turn and a hand's length forward again, and then wait in front of the chest. One foot stands ahead.</summary>
+        void Push(float t)
+        {
+            var k = pusher; var tr = k.transform; var seat = swingSeats[0];
+            Vector3 f = Flat(transform.forward).normalized, r = new Vector3(f.z, 0f, -f.x), up = Vector3.up, rest = swings[0].position;
+            float ground = tr.position.y;
+            // The child's back between the shoulder blades, with the lean that Pose gives it.
+            float lean = Mathf.Lerp(3f, 20f, (1f - Mathf.Cos(t * SwingRate)) * 0.5f);
+            Vector3 back = seat.position + seat.up * 0.37f - seat.forward * (0.125f + 0.37f * Mathf.Sin(lean * Mathf.Deg2Rad));
+            const float Release = -0.72f, Turn = -0.91f;                          // where the palms let go, and where the back is at the turn
+            float at = Vector3.Dot(back - rest, f), w = Mathf.SmoothStep(0f, 1f, (at - Release) / 0.5f), touch = Mathf.Min(at, Release);
+            float push = Mathf.Clamp01((touch - Turn) / (Release - Turn)) * (1f - w);
+
+            k.applyRootMotion = false;
+            k.SetFloat(SpeedId, 0f);
+            tr.rotation = Quaternion.LookRotation(f, up);
+            Transform[] thigh = { k.GetBoneTransform(HumanBodyBones.LeftUpperLeg), k.GetBoneTransform(HumanBodyBones.RightUpperLeg) }, shin = { k.GetBoneTransform(HumanBodyBones.LeftLowerLeg), k.GetBoneTransform(HumanBodyBones.RightLowerLeg) },
+                foot = { k.GetBoneTransform(HumanBodyBones.LeftFoot), k.GetBoneTransform(HumanBodyBones.RightFoot) };
+            if (thigh[0] == null || thigh[1] == null || foot[0] == null || foot[1] == null) return;
+            Vector3 stand = rest - f * PushStand; stand.y = ground;
+            for (int i = 0; i < 2; i++)
+            {
+                pushFeet[i] = stand + r * (i == 0 ? -0.10f : 0.10f) + f * (i == 0 ? 0.17f : -0.15f) + up * (foot[i].position.y - ground);
+                pushTurn[i] = foot[i].rotation;
+            }
+            // The weight goes forward with the push. The body moves by its hips, and the object itself stays where it is.
+            var hips = k.GetBoneTransform(HumanBodyBones.Hips);
+            Vector3 mid = (thigh[0].position + thigh[1].position) * 0.5f, go = stand + f * (0.12f * push - 0.03f) - mid;
+            go.y = -0.03f;
+            if (hips != null) hips.position += go;
+            for (int i = 0; i < 2; i++) { IK(thigh[i], shin[i], foot[i], pushFeet[i], f); foot[i].rotation = pushTurn[i]; }
+            float bend = 4f + 12f * push;
+            var sp = k.GetBoneTransform(HumanBodyBones.Spine); var ch = k.GetBoneTransform(HumanBodyBones.Chest);
+            if (sp != null) sp.rotation = Quaternion.AngleAxis(bend * (ch != null ? 0.5f : 1f), r) * sp.rotation;
+            if (ch != null) ch.rotation = Quaternion.AngleAxis(bend * 0.5f, r) * ch.rotation;
+
+            float high = Mathf.Lerp(back.y, ground + 1.10f, w), ahead = Mathf.Lerp(touch - 0.045f, 0.33f - PushStand, w);
+            Vector3 palm = rest + f * ahead; palm.y = high - 0.06f;
+            Vector3 fingers = (up * Mathf.Lerp(0.95f, 0.55f, w) + f * Mathf.Lerp(0.15f, 0.8f, w)).normalized;
+            for (int i = 0; i < 2; i++)
+            {
+                float sd = i == 0 ? -1f : 1f;
+                BusInside.Arm(k, i == 0, palm + r * (sd * Mathf.Lerp(0.085f, 0.13f, w)), r * (sd * 0.6f) - up, fingers, r * sd);
+                BusInside.Grip(k, i == 0, 8f, 14f, 10f);
+            }
+            var head = k.GetBoneTransform(HumanBodyBones.Head);
+            if (head != null) head.rotation = Quaternion.AngleAxis(8f, r) * head.rotation;
+            Mood(8, k, 0.7f, 0.6f * Merry(t, 0));
         }
 
         // Digging (B2511): the blade goes into the sand, comes up level with a heap on it, swings over the pail, tips and goes back.

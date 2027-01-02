@@ -326,6 +326,39 @@ namespace Breeds.EditorTools
                     to[s][v] = into.MultiplyVector(sum / all) * more;
                 }
             }
+            if (only == null && smr.name.Contains("Harness")) EvenMoves(verts, at, to);
+        }
+
+        /// <summary>How far along a harness the breed's moves are evened out, as a share of the coat's longest side.</summary>
+        const float Even = 0.058f;
+
+        /// <summary>
+        /// A harness strap crosses from the barrel to the thigh and the chest, which grow by different amounts in a heavy breed:
+        /// each point alone made a step in the strap (B1984). Here its points move together with those around them.
+        /// </summary>
+        static void EvenMoves(Vector3[] verts, Vector3[] coat, Vector3[][] to)
+        {
+            Vector3 lo = coat[0], hi = coat[0];
+            foreach (var p in coat) { lo = Vector3.Min(lo, p); hi = Vector3.Max(hi, p); }
+            float far = Mathf.Max(hi.x - lo.x, hi.y - lo.y, hi.z - lo.z) * Even, near = far * far, fall = 4f / near;
+            var sum = new Vector3[to.Length];
+            var even = new Vector3[to.Length][];
+            for (int s = 0; s < to.Length; s++) even[s] = new Vector3[verts.Length];
+            for (int v = 0; v < verts.Length; v++)
+            {
+                float all = 0f;
+                for (int s = 0; s < to.Length; s++) sum[s] = Vector3.zero;
+                for (int i = 0; i < verts.Length; i++)
+                {
+                    float d = (verts[i] - verts[v]).sqrMagnitude;
+                    if (d >= near) continue;
+                    float w = Mathf.Exp(-d * fall);
+                    all += w;
+                    for (int s = 0; s < to.Length; s++) sum[s] += to[s][i] * w;
+                }
+                for (int s = 0; s < to.Length; s++) even[s][v] = sum[s] / all;
+            }
+            for (int s = 0; s < to.Length; s++) System.Array.Copy(even[s], to[s], verts.Length);
         }
 
         [System.Serializable] class StrapFile { public float[] min, max, sample, from, to, w; public string[] bones; public int[] b; }

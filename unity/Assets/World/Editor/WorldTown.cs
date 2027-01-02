@@ -178,6 +178,9 @@ namespace World.EditorTools
             { "t_art", new Spec(Tex + "town_art_diff.png", null, Color.white, 0.12f) },          // B1452: paintings and globe map
             { "t_transit", new Spec(Tex + "town_transit_diff.jpg", null, Color.white, 0.12f) },    // B1693: departures board, route map, newspapers
             { "t_garment", new Spec(Tex + "town_garment_diff.jpg", null, Color.white, 0.03f) },          // B2507: woven cloth with shaded folds on the stores' clothes (Tools/world/make_garment_tex.py)
+            { "t_cloth_sage", new Spec(Tex + "town_garment_diff.jpg", null, C(0.70f, 0.83f, 0.76f), 0.03f) },   // B2524: hospital curtains, the pale column tinted
+            { "t_cloth_sky", new Spec(Tex + "town_garment_diff.jpg", null, C(0.62f, 0.77f, 0.95f), 0.03f) },
+            { "t_cloth_velvet", new Spec(Tex + "town_garment_diff.jpg", null, C(0.74f, 0.58f, 0.66f), 0.05f) },   // and the cinema's, as deep as its padded walls
             { "t_toybox", new Spec(Tex + "town_toybox_diff.jpg", null, Color.white, 0.3f) },          // B2425: printed fronts of boxed toys (Tools/world/make_toy_boxes.py)
             { "t_mallprint", new Spec(Tex + "town_mallprints_diff.jpg", null, Color.white, 0.2f) },   // B1699: the mall's phone and sports pictures
             { "t_sportball", new Spec(Tex + "town_mallprints_diff.jpg", null, Color.white, 0.22f) },  // and its balls
@@ -202,6 +205,8 @@ namespace World.EditorTools
             { "t_tile_white", new Spec(Tex + "town_tile_glazed_diff.jpg", null, C(1f, 0.99f, 0.95f), 0.6f) },    // and the fire station's
             { "t_tile_blue", new Spec(Tex + "town_tile_glazed_diff.jpg", null, C(0.20f, 0.30f, 0.47f), 0.55f) },    // B2506: the lower walls of the Sports Center and the Science Center
             { "t_tile_red", new Spec(Tex + "town_tile_glazed_diff.jpg", null, C(0.58f, 0.18f, 0.155f), 0.55f) },
+            { "t_tile_sage", new Spec(Tex + "town_tile_glazed_diff.jpg", null, C(0.56f, 0.64f, 0.545f), 0.5f) },    // B2526: the hospital's lower walls
+            { "t_concrete_pale", new Spec(Tex + "city_concrete_diff.jpg", Tex + "city_concrete_nor.jpg", C(1.58f, 1.62f, 1.84f), 0.08f) },    // B2525: the parking garage's painted decks and beams
             { "t_granite", new Spec(Tex + "town_granite_diff.jpg", null, Color.white, 0.6f) },    // B2110: a bar's polished top (make_surface_tex.py; 1 m to a tile)
             { "t_marble_slate", new Spec(Tex + "town_marble_slate_diff.jpg", null, Color.white, 0.5f) },    // B1712: the Downtown Office Tower's floor
             { "t_filmposter", new Spec(Tex + "town_filmposter_diff.jpg", null, Color.white, 0.1f) },
@@ -345,6 +350,7 @@ namespace World.EditorTools
             { "t_menhir", new Spec(Tex + "rock_boulder_dry_diff.jpg", Tex + "rock_boulder_dry_nor.jpg", C(0.95f, 0.94f, 0.91f), 0.06f) },
             { "r_rock07", new Spec(Tex + "rock_07_diff.jpg", Tex + "rock_07_nor.jpg", C(0.86f, 0.86f, 0.84f), 0.08f) },
             { "r_rock09", new Spec(Tex + "rock_09_diff.jpg", Tex + "rock_09_nor.jpg", C(0.86f, 0.86f, 0.84f), 0.08f) },
+            { "t_rootsoil", new Spec(RanchTex + "garden_soil_diff.jpg", RanchTex + "garden_soil_nor.jpg", C(0.86f, 0.80f, 0.74f), 0.03f) },   // soil held in the roots of a fallen bank tree (B1984)
             { "t_driftwood", new Spec(Tex + "town_timber_diff.jpg", Tex + "town_timber_nor.jpg", C(0.86f, 0.83f, 0.78f), 0.04f) },
             { "c_driftwood", new Spec(Tex + "driftwood_diff.jpg", Tex + "driftwood_nor.jpg", C(0.94f, 0.92f, 0.88f), 0.06f) },   // B1984: the beaches' logs, sea-worn gray (build_driftwood.py)
             { "t_dunegrass", new Spec(null, null, C(0.56f, 0.58f, 0.34f), 0.05f) },
@@ -1523,6 +1529,14 @@ namespace World.EditorTools
                     // (on the smaller iPad a coral head 5 m tall from about 105 m, a stand of kelp from about 200 m).
                     if (model == "Coral") KelpFar(inst, 0.22f, 0.028f);
                     if (model == "Kelp") KelpFar(inst);
+                    // Willow bushes and blackberry thickets (the 3 GB iPad, Jan 2, 2027: 69 bare willows round one winter brook were
+                    // 180,000 triangles): the full bush over 10% of the screen high, about 21 m on a phone, then the light copy.
+                    if (model == "BankWillow" || model == "BankWillowBare") KelpFar(inst, 0.10f, SmallCull(model));
+                    if (model == "Bramble") KelpFar(inst, 0.11f, SmallCull(model));
+                    // The Shell Theater (69,000 triangles) and the Kelp Stables (71,000): all their growth and carving to about 50 m, then
+                    // the same shells at about a sixth of that (build_town_art.py sea_far).
+                    if (model == "MerTheater") KelpFar(inst, 0.25f, 0.01f);
+                    if (model == "MerStable") KelpFar(inst, 0.18f, 0.01f);
                     if (model == "StreetLamp") LampStandIn(inst);                               // a light far lamp (B2042)
                     // Canyon walls (B1984): 617 stretches of bedded rock. The near copy (27,000 triangles) is drawn while a
                     // wall is over half the screen high, the same rock thinned (CanyonWall_Mid, 7,000) down to 15%, its light
@@ -2147,7 +2161,7 @@ namespace World.EditorTools
         /// <summary>The share of the screen under which a small, much-placed prop is not drawn (B2072), or 0 for every other model.</summary>
         static float SmallCull(string model) =>
             model == "FenceRail" || model == "FenceRailPost" ? 0.008f : model == "PicketFence" ? 0.006f : model == "XcLog" ? 0.01f : model == "DuneGrass" ? 0.004f : model == "FernPatch" ? 0.012f : model == "DeadFall" ? 0.01f : model == "SnowRocks" ? 0.008f : model == "CanyonGrass" ? 0.006f : model == "RedBoulders" || model == "RedSlab" ? 0.006f :
-            model == "ReedBed" ? 0.030f : model == "BankGravel" ? 0.03f : model == "LilyPads" ? 0.014f : model == "PondLog" ? 0.008f : model == "CampTripod" ? 0.012f : model == "ShellScatter" ? 0.02f : model == "BankWillow" || model == "BankWillowBare" ? 0.015f : model == "PalmYoung" ? 0.008f : model == "PicnicSpread" ? 0.006f : model == "Bramble" ? 0.014f : model == "LaundryLine" ? 0.01f : 0f;   // the river's banks and the oasis grove (B1984)
+            model == "ReedBed" ? 0.030f : model == "BankGravel" ? 0.03f : model == "LilyPads" ? 0.014f : model == "PondLog" || model == "RiverSnag" ? 0.008f : model == "CampTripod" ? 0.012f : model == "ShellScatter" ? 0.02f : model == "BankWillow" || model == "BankWillowBare" ? 0.015f : model == "PalmYoung" ? 0.008f : model == "PicnicSpread" ? 0.006f : model == "Bramble" ? 0.014f : model == "LaundryLine" ? 0.01f : 0f;   // the river's banks and the oasis grove (B1984)
 
         /// <summary>A stand of kelp 11 m tall (B1984): its full blades while it is over 30% of the screen high, about 35 m, then the
         /// light copy Kelp_Far (build_mer_life.py), and nothing under 4%, where the murk has swallowed it. Coral heads work the same way.</summary>

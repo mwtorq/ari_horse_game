@@ -60,7 +60,7 @@ UVS = {"t_moss": 0.6, "t_sack": 0.8, "t_hoop": 0.5, "quarry_loose": 0.6, "t_quar
        "t_beam_dark": 9.0, "t_lawn": 3.0, "t_lawn_dark": 3.0, "t_vinealley": 1.0, "t_savanna": 4.0, "t_wall_sage": 3.0, "t_wall_butter": 3.0, "t_wall_blue": 3.0, "t_wall_rose": 3.0, "t_wall_gray": 3.0, "t_floor_check": 1.2, "t_ceiling": 3.0, "t_floor_wear": 2.0,
        "t_siding_red": 1.2, "t_siding_yellow": 1.2, "t_siding_gray": 1.2, "t_roof_red": 2.2, "t_brick": 2.4, "t_roof_brown": 2.2, "t_roof_green": 2.2, "t_trim": 2.0, "t_sand": 4.0, "c_fac_brick": 13.6, "c_fac_concrete": 13.6,
        "c_fac_tile": 13.6, "c_fac_glass": 13.6, "c_shopinside": 5.12, "c_asphalt": 6.0, "c_patch": 6.0, "c_pave": 4.0, "c_court": 6.0, "c_concrete": 4.0, "c_stone": 4.0, "c_setts": 3.0, "c_line": 1.0, "c_roof": 4.0,
-       "t_beachrock": 1.6, "t_stallboard": 1.0, "t_stallboard_new": 1.0, "t_stallframe": 2.0, "t_roof_rust": 2.0, "t_hay": 0.9, "t_bale": 1.05, "t_driftwood": 1.4, "t_rope": 1.0,
+       "t_beachrock": 1.6, "t_stallboard": 1.0, "t_stallboard_new": 1.0, "t_stallframe": 2.0, "t_roof_rust": 2.0, "t_hay": 0.9, "t_bale": 1.05, "t_driftwood": 1.4, "t_rootsoil": 0.9, "t_rope": 1.0,
        "m_stone": 3.0, "m_shell": 2.5, "m_column": 2.5, "m_growth": 2.5, "m_barnacle": 1.0, "m_mosaic": 3.0, "m_mosaic_old": 3.0, "m_paving": 2.2, "m_paving_old": 2.2, "t_pooltile": 1.0, "m_kelp": 1.0, "m_coral": 1.0, "m_silk": 0.5, "m_silk_pale": 0.5, "m_silk_rose": 0.5, "m_kelpleaf": 0.6}
 
 
@@ -7491,7 +7491,7 @@ def c_coveredbridge():
     return m.finish()
 
 
-def _log(m, a, b, r, seed=0, mat="t_bark", sides=14, taper=0.9, wander=0.03, ends=True, rough=0.05):
+def _log(m, a, b, r, seed=0, mat="t_bark", sides=14, taper=0.9, wander=0.03, ends=True, rough=0.05, cut="t_logend"):
     """A felled log from a to b, butt first: not quite straight, not quite round, a little thinner at the top, its bark
     running along it in one piece and the saw's cut with its rings on both ends (make_log_end.py, B1984)."""
     from mathutils import noise
@@ -7537,7 +7537,7 @@ def _log(m, a, b, r, seed=0, mat="t_bark", sides=14, taper=0.9, wander=0.03, end
         spin = seed * 2.4 + way
         m.own_uv[f] = {v: (0.5 + 0.475 * math.cos(g), 0.5 + 0.475 * math.sin(g)) for v, g in zip(loop, [spin - way * math.tau * k / sides for k in range(sides)])}
         caps.append(f)
-    m._tag(caps, "t_logend")
+    m._tag(caps, cut)                                                            # `cut`: a snapped end shows no saw's cut
 
 
 def c_logpile():
@@ -12873,6 +12873,62 @@ def c_pondlog():
     return m.finish()
 
 
+def c_riversnag():
+    """A bank tree the river took (B1984): 9.5 m along x, its root plate torn up at the top of the bank at +x with earth still in
+    it, the trunk sloping down into the current and its bare limbs breaking the surface. z = 0 at the waterline, on a bank that
+    rises 28 cm a meter. Old wood, silver above the water, moss where it stays damp, drift caught against the upstream side."""
+    import random
+    rnd = random.Random(2703)
+    m = Mesh("RiverSnag")
+    a, b = Vector((2.75, 0, 1.02)), Vector((-6.5, 0.55, -0.62))
+    _log(m, a, b, 0.33, seed=11, mat="t_driftwood", sides=14, taper=0.45, wander=0.16, ends=False, cut="t_driftwood", rough=0.10)
+    d = (b - a).normalized()
+    def limb(c, out, ln, r, seed, droop=0.1, twigs=2):                            # bends twice, and thins to a broken tip
+        out = out.normalized()
+        pts = [c, c + out * ln * 0.4]
+        out = (out + Vector((rnd.gauss(0, 0.25), rnd.gauss(0, 0.25), rnd.gauss(0.05, 0.15) - droop))).normalized()
+        pts.append(pts[-1] + out * ln * 0.35)
+        out = (out + Vector((rnd.gauss(0, 0.3), rnd.gauss(0, 0.3), rnd.gauss(0.05, 0.2) - droop))).normalized()
+        pts.append(pts[-1] + out * ln * 0.25)
+        for k, (p_, q_) in enumerate(zip(pts, pts[1:])):
+            _log(m, p_ - (q_ - p_).normalized() * r * 0.25, q_, r * (1, 0.74, 0.52)[k], seed=seed + k, mat="t_driftwood", sides=(8, 7, 6)[k], taper=(0.74, 0.70, 0.45)[k], wander=0.02, ends=False, cut="t_driftwood", rough=0.05)
+        for k in range(twigs):
+            p_ = pts[1].lerp(pts[3], rnd.uniform(0.1, 0.9))
+            o_ = (out + Vector((rnd.gauss(0, 0.7), rnd.gauss(0, 0.7), rnd.gauss(0.2, 0.4)))).normalized()
+            _log(m, p_, p_ + o_ * ln * rnd.uniform(0.2, 0.36), r * 0.3, seed=seed + 7 + k, mat="t_driftwood", sides=5, taper=0.35, wander=0.03, ends=False, cut="t_driftwood", rough=0.04)
+    for k, (t, az, ln, r) in enumerate(((0.30, -0.85, 1.0, 0.085), (0.42, 0.55, 1.7, 0.10), (0.52, -0.45, 2.2, 0.105), (0.61, 1.05, 2.0, 0.09), (0.69, 0.10, 2.3, 0.095),
+                                        (0.77, -0.95, 2.1, 0.08), (0.84, 0.60, 2.0, 0.075), (0.92, -0.25, 1.9, 0.07))):
+        limb(a.lerp(b, t), d * 0.75 + Vector((0, math.sin(az), math.cos(az))), ln, r, 20 + 9 * k, twigs=1 if k < 2 else 3)
+    _log(m, a - d * 0.22, a + d * 0.75, 0.52, seed=12, mat="t_driftwood", sides=14, taper=0.62, wander=0.0, ends=False, cut="t_driftwood", rough=0.16)          # the flare of its foot
+    c0 = a - d * 0.16
+    for k in range(13):                                                           # soil still packed between the roots, thin and ragged
+        g, q = math.tau * k / 13 + rnd.uniform(-0.2, 0.2), rnd.uniform(0.2, 0.36)
+        h = 0.0 if k == 0 else rnd.uniform(0.34, 0.66)
+        _blob(m, "t_rootsoil", c0 + Vector((rnd.uniform(-0.06, 0.06), math.cos(g) * h, math.sin(g) * h)), (q * 0.55, q * 1.1, q), 140 + k, sub=3, rough=0.5, freq=2.6)
+        for f in m.last_blob:
+            f.smooth = True
+    for k in range(34):                                                           # the roots: a flat fan of them, thick by the trunk, some snapped short, some hooked
+        g = math.tau * k / 34 + rnd.uniform(-0.12, 0.12)
+        rim = Vector((0, math.cos(g), math.sin(g)))
+        big = k % 3 == 0
+        limb(c0 + rim * 0.20 + Vector((rnd.uniform(-0.05, 0.12), 0, 0)), rim + Vector((rnd.uniform(-0.12, 0.30), 0, 0)), rnd.uniform(0.85, 1.35) * (1 if big else 0.72) * (0.8 if rim.z < -0.5 else 1),
+             rnd.uniform(0.09, 0.14) if big else rnd.uniform(0.03, 0.06), 200 + 9 * k, droop=0.15, twigs=3 if big else 1)
+    for k in range(6):
+        t = rnd.uniform(0.06, 0.42)
+        c, r = a.lerp(b, t), 0.33 * (1 - 0.55 * t)
+        g = math.pi / 2 + rnd.gauss(0, 0.45)
+        _blob(m, "t_moss", c + Vector((0, math.cos(g) * r * 0.92, math.sin(g) * r * 0.92)), (rnd.uniform(0.18, 0.46), rnd.uniform(0.10, 0.17), 0.045), 160 + k, sub=2, rough=0.35, freq=2.6)
+    for k in range(11):                                                           # sticks the current has pressed against it
+        x = rnd.uniform(-3.8, -1.3)
+        y = 0.30 + abs(rnd.gauss(0, 0.28))
+        g = rnd.gauss(0.1, 0.35)
+        h = rnd.uniform(0.4, 0.95)
+        e_ = Vector((math.cos(g) * h, math.sin(g) * h * 0.7, rnd.gauss(0, 0.06)))
+        c = Vector((x, y, rnd.uniform(-0.02, 0.07)))
+        _log(m, c - e_, c + e_, rnd.uniform(0.014, 0.035), seed=180 + k, mat="t_driftwood", sides=5, taper=0.6, wander=0.03, ends=False, cut="t_driftwood", rough=0.04)
+    return m.finish()
+
+
 def c_bankgravel():
     """A gravel bar at a river's edge (B1984, build 3766: Fern River met its bank in one ruled line), 3.4 m along y, z = 0 at the
     water, on a bank that rises 28 cm a meter toward +x. Cobbles lie in drifts that thin out at both ends, big ones apart, small
@@ -13036,16 +13092,19 @@ def c_bankwillowbare():
     return c_bankwillow(bare=True)
 
 
-def c_bankwillow(bare=False):
+def c_bankwillow(bare=False, far=False):
     """A willow bush for a river bank, about 2.9 m high and 3.8 m across: thin stems from one foot, arching out every way,
     with leafy twigs hanging and standing off them (B1984). The twigs are cut-out cards (t_willowleaf, make_willow_tex.py)
     that take the light of the whole bush, not of each flat card: single leaves cut from sheets read as a few big dark
-    blades (build 3770), and took four times the triangles."""
+    blades (build 3770), and took four times the triangles.
+    The light copy for far off (`far`, BankWillow_Far; the 3 GB iPad, Jan 2, 2027) is the same bush: every stem as two long
+    spikes, and about half the twigs, broader by as much as the missing ones covered, so its outline and its color stay."""
     import random
     rnd = random.Random(1986)
     bm = bmesh.new()
     uv, soft = bm.loops.layers.uv.new("UVMap"), bm.verts.layers.float_vector.new("soft")
     mid = Vector((0, 0, 0.75))
+    count = [0]
 
     def light(p):
         """The bush's own round side at p, a little toward the sky."""
@@ -13054,10 +13113,24 @@ def c_bankwillow(bare=False):
 
     def twig(p, d, ln, w, droop, mat=1):
         """A card hanging from p in the direction d, in two lengths, the second bent down; its picture starts at p."""
+        count[0] += 1
+        keep = not far or count[0] % (2 if bare else 5) in ((1,) if bare else (0, 2, 3))      # the light copy: every other twig, or three sprays in five, drawn broader
         if bare:                                                                  # a thin twig in place of the leaves
-            o, e = d.orthogonal().normalized(), (d + Vector((0, 0, 0.35))).normalized()
+            o, e, tall = d.orthogonal().normalized(), (d + Vector((0, 0, 0.35))).normalized(), rnd.uniform(0.7, 1.1)
+            if far:                                                               # a flat sliver seen from both sides
+                if keep:
+                    o = o * 0.0072
+                    for s_ in (o, -o):
+                        vs = [bm.verts.new(c) for c in (p - s_, p + s_, p + e * ln * tall)]
+                        for v in vs:
+                            v[soft] = (e.cross(s_).normalized() + light(p) * 0.6).normalized()
+                        f = bm.faces.new(vs)
+                        f.material_index, f.smooth = 0, True
+                        for l, c in zip(f.loops, ((0, 0), (0.33, 0), (0.17, 0.5))):
+                            l[uv].uv = c
+                return
             foot = [bm.verts.new(p + (Matrix.Rotation(h, 3, d) @ o) * 0.006) for h in (0, 2.0944, 4.18879)]
-            top = bm.verts.new(p + e * ln * rnd.uniform(0.7, 1.1))
+            top = bm.verts.new(p + e * ln * tall)
             for v in foot:
                 v[soft] = (v.co - p).normalized()
             top[soft] = e
@@ -13072,7 +13145,15 @@ def c_bankwillow(bare=False):
         u0, flip = rnd.randrange(4) * 0.25, rnd.random() < 0.5
         ua, ub = (u0 + 0.246, u0 + 0.004) if flip else (u0 + 0.004, u0 + 0.246)
         rows, q, e = [], p, d
+        if not keep:
+            return
+        if far:
+            x = x * 1.38
         for k in range(3):
+            if far and k == 1:                                                    # one length, straight from the foot to the tip
+                q = q + e * ln * 0.5
+                e = (e + Vector((0, 0, -droop))).normalized()
+                continue
             if q.z < 0.03:
                 q = Vector((q.x, q.y, 0.03))
             rows.append([bm.verts.new(q - x), bm.verts.new(q + x)])
@@ -13080,6 +13161,12 @@ def c_bankwillow(bare=False):
                 v[soft] = light(v.co)
             q = q + e * ln * 0.5
             e = (e + Vector((0, 0, -droop))).normalized()
+        if far:
+            f = bm.faces.new((rows[0][0], rows[0][1], rows[1][1], rows[1][0]))
+            f.material_index, f.smooth = mat, True
+            for l, c in zip(f.loops, ((ua, 1), (ub, 1), (ub, 0), (ua, 0))):
+                l[uv].uv = c
+            return
         for k in range(2):
             f = bm.faces.new((rows[k][0], rows[k][1], rows[k + 1][1], rows[k + 1][0]))
             f.material_index, f.smooth = mat, True
@@ -13101,16 +13188,25 @@ def c_bankwillow(bare=False):
             dr = d * math.cos(el) + Vector((0, 0, math.sin(el)))
             o1 = dr.cross(side).normalized()
             r_ = 0.017 * (1 - 0.8 * u)
-            now = [bm.verts.new(p + (side * math.cos(h) + o1 * math.sin(h)) * r_) for h in (0, 2.0944, 4.18879)]
-            for v in now:
+            if far and j not in (0, 2, n):                                         # the light copy's stem: two lengths, not five
+                now = None
+            else:
+                now = [bm.verts.new(p + (side * math.cos(h) + o1 * math.sin(h)) * r_) for h in (0, 2.0944, 4.18879)]
+            for v in now or ():
                 v[soft] = (v.co - p).normalized()
-            if ring:
+            if far and j == n:
+                for h in range(3):                                                # the stem ends in a point
+                    f = bm.faces.new((ring[h], ring[(h + 1) % 3], now[h]))
+                    f.material_index, f.smooth = 0, True
+                    for l, c in zip(f.loops, ((h / 3, 0.4), ((h + 1) / 3, 0.4), (h / 3, 1))):
+                        l[uv].uv = c
+            elif ring and now:
                 for h in range(3):
                     f = bm.faces.new((ring[h], ring[(h + 1) % 3], now[(h + 1) % 3], now[h]))
                     f.material_index, f.smooth = 0, True
                     for l, c in zip(f.loops, ((h / 3, u - 0.2), ((h + 1) / 3, u - 0.2), ((h + 1) / 3, u), (h / 3, u))):
                         l[uv].uv = c
-            ring = now
+            ring = now or ring
             if j:
                 for h in range(3 if u < 0.5 else 4):                               # twigs off both sides, more toward the tip
                     sgn = 1 if h % 2 else -1
@@ -13121,7 +13217,7 @@ def c_bankwillow(bare=False):
             p = p + dr * (ln / n)
     order = [v[soft].copy() for v in bm.verts]
     bm.verts.layers.float_vector.remove(soft)
-    name = "BankWillowBare" if bare else "BankWillow"
+    name = ("BankWillowBare" if bare else "BankWillow") + ("_Far" if far else "")
     me = bpy.data.meshes.new(name)
     bm.to_mesh(me)
     bm.free()
@@ -13130,7 +13226,7 @@ def c_bankwillow(bare=False):
     me.normals_split_custom_set([order[l.vertex_index] for l in me.loops])
     ob = bpy.data.objects.new(name, me)
     bpy.context.scene.collection.objects.link(ob)
-    return ob
+    return ob if far else [ob, c_bankwillow(bare, True)]
 
 
 def c_reedswinter():
@@ -13466,6 +13562,114 @@ def c_rodeochutes():
     return m.finish()
 
 
+def _tubes(m, mat, pts, r, sides=8, r1=None):
+    """A round bar through the points, thinning evenly to r1: bent wood, cane and handles."""
+    pts = [Vector(p) for p in pts]
+    n, fs, loops, up = len(pts), [], [], None
+    for i, p in enumerate(pts):
+        d = (pts[min(i + 1, n - 1)] - pts[max(i - 1, 0)]).normalized()
+        up = (up - d * up.dot(d)).normalized() if up is not None else d.orthogonal().normalized()
+        side, q = d.cross(up), r + ((r1 if r1 is not None else r) - r) * i / max(1, n - 1)
+        loops.append([m.bm.verts.new(p + (up * math.cos(g) + side * math.sin(g)) * q) for g in (math.tau * k / sides for k in range(sides))])
+    for a, b in zip(loops, loops[1:]):
+        for k in range(sides):
+            f = m.bm.faces.new((a[k], a[(k + 1) % sides], b[(k + 1) % sides], b[k]))
+            f.smooth = True
+            fs.append(f)
+    fs += [m.bm.faces.new(loops[0][::-1]), m.bm.faces.new(loops[-1])]
+    m._tag(fs, mat)
+
+
+def c_porchchair():
+    """A porch rocker (B1984, Blackberry Homestead's bare porch): turned posts, a slatted back that leans, a slatted seat hollowed a
+    little and bent runners, in old white paint. It faces -y, its runners on z = 0, the seat 0.43 m up. Named a chair, to be sat on."""
+    m = Mesh("PorchChair")
+    W, D = 0.27, 0.24
+    for sx in (-1, 1):
+        x = sx * W
+        run = [(x, -0.46 + 0.92 * k / 10, 0.022 + 0.30 * (k / 5 - 1) ** 2 * (0.26 if k < 5 else 0.34)) for k in range(11)]
+        _tubes(m, "t_white", run, 0.019, 8)
+        _tubes(m, "t_white", [(x, -D, 0.04), (x, -D, 0.2), (x, -D, 0.42), (x, -D, 0.64)], 0.019, 9)                         # front post up to the arm
+        _tubes(m, "t_white", [(x, D - 0.03, 0.045), (x, D, 0.42), (x * 0.99, D + 0.09, 0.80), (x * 0.97, D + 0.17, 1.12)], 0.020, 9, 0.015)       # back post, leaning
+        m.box("t_white", (x, -0.02, 0.655), (0.075, 0.60, 0.022))                                                     # the flat arm
+        _tubes(m, "t_white", [(x, -D, 0.16), (x, D - 0.02, 0.16)], 0.011, 7)
+        _tubes(m, "t_white", [(x, -D, 0.27), (x, D - 0.02, 0.27)], 0.011, 7)
+        _tubes(m, "t_white", [(x, -D, 0.405), (x, D, 0.405)], 0.016, 7)
+    for y, z in ((-D, 0.14), (-D, 0.25), (-D, 0.405), (D - 0.02, 0.20), (D, 0.405)):
+        _tubes(m, "t_white", [(-W, y, z), (W, y, z)], 0.012 if z < 0.4 else 0.016, 7)
+    for k in range(7):                                                            # seat slats, side to side, dipping in the middle
+        y = -D - 0.01 + 0.49 * k / 6
+        m.box("t_white", (0, y, 0.428 - 0.012 * math.sin(math.pi * k / 6)), (2 * W + 0.03, 0.062, 0.014))
+    for k in range(7):                                                            # back slats between two rails
+        x = -0.21 + 0.42 * k / 6
+        _tubes(m, "t_white", [(x, D + 0.045, 0.56), (x, D + 0.075, 0.80), (x, D + 0.150, 1.05)], 0.010, 6)
+    for z, y, h in ((0.555, D + 0.040, 0.05), (1.075, D + 0.158, 0.09)):
+        m.beam("t_white", (-W * 0.98, y, z), (W * 0.98, y, z), h, 0.02)
+    return m.finish()
+
+
+def c_polorack():
+    """The players' end of a polo match (B1984: the field was posts on grass): a wooden rack with seven cane mallets hung by their
+    heads, two helmets on its shelf, a pail of white balls, a tack trunk with leg wraps on its lid and two water buckets. 2.6 m along x, seen from -y."""
+    import random
+    rnd = random.Random(1874)
+    m = Mesh("PoloRack")
+    for sx in (-1, 1):                                                            # A-frame ends
+        x = sx * 1.05
+        for sy in (-1, 1):
+            m.beam("t_wood_old", (x, sy * 0.42, 0.0), (x, sy * 0.035, 1.52), 0.07, 0.045)
+        m.beam("t_wood_old", (x, -0.33, 0.34), (x, 0.33, 0.34), 0.07, 0.025)
+    m.beam("t_wood_old", (-1.18, 0.0, 1.50), (1.18, 0.0, 1.50), 0.09, 0.05)
+    for y in (-0.10, 0.10):
+        m.beam("t_wood_old", (-1.12, y, 1.345), (1.12, y, 1.345), 0.045, 0.03)        # the heads rest across these two rails
+    m.box("t_wood_old", (0, 0.0, 0.37), (2.16, 0.52, 0.025))                         # the shelf
+    for k in range(7):                                                            # head up on the rails, cane hanging down, grip at the foot
+        x = -0.84 + 0.28 * k + rnd.uniform(-0.02, 0.02)
+        lean, tip = rnd.uniform(-0.03, 0.03), rnd.uniform(0.44, 0.50)
+        m.cyl("t_wood", (x, 0.115, 1.394), 0.026, 0.23, sides=12, rot=Matrix.Rotation(math.radians(90), 4, 'X') @ Matrix.Rotation(rnd.uniform(-0.1, 0.1), 4, 'Y'), smooth=True)
+        _tubes(m, "g_tan", [(x, 0, 1.39), (x + lean * 0.5, 0.004, 1.0), (x + lean, 0.0, tip + 0.2)], 0.0085, 7, 0.0105)
+        _tubes(m, ("t_leather", "t_red", "t_blue")[k % 3], [(x + lean, 0, tip + 0.21), (x + lean * 1.1, 0, tip)], 0.0155, 8)      # wrapped grip
+        for z in (1.36, 1.335):
+            _tubes(m, ("t_red", "t_blue", "t_white")[k % 3], [(x + 0.001, 0, z + 0.006), (x + 0.001, 0, z - 0.006)], 0.0125, 7)           # bands of tape under the head
+    for x, mat in ((-0.62, "t_white"), (-0.18, "t_blue")):                           # helmets: a round crown, a turned brim with a longer peak in front
+        r = bmesh.ops.create_uvsphere(m.bm, u_segments=18, v_segments=10, radius=1.0)
+        for v in r["verts"]:
+            c = v.co.copy()
+            low = max(0.0, -c.z)
+            v.co = Vector((x + c.x * 0.115, -0.02 + c.y * 0.145 - (0.055 if c.y < 0 else 0.0) * (1 - min(1, abs(c.z) * 2.2)) * (c.y < -0.3), 0.455 + max(c.z * 0.125, -0.045 - 0.01 * low)))
+        fs = {f for v in r["verts"] for f in v.link_faces}
+        for f in fs:
+            f.smooth = True
+        m._tag(fs, mat)
+        m.cyl(mat, (x, -0.03, 0.408), 0.138, 0.012, sides=20, r1=0.132, smooth=True)
+    def pail(x, y, z0, mat, r=0.15, h=0.27, full=None):
+        m.lathe(mat, [((x, y, z0), r * 0.78), ((x, y, z0 + h), r), ((x, y, z0 + h), r * 0.95), ((x, y, z0 + 0.03), r * 0.74)], sides=20)
+        _tubes(m, "t_iron", [(x - r, y, z0 + h - 0.02), (x - r * 0.8, y + 0.1, z0 + h + 0.015), (x, y + r + 0.02, z0 + h + 0.02), (x + r * 0.8, y + 0.1, z0 + h + 0.015), (x + r, y, z0 + h - 0.02)], 0.004, 5)
+        if full:
+            m.cyl(full, (x, y, z0 + h - 0.06), r * 0.9, 0.01, sides=20)
+    pail(0.42, 0.02, 0.383, "t_galv", 0.17, 0.22)
+    for k in range(11):                                                           # the balls, heaped in the pail, and three that rolled off
+        g = k * 2.4
+        q = 0.0 if k == 0 else 0.085 if k < 6 else 0.10
+        c = (0.42 + q * math.cos(g), 0.02 + q * math.sin(g), 0.383 + (0.255 if k == 0 else 0.20 if k < 6 else 0.15)) if k < 9 else ((0.72, 0.1, 0.383 + 0.041) if k == 9 else (0.35, -0.62, 0.04))
+        _blob(m, "t_white", c, (0.041, 0.041, 0.041), 7 + k, sub=2, rough=0.0)
+        for f in m.last_blob:
+            f.smooth = True
+    m.box("t_green", (1.62, 0.02, 0.27), (0.74, 0.44, 0.42))                         # the tack trunk, its lid proud of it, brass at the corners
+    m.box("t_green", (1.62, 0.02, 0.50), (0.78, 0.48, 0.05))
+    m.box("t_wood_old", (1.62, 0.02, 0.03), (0.70, 0.40, 0.06))
+    for sx in (-1, 1):
+        for z in (0.09, 0.45):
+            m.box("g_gold", (1.62 + sx * 0.355, -0.195, z), (0.05, 0.03, 0.05))
+    m.box("g_gold", (1.62, -0.205, 0.445), (0.06, 0.02, 0.08))
+    for k in range(5):                                                            # rolled leg wraps on the lid
+        x = 1.38 + 0.115 * k
+        m.cyl("t_white" if k % 3 else "t_red", (x, 0.075 + 0.05 * (k % 2), 0.525 + 0.05), 0.05, 0.11, sides=16, rot=Matrix.Rotation(math.radians(90), 4, 'X') @ Matrix.Rotation(0.3 * (k - 2), 4, 'Y'), smooth=True)
+    pail(-1.50, -0.18, 0.0, "t_galv_old", 0.16, 0.29, "t_stockwater")
+    pail(-1.82, 0.10, 0.0, "t_galv_old", 0.16, 0.29)
+    return m.finish()
+
+
 def c_logbench():
     """A log seat for a campfire (B1984: the cattle camp had a city park bench): half a log, flat side up and worn pale, on
     two short rounds. 1.7 m along x, its seat 0.44 m high. Named a bench, so it can be sat on."""
@@ -13610,17 +13814,23 @@ def c_laundryline():
     return m.finish(recalc=False)
 
 
-def c_bramble():
+def c_bramble(far=False):
     """A wild blackberry thicket about 2.8 m across and 1.2 m high, for which the homestead is named (B1984): canes that
     climb out of one crown and arch down to the ground every way, each with leaves in threes and clusters of berries,
-    red and black together."""
+    red and black together. The light copy for far off (`far`, Bramble_Far; the 3 GB iPad, Jan 2, 2027) keeps every cane, in
+    three flat lengths, each group of three leaves as one broad leaf, and a cluster of berries as one drop."""
     import random
     rnd = random.Random(33)
-    m = Mesh("Bramble")
+    m = Mesh("Bramble_Far" if far else "Bramble")
 
     def leaf(p, d, L_):
         side = d.cross(Vector((rnd.uniform(-0.5, 0.5), rnd.uniform(-0.5, 0.5), 1))).normalized()
         up = side.cross(d).normalized()
+        if far:
+            w = side * L_ * 0.56
+            m.poly("t_brambleleaf", [p, p + d * L_ * 0.55 - w + up * 0.1 * L_, p + d * L_ - up * L_ * 0.2])
+            m.poly("t_brambleleaf", [p, p + d * L_ - up * L_ * 0.2, p + d * L_ * 0.55 + w + up * 0.1 * L_])
+            return
         for s_, t in ((0, 1.0), (-1, 0.8), (1, 0.8)):                              # three leaflets, the middle one longest
             dr = (d + side * s_ * 1.1).normalized()
             w = (side * (1 - abs(s_) * 0.3) - d * s_ * 0.75).normalized() * L_ * 0.3 * t
@@ -13637,10 +13847,17 @@ def c_bramble():
         p = d * 0.55 * t_ * rnd.uniform(0.6, 1.1)
         ln, hi = 0.35 + 0.75 * t_ * rnd.uniform(0.8, 1.25), rnd.uniform(0.95, 1.3) * (1.05 - 0.35 * t_)
         prev, n = p, 6
+        last = p
         for j in range(1, n + 1):
             u = j / n
             q = p + d * ln * u ** 1.25 + Vector((0, 0, hi * (math.sin(math.pi * min(1.0, 0.12 + 0.80 * u)) ** 0.8 - 0.25 * (1 - u))))
-            m.beam("t_cane", prev, q, 0.013 * (1.2 - 0.6 * u), 0.013 * (1.2 - 0.6 * u))
+            if not far:
+                m.beam("t_cane", prev, q, 0.013 * (1.2 - 0.6 * u), 0.013 * (1.2 - 0.6 * u))
+            elif j % 2 == 0:                                                       # a strip seen from both sides
+                x = (q - last).cross(Vector((0, 0, 1)))
+                x = (x if x.length > 1e-4 else Vector((d.y, -d.x, 0))).normalized() * 0.008 * (1.2 - 0.6 * u)
+                m.poly("t_cane", [last - x, last + x, q + x, q - x])
+                last = q
             dr = (q - prev).normalized()
             for h in range(3):
                 c = prev.lerp(q, (h + rnd.random()) / 3)
@@ -13649,12 +13866,20 @@ def c_bramble():
             if j > 3 and rnd.random() < 0.34:                                      # berries hang in the outer half
                 for h in range(4):
                     c = q + Vector((rnd.uniform(-0.05, 0.05), rnd.uniform(-0.05, 0.05), rnd.uniform(-0.09, -0.02)))
+                    if far:
+                        red = rnd.random() < 0.4
+                        if h % 2:
+                            v4 = [c + Vector(t_) * 0.03 for t_ in ((0, 0, 0.9), (0.8, 0, -0.5), (-0.4, 0.7, -0.5), (-0.4, -0.7, -0.5))]
+                            for t_ in ((0, 1, 2), (0, 2, 3), (0, 3, 1)):
+                                m.poly("t_red" if red else "t_berry", [v4[x_] for x_ in t_])
+                        continue
                     r = bmesh.ops.create_icosphere(m.bm, subdivisions=1, radius=0.013)
                     for v_ in r["verts"]:
                         v_.co += c
                     m._tag(list({f for v_ in r["verts"] for f in v_.link_faces}), "t_red" if rnd.random() < 0.4 else "t_berry")
             prev = q
-    return m.finish(recalc=False)
+    ob = m.finish(recalc=False)
+    return ob if far else [ob, c_bramble(True)]
 
 
 def _flat_blade(m, mat, x, y, ln, w, face, lean, droop, twist=0.0, segs=3, z=-0.05):
@@ -14044,7 +14269,7 @@ def c_harborgear():
     return m.finish(recalc=False)
 
 
-SEABED_MODELS = [("BankWillowBare", c_bankwillowbare), ("ReedsWinter", c_reedswinter), ("SnowmeltIce", c_snowmeltice), ("CampTripod", c_camptripod), ("RodeoChutes", c_rodeochutes), ("LilyPads", c_lilypads), ("PondLog", c_pondlog), ("FishingSloop", c_fishingsloop), ("HarborGear", c_harborgear), ("SaltPatch", c_saltpatch), ("Sunflower", c_sunflower), ("StoneBridgeRuin", c_stonebridge), ("BrookStones", c_brookstones), ("BankGravel", c_bankgravel), ("FordStones", c_fordstones), ("FordPost", c_fordpost), ("QuarryBlocks", c_quarryblocks), *[("QuarryBench%d" % (q + 1), lambda q=q: _quarrybench(q)) for q in range(4)], ("QuarryDerrick", c_quarryderrick), ("QuarryRubble", c_quarryrubble), ("PoloGoal", c_pologoal), ("PoloLines", c_pololines), ("PoloScore", c_poloscore), ("Reeds", c_reeds), ("ReedBelt", c_reedbelt), ("ReedBed", c_reedbed), ("BankWillow", c_bankwillow), ("CanyonGrass", c_canyongrass), ("MarramClump", c_marram), ("FernPatch", c_fernpatch), ("DeadFall", c_deadfall), ("PicnicTable", c_picnictable), ("PicnicSpread", c_picnicspread), ("HayStack", c_haystack), ("LogBench", c_logbench), ("LaundryLine", c_laundryline), ("Bramble", c_bramble)]
+SEABED_MODELS = [("BankWillowBare", c_bankwillowbare), ("ReedsWinter", c_reedswinter), ("SnowmeltIce", c_snowmeltice), ("CampTripod", c_camptripod), ("RodeoChutes", c_rodeochutes), ("LilyPads", c_lilypads), ("PondLog", c_pondlog), ("RiverSnag", c_riversnag), ("FishingSloop", c_fishingsloop), ("HarborGear", c_harborgear), ("SaltPatch", c_saltpatch), ("Sunflower", c_sunflower), ("StoneBridgeRuin", c_stonebridge), ("BrookStones", c_brookstones), ("BankGravel", c_bankgravel), ("FordStones", c_fordstones), ("FordPost", c_fordpost), ("QuarryBlocks", c_quarryblocks), *[("QuarryBench%d" % (q + 1), lambda q=q: _quarrybench(q)) for q in range(4)], ("QuarryDerrick", c_quarryderrick), ("QuarryRubble", c_quarryrubble), ("PoloGoal", c_pologoal), ("PoloLines", c_pololines), ("PoloScore", c_poloscore), ("Reeds", c_reeds), ("ReedBelt", c_reedbelt), ("ReedBed", c_reedbed), ("BankWillow", c_bankwillow), ("CanyonGrass", c_canyongrass), ("MarramClump", c_marram), ("FernPatch", c_fernpatch), ("DeadFall", c_deadfall), ("PicnicTable", c_picnictable), ("PicnicSpread", c_picnicspread), ("HayStack", c_haystack), ("LogBench", c_logbench), ("PorchChair", c_porchchair), ("PoloRack", c_polorack), ("LaundryLine", c_laundryline), ("Bramble", c_bramble)]
 COUNTRY_MODELS += SEABED_MODELS
 
 # ------------------------------------------------------------------ the hidden mer-city (sea floor, reached by the cave)
@@ -15869,24 +16094,16 @@ def lodging_stall():
 
 def lodging_stall_gate():
     """The stall's gate (B1412), hung on its post: the origin is the hinge line, the leaf runs to Blender -x
-    (Unity +x) for 1.22 m. Boards to 1.3 m with a Z brace, iron bars above to 2.18 m, strap hinges and a latch.
+    (Unity +x) for 1.21 m. A timber frame around boards to 1.28 m with a brace, iron bars above, strap hinges and a
+    sliding bolt, made by Tools/blender/town_stall_gates.py (B1984), which also makes StallDoor.fbx for the city's stalls.
     WorldLodging swings it outward when your horse comes out."""
+    sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "blender"))
+    import town_stall_gates
     m = Mesh("LodgingStallGate")
-    L = 1.22
-    m.box("t_stallframe", (-L / 2, 0, 0.12), (L, 0.07, 0.1))
-    m.box("t_stallframe", (-L / 2, 0, 1.33), (L, 0.07, 0.1))
-    m.box("t_stallframe", (-L / 2, 0, 2.15), (L, 0.07, 0.08))
-    for x in (-0.04, -L + 0.04):
-        m.box("t_stallframe", (x, 0, 1.14), (0.08, 0.07, 2.08))
-    m.box("t_stallboard", (-L / 2, 0.0, 0.72), (L - 0.12, 0.04, 1.12))                      # gray boards
-    m.beam("t_stallframe", (-0.08, -0.04, 0.2), (-L + 0.08, -0.04, 1.26), 0.07, 0.03)               # the Z brace
-    for k in range(10):
-        m.cyl("t_iron", (-0.1 - k * (L - 0.2) / 9, 0, 1.38), 0.013, 0.74, sides=6)
-    for z in (0.3, 1.8):                                                                       # strap hinges
-        m.box("t_iron", (-0.2, -0.04, z), (0.42, 0.012, 0.05))
-        m.cyl("t_iron", (0.02, 0, z - 0.06), 0.022, 0.12, sides=8)
-    m.box("t_iron", (-L + 0.06, -0.05, 1.2), (0.16, 0.02, 0.04))                               # latch
-    return m.finish()
+    m.box("t_stallframe", (-0.6, 0, 1.13), (1.2, 0.06, 2.1))                                  # stand-in
+    ob = m.finish()
+    town_stall_gates.lodging(ob)
+    return ob
 
 
 LODGING_MODELS = [("LodgingStall", lodging_stall), ("LodgingStallGate", lodging_stall_gate)]
@@ -17084,6 +17301,36 @@ def kept_goods(name):
     return goods
 
 
+WEEDS = ("m_seagrass", "m_kelpleaf", "m_kelpstem")                                      # single sheets that the sea city's buildings are grown with
+
+
+def sea_far(ob, tris, grass, kelp, out=("m_barnacle", "t_rope", "t_rope_laid", "t_bronze")):
+    """<model>_Far for a sea city building (the 3 GB iPad, Jan 2, 2027): the same walls, tiers and shell brought down to about `tris`
+    triangles, without the barnacles, the cordage and the kelp's thin stems, one blade of sea grass in `grass`
+    and one kelp leaf in `kelp`, broader by as much as the missing ones covered."""
+    import numpy as np
+    from scipy.spatial import cKDTree
+    used = {q.name.split(".")[0] for q in ob.data.materials}
+    name = ob.name
+    body = far_copy(ob, keep=0.0, fold={**{k: None for k in used if k in WEEDS or k in out}})
+    body.name = "SeaBody"
+    _lighter(body, tris)
+    weed = far_copy(ob, keep=0.0, fold={k: None for k in used if k not in WEEDS or k == "m_kelpstem"}, always={"m_seagrass": grass, "m_kelpleaf": kelp})
+    me = weed.data
+    co = np.array([v.co for v in me.vertices])
+    side, who = cKDTree(co).query(co, k=2)                                            # a blade's vertices stand in pairs across it
+    wide, slot = np.ones(len(co)), [q.name.split(".")[0] for q in me.materials]
+    for f in me.polygons:
+        wide[list(f.vertices)] = max(1.0, {"m_seagrass": min(grass * 0.7, 4.5), "m_kelpleaf": kelp * 0.8}[slot[f.material_index]])
+    near = (side[:, 1] < 0.05) & (side[:, 1] > 1e-4)
+    co[near] += ((co - co[who[:, 1]]) * 0.5 * (wide - 1)[:, None])[near]
+    me.vertices.foreach_set("co", co.ravel())
+    me.update()
+    far = join_objects([body, weed], name + "_Far")
+    print("SEA FAR", name, sum(len(q.vertices) - 2 for q in far.data.polygons))
+    return far
+
+
 def export_mer():
     """The hidden mer-city (B151); domes and spires are walk-in rooms (B528) whose boxes go into colliders.json.
     Its coral and kelp are build_mer_life.py's (B1569)."""
@@ -17115,7 +17362,8 @@ def export_mer():
             mer_tiles.lay(ob)
         mer_growth.stain(ob)
         soften(ob, recalc=name in ("MerArch", "MerStable"))
-        export([ob] + ([goods] if goods is not None else []), name, smooth=True)
+        far = sea_far(ob, 6500, 7, 1) if name == "MerTheater" else sea_far(ob, 6500, 9, 2) if name == "MerStable" else None
+        export([ob] + [o for o in (goods, far) if o is not None], name, smooth=True)
     path = os.path.join(DATA, "colliders.json")
     old = json.load(open(path))["models"] if os.path.exists(path) else []
     keep = [e for e in old if not (e["m"].startswith("MerDome") or e["m"] == "MerSpire")]

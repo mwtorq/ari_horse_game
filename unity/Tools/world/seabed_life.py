@@ -39,6 +39,8 @@ for p in props:
     like.setdefault(p["m"], (p.get("col", 0), p.get("c", -1)))
 like.setdefault("OakBarrel", like.get("Barrel", (1, -1)))
 like.setdefault("PoloScore", (1, -1))            # a box collider, as the goals have
+like.setdefault("PorchChair", (1, -1))
+like.setdefault("PoloRack", (1, -1))
 like.setdefault("YardShrubA", (1, -1))           # Willowmere's shrubs (build_yard_shrubs.py): a box, so nobody rides through them
 like.setdefault("YardShrubB", (1, -1))
 like.setdefault("PoloLines", (0, -1))            # new with this pass: flat chalk, nothing to bump into
@@ -66,6 +68,7 @@ ADD = [
     ("huntclub", "HitchRail", -78, 24, 0, 1.0, 0.0), ("huntclub", "HitchRail", -78, -24, 0, 1.0, 0.0), ("huntclub", "WaterTrough", -80, 0, 90, 1.0, 0.0),
     ("huntclub", "HayStack", -82, 34, 40, 0.9, 0.0), ("huntclub", "Barrel", -58, 60, 0, 1.0, 0.0), ("huntclub", "Barrel", -58, -60, 0, 1.0, 0.0),
     ("huntclub", "PoloLines", 0, 0, 0, 1.0, 0.0),
+    ("huntclub", "PoloRack", -32.6, 134.2, 82, 1.0, 0.0), ("huntclub", "PoloRack", 57.0, 21.5, 270, 1.0, 0.0),       # the players' mallets, balls and trunk: by the ponies behind the north goal, and by the east benches
     ("huntclub", "PoloScore", 54, 60, 0, 1.0, 0.0), ("huntclub", "PoloScore", 54, -60, 0, 1.0, 0.0),   # scoreboards outside the east rail                       # chalk lines on the mown field
 ]
 # Willowmere (B1984, fifth pass: the village read as four bare houses on a lawn): each house gets its mailbox at the
@@ -135,7 +138,9 @@ ADD += [("blackberry", "YardShrubA", 5.7, -6.2, 30, 1.0, 0.03), ("blackberry", "
         ("blackberry", "Bramble", 7.2, -19.5, 45, 1.05, 0.02), ("blackberry", "LogPile", 6.6, 0.5, 90, 0.45, 0.0),
         # pots by the steps, and the well with a bench in the shade of a tree (set below)
         ("blackberry", "FlowerPot", 1.75, -7.5, 0, 1.0, 0.0), ("blackberry", "FlowerPot", -1.75, -7.5, 70, 0.95, 0.0),
-        ("blackberry", "StoneWell", 9.8, -8.6, 25, 0.9, 0.0), ("blackberry", "Bench", 13.6, -4.6, 205, 1.0, 0.0)]
+        ("blackberry", "StoneWell", 9.8, -8.6, 25, 0.9, 0.0), ("blackberry", "PorchChair", 2.15, -5.75, 189, 1.0, -0.09), ("blackberry", "PorchChair", 3.35, -5.75, 172, 1.0, -0.09),
+        # two rockers on the porch, whose floor is 9 cm up
+        ("blackberry", "Bench", 13.6, -4.6, 205, 1.0, 0.0)]
 # Hawk Ridge read as a lawn with a tower on it (B1984): a ledge of bedrock breaks out of the grass beside the tower, with
 # blackberry growing in its lee.
 ADD += [("hawkridge", "BeachRock", -7.0, 13.0, 20, 2.6, 0.45), ("hawkridge", "BeachRock", -4.0, 15.0, 110, 3.3, 0.6), ("hawkridge", "BeachRock", -0.9, 12.6, 200, 2.4, 0.4),
@@ -171,6 +176,8 @@ for place, model, dx, dz, turn, size, sunk in ADD:
         far = 3.4 if p["m"] in ("FenceRail", "Bison", "PicketFence") else 2.6
         if model.startswith("YardShrub"):            # they stand close to a house and to each other
             far = 1.3
+        if model == "PorchChair":
+            far = 1.1
         if abs(p["x"] - x) < far and abs(p["z"] - z) < far:
             clear = False
             break
@@ -538,6 +545,54 @@ if main is not None and len(main["flat"]) > 2000:
                                   "s": [big, big, round(rv_.uniform(0.85, 1.15), 2)], "col": 0, "c": -1, "life": "seabed"})
                     bars += 1
                 run += rv_.uniform(14, 44) if wide else rv_.uniform(0, 6)
+# Trees the river has brought down (B1984, Fern River): a root plate up the bank, the trunk in the current. One every few hundred
+# yards on either bank of the wide rivers, never where a road, a crossing, a dock or anything else stands, nor two near each other.
+rt_, snags = random.Random(2703), []
+stand_ = np.frombuffer(zlib.decompress(open(os.path.join(OUT, "trees.bin"), "rb").read()), "<f4").reshape(-1, 5)
+if main is not None:
+    firm = np.array([(p["x"], p["z"]) for p in props if p["m"] not in growth and p["m"] != "BankGravel"], np.float64)
+    for rv in data.get("rivers", []):
+        f = rv["flat"]
+        pts = [f[k:k + 4] for k in range(0, len(f), 4)]
+        far = [0.0]
+        for a, b in zip(pts, pts[1:]):
+            far.append(far[-1] + math.hypot(b[0] - a[0], b[2] - a[2]))
+        if far[-1] < 400 or sorted(q[3] for q in pts)[len(pts) // 2] < 7.5:
+            continue
+        run = rt_.uniform(60, 140)
+        # one is always where a rider comes down to Fern River, so the first try goes there
+        k = min(range(len(pts)), key=lambda q: math.hypot(pts[q][0] + 920, pts[q][2] - 2896))
+        first = far[k] if math.hypot(pts[k][0] + 920, pts[k][2] - 2896) < 15 else None
+        while run < far[-1] - 40:
+            side, done = rt_.choice((-1, 1)), False
+            if first is not None:
+                keep, run, side = run, first - 8, -1 if (at_bank(first, -1) or (0, 1e9))[1] < (at_bank(first, 1) or (0, 1e9))[1] else 1
+            old = first is None and len(snags) % 5 in (1, 3)                                         # two in five are old trunks, smaller and bare, half under water
+            for step in range(24):                                                # walks on along the river until the bank suits
+                spot = at_bank(run + 4 * step, side)
+                if spot is None:
+                    continue
+                x, z, wy, tx, tz, nx, nz = spot
+                lie = [ground(x + nx * u, z + nz * u) - wy for u in (2.0, 2.9, -2.5, -5.5)]
+                mx, mz = x - 2 * nx, z - 2 * nz
+                if ((not 0.12 < ground(x + nx * 1.9, z + nz * 1.9) - wy < 0.55 or lie[2] > -0.15 or lie[3] > -0.25 if old else not 0.30 < lie[0] < 0.85 or not 0.45 < lie[1] < 1.15 or lie[2] > -0.25 or lie[3] > -0.55) or np.hypot(firm[:, 0] - mx, firm[:, 1] - mz).min() < 9
+                        or np.hypot(lanes[:, 0] - mx, lanes[:, 1] - mz).min() < 16 or any(math.hypot(mx - q[0], mz - q[1]) < 75 for q in snags)
+                        or any(np.hypot(stand_[:, 0] - x - nx * u, stand_[:, 1] - z - nz * u).min() < 2.4 for u in (-2, 0, 2, 4))):
+                    continue
+                big = round(rt_.uniform(0.88, 1.12), 2)
+                # a few degrees downstream: the current has swung its top
+                up_ = ground(x + nx * 1.9, z + nz * 1.9) - wy - 0.30 if old else lie[1] - 0.73 * big
+                props.append({"m": "PondLog" if old else "RiverSnag", "x": round(x, 3), "y": round(wy + min(0.0, up_), 3), "z": round(z, 3), "r": round((180 - math.degrees(math.atan2(nz, nx)) + rt_.uniform(-18, 18)) % 360, 1),
+                              "s": [big, big, big], "col": 1, "c": -1, "life": "seabed"})
+                snags.append((mx, mz)); done = True
+                # nothing else of the bank's growth stands in it
+                props[:] = [p for p in props if p.get("life") != "seabed" or p["m"] not in growth and p["m"] != "BankGravel" or abs((p["x"] - x) * tx + (p["z"] - z) * tz) > 1.6 or not -7 < (p["x"] - x) * nx + (p["z"] - z) * nz < 4]
+                break
+            if first is not None:
+                run, first = keep, None
+                continue
+            run += (4 * step if done else 0) + rt_.uniform(85, 250)
+print(f"seabed_life: {len(snags)} fallen trees along the wide rivers", snags[:40])
 # The rodeo's chutes at the arena's west end, their gates to the dirt and their walk along its fence (B1984).
 if "rodeo" in P:
     x, z = P["rodeo"][0] - 26.6, P["rodeo"][1]
@@ -979,7 +1034,40 @@ for rv in data.get("rivers", []):
         if not np.array_equal(new, cell):
             splat[i, j] = new
             earth += 1
+# The ponds' rims too: in places the lawn ran straight into the water in one line, in others a pale ring lay around it. Damp dark earth
+# from under the water to a foot or so above it, wider and narrower as the bank flattens, grass showing through at its upper edge.
+rims = 0
+for rv in data.get("rivers", []):
+    f = np.array(rv["flat"], np.float64).reshape(-1, 4)
+    if len(f) < 9 or f[0, 1] < 0.6 or f[:, 3].max() < 7 or np.hypot(np.diff(f[:, 0]), np.diff(f[:, 2])).sum() >= 130:
+        continue
+    wy, reach = float(f[0, 1]), float(f[:, 3].max()) + 9.0
+    for i in range(int((f[:, 2].min() - reach + HALF) / DS), int((f[:, 2].max() + reach + HALF) / DS) + 1):
+        for j in range(int((f[:, 0].min() - reach + HALF) / DS), int((f[:, 0].max() + reach + HALF) / DS) + 1):
+            if not (0 <= i < S and 0 <= j < S):
+                continue
+            x, z = (j + 0.5) * DS - HALF, (i + 0.5) * DS - HALF
+            if (np.hypot(f[:, 0] - x, f[:, 2] - z) - f[:, 3]).min() > 9.0:
+                continue
+            up = ground(x, z) - wy
+            wet = min(1.0, max(0.0, (0.62 + 0.22 * math.sin(x * 0.31 + 1.7 * math.sin(z * 0.23)) - up) / 0.5)) * min(1.0, max(0.0, (up + 2.2) / 0.8))
+            cell = splat[i, j].astype(int)
+            if wet < 0.05 or cell[5] > 30 or cell[7] > 60 or cell[8] > 30 or cell[9] > 30 or np.hypot(lanes[:, 0] - x, lanes[:, 1] - z).min() < 6:
+                continue
+            soft = cell[0] + cell[1] + cell[2] + cell[3] + cell[6]
+            give = int(0.9 * wet * soft)                                            # what the earth takes over, from each in its share
+            if give < 12 or cell[4] > 0.6 * (soft + cell[4]) * wet:
+                continue
+            new = cell.copy()
+            for q in (0, 1, 2, 3, 6):
+                new[q] = cell[q] - int(round(give * cell[q] / soft))
+            new[2] += int(0.24 * give)
+            new[4] += cell[[0, 1, 2, 3, 4, 6]].sum() - new[[0, 1, 2, 3, 4, 6]].sum()
+            splat[i, j] = np.clip(new, 0, 255)
+            rims += 1
+print("seabed life: dark earth around the ponds, %d cells changed" % rims)
+earth += rims
 if earth:
     open(sp, "wb").write(zlib.compress(np.ascontiguousarray(splat).tobytes(), 9))
-print("seabed life: dark earth on the banks of the river and the brooks, %d cells changed" % earth)
+print("seabed life: dark earth on the banks of the river and the brooks, %d cells changed" % (earth - rims))
 print("seabed life: %d props added, %d left out %s" % (added, len(skipped), skipped))

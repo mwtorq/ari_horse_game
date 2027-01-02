@@ -164,6 +164,7 @@ namespace World.EditorTools
             mi.isReadable = assetPath.Contains("/Models/Town/") && !System.IO.Path.GetFileName(assetPath).StartsWith("Shop_")
                 && !assetPath.EndsWith("/CinemaCrowd.fbx") && !assetPath.EndsWith("/SaleCrowd.fbx") && !assetPath.EndsWith("/StandCrowd.fbx");                      // nor the cinema's audience (B1806)
             if (assetPath.EndsWith("/FieldGrain.fbx") || assetPath.EndsWith("/WoodFern.fbx")) mi.isReadable = true;          // the terrain plants it as it does the grass (B1984)
+            if (System.IO.Path.GetFileName(assetPath).StartsWith("Imp_")) mi.isReadable = true;          // World.WorldFarTrees copies these two or three cards for far woods on small devices
             mi.materialImportMode = ModelImporterMaterialImportMode.ImportViaMaterialDescription;
             mi.materialLocation = ModelImporterMaterialLocation.InPrefab;
             mi.animationType = ModelImporterAnimationType.None;
