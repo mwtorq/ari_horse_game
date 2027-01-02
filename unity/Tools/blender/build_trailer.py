@@ -90,12 +90,76 @@ def cyl(material, a, b, r, verts=16, smooth=True, into=None):
     return add(ob, material, smooth, into=into)
 
 
+def shape(make):
+    """One object of several materials, drawn with ranch_gear.py's shape tools (B1984)."""
+    import bmesh
+    sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+    import ranch_gear
+    bm, names, me = bmesh.new(), [], bpy.data.meshes.new("shape")
+
+    def slot(name):
+        if name not in names:
+            names.append(name)
+            me.materials.append(mat(name))
+        return names.index(name)
+    make(ranch_gear.Gear(bm, bm.loops.layers.uv.verify(), slot))
+    bm.to_mesh(me)
+    bm.free()
+    ob = bpy.data.objects.new("shape", me)
+    bpy.context.scene.collection.objects.link(ob)
+    parts.append(ob)
+
+
+def trailer_wheel(g, s, ay):
+    """A ribbed tire on a pressed steel wheel with eight hand holes, its hub and lug nuts."""
+    at, out = (s * (W / 2 + 0.09), ay, R), (s, 0, 0)
+    half = [(.215, .075), (.226, .088), (.258, .101), (.308, .102), (.338, .089), (.350, .070), (.350, .049), (.341, .046), (.341, .040),
+            (.3535, .036), (.3545, .016), (.345, .013), (.345, .006), (.355, .004)]
+    g.lathe([(r, -x) for r, x in half] + [(r, x) for r, x in half[::-1]], at, out, "trl_rubber", 40)
+    g.lathe([(0, -.05), (.2, -.05), (.216, -.078), (.2165, .0)], at, out, "trl_steel", 24, True)
+    seg = 40
+    prof = [(.217, .080), (.212, .086), (.205, .081), (.194, .046), (.182, .038), (.168, .041), (.128, .054), (.114, .057), (.066, .056), (.054, .060)]
+    faces = g.lathe(prof, at, out, "trl_rim", seg)
+    import bmesh
+    bmesh.ops.delete(g.bm, geom=[faces[5 * seg + k] for k in range(seg) if k % 5 in (1, 2, 3)], context='FACES')       # the hand holes
+    g.lathe([(.2, .012), (0, .012)], at, out, "trl_dark", 24)
+    g.lathe([(.055, .055), (.054, .098), (.046, .108), (.02, .1115), (0, .112)], at, out, "trl_steel", 20, True)
+    for k in range(6):
+        a = k * math.tau / 6
+        p = (at[0] + s * .056, ay + .088 * math.cos(a), R + .088 * math.sin(a))
+        g.lathe([(.0125, 0), (.0125, .014), (.008, .021), (0, .022)], p, out, "trl_steel", 6, True)
+
+
+def fender(g, s, top, rad, half):
+    """(across, out) of the sheet: from the body to the rolled edge and back underneath."""
+    sheet = [(-.135, 0), (.112, 0), (.126, -.005), (.134, -.018), (.135, -.052), (.129, -.053), (.128, -.022), (.121, -.013), (.110, -.010), (-.135, -.010)]
+    fx, path = W / 2 + 0.115, []
+    for k in range(13):
+        a = math.pi / 2 * (1 - k / 12)
+        path.append((AX - (half - rad) - rad * math.sin(a), top - rad + rad * math.cos(a), -math.sin(a), math.cos(a)))
+    path += [(2 * AX - y, z, -ny, nz) for y, z, ny, nz in path[::-1]]
+    rows = [[(s * (fx + a), y + ny * h, z + nz * h) for a, h in sheet] for y, z, ny, nz in path]
+    if s < 0:
+        rows = [q[::-1] for q in rows]
+    g.rings(rows, "trl_tread")
+    g.cap(rows[0], "trl_tread", True)
+    g.cap(rows[-1], "trl_tread")
+
+
 # ---------------------------------------------------------------- body
 W, FRONT, BACK = 1.86, 1.55, 5.45          # outer width; body runs from FRONT to BACK along +Y
 FLOOR, ROOF = 0.50, 2.62                   # floor top and roof top above the ground
 mid = (FRONT + BACK) / 2
 L = BACK - FRONT
-box("trl_paint", (0, mid + 0.1, (FLOOR + ROOF) / 2 + 0.02), (W, L - 0.2, ROOF - FLOOR - 0.04), bevel=0.09)
+SIDE = FRONT + W / 2 * 0.55                # the straight sides begin here, where the rounded nose ends (B1984: trim used to run on past it, into the air)
+
+
+def along(x, z, sx, sz, y0, y1, material, **kw):
+    """A box along the body from y0 to y1."""
+    return box(material, (x, (y0 + y1) / 2, z), (sx, y1 - y0, sz), **kw)
+
+
+along(0, (FLOOR + ROOF) / 2 + 0.02, W, ROOF - FLOOR - 0.04, SIDE - 0.09, BACK, "trl_paint", bevel=0.09)
 # Rounded nose: a half cylinder standing on end, the width of the body.
 bpy.ops.mesh.primitive_cylinder_add(vertices=40, radius=W / 2, depth=ROOF - FLOOR - 0.04, location=(0, FRONT + W / 2 * 0.55, (FLOOR + ROOF) / 2 + 0.02))
 nose = bpy.context.active_object
@@ -103,31 +167,37 @@ nose.scale = (1, 0.55, 1)
 bpy.ops.object.transform_apply(scale=True)
 add(nose, "trl_paint", smooth=True, bevel=0.06)
 # Aluminum skirt along the bottom and the roof cap.
-box("trl_alu", (0, mid + 0.1, FLOOR + 0.17), (W + 0.012, L - 0.2, 0.34), bevel=0.02)
+along(0, FLOOR + 0.17, W + 0.012, 0.34, SIDE - 0.02, BACK, "trl_alu", bevel=0.02)
 bpy.ops.mesh.primitive_cylinder_add(vertices=40, radius=W / 2 + 0.006, depth=0.34, location=(0, FRONT + W / 2 * 0.55, FLOOR + 0.17))
 sk = bpy.context.active_object
 sk.scale = (1, 0.55, 1)
 bpy.ops.object.transform_apply(scale=True)
 add(sk, "trl_alu", smooth=True)
-box("trl_alu", (0, mid + 0.05, ROOF + 0.015), (W - 0.16, L - 0.3, 0.05), bevel=0.02)
+along(0, ROOF + 0.015, W - 0.16, 0.05, SIDE - 0.02, BACK - 0.1, "trl_alu", bevel=0.02)
+bpy.ops.mesh.primitive_cylinder_add(vertices=40, radius=W / 2 - 0.08, depth=0.05, location=(0, SIDE, ROOF + 0.015))
+cap = bpy.context.active_object
+cap.scale = (1, 0.55, 1)
+bpy.ops.object.transform_apply(scale=True)
+add(cap, "trl_alu", smooth=False, bevel=0.016)
 # Pinstripes along both sides.
 for s in (-1, 1):
-    box("trl_stripe", (s * (W / 2 + 0.004), mid + 0.2, FLOOR + 0.42), (0.01, L - 0.5, 0.045))
-    box("trl_stripe", (s * (W / 2 + 0.004), mid + 0.2, FLOOR + 0.5), (0.01, L - 0.5, 0.015))
+    for z, h in ((0.42, 0.045), (0.5, 0.015)):
+        along(s * (W / 2 + 0.004), FLOOR + z, 0.01, h, SIDE, BACK - 0.05, "trl_stripe")
+DOOR = FRONT + 0.86                        # middle of the tack room door, on the left side behind the nose
 # Riveted seams where the side sheets meet, every 0.9 m, and a drip rail under the roof edge.
 for s in (-1, 1):
     for k in range(1, 5):
         y = FRONT + 0.2 + k * 0.9
-        if abs(y - (FRONT + 0.15)) < 0.4:
+        if s > 0 and abs(y - DOOR) < 0.4:
             continue
         box("trl_alu", (s * (W / 2 + 0.003), y, (FLOOR + ROOF) / 2 + 0.2), (0.008, 0.035, ROOF - FLOOR - 0.75))
-    box("trl_alu", (s * (W / 2 + 0.01), mid + 0.1, ROOF - 0.05), (0.025, L - 0.3, 0.03))
+    along(s * (W / 2 + 0.01), ROOF - 0.05, 0.025, 0.03, SIDE, BACK - 0.05, "trl_alu")
 # Roof vents.
 for y in (FRONT + 1.2, FRONT + 2.6):
     box("trl_alu", (0, y, ROOF + 0.07), (0.5, 0.45, 0.07), bevel=0.02)
 # Barred drop-down head windows, two a side, and a small window in the tack door.
 for s in (-1, 1):
-    for y in (FRONT + 0.75, FRONT + 1.55):
+    for y in (FRONT + 0.75, FRONT + 1.55)[1 if s > 0 else 0:]:            # the tack room's door takes the first window's place
         box("trl_glass", (s * (W / 2 + 0.003), y, 1.86), (0.012, 0.62, 0.42), bevel=0.01)
         box("trl_alu", (s * (W / 2 + 0.006), y, 1.86), (0.014, 0.68, 0.48), bevel=0.01).scale = (1, 1, 1)
         for k in range(5):
@@ -137,13 +207,17 @@ for s in (-1, 1):
 for ob in [o for o in parts if o.data.materials[0].name == "trl_glass"]:
     ob.location.x += 0.008 if ob.location.x > 0 else -0.008
 # Tack-room door on the left (driver's side; facing the hitch, -Y, left is +X) of the nose, with a handle and a little window.
-box("trl_alu", ((W / 2 + 0.006), FRONT + 0.15, 1.35), (0.012, 0.66, 1.5), bevel=0.012)
-box("trl_paint", ((W / 2 + 0.012), FRONT + 0.15, 1.35), (0.012, 0.6, 1.44), bevel=0.012)
-box("trl_glass", ((W / 2 + 0.02), FRONT + 0.15, 1.82), (0.01, 0.34, 0.24), bevel=0.01)
-box("trl_steel", ((W / 2 + 0.03), FRONT + 0.4, 1.3), (0.03, 0.04, 0.14), bevel=0.008)
+box("trl_alu", ((W / 2 + 0.006), DOOR, 1.35), (0.012, 0.66, 1.5), bevel=0.012)
+box("trl_paint", ((W / 2 + 0.012), DOOR, 1.35), (0.012, 0.6, 1.44), bevel=0.012)
+box("trl_glass", ((W / 2 + 0.02), DOOR, 1.82), (0.01, 0.34, 0.24), bevel=0.01)
+box("trl_steel", ((W / 2 + 0.03), DOOR + 0.25, 1.3), (0.03, 0.04, 0.14), bevel=0.008)
+for z, h in ((0.42, 0.045), (0.5, 0.015)):
+    box("trl_stripe", (W / 2 + 0.018, DOOR, FLOOR + z), (0.006, 0.57, h))      # the stripes run on over the door
+for z in (0.85, 1.85):
+    box("trl_steel", (W / 2 + 0.022, DOOR - 0.3, z), (0.02, 0.07, 0.09), bevel=0.005)      # its hinges
 # Running lights: amber markers at the front corners and down the sides, red at the back.
 for s in (-1, 1):
-    for y in (FRONT + 0.25, mid, BACK - 0.15):
+    for y in (SIDE + 0.06, mid, BACK - 0.15):
         box("trl_amber" if y < BACK - 0.5 else "trl_red", (s * (W / 2 + 0.01), y, ROOF - 0.12), (0.02, 0.08, 0.04), bevel=0.008)
 
 # ---------------------------------------------------------------- rear: upper doors, divider, mats, ramp
@@ -159,7 +233,7 @@ box("trl_rubber", (0, mid + 0.2, FLOOR - 0.01), (W - 0.12, L - 0.5, 0.03))
 box("trl_alu", (0, mid + 0.7, 1.35), (0.04, L - 1.8, 1.1), bevel=0.01)
 box("trl_rubber", (0, mid + 0.7, 1.05), (0.07, L - 1.85, 0.42), bevel=0.02)
 for s in (-1, 1):
-    box("trl_steel", (s * W / 4, FRONT + 0.25, 1.65), (W / 2 - 0.25, 0.05, 0.03))
+    box("trl_steel", (s * W / 4, SIDE, 1.65), (W / 2 - 0.25, 0.05, 0.03))
 # The ramp: boards and rubber on a steel frame, hinged at the bottom of the rear opening. Its pivot is the hinge.
 RAMP_H = 1.08
 # The rear opening behind the ramp: a dark stall interior with the divider's end, seen when the ramp is down.
@@ -209,38 +283,17 @@ R = 0.355
 for ai, ay in enumerate((AX - 0.42, AX + 0.42)):
     cyl("trl_steel", (-W / 2 + 0.05, ay, R), (W / 2 - 0.05, ay, R), 0.035, verts=10)
     n0 = len(parts)
-    for s in (-1, 1):
-        x0, x1 = s * (W / 2 - 0.02), s * (W / 2 + 0.2)
-        bpy.ops.mesh.primitive_torus_add(major_radius=R - 0.08, minor_radius=0.08, major_segments=36, minor_segments=12,
-                                         location=(s * (W / 2 + 0.09), ay, R), rotation=(0, math.pi / 2, 0))
-        tire = bpy.context.active_object
-        tire.scale = (1, 1, 1.4)
-        bpy.ops.object.transform_apply(scale=True, rotation=False)
-        add(tire, "trl_rubber", smooth=True)
-        cyl("trl_rim", (x0 + s * 0.03, ay, R), (x1 - s * 0.03, ay, R), R - 0.13, verts=24)
-        cyl("trl_steel", (x1 - s * 0.02, ay, R), (x1 + s * 0.005, ay, R), 0.05, verts=10)      # hub cap
-        for k in range(5):                                                                     # lug nuts, so the wheels read as turning
-            a = k * 2 * math.pi / 5
-            cyl("trl_steel", (x1 - s * 0.01, ay + math.cos(a) * 0.09, R + math.sin(a) * 0.09), (x1 + s * 0.012, ay + math.cos(a) * 0.09, R + math.sin(a) * 0.09), 0.012, verts=6)
+    shape(lambda g: [trailer_wheel(g, s, ay) for s in (-1, 1)])
     axles["Axle%d" % ai] = (parts[n0:], ay)
     del parts[n0:]
-# Fenders over the pair of wheels: one rounded tread-plate fender a side, its ends curving down around the tires,
-# with a flat step lip and an inner panel back to the body (they were three flat plates).
+# Fenders over the pair of wheels: one pressed sheet a side with a rolled outer edge, its ends curving down around the
+# tires, and an inner panel back to the body.
 for s in (-1, 1):
-    fx = s * (W / 2 + 0.115)
     top, rad, half = 2 * R + 0.07, 0.30, 0.42 + R + 0.04
-    box("trl_tread", (fx, AX, top), (0.27, 2 * (half - rad), 0.022), bevel=0.006)
+    shape(lambda g: fender(g, s, top, rad, half))
     for e in (-1, 1):
-        n = 7
-        for k in range(n):
-            a0, a1 = math.pi / 2 * k / n, math.pi / 2 * (k + 1) / n
-            am = (a0 + a1) / 2
-            seg = 2 * rad * math.sin((a1 - a0) / 2) + 0.01
-            box("trl_tread", (fx, AX + e * (half - rad + math.sin(am) * rad), top - rad + math.cos(am) * rad), (0.27, seg, 0.022),
-                rot=(-e * am, 0, 0))
-        box("trl_red" if e > 0 else "trl_amber", (s * (W / 2 + 0.255), AX + e * (half - 0.02), top - rad - 0.02), (0.012, 0.03, 0.07))   # marker
-    box("trl_alu", (s * (W / 2 + 0.25), AX, top - 0.03), (0.012, 2 * (half - rad), 0.05))          # outer lip
-    box("trl_steel", (s * (W / 2 + 0.01), AX, top - 0.17), (0.012, 2 * half - 0.1, 0.32))          # inner splash panel
+        box("trl_red" if e > 0 else "trl_amber", (s * (W / 2 + 0.255), AX + e * (half + 0.004), top - rad - 0.0), (0.012, 0.012, 0.07))   # marker
+    box("trl_steel", (s * (W / 2 + 0.01), AX, top - 0.20), (0.012, 2 * half - 0.22, 0.24))          # inner splash panel
 # Tread plate up the lower nose (stone guard), corner trim down the back edges, a mid rub rail and reflectors.
 bpy.ops.mesh.primitive_cylinder_add(vertices=40, radius=W / 2 + 0.01, depth=0.55, location=(0, FRONT + W / 2 * 0.55, FLOOR + 0.62))
 tp = bpy.context.active_object
@@ -255,8 +308,8 @@ bpy.ops.object.mode_set(mode='OBJECT')
 add(tp, "trl_tread", smooth=True)
 for s in (-1, 1):
     box("trl_alu", (s * (W / 2 - 0.012), BACK + 0.005, (FLOOR + ROOF) / 2), (0.05, 0.05, ROOF - FLOOR - 0.12), bevel=0.012)   # rear corner post
-    box("trl_alu", (s * (W / 2 + 0.006), mid + 0.2, FLOOR + 0.98), (0.018, L - 0.55, 0.05), bevel=0.006)                    # rub rail
-    for y, m in ((FRONT + 0.45, "trl_amber"), (mid + 0.2, "trl_amber"), (BACK - 0.2, "trl_red")):
+    along(s * (W / 2 + 0.006), FLOOR + 0.98, 0.018, 0.05, DOOR + 0.34 if s > 0 else SIDE + 0.02, BACK - 0.08, "trl_alu", bevel=0.006)                    # rub rail
+    for y, m in ((SIDE + 0.07, "trl_amber"), (mid + 0.2, "trl_amber"), (BACK - 0.2, "trl_red")):
         box(m, (s * (W / 2 + 0.014), y, FLOOR + 0.26), (0.008, 0.09, 0.035))                                               # reflectors
 # Rear doors: a cam-bar latch down each door with its handle, door stays, a license plate with its lamp.
 for s in (-1, 1):
