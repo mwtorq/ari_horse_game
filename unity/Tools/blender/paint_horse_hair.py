@@ -46,6 +46,8 @@ along = np.clip(along, 0, 1)
 part = .25 + .75 * np.clip(along / .35, 0, 1)
 tone = detail ** part * depth * (1 + part * (.15 * locks + .09 * fine)) * (.90 + .17 * along ** .8)
 tone = np.clip(tone, .18, 1.75)
+# Calmer since build 3769: a white tail was a bundle of gray and white strings, twice as light in one strand as in the next.
+tone = tone[mask].mean() + (tone - tone[mask].mean()) * .62
 tone *= 1 / tone[mask].mean() * inside
 warm = np.clip(.35 + .5 * along - .12 * locks, 0, 1)[..., None]
 rgb = tone[..., None] * (1 + warm * np.array([.030, 0, -.065]) + (1 - warm) * np.array([.015, 0, -.03]))
