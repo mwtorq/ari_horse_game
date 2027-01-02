@@ -3150,7 +3150,12 @@ namespace CityLife.EditorTools
                     count++;
                     // the wheel paths of the lane on this side, a pair, a car's track apart
                     foreach (float w in new[] { -0.78f, 0.78f })
-                    { WheelPath(a + r * (side * CityLife.LaneOff + w), b + r * (side * CityLife.LaneOff + w), 0.55f, cl.roadY + 0.005f); count++; }
+                    { WheelPath(a + r * (side * CityLife.LaneOff + w), b + r * (side * CityLife.LaneOff + w), 1.05f, cl.roadY + 0.005f); count++; }
+                    // the oil that cars drip down the middle of the lane while they wait at the crossing ahead (B2335)
+                    {
+                        Vector3 mid = r * (side * CityLife.LaneOff), stop = (side > 0 ? b : a) + mid, back = side > 0 ? -d : d;
+                        WheelPath(stop + back * Mathf.Min(len - 18f, 12f + 12f * (float)rnd.NextDouble()), stop, 1.1f, cl.roadY + 0.005f); count++;
+                    }
                     // a drain grate in the gutter, one or two a block
                     for (int k = 0, m = 1 + rnd.Next(2); k < m; k++)
                     {
@@ -3488,7 +3493,10 @@ namespace CityLife.EditorTools
         /// round it so it does not bleed into its neighbors). Written once as Generated/Street_Grime2.png.</summary>
         static Texture2D GrimeAtlas()
         {
-            const string dir = "Assets/CityLife/Generated", path = dir + "/Street_Grime2.png";
+            // How much of the ground each spot hides was set by eye in display values, and the game blends true (linear) light:
+            // a wheel path meant to take a fifth off the asphalt took a tenth, and the streets looked one even gray (B2335).
+            float Cover(float a) => 1f - Mathf.Pow(1f - Mathf.Clamp01(a), 2.2f);
+            const string dir = "Assets/CityLife/Generated", path = dir + "/Street_Grime3.png";
             if (!File.Exists(path))
             {
                 Directory.CreateDirectory(dir);
@@ -3505,14 +3513,14 @@ namespace CityLife.EditorTools
                             float u = (x - W / 4 + 0.5f) / (W / 4f);                           // 0 street side, 1 curb side
                             float a = Mathf.SmoothStep(0f, 1f, u) * (0.45f + 0.35f * nz) * (0.8f + 0.4f * fine);
                             float k = 0.05f + 0.04f * nz;
-                            c = new Color(k * 1.05f, k, k * 0.9f, Mathf.Clamp01(a));
+                            c = new Color(k * 1.05f, k, k * 0.9f, Cover(a));
                         }
                         else if (x < W / 4)
                         {
                             float u = (x + 0.5f) / (W / 4f);
                             float a = Mathf.Sin(u * Mathf.PI); a *= a;
-                            a *= 0.16f + 0.12f * nz;
-                            c = new Color(0.04f, 0.04f, 0.045f, a);
+                            a *= 0.11f + 0.11f * nz;                     // wide and soft: no two cars run in the same track
+                            c = new Color(0.04f, 0.04f, 0.045f, Cover(a));
                         }
                         else
                         {
