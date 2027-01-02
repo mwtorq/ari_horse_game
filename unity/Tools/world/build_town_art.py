@@ -5948,8 +5948,7 @@ def c_lighthouse():
     m.rope(line, 0.010, sides=6)
     m.cyl("t_wood", (ox_, oy_, F + 1.655), 0.014, 0.13, sides=8, rot=Matrix.Rotation(wr_, 4, 'Z') @ Matrix.Rotation(math.radians(90), 4, 'X'))
     m.box("t_iron", (0, 2.95, F + 2.2), (0.04, 0.25, 0.04))                       # a lamp on a wall bracket
-    m.cyl("lamp_bulb", (0, 2.8, F + 2.08), 0.07, 0.2, sides=10)
-    m.cyl("t_iron", (0, 2.8, F + 2.28), 0.08, 0.05, sides=10, r1=0.03)
+    _lantern(m, (0, 2.83, F + 1.86), hung=True)
     m.cyl("t_iron", (0, 0.4, F), 0.09, 3.4, sides=10)                             # the stair's center post
     for k in range(9):                                                            # iron treads winding round it, from the back
         a = math.radians(20 + 34 * k)
@@ -6005,12 +6004,34 @@ def c_lighthouse():
     m.cyl("g_gold", dial(0, 0, 0.040), 0.011, 0.012, sides=10, rot=turn_)
     wx_, wy_, wr_ = on_wall(216, 2.90)                                             # the keeper's wool coat on a peg by the door
     _hung_coat(m, "t_weave_dark", (wx_, wy_, F + 1.86), wr_ + math.pi, long=1.0, wide=0.48, seed=5)
-    m.box("t_wood", (-2.0, 1.4, F + 0.75), (1.2, 0.6, 0.05), rot=(0, 0, math.radians(-35)))   # desk against the wall
-    for sx in (-1, 1):
-        m.box("t_wood", (-2.0 + sx * 0.45, 1.4 + sx * 0.32, F + 0.37), (0.06, 0.06, 0.74))
-    m.box("t_red", (-2.0, 1.4, F + 0.79), (0.3, 0.22, 0.04), rot=(0, 0, math.radians(-35)))  # the log book
-    m.cyl("lamp_bulb", (-1.7, 1.15, F + 0.84), 0.06, 0.15, sides=8)               # a lit lantern on it
-    m.cyl("t_iron", (-1.7, 1.15, F + 0.78), 0.08, 0.04, sides=8)
+    ca_, sa_ = math.cos(math.radians(55)), math.sin(math.radians(55))             # the keeper's desk against the wall: it stood end-on, on two legs (B1984)
+    on_ = lambda u, v, z: (-1.96 + u * ca_ - v * sa_, 1.37 + u * sa_ + v * ca_, F + z)
+    flat_ = (0, 0, math.radians(55))
+    for k in range(4):                                                            # its top in four boards
+        m.box("t_wood" if k % 2 else "t_wood_old", on_(0, -0.225 + 0.15 * k, 0.755 - 0.002 * (k % 2)), (1.24, 0.147, 0.035), rot=flat_)
+    for u in (-0.55, 0.55):
+        for v in (-0.24, 0.24):
+            m.box("t_wood", on_(u, v, 0.37), (0.06, 0.06, 0.74), rot=flat_)
+        m.box("t_wood", on_(u, 0, 0.66), (0.03, 0.42, 0.14), rot=flat_)
+        m.box("t_wood_old", on_(u, 0, 0.16), (0.03, 0.42, 0.04), rot=flat_)
+    for v in (-0.24, 0.24):
+        m.box("t_wood", on_(0, v, 0.66), (1.04, 0.03, 0.14), rot=flat_)
+    m.box("t_wood_old", on_(0, 0, 0.16), (1.08, 0.04, 0.03), rot=flat_)
+    m.box("t_wood_old", on_(0.05, -0.262, 0.66), (0.46, 0.02, 0.11), rot=flat_)      # a drawer and its knob
+    _round(m, "t_iron", on_(0.05, -0.285, 0.65), [(0.008, 0.0), (0.014, 0.008), (0.008, 0.018)], 10, base="t_iron", lid="t_iron")
+    m.box("t_red", on_(-0.05, -0.03, 0.779), (0.46, 0.31, 0.008), rot=flat_)        # the log book, open at today's page
+    for e in (-1, 1):
+        for k in range(3):
+            m.box("t_linen", on_(-0.05 + e * (0.108 - 0.004 * k), -0.03, 0.787 + 0.006 * k), (0.205 - 0.012 * k, 0.285 - 0.004 * k, 0.006), rot=(0, e * 0.02, math.radians(55)))
+        for k in range(9):
+            m.box("c_dark", on_(-0.05 + e * 0.1, 0.075 - 0.024 * k, 0.8025), (0.15 - 0.03 * ((k * 5) % 3), 0.0035, 0.001), rot=(0, e * 0.02, math.radians(55)))
+    _round(m, "t_iron", on_(0.30, 0.12, 0.773), [(0.03, 0.0), (0.032, 0.03), (0.018, 0.042), (0.02, 0.05)], 12, base="t_iron", lid="c_dark")     # the inkwell
+    _lantern(m, on_(0.46, -0.02, 0.773))
+    for k, a in enumerate((0.5, 0.5 + math.tau / 3, 0.5 + 2 * math.tau / 3)):      # his stool
+        q = on_(-0.1, -0.62, 0)
+        m.beam("t_wood_old", (q[0] + 0.19 * math.cos(a), q[1] + 0.19 * math.sin(a), F), (q[0] + 0.1 * math.cos(a), q[1] + 0.1 * math.sin(a), F + 0.44), 0.035)
+    _round(m, "t_wood", on_(-0.1, -0.62, 0.43), [(0.165, 0.0), (0.175, 0.012), (0.175, 0.032), (0.165, 0.042)], 20, base="t_wood", lid="t_wood")
+    seat_at(*on_(-0.1, -0.62, 0)[:2], F + 0.47, -sa_, ca_, back=False)
     for k, (x, y) in enumerate(((2.2, 1.6), (2.45, 1.15), (1.95, 1.95))):         # oil cans
         h_, mat_ = 0.5 - 0.08 * k, "t_red" if k == 1 else "t_galv"
         m.cyl(mat_, (x, y, F), 0.17, h_, sides=24, smooth=True)
@@ -6454,8 +6475,7 @@ def c_sawmill():
     m.cyl("t_red", (-5.05, -3.3, 0.5), 0.13, 0.06, sides=10, r1=0.03)
     for x in (-2.3, 2.3):                                                         # lanterns on the middle posts
         m.box("t_iron", (x, -3.75, 3.2), (0.04, 0.3, 0.04))
-        m.cyl("lamp_bulb", (x, -3.62, 2.92), 0.07, 0.2, sides=8)
-        m.cyl("t_iron", (x, -3.62, 3.12), 0.09, 0.06, sides=8, r1=0.03)
+        _lantern(m, (x, -3.62, 2.86), hung=True)
     m.box("t_corr_old", (-9.5, 0, 1.6), (4.0, 5.0, 3.2))                          # engine house
     m.box("t_timber", (-9.5, 0, 3.25), (4.2, 5.2, 0.12))
     m.box("t_wood_old", (-7.48, -1.2, 1.1), (0.05, 1.0, 2.0))                     # its plank door and a window
@@ -6694,6 +6714,25 @@ def _cask(m, c, r, h, mat="t_wood_old", sides=24):
         m.cyl("t_iron", (c[0], c[1], c[2] + h * z), r * k + 0.006, 0.045 * h / 0.6, sides=sides, r1=r * (k + (0.03 if z < 0.5 else -0.03)) + 0.006, cap=False, smooth=True)
 
 
+def _lantern(m, c, hung=False):
+    """A lit barn lantern standing at c (B1984: they were plain glowing tubes): oil tank, burner, glass globe with the flame's
+    light in it, two guard wires, chimney with its cap, and the bail handle, up when it hangs. 0.33 m high."""
+    c = Vector(c)
+    _round(m, "t_iron", c, [(0.075, 0.0), (0.082, 0.012), (0.082, 0.05), (0.055, 0.066), (0.036, 0.072), (0.036, 0.088), (0.05, 0.094)], 14, base="t_iron", lid="t_iron")
+    _round(m, "lamp_bulb", c + Vector((0, 0, 0.094)), [(0.036, 0.0), (0.056, 0.03), (0.058, 0.06), (0.046, 0.10), (0.034, 0.118)], 14, lid="lamp_bulb")
+    _round(m, "t_iron", c + Vector((0, 0, 0.21)), [(0.046, 0.0), (0.05, 0.012), (0.032, 0.022), (0.032, 0.046), (0.05, 0.052), (0.03, 0.072)], 14, base="t_iron", lid="t_iron")
+    for sx in (-1, 1):                                                            # side tubes, and wires around the globe
+        pts = [(0.078, 0.04), (0.092, 0.08), (0.092, 0.17), (0.07, 0.215), (0.04, 0.226)]
+        for (a, za), (b, zb) in zip(pts, pts[1:]):
+            m.beam("t_iron", c + Vector((sx * a, 0, za)), c + Vector((sx * b, 0, zb)), 0.011)
+        for (a, za), (b, zb) in zip([(0.05, 0.094), (0.063, 0.14), (0.05, 0.2)], [(0.063, 0.14), (0.05, 0.2), (0.045, 0.212)]):
+            m.beam("t_iron", c + Vector((0, sx * a, za)), c + Vector((0, sx * b, zb)), 0.004)
+    arc = [(0.092 * math.cos(t), 0.11 * math.sin(t)) for t in [math.pi * k / 8 for k in range(9)]]
+    for (a, u), (b, w) in zip(arc, arc[1:]):
+        q = (lambda a_, u_: Vector((a_, 0, 0.17 + u_ * 1.45))) if hung else (lambda a_, u_: Vector((a_, 0.09 * u_ / 0.11, 0.17 - 0.07 * u_ / 0.11)))
+        m.beam("t_iron", c + q(a, u), c + q(b, w), 0.005)
+
+
 def _rope_coil(m, c, r_in, r_out, r=0.016, layers=3, turns=5):
     """Rope coiled down on the floor, lap beside lap and layer on layer."""
     pts = []
@@ -6925,9 +6964,7 @@ def c_mountainhut():
         for a in (0, 2.1, 4.2):
             m.cyl("t_wood_old", (x + 0.11 * math.cos(a), y + 0.11 * math.sin(a), F), 0.025, 0.42, sides=5)
     m.cyl("t_iron", (-2.0, -0.8, F + 0.77), 0.06, 0.1, sides=8)                   # a tin cup
-    m.cyl("lamp_bulb", (-2.6, -1.0, F + 0.9), 0.07, 0.16, sides=8)                # the lantern, lit
-    m.cyl("t_iron", (-2.6, -1.0, F + 0.77), 0.09, 0.03, sides=8)
-    m.cyl("t_iron", (-2.6, -1.0, F + 1.06), 0.06, 0.05, sides=8, r1=0.02)
+    _lantern(m, (-2.6, -1.0, F + 0.77))                                           # the lantern, lit
     # shelf on the left wall with tins and jars, pegs with a coat and snowshoes
     m.box("t_wood", (-3.5, 0.6, F + 1.5), (0.3, 1.6, 0.04))
     for k in range(5):
