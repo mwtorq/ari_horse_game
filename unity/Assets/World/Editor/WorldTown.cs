@@ -341,7 +341,7 @@ namespace World.EditorTools
             { "g_clay", new Spec(Tex + "town_clay_diff.jpg", null, C(1f, 1f, 1f), 0.1f) },   // terra-cotta with lime bloom (make_plain_surfaces.py, B1984)
             { "g_orange", new Spec(Tex + "town_paint_diff.jpg", null, C(0.80f, 0.43f, 0.13f), 0.16f) },
             { "g_gold", new Spec(Tex + "town_brass_diff.jpg", null, C(0.90f, 0.70f, 0.39f), 0.5f, 0.5f) },
-            { "t_oxblood", new Spec(Tex + "town_leather_diff.jpg", Tex + "town_leather_nor.png", C(0.42f, 0.10f, 0.09f), 0.3f) },   // B2199: the opera and concert hall doors' padding
+            { "t_oxblood", new Spec(Tex + "town_leather_diff.jpg", Tex + "town_leather_nor.png", C(0.37f, 0.15f, 0.13f), 0.3f) },   // B2199: the opera and concert hall doors' padding
             { "g_leather", new Spec(Tex + "town_leather_diff.jpg", Tex + "town_leather_nor.png", C(0.36f, 0.205f, 0.11f), 0.3f) },   // B2096: grain and creases
             // Preserves in glass jars at the fair tent (B1984, build 3769): dark and glossy, as fruit seen through glass.
             { "t_jam_red", new Spec(null, null, C(0.30f, 0.03f, 0.05f), 0.8f) },
