@@ -2533,6 +2533,8 @@ Use those only for testing a branch.
     - The swing seats hang in a deep curve from steel triangles on the chains and close around the children's hips.
   - The slide tower's blue panel holds a tic-tac-toe game of nine yellow blocks on steel rods.
   - A pail, a shovel and two sand castles lie in the sandbox.
+  - A brown spring horse with a cream mane stands by the swings, and two schoolbags and a kick scooter are left along the timbers (B2468).
+  - The slide tower, the slide, the seesaw's frame, the spring horse and the swings' legs are solid, so you ride and walk around them (B2468).
   - The playground looks used: loose gray and brown wood chips, paint chipped down to rust on the steel, a slide scuffed pale down the middle, split and weathered timbers, and bare earth under the swings and at the foot of the slide.
   - On the lawn beside the playground, two children throw a red ball to each other.
     - Soft shade lies under the tower, slide, seesaw and posts and along the timbers (B2337).
