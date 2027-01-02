@@ -105,7 +105,7 @@ Shader "World/CityNight"
                     float3 look = normalize(i.positionWS - _WorldSpaceCameraPos);
                     float wide = 4.0 / max(_Bays.x, 1.0);               // a narrow office bay is half as wide as it is high
                     float3 ray = float3(dot(look, right) * (way < 0.0 ? -1.0 : 1.0) / wide, look.y, max(-dot(look, (float3)N), 0.02));
-                    col += RoomLight(wall, _Window, ray, i.seed, _CityAwake, _Office, abs(dx) + abs(dy)) * _CityNight;
+                    col += RoomLight(wall, _Window, ray, i.seed, _CityAwake, _Office, abs(dx) + abs(dy), wide) * _CityNight;
                 }
                 return half4(MixFog(col, i.fogAndVertexLight.x), 1.0h);
             }
