@@ -275,8 +275,16 @@ def flag_pair():
     for s, mat in ((1, "t_red"), (-1, "t_white")):
         x = s * (W / 2 + 0.3)
         m.cyl("t_white", (x, 0, SUNK), 0.022, 2.1, sides=8)
-        m.poly(mat, [(x, 0.0, 1.8), (x + s * 0.42, 0.03, 1.62), (x, 0.0, 1.44)])
-        m.poly(mat, [(x, 0.0, 1.44), (x + s * 0.42, 0.03, 1.62), (x, 0.0, 1.8)])
+        m.cyl("t_white", (x, 0, 1.845), 0.03, 0.035, sides=8, r1=0.018)
+        # B1984: cloth that waves and sags from a hemmed sleeve (each flag was one flat board)
+        at = lambda u, v: (x + s * 0.44 * u, 0.045 * math.sin(u * 6.5 + v * 1.3 + s) * u ** 0.6, 1.82 - 0.37 * (v * (1 - u) + 0.5 * u) - 0.10 * u * u - 0.02 * math.sin(u * 6.5))
+        for i in range(8):
+            for j in range(4):
+                q = [at(i / 8, j / 4), at((i + 1) / 8, j / 4), at((i + 1) / 8, (j + 1) / 4), at(i / 8, (j + 1) / 4)]
+                for t in ([q[0], q[1], q[3]],) if i == 7 else ([q[0], q[1], q[3]], [q[1], q[2], q[3]]):      # split the same way on both sides, or they cut through each other
+                    m.poly(mat, t)
+                    m.poly(mat, [(a, b + 0.006, c) for a, b, c in reversed(t)])
+        m.cyl(mat, (x, 0, 1.44), 0.029, 0.385, sides=8)
     return m
 
 
