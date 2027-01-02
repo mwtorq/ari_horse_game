@@ -243,11 +243,11 @@ def inlay(m, mats, at, r0, r1, n, z, h=0.006):
 
 
 
-def shell_wall(m, mats, r, a0, a1, z0, height, low, ribs=13, thick=0.20, flare=0.45, cup=0.5):
+def shell_wall(m, mats, r, a0, a1, z0, height, low, ribs=13, thick=0.20, flare=0.45, cup=0.5, deep=0.17):
     """A great scallop standing in an arc of radius r from angle a0 to a1 (radians): ribs that fan out from its foot, a
     scalloped rim highest in the middle (height) and low at its ends, leaning out by flare at the top, with the rim
     itself bent a little back over (cup). mats = (crest of a rib, groove between ribs, rim)."""
-    nu, nv = ribs * 8, 12
+    nu, nv = ribs * 8, 30
     def H(u):
         return low + (height - low) * math.sin(math.pi * u) ** 0.75 - 0.055 * height * (0.5 - 0.5 * math.cos(2 * math.pi * ribs * u)) ** 2
     out, inn = [], []
@@ -260,7 +260,7 @@ def shell_wall(m, mats, r, a0, a1, z0, height, low, ribs=13, thick=0.20, flare=0
             spread = 0.80 + 0.20 * v ** 0.8                                    # the ribs gather toward the foot
             ang = mid + (a1 - a0) * (u - 0.5) * spread
             rib = 0.5 + 0.5 * math.cos(2 * math.pi * ribs * u)               # 1 on the edge between two lobes, 0 on a crest
-            rr = r + flare * (v - cup * v ** 4) + (0.5 - rib) * 0.17 * (0.35 + 0.65 * v) + 0.018 * math.sin(2 * math.pi * 7 * v)
+            rr = r + flare * (v - cup * v ** 4) + (0.5 - rib ** 1.6) * deep * (0.35 + 0.65 * v) + 0.007 * math.sin(2 * math.pi * 11 * v ** 0.8)
             z = z0 + H(u) * v
             a.append(m.bm.verts.new((rr * math.cos(ang), rr * math.sin(ang), z)))
             q = rr - thick * (1 - 0.55 * v)
