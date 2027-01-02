@@ -2593,6 +2593,7 @@ Use those only for testing a branch.
   - Children play at the Central Park playground: two swing high on the swings with their hands on the chains, leaning back with their legs kicking out on the way up, two ride the seesaw up and down, one climbs the ladder, slides down the chute with their arms in the air and runs around to go again, and one digs in the sandbox while a grown-up watches.
   - One kneels in the sandbox, digs with a blue shovel and tips the sand into a red pail (B2511).
   - A parent stands behind one of the swings and pushes the child, palms on the child's back at each turn (B2518).
+  - The parents at the playground wear jeans or long pants and flat shoes (B2549).
   - They hold on with closed fists around the swing chains, the seesaw handles and the ladder rails, and the climber goes up rung by rung with opposite hands and feet.
   - The playground has a green steel swing set with linked chains and rubber belt seats, a slide tower with a blue roof, railings, a ladder and a molded yellow chute, a red seesaw with saddle seats, handles and tire bumpers, and a sandbox of weathered timbers (B2219).
     - The swing seats hang in a deep curve from steel triangles on the chains and close around the children's hips.
