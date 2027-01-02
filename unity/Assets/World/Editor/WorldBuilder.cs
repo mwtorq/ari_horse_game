@@ -1908,7 +1908,7 @@ namespace World.EditorTools
                     ("world-water-tanner-pond", new Vector2(1088.2f, -1332.4f), new Vector2(1123.0f, -1286.0f), 2.2f),
                     ("world-water-whitfield-pond", new Vector2(-438.0f, -843.0f), new Vector2(-420.0f, -820.0f), 2.4f),
                     ("world-water-juniper-pond", new Vector2(-505.0f, -2676.0f), new Vector2(-484.0f, -2648.0f), 2.2f),
-                    ("world-water-mesa-tank", new Vector2(1108.2f, -2908.4f), new Vector2(1131.0f, -2878.0f), 2.2f),
+                    ("world-water-mesa-tank", new Vector2(1122.0f, -2902.0f), new Vector2(1120.5f, -2870.0f), 2.4f),
                     ("world-water-coyote-spring", new Vector2(-1490.5f, -2458.4f), new Vector2(-1479.0f, -2443.0f), 3.4f),
                     ("world-water-castle-pond", new Vector2(509.9f, 3162.5f), new Vector2(529.0f, 3188.0f), 3.4f),
                     ("world-water-black-pond", new Vector2(1295.5f, 1451.7f), new Vector2(1316.0f, 1479.0f), 3.4f),

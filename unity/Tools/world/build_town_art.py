@@ -49,7 +49,7 @@ FONT = os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "..", "Ass
 SIGN_FONT = FONT                   # road, street and place signs use the game font (B700); shop boards: sign_styles.py (B1190)
 
 # meters per texture repeat for planar UVs
-UVS = {"quarry_loose": 0.6, "t_quarryface": 10.0, "t_quarryface_old": 10.0, "t_quarryface_new": 10.0, "t_quarryface_gray": 10.0, "t_quarrytop": 16.0, "t_sawn": 2.0, "t_sawn_old": 2.0, "t_whitebrick": 2.4, "t_redpaintbrick": 2.4, "t_redboard": 1.2, "t_redboard_pale": 1.2, "t_lake_ice": 200.0, "t_galv_old": 3.0, "t_ballast": 2.0, "g_clay": 0.6, "t_salt": 1.5, "Garden_Lawn_turf": 4.0, "t_smokepuff": 1.0, "g_embers": 0.35, "t_menhir": 2.2, "t_stained": 1.0, "cave_floor": 3.0, "cave_wall": 3.0, "t_plaster": 3.0, "t_plaster_ochre": 3.0, "t_plaster_rose": 3.0, "t_earth": 3.0, "t_adobe_rose": 3.0, "t_timber": 1.2, "t_roof_clay": 2.2,
+UVS = {"t_moss": 0.6, "quarry_loose": 0.6, "t_quarryface": 10.0, "t_quarryface_old": 10.0, "t_quarryface_new": 10.0, "t_quarryface_gray": 10.0, "t_quarrytop": 16.0, "t_sawn": 2.0, "t_sawn_old": 2.0, "t_whitebrick": 2.4, "t_redpaintbrick": 2.4, "t_redboard": 1.2, "t_redboard_pale": 1.2, "t_lake_ice": 200.0, "t_galv_old": 3.0, "t_ballast": 2.0, "g_clay": 0.6, "t_salt": 1.5, "Garden_Lawn_turf": 4.0, "t_smokepuff": 1.0, "g_embers": 0.35, "t_menhir": 2.2, "t_stained": 1.0, "cave_floor": 3.0, "cave_wall": 3.0, "t_plaster": 3.0, "t_plaster_ochre": 3.0, "t_plaster_rose": 3.0, "t_earth": 3.0, "t_adobe_rose": 3.0, "t_timber": 1.2, "t_roof_clay": 2.2,
        "t_roof_slate": 2.2, "t_stone": 3.0, "t_cobble": 3.0, "t_wood": 2.0, "t_floorboards": 0.95, "t_wood_floor": 1.1, "t_wood_old_floor": 1.1, "t_rug_rust": 0.6, "t_rug_blue": 0.6, "t_wood_old": 2.0, "t_wood_gray": 2.0, "t_white": 2.0, "t_snow": 3.0,
        "t_corr": 2.5, "t_corr_old": 2.5, "t_siding": 1.2, "t_siding_sage": 1.2, "t_siding_blue": 1.2, "t_siding_cream": 1.2,
        "t_beam_dark": 9.0, "t_lawn": 3.0, "t_lawn_dark": 3.0, "t_vinealley": 1.0, "t_savanna": 4.0, "t_wall_sage": 3.0, "t_wall_butter": 3.0, "t_wall_blue": 3.0, "t_wall_rose": 3.0, "t_wall_gray": 3.0, "t_floor_check": 1.2, "t_ceiling": 3.0, "t_floor_wear": 2.0,
@@ -9036,20 +9036,85 @@ def fall_water(rock):
         hit = tree.ray_cast(Vector((x, -3.2, z)), Vector((0, 1, 0)), 12.0)
         return (hit[0].y, hit[1]) if hit[0] is not None else (4.0, Vector((0, -1, 0)))
 
+    # Moss lies on the wet rock as thin mats that follow every ledge, and fern fronds hang from the seeps beside the water
+    # (build 3770: clumps of round cushions read as cactus pads stuck on the cliff).
+    from mathutils import noise
+    import fern_art
     moss = Mesh("FallMoss")
-    for k in range(34):                                                           # clumps of small cushions pressed on the wet rock beside the water
-        cx, cz = rng.choice((-1, 1)) * (1.4 + 2.0 * rng.random() ** 1.6), rng.uniform(0.5, 12.8)
-        for q in range(6):
-            x, z = cx + rng.gauss(0, 0.28), cz + rng.gauss(0, 0.13)
-            y, n = front(x, z)
-            if y > 3.0 or n.z < -0.1:                                             # not under an overhang
-                continue
-            r = rng.uniform(0.07, 0.2)
-            old = len(moss.bm.verts)
-            _blob(moss, "t_moss", (0, 0, 0), (r * 1.4, r * 0.9, 0.05), 400 + 7 * k + q, sub=2, rough=0.6, freq=2.4)
-            turn = (n if n.y < 0 else -n).to_track_quat('Z', 'X').to_matrix()
-            for v in list(moss.bm.verts)[old:]:
-                v.co = turn @ v.co + Vector((x, y, z))
+
+    def wet(p):
+        """How far the spray reaches here, over 0 where moss grows: near the fall, more toward its foot, in broken patches."""
+        reach = 2.4 + 2.6 * max(0.0, 1.0 - p.z / 9.0)
+        near = 1.0 - max(0.0, abs(p.x) - 1.0) / reach
+        return near - 0.50 + 0.75 * noise.noise(p * 0.8 + Vector((3.1, 7.7, 1.9))) + 0.35 * noise.noise(p * 2.9) + 0.16 * noise.noise(p * 8.0)
+
+    def lay(a, b, c, n, deep):
+        if deep:
+            ab, bc, ca = (a + b) / 2, (b + c) / 2, (c + a) / 2
+            for t in ((a, ab, ca), (ab, b, bc), (ca, bc, c), (ab, bc, ca)):
+                lay(*t, n, deep - 1)
+            return
+        if wet((a + b + c) / 3) < 0:
+            return
+        trio = [mat_at(p, n) for p in (a, b, c)]
+        if len(set(trio)) < 3 or moss.bm.faces.get(trio):
+            return
+        f = moss.bm.faces.new(trio)
+        if f.calc_area() > 0 and f.normal.dot(n) < 0:
+            f.normal_flip()
+        moss._tag({f}, "t_moss")
+
+    made = {}
+
+    def mat_at(p, n):
+        key = (round(p.x, 3), round(p.y, 3), round(p.z, 3))
+        if key not in made:
+            thick = min(0.05, max(-0.02, 0.16 * wet(p)))                          # its edge goes down into the rock
+            made[key] = moss.bm.verts.new(p + n * (thick + 0.012 * noise.noise(p * 14.0)))
+        return made[key]
+
+    for t in tris:
+        q = [vs[i] for i in t]
+        mid = sum(q, Vector()) / len(q)
+        if abs(mid.x) > 6.5 or not 0.0 < mid.z < 13.0 or len(q) != 3:
+            continue
+        n = (q[1] - q[0]).cross(q[2] - q[0])
+        if n.length < 1e-6:
+            continue
+        n.normalize()
+        seen = front(mid.x, mid.z)[0]
+        if mid.y > seen + 0.12:                                                   # behind the rock you see
+            continue
+        n = n if n.y < 0 else -n
+        if n.z < -0.25:
+            continue
+        side_ = max((q[i] - q[i - 1]).length for i in range(3))
+        lay(*q, n, 3 if side_ > 0.9 else 2 if side_ > 0.4 else 1)
+    seeps = 0
+    for _ in range(900):                                                          # ferns, rooted where the moss is thick
+        x, z = rng.choice((-1, 1)) * rng.uniform(1.5, 4.4), rng.uniform(0.7, 12.4)
+        y, n = front(x, z)
+        if y > 3.5 or n.z < 0.05 or wet(Vector((x, y, z))) < 0.22:
+            continue
+        V, F, U, _n = fern_art.plant(rng, fronds=9, seg=4, size=rng.uniform(0.34, 0.62))
+        root = Vector((x, y + 0.03, z))
+        uvs = {}
+        for face in F:
+            pts = []
+            for i in face:
+                q = Vector(V[i])
+                if q.y > 0:                                                       # no frond grows into the cliff
+                    q.y *= -0.35
+                q.z -= 0.5 * q.length ** 2 / 0.4                                  # they hang
+                v = moss.bm.verts.new(root + q)
+                pts.append(v)
+                uvs[v] = U[i]
+            f = moss.bm.faces.new(pts)
+            moss._tag({f}, "t_woodfern")
+            moss.own_uv[f] = {v: uvs[v] for v in pts}
+        seeps += 1
+        if seeps == 26:
+            break
     moss = moss.finish()
 
     bm = bmesh.new()
