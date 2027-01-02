@@ -144,8 +144,8 @@ def build_tail(body, z_top, z_cut, length, F):
             # B1984 (merfolk pass): the tail was a straight cone. It now keeps its fullness over the "thighs", draws in
             # at the "knees" and runs out in a slim stalk, as a seal's or dolphin's body does.
             ease = s * s * (3 - 2 * s)
-            shape = 1 - 0.80 * (0.35 * s + 0.65 * ease)
-            bulge = 1 + 0.10 * math.sin(math.pi * min(s / 0.4, 1.0)) - 0.05 * math.exp(-((s - 0.52) / 0.09) ** 2)
+            shape = 1 - 0.80 * (0.5 * s + 0.5 * ease)
+            bulge = 1 + 0.07 * math.sin(math.pi * min(s / 0.4, 1.0)) - 0.05 * math.exp(-((s - 0.52) / 0.09) ** 2)
             a = (a0 + 0.006) * shape * bulge * (0.96 if F else 1.0)
             b = (b0 + 0.006) * (1 - 0.70 * (0.4 * s + 0.6 * ease)) * bulge
             # closes inside the root of the fluke, flat before it is narrow: closed evenly, its tip stood out of the thinning
@@ -582,6 +582,12 @@ LOOSE = {'Marina': (3, 18, 16, -4, 6), 'Nereus': (-3, 15, 18, 6, -12), 'Coralyn'
          'Delphine': (2, 19, 17, -34, 4), 'Ondine': (-3, 16, 18, 2, -8), 'Thalassa': (4, 19, 16, -22, 2), 'Triton': (-4, 14, 17, 8, -24)}
 
 
+# How the tail rests, bone by bone down from the hips (degrees): out to one side and back again, knees forward and the stalk behind, and a slow turn
+REST_SIDE = (11, 8, -4, -14, -16, -10)
+REST_BACK = (-7, -2, 6, 9, 7, 5)
+REST_TURN = (4, 4, 3, 3, 2, 0)
+
+
 def make_mer_actions(arm, tail, F, loose=(3, 18, 16, -4, 6)):
     axes = finger_axes(arm)
     sweep = 19 if F else 26                  # how far the swimming arms close: the hands pass 2 to 5 cm outside the hips
@@ -597,6 +603,7 @@ def make_mer_actions(arm, tail, F, loose=(3, 18, 16, -4, 6)):
         # the upper arms hang close to the ribs with the elbows a little forward, and the forearms turn in, so the hands rest in
         # front of the hips instead of reaching out at whoever looks; each body leans its own way (`loose`)
         lean, near, far, fl, fr_ = loose
+        hip = 1 if lean > 0 else -1
         r = {'upperarm_l': [(Y, near + 3 * math.sin(ph)), (X, -8)], 'upperarm_r': [(Y, -far - 3 * math.sin(pr)), (X, -4)],
              'lowerarm_l': [(X, fl + 7 * math.sin(ph + 1)), (Z, -12)], 'lowerarm_r': [(X, fr_ + 7 * math.sin(pr + 1)), (Z, 10)],
              'hand_l': [(Y, 8 * math.sin(ph + 2)), (X, 12)], 'hand_r': [(Y, -8 * math.sin(pr + 2)), (X, 10)],
@@ -604,7 +611,10 @@ def make_mer_actions(arm, tail, F, loose=(3, 18, 16, -4, 6)):
              'spine_02': (X, -1.5 * math.sin(ph)), 'head': [(X, 2 * math.sin(ph + 0.5)), (Z, 5 * math.sin(ph - 0.9))],
              'pelvis': (X, 3 * math.sin(ph - 0.6)), **relaxed_hands(axes, 1.5, 3, ph)}
         for k, n in enumerate(tail):
-            r[n] = (X, (6 + 3 * k) * math.sin(ph - 0.7 * (k + 1)))
+            # B2050: from the front the tail hung as straight as a plumb line, and every body was its own mirror picture. It now
+            # lies in a long, lazy S to one side, trails back below the knees, turns a little, and the beat runs down it slantwise
+            r[n] = [(X, REST_BACK[k] + (5 + 2 * k) * math.sin(ph - 0.7 * (k + 1))),
+                    (Y, hip * (REST_SIDE[k] + (1.5 + 0.8 * k) * math.sin(ph - 0.7 * (k + 1) - 1.0))), (Z, hip * REST_TURN[k])]
         pose(arm, r); key_all(arm, fr)
     acts.append(act)
     # Swim: body pitched horizontal (head forward, -Y), strong strokes (1.2 s), arms swept back along the body

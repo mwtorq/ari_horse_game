@@ -722,7 +722,7 @@ void SplatmapFragment(
         * (1.0h - cliff) * (1.0h - snow);
     // Build 3765: 1.2 times by day and 1.8 at sunset, because the slope this is worked out from was wrong there
     // (WorldGroundNormal.hlsl). With a true slope no fitted numbers are needed: it is the tufts' own sum.
-    half3 tuftLight = (sun.color * (saturate(ndl) * sun.shadowAttenuation) + inputData.bakedGI * occlusion + lamps) * 0.95h;
+    half3 tuftLight = (sun.color * (saturate(ndl) * sun.shadowAttenuation) + inputData.bakedGI * occlusion + lamps) * 1.06h;      // 0.95 drew it a fifth darker than the tufts in true color (build 3769)
     light = lerp(light, tuftLight, grassy);
     light += sun.color * (StyleCaustic(inputData.positionWS, inputData.normalWS) * cast);
     albedo *= StyleRipple(inputData.positionWS);

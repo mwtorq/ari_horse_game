@@ -32,8 +32,8 @@ namespace Style
         const float Near = 0.0015f;
 
         static readonly Color SunTint = new Color(1.04f, 0.985f, 0.88f, 1f);
-        const float SunGain = 1.06f;
-        const float ShadowGain = 0.64f;                                          // 0.85 becomes about 0.54
+        const float SunGain = 0.95f;                                             // of a sun that is 1.2 since B2314 (1.06 of 1.0 before)
+        const float ShadowGain = 0.63f;                                          // 0.95 becomes about 0.6
         public static readonly Color SkyFill = new Color(1.16f, 1.22f, 1.40f, 1f);
         public static readonly Color SideFill = new Color(1.30f, 1.38f, 1.52f, 1f);
         public static readonly Color GroundFill = new Color(1.38f, 1.34f, 1.24f, 1f);  // warm light bounced up from the ground
