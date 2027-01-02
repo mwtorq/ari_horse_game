@@ -669,29 +669,85 @@ def float_hair(hair, body, arm, braid=False):
     from mathutils.bvhtree import BVHTree
     skin = BVHTree.FromPolygons([body.matrix_world @ v.co for v in body.data.vertices], [list(q.vertices) for q in body.data.polygons])
     loose = 0.0 if braid else min(1.0, reach / 0.65) ** 1.6                                          # shoulder-length hair parts less at its ends
-    moved = 0
+    # Corners at one place move as one, and every corner moves with its neighbors: moved one by one, the coarse locks
+    # creased into flat splinters beside the jaw and on the shoulders (build 3766).
+    spots, of = {}, []
     for v in hair.data.vertices:
         c = mw @ v.co
-        if c.z >= jaw: continue
+        of.append(spots.setdefault((round(c.x, 4), round(c.y, 4), round(c.z, 4)), len(spots)))
+    at = [Vector(k) for k in spots]
+    near = [set() for _ in at]
+    for e in hair.data.edges:
+        a, b = of[e.vertices[0]], of[e.vertices[1]]
+        if a != b: near[a].add(b); near[b].add(a)
+
+    def even(field, rounds, keep=0.35):
+        for _ in range(rounds):
+            field = [f * keep + sum((field[k] for k in nb), Vector()) * ((1 - keep) / len(nb)) if nb else f for f, nb in zip(field, near)]
+        return field
+
+    shift = []
+    for c in at:
+        if c.z >= jaw:
+            shift.append(Vector()); continue
         t = (jaw - c.z) / reach
         d = Vector((c.x - head.x, c.y - head.y, 0))
         out = d.normalized() if d.length > 1e-4 else Vector((0, 1, 0))
         a = math.pi / 2 if braid else math.atan2(out.y, out.x)                         # a braid swings in one piece
         ring = Vector((math.cos(a) * 1.9, math.sin(a) * 1.9, 3.0))                     # the lock this hair belongs to
-        fine = Vector((math.cos(a) * 6.5, math.sin(a) * 6.5, 7.0))
+        fine = Vector((math.cos(a) * 5.0, math.sin(a) * 5.0, 7.0))
         side = Vector((-out.y, out.x, 0))
         away = (0.10 + 0.13 * noise.noise(ring)) * reach ** 0.6 * t ** 1.4
-        swing = 0.085 * reach ** 0.6 * t * math.sin(c.z * 11.0 + 5.0 * noise.noise(ring * 1.7)) + 0.05 * loose * t * t * noise.noise(fine)
-        wave = 0.035 * t * math.sin(c.z * 15.0 + 4.0 * noise.noise(ring * 2.3 + Vector((0, 0, 5))))
+        swing = 0.12 * reach ** 0.6 * t * math.sin(c.z * 13.0 + 6.0 * noise.noise(ring * 2.2)) + 0.04 * loose * t * t * noise.noise(fine)
+        wave = 0.03 * t * math.sin(c.z * 19.0 + 6.0 * noise.noise(ring * 3.1 + Vector((0, 0, 5))))
         rise = reach * t ** 2.2 * (0.06 + 0.04 * loose + 0.34 * loose * max(0.0, 0.25 + noise.noise(fine)))
-        q = c + out * (away + wave) + side * swing + Vector((0, 0, rise))
-        hit, n, _, dist = skin.find_nearest(q, 0.12)
-        if hit is not None and (q - hit).dot(n) < 0.012:                               # never into the skin
-            q = hit + n * 0.012
-        v.co = iw @ q
-        moved += 1
+        shift.append(out * (away + wave) + side * swing + Vector((0, 0, rise)))
+    shift = even(shift, 2, 0.5)
+    for last in (False, False, False, True):                                           # never into the skin: the whole lock is lifted clear of it
+        push = []
+        for c, s_ in zip(at, shift):
+            q = c + s_
+            hit, n, _, dist = skin.find_nearest(q, 0.12) if c.z < jaw else (None,) * 4
+            short = (0.012 - (q - hit).dot(n)) * min(1.0, (jaw - c.z) / 0.06) if hit is not None else 0.0
+            push.append(n * short if short > 0 else Vector())
+        if not last:
+            push = [a + b * 0.5 for a, b in zip(push, even(push, 4))]
+        shift = [a + b for a, b in zip(shift, push)]
+    for v, k in zip(hair.data.vertices, of):
+        if at[k].z < jaw: v.co = iw @ (at[k] + shift[k])
     hair.data.update()
-    return moved
+    return sum(c.z < jaw for c in at)
+
+
+def hair_light(hair, arm, hull=0.42):
+    """Lights the hair as one rounded mass (B2050, build 3766). The locks are crossing sheets, and lit each by its own side
+    they alternated bright and black like splinters. Every corner now leans toward the direction out from the head (above
+    the jaw) or from the middle of the fall (below it), and never points inward."""
+    mw, me = hair.matrix_world, hair.data
+    turn = mw.to_3x3()
+    back = turn.transposed()                                                           # takes a world direction to the mesh's own normals
+    head = pc.bone_head_world(arm, 'head')
+    mid = Vector((head.x, head.y, head.z + 0.09))
+    pts = [mw @ v.co for v in me.vertices]
+    low = [p for p in pts if p.z < head.z]
+    fall = sum(low, Vector()) / len(low) if low else mid
+    sums = [Vector() for _ in pts]
+    for f in me.polygons:
+        n = (turn.inverted().transposed() @ f.normal).normalized() * f.area
+        for k in f.vertices: sums[k] += n
+    normals = []
+    for p, n in zip(pts, sums):
+        drop = min(1.0, max(0.0, (head.z + 0.04 - p.z) / 0.15))
+        core = mid.lerp(Vector((fall.x * 0.5 + head.x * 0.5, head.y, p.z)), drop)
+        out = (p - core).normalized()
+        n = n.normalized() if n.length > 1e-12 else out
+        if n.dot(out) < 0: n = -n
+        a = math.atan2(p.y - core.y, p.x - core.x)
+        lock = math.sin(a * 13 + 3.0 * noise.noise(Vector((math.cos(a) * 2, math.sin(a) * 2, p.z * 4))))      # rounded locks side by side
+        across = Vector((-math.sin(a), math.cos(a), 0)) * 0.4 * lock
+        normals.append((back @ (n * (1 - hull) + out * hull + across)).normalized())
+    me.normals_split_custom_set_from_vertices(normals)
+    return len(normals)
 
 
 def clear_under(body, top, rim=0.04, gap=0.008, above=None):      # B2050: 4 cm of skin stays under the hem (1.8 cm showed the hollow from below)
@@ -855,6 +911,8 @@ for name, c in CAST.items():
     pc.limit_tris(body, 14000)
     for o in objs.values(): pc.limit_tris(o, 8000)
     print('RESULT floating hair', float_hair(objs[c['hair'][0]], body, arm, 'braid' in c['hair'][0]))
+    if c['hair'][0] in ('long01', 'culturalibre_hair_01'):      # a braid, a bob and short cuts carry locks of their own in their shape
+        print('RESULT hair lit as one mass', hair_light(objs[c['hair'][0]], arm))
     if c['top']:
         clear_under(body, objs[c['top'][0]], rim=0.028)          # no wider than the strip drape() leaves in place
         drape(objs[c['top'][0]])

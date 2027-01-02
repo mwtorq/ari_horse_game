@@ -4233,6 +4233,10 @@ subprocess.run([sys.executable, "-I", os.path.join(os.path.dirname(os.path.abspa
 subprocess.run([sys.executable, "-I", os.path.join(os.path.dirname(os.path.abspath(__file__)), "brook_life.py"), OUT], check=True)
 # Sedge drifts, a second row of reeds and low willows over the two marshes' wet ground (B1984).
 subprocess.run([sys.executable, "-I", os.path.join(os.path.dirname(os.path.abspath(__file__)), "marsh_growth.py"), OUT], check=True)
+# The snow country's edge breaks up in patches and tawny grass, with pines in place of leafy trees (B1984).
+subprocess.run([sys.executable, "-I", os.path.join(os.path.dirname(os.path.abspath(__file__)), "snow_line.py"), OUT], check=True)
+# And the desert's, the sagebrush country's and the canyon's: patches of sand in dry grass, sagebrush in place of trees.
+subprocess.run([sys.executable, "-I", os.path.join(os.path.dirname(os.path.abspath(__file__)), "dry_line.py"), OUT], check=True)
 # Woods of old and young trees, and shrubs, ferns and fallen trunks along their edges by the roads (B1984).
 subprocess.run([sys.executable, "-I", os.path.join(os.path.dirname(os.path.abspath(__file__)), "tree_ages.py"), OUT], check=True)
 subprocess.run([sys.executable, "-I", os.path.join(os.path.dirname(os.path.abspath(__file__)), "wood_edges.py"), OUT], check=True)
@@ -4258,3 +4262,10 @@ subprocess.run([sys.executable, "-I", os.path.join(os.path.dirname(os.path.abspa
 subprocess.run([sys.executable, "-I", os.path.join(os.path.dirname(os.path.abspath(__file__)), "quarry_edge.py"), OUT], check=True)
 # The sea's edge runs smoothly along the beaches, not in 2 m steps (B1984).
 subprocess.run([sys.executable, "-I", os.path.join(os.path.dirname(os.path.abspath(__file__)), "smooth_shore.py"), OUT], check=True)
+# Coves and points along every pond and lake in place of exact ovals, then the water's depth from the finished ground (B1984).
+subprocess.run([sys.executable, "-I", os.path.join(os.path.dirname(os.path.abspath(__file__)), "pond_shores.py"), OUT], check=True)
+# again, on the new shores: its plants find the water's edge by themselves and the first set is taken out
+subprocess.run([sys.executable, "-I", os.path.join(os.path.dirname(os.path.abspath(__file__)), "seabed_life.py"), OUT], check=True)
+subprocess.run([sys.executable, "-I", os.path.join(os.path.dirname(os.path.abspath(__file__)), "water_depth.py"), OUT], check=True)
+# The map screen's painting, from the finished land (B1984).
+subprocess.run([sys.executable, "-I", os.path.join(os.path.dirname(os.path.abspath(__file__)), "map_ground.py"), OUT], check=True)

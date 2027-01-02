@@ -132,7 +132,10 @@ for m_ in ("LaundryLine", "Bramble", "YardShrubA", "YardShrubB"):
 ADD += [("blackberry", "YardShrubA", 5.7, -6.2, 30, 1.0, 0.03), ("blackberry", "YardShrubB", -5.8, -6.2, 200, 0.95, 0.03), ("blackberry", "LaundryLine", 10.5, 4.5, 78, 1.0, 0.0),
         ("blackberry", "Bramble", 17.2, -9.0, 20, 1.0, 0.02), ("blackberry", "Bramble", 20.2, -10.6, 130, 1.15, 0.02), ("blackberry", "Bramble", 23.2, -9.0, 260, 0.95, 0.02),
         ("blackberry", "Bramble", -28.0, -6.5, 80, 1.1, 0.02), ("blackberry", "Bramble", -28.5, -3.2, 190, 0.95, 0.02), ("blackberry", "Bramble", -6.5, -21.0, 300, 0.9, 0.02),
-        ("blackberry", "Bramble", 7.2, -19.5, 45, 1.05, 0.02), ("blackberry", "LogPile", 6.6, 0.5, 90, 0.45, 0.0)]
+        ("blackberry", "Bramble", 7.2, -19.5, 45, 1.05, 0.02), ("blackberry", "LogPile", 6.6, 0.5, 90, 0.45, 0.0),
+        # pots by the steps, and the well with a bench in the shade of a tree (set below)
+        ("blackberry", "FlowerPot", 1.75, -7.5, 0, 1.0, 0.0), ("blackberry", "FlowerPot", -1.75, -7.5, 70, 0.95, 0.0),
+        ("blackberry", "StoneWell", 9.8, -8.6, 25, 0.9, 0.0), ("blackberry", "Bench", 13.6, -4.6, 205, 1.0, 0.0)]
 # Hawk Ridge read as a lawn with a tower on it (B1984): a ledge of bedrock breaks out of the grass beside the tower, with
 # blackberry growing in its lee.
 ADD += [("hawkridge", "BeachRock", -7.0, 13.0, 20, 2.6, 0.45), ("hawkridge", "BeachRock", -4.0, 15.0, 110, 3.3, 0.6), ("hawkridge", "BeachRock", -0.9, 12.6, 200, 2.4, 0.4),
@@ -298,6 +301,71 @@ if main is not None and len(main["flat"]) > 2000:
                 banks += 1
             run += along + rf.uniform(16, 52)
     print(f"seabed_life: {banks} reed beds, stones and willows along Fern River")
+# Trees along the water (B1984, build 3766): where the rivers and brooks cross open country they ran between two lawns
+# like canals. A river grows its own trees: every 45 to 130 m of open bank gets a group of two to six, close to the water
+# and up the bank, of the kinds that grow nearest to it, old ones and saplings together. Nothing near a road, a building or
+# a crossing, none on sand, snow or rock. Ours carry a whole-and-a-half turn and a size in 64ths, so a rerun takes them out
+# and sets the same ones again.
+rg, groves = random.Random(1990), []
+if main is not None and len(main["flat"]) > 2000:
+    tp = os.path.join(OUT, "trees.bin")
+    had = np.frombuffer(zlib.decompress(open(tp, "rb").read()), "<f4").reshape(-1, 5)
+    ours = (had[:, 4] % 1 == 0.5) & (had[:, 3] * 64 % 1 == 0)
+    wild = had[~ours]
+    growth = ("ReedBed", "ReedBelt", "Reeds", "Cattails", "BrookStones", "BankWillow", "FernPatch", "DuneGrass", "BeachRock", "SaltPatch")
+    still = np.array([(p["x"], p["z"]) for p in props if p["m"] not in growth], np.float64)
+    low = np.array([(p["x"], p["z"]) for p in props if p["m"] in growth], np.float64)
+    lookouts = np.array([(757.0, -2074.0), (-363.9, 636.2), (-897.7, 2892.3)])            # views over the water that stay open
+    lawn = np.frombuffer(zlib.decompress(open(os.path.join(OUT, "splat.bin"), "rb").read()), np.uint8)
+    side_ = int(round((len(lawn) / 10) ** 0.5))
+    lawn = lawn.reshape(side_, side_, 10)
+
+    def green(x, z):
+        i, j = int((z + 4500) / 9000 * side_), int((x + 4500) / 9000 * side_)
+        cell = lawn[min(side_ - 1, max(0, i)), min(side_ - 1, max(0, j))].astype(int)
+        return cell[0] + cell[1] + cell[4] > 190                                 # grass, meadow or forest floor
+
+    if "blackberry" in P:                                                        # the homestead's yard trees: one over the bench, two at the back
+        groves += [(P["blackberry"][0] + dx, P["blackberry"][1] + dz, kind, size, turn) for dx, dz, kind, size, turn in
+                   ((14.8, -3.0, 1.0, 0.875, 120.5), (-7.5, 13.0, 0.0, 1.0, 40.5), (9.5, 15.0, 2.0, 0.9375, 250.5))]
+    for rv in data.get("rivers", []):
+        f = rv["flat"]
+        pts = [f[k:k + 4] for k in range(0, len(f), 4)]
+        ln = sum(math.hypot(b[0] - a[0], b[2] - a[2]) for a, b in zip(pts, pts[1:]))
+        if ln < 400:
+            continue
+        far = [0.0]
+        for a, b in zip(pts, pts[1:]):
+            far.append(far[-1] + math.hypot(b[0] - a[0], b[2] - a[2]))
+        for side in (-1, 1):
+            run = rg.uniform(10, 90)
+            while run < far[-1] - 20:
+                spot, here = at_bank(run, side), run
+                run += rg.uniform(45, 130)
+                if spot is None:
+                    continue
+                x, z, wy, tx, tz, nx, nz = spot
+                near = np.hypot(wild[:, 0] - x, wild[:, 1] - z)
+                if near.min() < 16:                                              # woods stand here already
+                    continue
+                kin = wild[np.argsort(near)[:9]]
+                if near[near.argsort()[8]] > 420:                                # no trees grow in this country
+                    continue
+                kind = rg.choice(list(kin[:, 2]))
+                for k in range(rg.choice((2, 3, 3, 4, 6))):
+                    along, up = rg.uniform(-16, 16), 2.6 + 15 * rg.random() ** 1.6
+                    gx, gz = x + tx * along + nx * up, z + tz * along + nz * up
+                    size = round(64 * float(rg.choice(list(kin[:, 3]))) * rg.choice((0.62, 0.8, 0.95, 1.1))) / 64
+                    if (not green(gx, gz) or ground(gx, gz) < wy + 0.45 or np.hypot(lanes[:, 0] - gx, lanes[:, 1] - gz).min() < 11
+                            or np.hypot(still[:, 0] - gx, still[:, 1] - gz).min() < 9 or np.hypot(low[:, 0] - gx, low[:, 1] - gz).min() < 2
+                            or np.hypot(lookouts[:, 0] - gx, lookouts[:, 1] - gz).min() < 24
+                            or any(math.hypot(q[0] - gx, q[1] - gz) < 3.6 for q in groves[-8:])):
+                        continue
+                    groves.append((gx, gz, kind if rg.random() < 0.8 else rg.choice(list(kin[:, 2])), min(1.890625, max(0.3125, size)), rg.randrange(360) + 0.5))
+    now = np.concatenate([wild, np.array(groves, "<f4").reshape(-1, 5)]).astype("<f4")
+    if now.shape != had.shape or not np.array_equal(now, had):
+        open(tp, "wb").write(zlib.compress(now.tobytes(), 9))
+print(f"seabed_life: {len(groves)} trees along the rivers and brooks and at Blackberry Homestead")
 # The ponds and the brooks (B1984, build 3756): smooth pools and dark ribbons with nothing growing beside them. Each pond
 # gets reed stands on part of its shore with cattails at their ends and stones between, the rest left open where horses
 # come down to drink. Along a brook one bank is grown over every 25 to 65 m: cattails, reeds, mossy stones and a willow.
