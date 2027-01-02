@@ -1924,14 +1924,14 @@ namespace World.EditorTools
                     ("world-city-carousel", new Vector2(3601.0f, 3779.0f), new Vector2(3596.0f, 3794.0f), 1.9f),   // B1538
                     ("world-lm-inside-courthouse", new Vector2(3524.0f, 3565.5f), new Vector2(3524.0f, 3576.0f), 3.7f),
                     ("world-lm-inside-cathedral-west", new Vector2(3302.0f, 3591.0f), new Vector2(3302.0f, 3560.0f), 1.9f),   // the rose window and west piers (B1267)
-                    ("world-water-copper-pond", new Vector2(1946.8f, 323.4f), new Vector2(1993.0f, 385.0f), 2.2f),
-                    ("world-water-ranger-pond", new Vector2(-535.6f, 3317.4f), new Vector2(-504.4f, 3359.0f), 2.2f),
+                    ("world-water-copper-pond", new Vector2(1979.0f, 430.5f), new Vector2(1964.0f, 380.0f), 2.0f),   // from the bank (B1984): 26 m back it was mostly lawn
+                    ("world-water-ranger-pond", new Vector2(-499.0f, 3386.0f), new Vector2(-506.0f, 3350.0f), 2.0f),   // from the bank, as Copper Pond
                     ("world-water-hollis-pond", new Vector2(2331.5f, 1988.2f), new Vector2(2350.0f, 2012.8f), 3.4f),
                     ("world-water-timber-pond", new Vector2(3255.2f, 1125.3f), new Vector2(3279.0f, 1157.0f), 3.4f),
                     ("world-water-eastfield-pond", new Vector2(3519.5f, -465.0f), new Vector2(3536.0f, -443.0f), 3.4f),
                     ("world-water-tanner-pond", new Vector2(1083.0f, -1283.0f), new Vector2(1100.0f, -1276.0f), 2.0f),   // from the bank: 58 m back, the water was a thin strip
-                    ("world-water-whitfield-pond", new Vector2(-438.0f, -843.0f), new Vector2(-420.0f, -820.0f), 2.4f),
-                    ("world-water-juniper-pond", new Vector2(-505.0f, -2676.0f), new Vector2(-484.0f, -2648.0f), 2.2f),
+                    ("world-water-whitfield-pond", new Vector2(-444.5f, -824.0f), new Vector2(-409.0f, -819.0f), 2.0f),   // from the bank (B1984): the pond was not in the picture
+                    ("world-water-juniper-pond", new Vector2(-471.0f, -2625.0f), new Vector2(-494.0f, -2655.0f), 2.0f),   // from the bank (B1984): the water was a line across the desert
                     ("world-water-mesa-tank", new Vector2(1122.0f, -2902.0f), new Vector2(1120.5f, -2870.0f), 2.4f),
                     ("world-water-coyote-spring", new Vector2(-1490.5f, -2458.4f), new Vector2(-1479.0f, -2443.0f), 3.4f),
                     ("world-water-castle-pond", new Vector2(509.9f, 3162.5f), new Vector2(529.0f, 3188.0f), 3.4f),
@@ -1989,6 +1989,7 @@ namespace World.EditorTools
                     ("world-seabed-willowmere-mere", new Vector2(-2008.0f, 834.0f), new Vector2(-1998.0f, 856.0f), 1.6f),
                     ("world-seabed-sunflowers", new Vector2(-942.0f, -222.0f), new Vector2(-1000.0f, -205.0f), 2.4f),
                     ("world-seabed-rodeo", new Vector2(-990.0f, 264.0f), new Vector2(-1005.0f, 212.0f), 3.0f),   // at the arena rail: the barrels on the dirt, the stands and tents behind
+                    ("world-seabed-rodeo-chutes", new Vector2(-1016.5f, 235.5f), new Vector2(-1028.0f, 229.5f), 1.8f),   // the chutes up close (B1984)
                     ("world-seabed-polo-stand", new Vector2(-2532.0f, -182.0f), new Vector2(-2566.0f, -200.0f), 1.8f),   // B1984: the stand, tents and benches
                     ("world-seabed-polo", new Vector2(-2496.0f, -64.0f), new Vector2(-2512.0f, -200.0f), 2.2f),   // 13 m behind the north goal, looking down the field through it (build 3748: the goal was a speck in a lawn)
                     ("world-seabed-polo-ponies", new Vector2(-2521.5f, -62.5f), new Vector2(-2529.0f, -71.0f), 1.7f),   // 9 m from the two ponies at the rail behind the north goal (build 3748: 45 m off, they were specks)

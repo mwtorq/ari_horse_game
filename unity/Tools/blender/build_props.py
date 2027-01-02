@@ -6,6 +6,8 @@ committed CC0 dry-grass photo.
 """
 import bpy, bmesh, sys, os, json, math
 import numpy as np
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+import hay_bales
 from mathutils import Vector, Matrix
 from PIL import Image, ImageFilter
 
@@ -173,7 +175,9 @@ for item in layout:
         R = Matrix.Rotation(rot, 4, 'Z')
         p = Vector(c) + (R @ Vector((off, 0, 0)))
         m.box("hay_twine", p, (0.012, BW + 0.012, BH + 0.012), rot=rot)
-export(m.finish())
+stack = m.finish()
+hay_bales.bales(stack)                                                   # packed straw in place of the boxes (B1984)
+export(stack)
 
 # ---------------------------------------------------------------- practice jump
 m = Mesh("JumpRail")
@@ -242,6 +246,8 @@ mat("pump_iron", color=[0.10, 0.17, 0.13], smoothness=0.38, metallic=0.35)
 mat("pump_pad", base="Textures/stone_base_diff.jpg", color=[0.9, 0.9, 0.88], smoothness=0.1)
 mat("hay", base="Textures/hay_diff.jpg", color=[1, 1, 1], smoothness=0.05)
 mat("hay_twine", color=[0.85, 0.42, 0.12], smoothness=0.2)
+mat("hay_bale", base="Textures/straw_bed_diff.jpg", normal="Textures/straw_bed_nor.jpg", color=[1.0, 0.95, 0.8], smoothness=0.05)
+mat("bale_string", color=[0.5, 0.4, 0.27], smoothness=0.1)
 mat("jump_white", base="Textures/paint_white_diff.jpg", color=[1, 1, 0.99], smoothness=0.3)
 mat("jump_red", color=[0.72, 0.1, 0.09], smoothness=0.35)
 mj["materials"] = list(M.values())

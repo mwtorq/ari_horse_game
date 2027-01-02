@@ -815,6 +815,7 @@ Each sport has a venue out in the countryside, with a host:
   - Hay stacks everywhere in the country are stacked square bales with soft corners, sunk twine and loose stalks, one pulled off and leaning on the end.
   - The Rodeo Grounds have a second stand and two show tents, the Cattle Drive Camp a wind pump and another tent, Hawk Ridge a ranger's tent, and the flats a herder's tent by the well.
   - The rodeo's grandstands are covered wooden bleachers, with a tin roof on posts and rafters, a board-and-batten back wall, aisle stairs with a handrail at both ends and a capped front rail.
+  - Three numbered plank chutes stand at the end of the rodeo arena, with swinging gates, iron latches and a walk behind them for the hands.
   - Its judge's booth stands on a lap-sided base with a store door, with counters and open windows on three sides, steps up to a landing, a tin gable roof and a pair of loudspeaker horns.
   - The run-in sheds at the Bison Ranch and the homesteads have white corner boards, a few patched boards, kick boards, a hay rack, straw bedding and tied bales inside, and a gutter that runs into a rain barrel.
   - On the polo field a few people stand along the grandstand rail, four polo ponies wait tied at the rails behind it, and two more at the rail behind the north goal.
@@ -868,6 +869,7 @@ Each sport has a venue out in the countryside, with a host:
   - The windows go dark one by one toward midnight, and only a few stay lit in the small hours.
   - Downtown has a street lamp halfway along each block as well as at the corners, and streets full of lamps are brighter than open country.
   - Homes glow in warm lamplight, a few only in the blue of a television, and offices in soft or cool white, floor by floor (B2339).
+  - Behind the big panes at the foot of office towers and landmarks is one lit hall, with washed stone walls, columns, elevator doors, a desk and rows of ceiling lamps, dimmed in the small hours (B2466).
   - On a traffic signal only the lamp that is on glows after dark (B2341).
   - Light from shop windows and bus shelters falls on the bricks and sidewalk squares in front of them, joints and all (B2343).
 - **lit signs at night**: after dark every shop's name board and the city landmarks' big letters glow in their own paint colors, as if a lamp shone on each, coming on through dusk with the windows
@@ -889,6 +891,7 @@ Each sport has a venue out in the countryside, with a host:
   - Low bars of cobbles, pebbles and drift sticks lie along Fern River's waterline and by the Old Stone Bridge.
   - Fern River glides in long smooth reaches that mirror the trees, between banks of dark earth and sedge with sand bars here and there.
   - The brooks have the same dark earth banks.
+  - Groups of old and young trees stand on the banks of Copper Pond, which lay bare in its meadow.
   - Clumps of tall sedge stand along every river, brook and pond at the waterline and hang over it, with gaps of open bank between, and no grass grows under the water.
   - Ponds and lakes have coves, points and muddy rims.
   - In winter the ponds and Mirror Lake freeze over while the creeks and rivers keep running, and a horse can still drink there (it breaks the ice); the desert oasis and the canyon pools never freeze.
@@ -1620,12 +1623,15 @@ Use those only for testing a branch.
 - **Rundown at the start, repaired by you:** broken fence runs and gate, broken stall gates and roof holes in the barn, a seized pump and leaky trough, tired paint, a sagging gutter, loose porch boards, weeds and junk piles.
   - Each spot is fixed with boards, nails and paint (bought at Mark's Equipment) and a short hold-to-fix action.
   - Finishing all of them pays a bonus, and the ranch then matches the "farm fifteen years ago" photo.
+  - The old barn's red paint has gone chalky and worn off board by board to gray wood, and its tack room door is as worn as the walls until you repair the barn.
+  - Its roof is sheets of ribbed iron, with the ribs running down the slope and rust running down them from the laps and nails.
 - **Walk-in barn** with a center aisle and six stalls with plank partitions and hinged gates on posts.
   - Ride a horse into a free stall and get off to make it that horse's stall; it starts there in later games.
   - Each stall's front has a brass name plate on a walnut board with the name of the horse that lives there (B1759).
   - A horse stands well back in its stall, and one too long for it turns its head aside, so its nose stays behind the boards (B1877).
   - The plate changes by itself when a horse moves, is sold or gets a new name, shows a young foal under its mother, and reads the stall's number while nobody lives there.
   - Bedding, water buckets, lamps, hay bales, the hand pump and trough are inside.
+  - Hay bales on the ranch and at Rosa's and Juan's barns are packed straw with soft corners, held by two sunk strings, with stalks sticking out of the ends (B1984).
 - **Barn wings:** Mark's Equipment sells two, each with four more stalls (B1852).
   - The first costs 1,500 coins from level 5, leans on the side of the barn and has stalls 7 to 10.
   - The second costs 2,000 coins from level 10, stands in a row behind the barn, has stalls 11 to 14 and needs the first one.
@@ -1898,6 +1904,8 @@ Use those only for testing a branch.
   - Horses for sale always stand level and square, wherever the horse they were copied from happened to be grazing.
   - A new horse goes to the lowest free stall.
   - Horses for sale stand bare, with no saddle or bridle; each card shows the horse's speed, jump, turn, obedience, calm and dressage, and the horse comes with those stats; Rosa's pen and Juan's stud barn show only horses your level allows (B494).
+  - Rosa's barn is white with a green metal roof whose ribs run down the slope, and Juan's has flat stained boards under clay tiles (B1984).
+  - Your farm stand has a rusty corrugated tin roof (B1984).
 - **Your horses list:** "Horses" on the three-dot list shows every horse you own with a small picture of it as it looks now, its name, breed, stats, where it is now, the day it became yours, what you paid and what it could be sold for.
   - A mare in foal says so under her name, with how far along she is and the days to go, and her family page says it too (B1796).
   - A pregnant mare can't be sold: the list says so where her Sell button would be (B1817).
@@ -2526,6 +2534,8 @@ Use those only for testing a branch.
     - The swing seats hang in a deep curve from steel triangles on the chains and close around the children's hips.
   - The slide tower's blue panel holds a tic-tac-toe game of nine yellow blocks on steel rods.
   - A pail, a shovel and two sand castles lie in the sandbox.
+  - A brown spring horse with a cream mane stands by the swings, and two schoolbags and a kick scooter are left along the timbers (B2468).
+  - The slide tower, the slide, the seesaw's frame, the spring horse and the swings' legs are solid, so you ride and walk around them (B2468).
   - The playground looks used: loose gray and brown wood chips, paint chipped down to rust on the steel, a slide scuffed pale down the middle, split and weathered timbers, and bare earth under the swings and at the foot of the slide.
   - On the lawn beside the playground, two children throw a red ball to each other.
     - Soft shade lies under the tower, slide, seesaw and posts and along the timbers (B2337).
@@ -2558,6 +2568,7 @@ Use those only for testing a branch.
   - Red and white flowers grow around the shrub in each planter and change with the seasons (B2233).
   - Steel bike racks stand at the curb where there is room for the bicycles locked to them (B2226).
     - Each bicycle is tied to its hoop with a cable lock through the rear wheel.
+    - Two kinds stand there, a city bicycle with a basket and a trail bicycle with knobby tires and a water bottle, in six colors and parked facing either way (B2467).
   - The bicycles have black tires, steel rims and spokes, a leather saddle and a black basket, with only the frame and fenders painted (B2263).
   - The racks are mottled gray galvanized steel (B2234).
   - Some buildings have a cafe table or two outside with a pair of chairs you can sit on (B2041).
@@ -2657,6 +2668,7 @@ Use those only for testing a branch.
   - Through its windshield and back window you look down the whole lit bus, with the ceiling, the aisle and the riders getting smaller toward the far end (B2345).
   - From the sidewalk at night the riders sit inside the bus under its lit ceiling and slide behind the window posts as it passes (B2348).
   - After dark the windows are lit from inside and show the same seats, riders and driver, and the amber route sign over the windshield reads "12 City Loop".
+  - The route sign is made of round amber lamps you can pick out close up, 128 across and 16 high, as on a real bus (B2462).
   - About one walker in four who passes a shelter stops there to wait for a while.
   - When a bus pulls up, people waiting nearby walk up to the doors and get on, and now and then one or two step off and walk away along the sidewalk.
 - **Riding the city bus** (B1547): walk up to any bus shelter, tap Take the bus, and pick a city landmark from the list, which gives the length of each ride.
@@ -2792,6 +2804,7 @@ Use those only for testing a branch.
   - Its benches are long drilled faces of real cut stone with fine joints and seepage stains (B2355).
   - Each face shows broad split planes, level beds, drill lines and dark cracks (B2454).
   - The pit's walls stand clean from top to bottom, with no points of ground poking through the stone (B2460).
+  - Every haul ramp is edged with cut stone whose top runs down with the ramp, and the ramps into the pit are at least 11 ft wide (B2465).
   - The top of the quarry's wall runs down evenly with the hill, and the edge of the pit is bare dusty stone (B2429).
   - Fresh stone deep in the pit is paler than the weathered wall above, and broken stone lies at the feet of the faces (B2429).
   - The gallery's entrance, the waiting blocks and the derrick's load are chipped, hand-split stone.

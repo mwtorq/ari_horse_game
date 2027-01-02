@@ -634,6 +634,40 @@
    "instancing": false
   },
   {
+   "name": "hay_bale",
+   "base": "Textures/straw_bed_diff.jpg",
+   "normal": "Textures/straw_bed_nor.jpg",
+   "metallicGloss": "",
+   "occlusion": "",
+   "color": [
+    1.0,
+    0.95,
+    0.8
+   ],
+   "smoothness": 0.05,
+   "metallic": 0.0,
+   "cull": "back",
+   "alphaClip": 0.0,
+   "instancing": false
+  },
+  {
+   "name": "bale_string",
+   "base": "",
+   "normal": "",
+   "metallicGloss": "",
+   "occlusion": "",
+   "color": [
+    0.5,
+    0.4,
+    0.27
+   ],
+   "smoothness": 0.1,
+   "metallic": 0.0,
+   "cull": "back",
+   "alphaClip": 0.0,
+   "instancing": false
+  },
+  {
    "name": "jump_white",
    "base": "Textures/paint_white_diff.jpg",
    "normal": "",

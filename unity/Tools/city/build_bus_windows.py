@@ -13,15 +13,16 @@ import sys
 import bpy
 import numpy as np
 from mathutils import Vector
-from PIL import Image, ImageDraw, ImageFilter, ImageFont
+from PIL import Image, ImageFilter
 
 HERE = os.path.dirname(os.path.abspath(__file__))
+sys.path.insert(0, HERE)
+from bus_led import SIGN, sign                                           # noqa: E402
 OUT = os.environ.get('BUS_OUT') or os.path.normpath(HERE + '/../../Assets/CityLife')
 ASSETS = os.path.normpath(HERE + '/../../Assets')
 # Two rows for the sides (seen from the curb side, then from the street side), then the windshield, the back window and the
 # route sign. Each side row shows y 0.4 to 3.0 over the whole length.
 ATW, ATH, ROW, LOW = 2048, 1024, 384, 256
-SIGN = (1024, 768, 1024, 128)
 # The windshield and the back window (B2345): place on the sheet, and the glass itself (middle height, width, height). Seen from
 # 9 m off with real depth, so the riders get smaller toward the far end and the lit ceiling shows over them. They were flat views,
 # at night a row of cut-out people on black. end_uv in build_bus_outside.py has the same numbers.
@@ -89,16 +90,7 @@ front, back = through('front', 1), through('back', -1)
 
 at = Image.new('RGB', (ATW, ATH), (10, 10, 12))
 at.paste(curb, (0, 0)); at.paste(far, (0, ROW)); at.paste(front, ENDS['front'][0][:2]); at.paste(back, ENDS['back'][0][:2])
-d = ImageDraw.Draw(at)
-# The route sign: amber dots on black.
-sx, sy, sw, sh = SIGN
-d.rectangle((sx, sy, sx + sw, sy + sh), fill=(10, 9, 8))
-led = Image.new('L', (256, 32), 0)
-ImageDraw.Draw(led).text((128, 16), '12  City Loop', font=ImageFont.truetype(f'{ASSETS}/Fonts/Resources/GameFont/Signika-Bold.ttf', 27), fill=255, anchor='mm')
-for j in range(32):
-    for i in range(256):
-        on = led.getpixel((i, j)) > 110
-        d.ellipse((sx + i * 4, sy + j * 4, sx + i * 4 + 2.6, sy + j * 4 + 2.6), fill=(255, 170, 44) if on else (40, 28, 14))
+at.paste(sign(), SIGN[:2])                                              # the route sign's amber lamps (bus_led.py)
 at.save(OUT + '/Art/Bus_Windows.jpg', quality=92, subsampling=0)
 # By day the glass is tinted and mirrors the street: the sky high in each pane, the dark fronts of buildings lower down, and
 # the inside only faintly behind them.

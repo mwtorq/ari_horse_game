@@ -362,6 +362,37 @@ if main is not None and len(main["flat"]) > 2000:
                             or any(math.hypot(q[0] - gx, q[1] - gz) < 3.6 for q in groves[-8:])):
                         continue
                     groves.append((gx, gz, kind if rg.random() < 0.8 else rg.choice(list(kin[:, 2])), min(1.890625, max(0.3125, size)), rg.randrange(360) + 0.5))
+    # A pond out in an open meadow was a plain hole in a lawn (Copper Pond, build 3770): three groups of trees on its bank. Most
+    # ponds lie among trees already, and the side its picture is taken from stays open.
+    rp = random.Random(2711)
+    lookouts = np.array([(1979.0, 430.5)])
+    for rv in data.get("rivers", []):
+        f = rv["flat"]
+        pts = [f[k:k + 4] for k in range(0, len(f), 4)]
+        ln = sum(math.hypot(b[0] - a[0], b[2] - a[2]) for a, b in zip(pts, pts[1:]))
+        if rv is main or ln >= 130 or len(pts) < 9 or max(q[3] for q in pts) < 14 or pts[0][1] < 0.6:
+            continue
+        cx, wy, cz = pts[len(pts) // 2][:3]
+        near = np.hypot(wild[:, 0] - cx, wild[:, 1] - cz)
+        kin = wild[np.argsort(near)[:9]]
+        if (near < ln / 2 + 25).sum() > 5 or np.sort(near)[8] > 420 or cz < -2300:
+            continue
+        th0 = rp.uniform(0, math.tau)
+        for g in range(3):
+            th, kind = th0 + g * rp.uniform(1.7, 2.3), rp.choice(list(kin[:, 2]))
+            for k in range(rp.choice((6, 8, 9))):
+                a = th + rp.uniform(-0.38, 0.38)
+                t = bank(cx, cz, math.cos(a), math.sin(a), wy, ln / 2 + 8)
+                if t is None:
+                    continue
+                t += 2.8 + 12 * rp.random() ** 1.5
+                gx, gz = cx + t * math.cos(a), cz + t * math.sin(a)
+                size = round(64 * float(rp.choice(list(kin[:, 3]))) * rp.choice((0.7, 1.0, 1.25, 1.5))) / 64
+                if (not green(gx, gz) or ground(gx, gz) < wy + 0.4 or np.hypot(lanes[:, 0] - gx, lanes[:, 1] - gz).min() < 11
+                        or np.hypot(still[:, 0] - gx, still[:, 1] - gz).min() < 9 or np.hypot(low[:, 0] - gx, low[:, 1] - gz).min() < 2
+                        or np.hypot(lookouts[:, 0] - gx, lookouts[:, 1] - gz).min() < 20 or any(math.hypot(q[0] - gx, q[1] - gz) < 4.5 for q in groves[-12:])):
+                    continue
+                groves.append((gx, gz, kind if rp.random() < 0.7 else rp.choice(list(kin[:, 2])), min(1.890625, max(0.3125, size)), rp.randrange(360) + 0.5))
     now = np.concatenate([wild, np.array(groves, "<f4").reshape(-1, 5)]).astype("<f4")
     if now.shape != had.shape or not np.array_equal(now, had):
         open(tp, "wb").write(zlib.compress(now.tobytes(), 9))
@@ -507,6 +538,11 @@ if main is not None and len(main["flat"]) > 2000:
                                   "s": [big, big, round(rv_.uniform(0.85, 1.15), 2)], "col": 0, "c": -1, "life": "seabed"})
                     bars += 1
                 run += rv_.uniform(14, 44) if wide else rv_.uniform(0, 6)
+# The rodeo's chutes at the arena's west end, their gates to the dirt and their walk along its fence (B1984).
+if "rodeo" in P:
+    x, z = P["rodeo"][0] - 26.6, P["rodeo"][1]
+    low_ = min(ground(x - u, z + v) for u in (0.8, 1.9, 3.0) for v in (-4.6, 0.0, 4.6))
+    props.append({"m": "RodeoChutes", "x": round(x, 3), "y": round(low_, 3), "z": round(z, 3), "r": 90.0, "s": [1, 1, 1], "col": 2, "c": -1, "life": "seabed"})
 # A stew pot on its tripod over every campfire of the open country, with the coffee beside it (B1984). Not where the cooking
 # side of the ring is already taken.
 fires = 0

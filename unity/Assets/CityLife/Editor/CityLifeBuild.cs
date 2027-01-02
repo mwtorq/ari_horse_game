@@ -2602,14 +2602,15 @@ namespace CityLife.EditorTools
                                 // 17 cm off the hoops, so its near pedal reaches into the hoop's opening and nothing touches.
                                 for (int end = -1; end <= 1; end += 2)
                                 {
-                                    bool here = ride.NextDouble() < 0.6; int paint = ride.Next(4);
+                                    // Two kinds, parked facing either way (B2467): a city bicycle with a basket and a trail bicycle.
+                                    bool here = ride.NextDouble() < 0.72, trail = ride.NextDouble() < 0.45, flip = ride.NextDouble() < 0.5; int paint = ride.Next(trail ? 1 : 0, trail ? 6 : 4);
                                     if (!here) continue;
                                     var bike = new GameObject("StreetBike_" + bikes).transform;
                                     bike.SetParent(holder, false);
-                                    bike.SetPositionAndRotation(c + rot * new Vector3(end * 0.8f + 0.05f, 0f, -end * 0.17f), rot);
-                                    if (!CurbKit("Bike", bike, paint, end)) { UnityEngine.Object.DestroyImmediate(bike.gameObject); continue; }
+                                    bike.SetPositionAndRotation(c + rot * new Vector3(end * 0.8f + (flip ? -0.05f : 0.05f), 0f, -end * 0.17f), flip ? rot * Quaternion.Euler(0f, 180f, 0f) : rot);
+                                    if (!CurbKit(trail ? "Trail" : "Bike", bike, paint, flip ? -end : end)) { UnityEngine.Object.DestroyImmediate(bike.gameObject); continue; }
                                     Box(bike, new Vector3(0.02f, 0.52f, 0f), new Vector3(1.7f, 1.0f, 0.12f));
-                                    propFeet.Add(("Bike", bike.position, rot));
+                                    propFeet.Add(("Bike", bike.position, bike.rotation));
                                     bikes++;
                                 }
                                 racks++;
@@ -4681,7 +4682,7 @@ namespace CityLife.EditorTools
         {
             var lit = Shader.Find("Universal Render Pipeline/Lit");
             if (lit == null || (curbPaint != null && curbPaint.Length > 0 && curbPaint[0] != null)) return curbPaint;
-            return curbPaint = new[] { new Color(0.15f, 0.34f, 0.39f), new Color(0.55f, 0.17f, 0.15f), new Color(0.74f, 0.71f, 0.63f), new Color(0.13f, 0.14f, 0.15f) }.Select((c, i) =>
+            return curbPaint = new[] { new Color(0.15f, 0.34f, 0.39f), new Color(0.55f, 0.17f, 0.15f), new Color(0.74f, 0.71f, 0.63f), new Color(0.13f, 0.14f, 0.15f), new Color(0.72f, 0.33f, 0.10f), new Color(0.30f, 0.45f, 0.24f) }.Select((c, i) =>
             {
                 var m = new Material(lit) { name = "Curb_Enamel_" + i };
                 m.SetColor("_BaseColor", c);
@@ -4738,7 +4739,7 @@ namespace CityLife.EditorTools
             if (kind == "Prop_Planter")                                                // near to about 18 m, gone past about 77 m
                 steps = new[] { new LOD(0.05f, new[] { Part("Curb_Planter", true, curbMat), Part("Curb_Planter_Leaves", true, curbLeaf) }),
                                 new LOD(0.012f, new[] { Part("Curb_Planter_Far", false, curbMat), Part("Curb_Planter_Far_Leaves", false, curbLeaf) }) };
-            else if (kind == "Bike")
+            else if (kind == "Bike" || kind == "Trail")
             {
                 // A cable lock holds it to the hoop's post beside its rear wheel (B2457): side is where the hoop stands.
                 var tie = side != 0 ? Part("Curb_Lock", false, curbMat) : null;
@@ -4748,9 +4749,9 @@ namespace CityLife.EditorTools
                     tie.transform.localRotation = Quaternion.Euler(0f, side > 0 ? 0f : 180f, 0f) * tie.transform.localRotation;
                 }
                 else if (side != 0) Debug.LogWarning("[CityLife] bicycle locks FAIL: no Curb_Lock in Curb_Kit.fbx");
-                var near = Part("Curb_Bike", true, curbMat, curbPaint[paint % curbPaint.Length]);
+                var near = Part("Curb_" + kind, true, curbMat, curbPaint[paint % curbPaint.Length]);
                 steps = new[] { new LOD(0.10f, tie != null ? new[] { near, tie } : new[] { near }),
-                                new LOD(0.022f, new[] { Part("Curb_Bike_Far", false, curbMat, curbPaint[paint % curbPaint.Length]) }) };
+                                new LOD(0.022f, new[] { Part("Curb_" + kind + "_Far", false, curbMat, curbPaint[paint % curbPaint.Length]) }) };
             }
             else if (kind == "Prop_Rack")
                 steps = new[] { new LOD(0.03f, new[] { Part("Curb_Rack", true, curbMat) }) };
@@ -6215,6 +6216,7 @@ namespace CityLife.EditorTools
                     placed++;
                 }
             }
+            if (play != null) CityPlayground.Solid(play.transform);
             if (play != null) { play.swingKids = swingKids.ToArray(); play.seesawKids = seesawKids.ToArray(); play.catchKids = catchKids.ToArray(); }
             if (play != null && catchKids.Count == 2)
             {
