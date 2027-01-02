@@ -103,16 +103,16 @@ def hair_style(o, b, arm):
                 _, k, u, q = best
                 sg[i] = k; hn[i] = q @ segs[k][3]; hs[i] = q @ SIDE
                 bk = (k, min(11, int(u * 12)))
-                if (bk not in key or hn[i] > key[bk][0]) and not (mane == "foal" and "Hair" in dom[i] and bk in key and "Hair" not in dom[key[bk][2]]):
+                if (bk not in key or hn[i] > key[bk][0]) and not (mane in ("foal", "brush") and "Hair" in dom[i] and bk in key and "Hair" not in dom[key[bk][2]]):
                     key[bk] = (hn[i], hs[i], i)
                 key.setdefault(("v", i), bk)
             crest = [(P[v[2]].copy(), segs[sg[v[2]]][3], v[2]) for kk, v in key.items() if kk[0] != "v"]
             if mane in ("pulled", "grown"):
                 pull_mane(o, P, dom, segs, sg, SIDE, 0.55 if mane == "pulled" else 1.0)
                 extra_ = comb_over(o, arm)
-            for i in m if mane not in ("pulled", "grown") else ():
+            for i in m if mane == "roached" else ():
                 top, stop, _ = key[key[("v", i)]]
-                keep = 0.3 if mane == "roached" else 0.15
+                keep = 0.3
                 n2, s2 = top + (hn[i] - top) * keep, stop + (hs[i] - stop) * keep
                 P[i] = P[i] + (n2 - hn[i]) * segs[sg[i]][3] + (s2 - hs[i]) * SIDE
     t_ = np.where(cls == 2)[0]
@@ -134,7 +134,7 @@ def hair_style(o, b, arm):
     print("hair style", b.get("name"), mane, tail)
     if mane in ("pulled", "grown") and len(m) and segs: return extra_
     if mane == "brush" and len(m) and segs:
-        return brush(o, arm, crest, gname)
+        return foal_fuzz(o, arm, crest, gname, m, cls, True)
     if mane == "foal" and len(m) and segs:
         return foal_fuzz(o, arm, crest, gname, m, cls)
 
@@ -331,17 +331,28 @@ def crest_line(crest):
     return crest, sm, cum
 
 
-def foal_fuzz(o, arm, crest, gname, mane, cls):
+def foal_fuzz(o, arm, crest, gname, mane, cls, standing=False):
     """A young foal's mane (B1984): no long hair yet, only soft short tufts standing up along the crest, uneven and
     leaning every way. The grown mane is taken off; the forelock is drawn in to a small tuft. Cards use the hair
     picture's block of short tufts (roots at u 0.985, tips at u 0.815, v 0.65 to 0.95). Same maths as
-    BreedSetup.FoalFuzz."""
-    crest, sm, cum = crest_line(crest); L = cum[-1]
+    BreedSetup.FoalFuzz. standing: the Fjord's grown mane, cut to stand up, with its long forelock."""
+    crest, sm, cum = crest_line(crest)
+    if standing:            # one line from poll to withers, not the wandering one the old mane's locks leave
+        up = np.array([c[1] for c in crest]); last = len(sm) - 1
+        for _ in range(40):
+            was, old = sm.copy(), up.copy(); sm[1:-1, 0] = (was[:-2, 0] + was[2:, 0]) / 2
+            up[1:-1] = old[:-2] + old[1:-1] + old[2:]; up /= np.linalg.norm(up, axis=1, keepdims=True)
+        crest = [(c[0], u, c[2]) for c, u in zip(crest, up)]
+        brow = np.mean([np.array(o.matrix_world @ v.co) for v, k in zip(o.data.vertices, cls) if k == 0], axis=0)
+        first = np.linalg.norm(sm[0] - brow) < np.linalg.norm(sm[-1] - brow); a, c = (0, len(sm) // 5) if first else (last, last - len(sm) // 5)
+        d = sm[a] - sm[c]; sm[a] = sm[a] + d / np.linalg.norm(d) * .1 * np.linalg.norm(sm[0] - sm[-1])
+        cum = np.concatenate([[0], np.cumsum(np.linalg.norm(np.diff(sm, axis=0), axis=1))])
+    L = cum[-1]
     gone = set(int(i) for i in mane)
     import bmesh
     bm = bmesh.new(); bm.from_mesh(o.data); bm.verts.ensure_lookup_table()
-    N, SHEETS = 80, 5
-    H = 0.07 * L; W = 0.03 * L; SIDE = np.array([1.0, 0.0, 0.0])
+    N, SHEETS = (150, 7) if standing else (80, 5)
+    H = (0.11 if standing else 0.07) * L; loose = .25 if standing else 1; W = 0.03 * L; SIDE = np.array([1.0, 0.0, 0.0])
     # The tufts grow from the skin: the top of the coat under each step of the crest, with that skin's own weights.
     # The hair's own crest sits above the skin, and short hair rooted there shows daylight under it.
     coat = next(c for c in bpy.data.objects if c.type == 'MESH' and c.parent == o.parent and c.vertex_groups and c.data.materials and "coat" in c.data.materials[0].name)
@@ -375,9 +386,9 @@ def foal_fuzz(o, arm, crest, gname, mane, cls):
             if k is None: continue
             nrm = crest[int(np.argmin(np.abs(cum - t * L)))][1]; a = along(t * L)
             s = (sheet - (SHEETS - 1) * 0.5) / ((SHEETS - 1) * 0.5)
-            h = H * (0.5 + 0.5 * math.sin(math.pi * t)) * (0.65 + 0.7 * rnd())
-            root = b - nrm * (0.3 * h + 0.006 * L * abs(s)) + SIDE * s * 0.014 * L
-            tip = b + nrm * h * (1 - 0.25 * abs(s)) + SIDE * h * (0.55 * s + 0.5 * (rnd() - 0.5)) + a * h * 0.9 * (rnd() - 0.5)
+            h = H * (0.5 + 0.5 * math.sqrt(math.sin(math.pi * t))) * (0.9 + 0.2 * rnd()) if standing else H * (0.5 + 0.5 * math.sin(math.pi * t)) * (0.65 + 0.7 * rnd())
+            root = b - nrm * (0.3 * h + 0.006 * L * abs(s)) + SIDE * s * (0.02 if standing else 0.014) * L
+            tip = b + nrm * h * (1 - 0.25 * abs(s)) + SIDE * h * ((0.12 if standing else 0.55) * s + 0.5 * loose * (rnd() - 0.5)) + a * h * 0.9 * loose * (rnd() - 0.5)
             w = a * W * 0.5 * (0.7 + 0.6 * rnd()) + SIDE * W * 0.3 * (rnd() - 0.5)
             v0 = 0.65 + 0.23 * rnd(); i0 = len(verts)
             verts += [root - w, root + w, tip + w * 0.7, tip - w * 0.7]; groups += [weights(k)] * 4
@@ -393,7 +404,7 @@ def foal_fuzz(o, arm, crest, gname, mane, cls):
         poll = min(ends, key=lambda e: np.linalg.norm(e - mean))
         near = sorted(lock, key=lambda i: np.linalg.norm(LP[i] - poll))[:max(1, len(lock) // 10)]
         at = sum(LP[i] for i in near) / len(near)
-        for i in lock: bm.verts[i].co = inv @ Vector(tuple(at + (LP[i] - at) * 0.4))
+        for i in lock: bm.verts[i].co = inv @ Vector(tuple(at + (LP[i] - at) * (0.9 if standing else 0.4)))
     bmesh.ops.delete(bm, geom=[bm.verts[i] for i in gone], context='VERTS')
     bm.to_mesh(o.data); bm.free()
     me = bpy.data.meshes.new("FoalFuzz"); me.from_pydata([tuple(x) for x in verts], [], faces); me.update()
@@ -417,52 +428,6 @@ class Lcg:
     def __call__(self):
         self.x = (self.x * 1103515245 + 12345) & 0x7FFFFFFF
         return (self.x >> 8) % 10000 / 10000.0
-
-
-def brush(o, arm, crest, gname):
-    """An upright, close-cropped mane (the Fjord's, Dec 24): rows of short hair cards standing up from the crest,
-    skinned like the crest under them. Same maths as BreedSetup.Brush. Cards use the root end of the hair atlas's
-    second strip (u 0 to 0.4, v 0.68 to 0.83: roots at u 0)."""
-    pts = np.array([c[0] for c in crest]); ax = pts - pts.mean(0)
-    d = np.linalg.svd(ax, full_matrices=False)[2][0]
-    order = np.argsort(ax @ d); crest = [crest[i] for i in order]; pts = pts[order]
-    sm = pts.copy()
-    for i in range(1, len(pts) - 1): sm[i] = (pts[i - 1] + pts[i] + pts[i + 1]) / 3
-    seg = np.linalg.norm(np.diff(sm, axis=0), axis=1); cum = np.concatenate([[0], np.cumsum(seg)]); L = cum[-1]
-    N = 18; H = 0.10 * L; SIDE = np.array([1.0, 0.0, 0.0])
-    at = np.linspace(0, L, N + 1)
-    base = [np.array([np.interp(t, cum, sm[:, k]) for k in range(3)]) for t in at]
-    src = [crest[int(np.argmin(np.abs(cum - t)))] for t in at]
-    verts, faces, uvs, groups = [], [], [], []
-    vert = {}
-    for vv in o.data.vertices: vert[vv.index] = vv
-    def gs_of(idx): return [(gname[g.group], g.weight) for g in vert[idx].groups if g.group in gname]
-    for j in range(N):
-        for sheet in (-1, 0, 1):
-            i0 = len(verts)
-            quad = []
-            for e, t in ((j, at[j]), (j + 1, at[j + 1])):
-                nrm = src[e][1]; h = H * (0.7 + 0.3 * math.sin(math.pi * t / L))
-                root = base[e] - nrm * 0.15 * h + SIDE * sheet * 0.012 * L
-                tip = base[e] + nrm * h + SIDE * sheet * 0.35 * h
-                quad.append((root, tip, gs_of(src[e][2])))
-            (r0, t0, g0), (r1, t1, g1) = quad
-            verts += [r0, r1, t1, t0]; groups += [g0, g1, g1, g0]
-            uvs += [(0.0, 0.68), (0.0, 0.83), (0.40, 0.83), (0.40, 0.68)]
-            faces += [(i0, i0 + 1, i0 + 2, i0 + 3), (i0 + 3, i0 + 2, i0 + 1, i0)]
-    me = bpy.data.meshes.new("ManeBrush"); me.from_pydata([tuple(x) for x in verts], [], faces); me.update()
-    uvl = me.uv_layers.new()
-    for poly in me.polygons:
-        for li in poly.loop_indices: uvl.data[li].uv = uvs[me.loops[li].vertex_index]
-    ob = bpy.data.objects.new("ManeBrush", me); bpy.context.scene.collection.objects.link(ob)
-    ob.parent = arm; ob.matrix_parent_inverse = arm.matrix_world.inverted()
-    for vi, gs in enumerate(groups):
-        for nm, w in gs:
-            g = ob.vertex_groups.get(nm) or ob.vertex_groups.new(name=nm); g.add([vi], w, 'REPLACE')
-    md = ob.modifiers.new("arm", 'ARMATURE'); md.object = arm
-    ob.data.materials.append(o.material_slots[0].material)
-    print("mane brush", N * 3, "cards")
-    return ob
 
 
 def follow_hide(o, was, moved, only=None):
@@ -751,6 +716,22 @@ def lie(arm, foal, lift, breed={}):
     return max(-elbow * (1 - gap), ground - min(z(pb) for pb in low))
 
 
+def seat_eyes(new):
+    """The glass of each eye is a whole ball, and as the eye turns its upper front edge came out through the brow as a brown patch
+    (B1984). The points that never show between the lids in any of the horse's moves lie a little deeper. Same as BreedSetup.SeatEyes."""
+    eye = next((o for o in new if o.type == 'MESH' and o.data.materials and o.data.materials[0].name.startswith("horse_eye")), None)
+    if not eye: return
+    uv = eye.data.uv_layers[0].data; at = {l.vertex_index: uv[l.index].uv for l in eye.data.loops}
+    side = [max(v.groups, key=lambda g: g.weight).group for v in eye.data.vertices]
+    mid = {k: sum((v.co for v, t in zip(eye.data.vertices, side) if t == k), Vector()) / side.count(k) for k in set(side)}
+    for v, k in zip(eye.data.vertices, side):
+        d = v.co - mid[k]; f = next((f for a, b, f in EYE_DEEP if abs(at[v.index].x - a) < 2e-4 and abs(at[v.index].y - b) < 2e-4), 0)
+        if f: v.co = v.co - d.normalized() * f * (sum((w.co - mid[k]).length for w, t in zip(eye.data.vertices, side) if t == k) / side.count(k))
+
+
+EYE_DEEP = [[0.9412, 0.1421, 0.2], [0.9251, 0.1506, 0.18], [0.9404, 0.1384, 0.17], [0.9307, 0.1419, 0.2], [0.9192, 0.1578, 0.118], [0.9208, 0.1463, 0.118], [0.9223, 0.1479, 0.118], [0.9158, 0.1559, 0.118], [0.9138, 0.1547, 0.118], [0.9505, 0.1376, 0.118], [0.9507, 0.1354, 0.118], [0.9297, 0.14, 0.118], [0.9399, 0.1363, 0.118]]
+
+
 def place(spec_name, x, y=0.0):
     model = "AkhalTekeHorse"; b = {}
     foal = spec_name.startswith("foal:")
@@ -779,6 +760,7 @@ def place(spec_name, x, y=0.0):
                 if n.endswith("_coat") or n == "horse_coat": s.material = material(n, coat, tint)
                 elif "hair" in n: s.material = material(n, None, hair)
                 else: s.material = material(n)
+    seat_eyes(new)
     o_extra = []
     for o in new:
         if o.type == 'MESH' and o.vertex_groups:
