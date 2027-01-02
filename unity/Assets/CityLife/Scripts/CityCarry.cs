@@ -122,11 +122,11 @@ namespace CityLife
             return Curl(d, palm, way + more);
         }
 
-        static Vector3 Curl(Vector3 d, Vector3 palm, float degrees) =>
+        internal static Vector3 Curl(Vector3 d, Vector3 palm, float degrees) =>
             d * Mathf.Cos(degrees * Mathf.Deg2Rad) + palm * Mathf.Sin(degrees * Mathf.Deg2Rad);
 
         /// <summary>Turns a bone so that the point on it now at end lies along dir from it.</summary>
-        static void Aim(Transform bone, Vector3 end, Vector3 dir)
+        internal static void Aim(Transform bone, Vector3 end, Vector3 dir)
         {
             Vector3 now = end - bone.position;
             if (now.sqrMagnitude > 1e-8f) bone.rotation = Quaternion.FromToRotation(now, dir) * bone.rotation;

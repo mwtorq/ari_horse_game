@@ -13,6 +13,7 @@ namespace World
     {
         static readonly int Grain = Shader.PropertyToID("_WorldFarGrain"), On = Shader.PropertyToID("_WorldFarGrainOn"),
             SkyNoHDR = Shader.PropertyToID("_SkyNoHDR"), TuftDrawn = Shader.PropertyToID("_TuftDrawn"),
+            Under = Shader.PropertyToID("_WorldHorseUnder"), UnderOn = Shader.PropertyToID("_WorldHorseUnderOn"),
             Shade = Shader.PropertyToID("_WorldTreeShade"), ShadeOn = Shader.PropertyToID("_WorldTreeShadeOn");
         static Texture2D grain, shade;
         static bool missing;
@@ -33,6 +34,7 @@ namespace World
             var pipe = GraphicsSettings.currentRenderPipeline as UniversalRenderPipelineAsset;
             Shader.SetGlobalFloat(SkyNoHDR, pipe != null && !pipe.supportsHDR ? 1f : 0f);
             Shader.SetGlobalFloat(TuftDrawn, Style.StyleLook.On ? 1f : 0f);          // the grass tufts' clumps (Ranch/Tuft.shader)
+            UnderHorses(cameras);
             if (grain != null || missing) return;
             grain = Resources.Load<Texture2D>("Ground/far_grain");
             if (grain == null)
@@ -48,6 +50,43 @@ namespace World
             if (shade == null) { Debug.LogWarning("[World] far ground: no tree shade picture"); return; }
             Shader.SetGlobalTexture(Shade, shade);
             Shader.SetGlobalFloat(ShadeOn, 1f);
+        }
+
+        /// <summary>The ground and grass under a horse's body are shaded (WorldHorseShade in WorldTerrainFar.hlsl, B2391): hands
+        /// the shaders the four horses nearest the camera, each as its place and the way it faces, as long as its size.</summary>
+        static readonly Vector4[] under = new Vector4[4];
+        static readonly float[] away = new float[4];
+        static global::Ranch.RanchHorse[] horses;
+        static float horsesAt = -1f;
+        const float UnderRange = 45f;
+
+        static void UnderHorses(System.Collections.Generic.List<Camera> cameras)
+        {
+            if (cameras == null || cameras.Count == 0 || cameras[0] == null) return;
+            float now = Time.realtimeSinceStartup;
+            if (horses == null || !Application.isPlaying || now - horsesAt > 2f)
+            {
+                horses = Object.FindObjectsByType<global::Ranch.RanchHorse>(FindObjectsSortMode.None);
+                horsesAt = now;
+            }
+            var eye = cameras[0].transform.position;
+            for (int i = 0; i < under.Length; i++) { away[i] = UnderRange * UnderRange; under[i] = new Vector4(1e5f, 1e5f, 1f, 0f); }
+            int found = 0;
+            foreach (var h in horses)
+            {
+                if (h == null || !h.isActiveAndEnabled) continue;
+                var t = h.transform;
+                float d = (t.position - eye).sqrMagnitude;
+                if (d >= away[away.Length - 1]) continue;
+                int at = under.Length - 1;
+                while (at > 0 && away[at - 1] > d) { away[at] = away[at - 1]; under[at] = under[at - 1]; at--; }
+                Vector3 way = t.forward; way.y = 0f;
+                way = way.normalized * Mathf.Clamp(t.lossyScale.z, 0.4f, 1.6f);
+                away[at] = d; under[at] = new Vector4(t.position.x, t.position.z, way.x, way.z);
+                found++;
+            }
+            Shader.SetGlobalVectorArray(Under, under);
+            Shader.SetGlobalFloat(UnderOn, found > 0 ? 1f : 0f);
         }
     }
 }

@@ -19,7 +19,7 @@ namespace CityLife.EditorTools
             mi.animationType = ModelImporterAnimationType.None;
             mi.materialImportMode = ModelImporterMaterialImportMode.None;       // BusInsideBuild gives it its materials
             mi.importTangents = assetPath.EndsWith("/Pocket_Gardens.fbx") ? ModelImporterTangents.CalculateMikk : ModelImporterTangents.None;      // the rest need no relief
-            mi.isReadable = assetPath.EndsWith("Bus_Outside.fbx") || assetPath.EndsWith("Carry_Items.fbx");      // CityLifeBuild and CityCarryBuild join their parts
+            mi.isReadable = assetPath.EndsWith("Bus_Outside.fbx") || assetPath.EndsWith("Carry_Items.fbx") || assetPath.EndsWith("/Picnic.fbx") || assetPath.EndsWith("/Pretzel_Cart.fbx") || assetPath.EndsWith("/Stroller.fbx");      // CityLifeBuild and CityCarryBuild join their parts
         }
 
         void OnPreprocessTexture()

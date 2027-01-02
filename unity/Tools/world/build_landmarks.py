@@ -5010,6 +5010,16 @@ def tv_tower(m):
     m.cyl("t_wood", (0, 0, 1.0), 4.34, 0.16, sides=20)
     m.cyl("t_trim", (0, 0, 4.5), 4.36, 0.14, sides=20)
     m.cyl("g_gold", (0, 0, 4.62), 4.38, 0.04, sides=20)
+    # B2385: the shaft between the elevators and the monitors was bare plaster: oak slats on a dark backing, up to the band
+    for q in range(4):
+        for k in range(2):
+            a = 2 * math.pi * (q * 5 + 1.5 + k) / 20                          # the shaft's own flat sides, away from the doors
+            r_ = 4.3 * math.cos(math.pi / 20)
+            ux, uy, tx, ty = math.cos(a), math.sin(a), -math.sin(a), math.cos(a)
+            m.box("t_wood_old", (ux * (r_ + 0.015), uy * (r_ + 0.015), 2.83), (0.03, 1.34, 3.34), rot=(0, 0, a))
+            for j in range(9):
+                o = -0.6 + j * 0.15
+                m.box("t_wood", (ux * (r_ + 0.05) + tx * o, uy * (r_ + 0.05) + ty * o, 2.83), (0.05, 0.085, 3.3), rot=(0, 0, a))
     desk(m, -6.0, -3.0, 1.0, w=3.0, d=0.8, h=1.1, mat="t_red", top="t_white", screens=2)
     m.box("t_red", (6.2, 1.0, 1.55), (0.6, 5.0, 1.1))                     # souvenir shop counter and shelves
     # B1287: the two red counters read as plain boxes in Unity run 51701679494: a steel kick plinth, white-framed
@@ -12528,6 +12538,86 @@ def cathedral_east(m):
         m.box(W, (sx * (1.55 + (nr - 1) * 0.2), 20.55, 0.03), ((nr - 1) * 0.4 + 0.3, 0.14, 0.06))
 
 
+def cathedral_arms(m):
+    """The church's two side arms (B2381: bare stone with a black block and two park benches): oak paneling, stone shafts and
+    a string course on the walls, ceiling ribs, a side chapel with an altar, pews and a rack of candles in the east arm, and
+    choir pews with two old portraits beside the organ in the west arm."""
+    W, D, ST = "t_wood_floor", "t_wood_old_floor", "t_plaster"
+    for sx in (-1, 1):
+        a0, a1 = min(sx * 10.05, sx * 19.1), max(sx * 10.05, sx * 19.1)
+        shafts = [sx * 10.4, sx * 14.6, sx * 18.8]
+        for yy, sg in ((10.86, 1), (21.14, -1)):
+            wainscot(m, 'x', yy, a0, a1, 0.0, h=2.3, sgn=sg, panel=1.1)
+            tall_wall(m, 'x', yy, a0, a1, 2.35, 15.3, sg, piers=shafts, mat=ST, width=0.46)
+            m.box(ST, ((a0 + a1) / 2, yy + sg * 0.05, 6.6), (a1 - a0, 0.1, 0.2))
+            m.box(ST, ((a0 + a1) / 2, yy + sg * 0.07, 6.74), (a1 - a0, 0.16, 0.08))
+        for ya, yb in (((10.9, 21.1),) if sx > 0 else ((10.9, 12.15), (19.85, 21.1))):
+            wainscot(m, 'y', sx * 19.14, ya, yb, 0.0, h=2.3, sgn=-sx, panel=1.1)
+        for x in shafts:                                                     # ceiling ribs from shaft to shaft
+            m.box(ST, (x, 16.0, 15.42), (0.46, 10.2, 0.36))
+        for y in (12.6, 16.0, 19.4):
+            m.box(ST, (sx * 14.6, y, 15.48), (9.0, 0.3, 0.24))
+    # the side chapel (east): an altar on one step against a carved screen of three painted panels
+    X, Y = 14.6, 21.0
+    m.box(ST, (X, 20.0, 0.08), (5.0, 2.2, 0.16))
+    m.box(D, (X, Y - 0.05, 2.3), (4.3, 0.22, 4.3))
+    m.box(W, (X, Y - 0.16, 4.5), (4.6, 0.34, 0.16))
+    m.box("g_gold", (X, Y - 0.335, 4.5), (4.6, 0.02, 0.05))
+    for k in range(4):
+        x = X - 2.1 + k * 1.4
+        m.box(W, (x, Y - 0.2, 2.9), (0.16, 0.14, 3.1))
+        m.cyl(W, (x, Y - 0.18, 4.58), 0.07, 0.4, sides=8, r1=0.02)
+    for k, f in enumerate(("t_red", "t_blue", "t_red")):
+        x = X - 1.4 + k * 1.4
+        m.box("g_gold", (x, Y - 0.168, 2.75), (1.04, 0.02, 2.5))
+        m.box(f, (x, Y - 0.18, 2.75), (0.94, 0.02, 2.4))
+        for zc, rr in ((2.3, 0.26), (3.25, 0.32)):
+            m.cyl("g_gold", (x, Y - 0.188, zc), rr, 0.012, sides=24, rot=RXq(90))
+            m.cyl(f, (x, Y - 0.196, zc), rr - 0.04, 0.012, sides=24, rot=RXq(90))
+            for q in range(4):
+                m.box("g_gold", (x, Y - 0.208, zc), (1.5 * (rr - 0.06), 0.01, 0.04), rot=(0, q * math.pi / 4, 0))
+    m.box(W, (X, 20.15, 0.62), (2.3, 0.8, 0.92))                             # the altar, its cloth and lace
+    m.box("g_cream", (X, 20.15, 1.1), (2.4, 0.86, 0.05))
+    m.box("g_cream", (X, 19.73, 0.86), (1.5, 0.02, 0.5))
+    m.box("g_gold", (X, 19.72, 0.66), (1.5, 0.02, 0.04))
+    for e in (-1, 1):
+        for q in (0.55, 0.9):
+            m.cyl("t_goldleaf", (X + e * q, 20.25, 1.125), 0.06, 0.03, sides=12)
+            m.cyl("t_goldleaf", (X + e * q, 20.25, 1.15), 0.016, 0.3, sides=8)
+            m.cyl("g_cream", (X + e * q, 20.25, 1.45), 0.022, 0.26, sides=8)
+            m.cyl("lamp_bulb", (X + e * q, 20.25, 1.71), 0.012, 0.045, sides=6, r1=0.002)
+    m.box("t_goldleaf", (X, 20.25, 1.145), (0.26, 0.16, 0.04))
+    m.box("t_goldleaf", (X, 20.25, 1.45), (0.04, 0.04, 0.6))
+    m.box("t_goldleaf", (X, 20.25, 1.56), (0.32, 0.04, 0.04))
+    runner(m, X, 16.2, 0.0, 1.5, 5.2, field="t_red", border="t_wood_old", motif=False)
+    for e in (-1, 1):
+        x0, x1 = X + e * 0.95, X + e * 3.35
+        pews(m, min(x0, x1), max(x0, x1), 14.2, 3, 0.0, step=1.35, mat="t_wood", trim="t_wood_old")
+    cx, cy = 18.55, 12.6                                                     # the candle rack: three steps of red glasses on an iron stand
+    for dy in (-0.75, 0.75):
+        for dx in (-0.25, 0.25):
+            m.cyl("t_iron", (cx + dx, cy + dy, 0.0), 0.02, 0.8 + (dx + 0.25) * 0.6, sides=8)
+        m.beam("t_iron", (cx - 0.25, cy + dy, 0.2), (cx + 0.25, cy + dy, 0.2), 0.025)
+        m.beam("t_iron", (cx - 0.27, cy + dy, 0.8), (cx + 0.27, cy + dy, 1.12), 0.03)
+    m.beam("t_iron", (cx + 0.25, cy - 0.75, 0.2), (cx + 0.25, cy + 0.75, 0.2), 0.025)
+    for r_ in range(3):
+        zx, zz = cx - 0.2 + r_ * 0.2, 0.86 + r_ * 0.12
+        m.box("t_iron", (zx, cy, zz), (0.17, 1.6, 0.025))
+        for k in range(9):
+            y = cy - 0.68 + k * 0.17
+            m.cyl("t_red" if (k * 5 + r_ * 3) % 4 else "t_blue", (zx, y, zz + 0.012), 0.034, 0.075, sides=10, r1=0.04)
+            if (k * 7 + r_ * 2) % 3:
+                m.cyl("lamp_bulb", (zx, y, zz + 0.085), 0.013, 0.04, sides=6, r1=0.002)
+    m.box(W, (cx - 0.28, cy - 1.05, 0.5), (0.24, 0.24, 1.0))                 # the offering box beside it
+    m.box("t_goldleaf", (cx - 0.28, cy - 1.05, 1.005), (0.14, 0.03, 0.012))
+    # the west arm: the choir's pews beside the organ, and two old portraits across from them
+    pews(m, -15.6, -10.9, 12.3, 2, 0.0, step=1.2, mat="t_wood", trim="t_wood_old")
+    for k, x in enumerate((-16.7, -12.5)):
+        painting(m, x, 21.1, 4.35, 1.5, 2.0, axis='x', sgn=-1, seed=(2, 5)[k])
+    for x in (-14.6, 14.6):
+        pendant(m, x, 16.0, 15.3, drop=7.5, shade="g_gold")
+
+
 def cathedral_glass(m):
     """B1267 (Unity stills: a checkerboard of flat colour squares and a dark rose half hidden by the vault): medieval
     glass drawn unlit so it reads as lit from outside. Each lancet has a deep blue field in lead cames, a ruby and gold
@@ -12669,10 +12759,7 @@ def lm_cathedral_in(m):
     m.box("t_wood_old_floor", (0, -14.05, 6.63), (7.9, 2.1, 0.24))   # on the west towers' inner faces (they stand in to y -13)
     for s in (-1, 1):
         organ_case(m, 'x', -12.9, s * 6.55, 6.75, 4.3, 6.9, 1)
-    for k in range(12):                                            # candle stand in the south transept
-        m.cyl("t_white", (16.0 + (k % 6) * 0.3, 14.0 + (k // 6) * 0.3, 1.0), 0.03, 0.2, sides=6)
-    m.box("t_iron", (16.75, 14.15, 0.5), (2.0, 0.8, 1.0))
-    benches(m, 12.5, 19.0, 0.0, 2, gap=3.0)
+    cathedral_arms(m)
     for y in (-4.0, 8.0, 16.0):
         pendant(m, 0, y, 17.6, drop=7.0, shade="g_gold")
         for k in range(12):                                       # a ring of candle bulbs on each chandelier
@@ -19709,7 +19796,7 @@ def city_hall_in(m):
     rug(m, x1 - 2.4, 4.5, F + 0.03, 3.4, 3.0, "g_leather", "t_wood_old")
     parade_flag(m, RX + 1.0, y1 - 1.0, F, "t_blue", h=2.6)
     for k, sx_ in enumerate((RX + 1.5, RX + 7.3, RX + 10.0)):            # B1452: clear of the side door at x 12
-        shelves(m, sx_, y0 + 0.4, F, w=2.6, h=2.6, axis='x', seed=470 + k, n=5)
+        shelves(m, sx_, y0 + 0.4, F, w=2.6, h=2.6, axis='x', seed=470 + k, n=5, plain=True, mat="t_wood_old")     # B2386: bound records (it was shop goods)
     table(m, (RX + x1) / 2, -6.0, F, w=3.0, d=1.2)
     # B1039: the side rooms get the lobby's finish too: panelled walls and a raised dais with flags in the council
     # chamber, a bookcase wall, banker's lamp and portrait in the mayor's office, steel filing cabinets and a
@@ -19800,17 +19887,38 @@ def city_hall_in(m):
         m.box("t_wood_old", (wx, y1 - 0.2, F + 4.85), (2.6, 0.45, 0.05))
         glow(m, wx, y1 - 0.06, F + 3.3, 1.6, axis='y', sgn=-1, layers=6)       # the window's light on the wall
     # records room: filing cabinets along the wall and a map table under a lamp
-    for k in range(6):
-        fx_ = RX + 1.0 + k * 0.75
-        m.box("t_iron", (fx_, -3.0 + 0.0, F + 0.7), (0.7, 0.7, 1.4))
+    # B2386: the cabinets were black blocks in the middle of a bare room; they stand along the back wall now, in gray steel
+    YB = 0.9                                                              # the back wall's face
+    for fx_ in [RX + 0.65 + k * 0.56 for k in range(5)] + [11.95 + k * 0.56 for k in range(9)]:
+        m.box("t_wall_gray", (fx_, YB - 0.36, F + 0.72), (0.54, 0.62, 1.4))
         for q in range(4):
-            m.box("t_wall_gray", (fx_, -3.0 - 0.36, F + 0.22 + q * 0.33), (0.62, 0.02, 0.28))
-            m.box("g_gold", (fx_, -3.0 - 0.38, F + 0.3 + q * 0.33), (0.14, 0.02, 0.03))
+            m.box("t_steel", (fx_, YB - 0.68, F + 0.21 + q * 0.335), (0.49, 0.025, 0.305))
+            m.box("t_iron", (fx_, YB - 0.7, F + 0.25 + q * 0.335), (0.13, 0.025, 0.025))
+            m.box("t_white", (fx_, YB - 0.695, F + 0.31 + q * 0.335), (0.1, 0.006, 0.045))
+    m.box("t_wood_floor", ((RX + x1) / 2 + 0.04, (y0 + 0.9) / 2, F + 0.04), (x1 - RX - 0.17, 0.9 - y0 - 0.04, 0.02))
+    runner(m, (RX + x1) / 2, -6.0, F + 0.05, 5.6, 3.6, field="t_blue", motif=False)
+    wainscot(m, 'y', x1 - 0.04, y0 + 0.05, 0.85, F, h=1.3, sgn=-1)
+    wainscot(m, 'y', RX + 0.125, y0 + 0.05, 0.85, F, h=1.3, sgn=1, gaps=[(-6.0, 2.6)])
+    for a_, xw, sg in ((-9.2, x1 - 0.06, -1), (-2.8, x1 - 0.06, -1), (-9.2, RX + 0.145, 1), (-2.2, RX + 0.145, 1)):
+        tall_wall(m, 'y', xw, y0, 0.9, F + 1.35, F + HH - 0.7, sg, frames=((a_ - 1.7, a_ + 1.7, F + 1.7, F + HH - 1.1),))
+    tall_wall(m, 'x', YB, RX + 0.13, x1, F + 1.5, F + HH - 0.7, -1, frames=((RX + 0.5, 9.7, F + 1.8, F + HH - 1.1), (12.1, 17.9, F + 1.8, F + HH - 1.1)))
+    for k, (a_, xw, sg) in enumerate(((-9.2, x1 - 0.06, -1), (-2.8, x1 - 0.06, -1), (-9.2, RX + 0.145, 1))):
+        painting(m, xw, a_, F + 3.3, 1.9, 1.2, axis='y', sgn=sg, seed=(0, 6, 12)[k], frame="t_wood_old")
+    for k in range(3):                                                    # three old portraits over the cabinets
+        painting(m, 13.0 + k * 2.0, YB, F + 3.3, 0.95, 1.2, axis='x', sgn=-1, seed=(2, 5, 8)[k], frame="t_wood_old")
+    for yy in (y0 + 0.12, YB - 0.12):
+        m.box("t_trim", ((RX + x1) / 2, yy, F + HH - 0.55), (x1 - RX - 0.16, 0.24, 0.18))
+    for xx in (RX + 0.24, x1 - 0.12):
+        m.box("t_trim", (xx, (y0 + 0.9) / 2, F + HH - 0.55), (0.24, 0.9 - y0, 0.18))
+    for e in (-1, 1):                                                     # two readers' chairs at the map table, a lamp at each end
+        chair(m, (RX + x1) / 2 + e * 0.75, -5.05, F + 0.05, rot=0.0)
+        chair(m, (RX + x1) / 2 + e * 0.75, -6.95, F + 0.05, rot=math.pi)
+        bankers_lamp(m, (RX + x1) / 2 + e * 1.3, -6.0, F + 0.75, rot=math.pi / 2)
     m.box("t_canvas", ((RX + x1) / 2, -6.0, F + 0.76), (2.4, 0.9, 0.01))
     pendant(m, (RX + x1) / 2, -6.0, F + HH, drop=3.4, shade="t_green")    # B1038: a green lamp over the map table
     m.cyl("lamp_bulb", ((RX + x1) / 2, -6.0, F + HH - 3.62), 0.3, 0.02, sides=14)
     glow_rect(m, (RX + x1) / 2, -6.0, F + 0.762, 2.4, 0.9, layers=4)
-    glow(m, (RX + x1) / 2, -6.0, F + 0.08, 2.2, layers=6)
+    glow(m, (RX + x1) / 2, -6.0, F + 0.11, 2.2, layers=6)
     fx_, fy_ = x1 - 1.0, 6.3                                              # a standard lamp at the end of the sofa
     m.cyl("g_gold", (fx_, fy_, F), 0.16, 0.04, sides=12)
     m.cyl("g_gold", (fx_, fy_, F + 0.04), 0.015, 1.45, sides=6)
