@@ -47,8 +47,17 @@ namespace CityLife.EditorTools
             MeshFilter oldBody = own.FirstOrDefault(f => f.name == "TruckBody"), oldGlass = own.FirstOrDefault(f => f.name == "TruckGlass");
             if (cab == null || glass == null || box == null || oldBody == null || oldGlass == null || BoxLook() == null)
             { Debug.LogWarning("[CityLife] delivery trucks FAIL: Box_Truck files or the pickup's parts are missing"); return false; }
-            var paint = oldBody.GetComponent<MeshRenderer>().sharedMaterials;
-            if (cab.sharedMesh.subMeshCount != paint.Length) { Debug.LogWarning($"[CityLife] delivery trucks FAIL: the cab has {cab.sharedMesh.subMeshCount} parts, the pickup {paint.Length}"); return false; }
+            // The cab's parts say which material they want in their second map: an importer may order them its own way.
+            var own5 = oldBody.GetComponent<MeshRenderer>().sharedMaterials;
+            var kinds = new[] { "_Body", "_Optics", "_Black", "_Amber", "_Mirror" };
+            var mesh = cab.sharedMesh; var tell = mesh.uv2;
+            var paint = new Material[mesh.subMeshCount];
+            for (int i = 0; i < paint.Length && tell.Length == mesh.vertexCount; i++)
+            {
+                int kind = Mathf.Clamp(Mathf.FloorToInt(tell[mesh.GetTriangles(i)[0]].x * 8f), 0, kinds.Length - 1);
+                paint[i] = own5.FirstOrDefault(m => m != null && m.name.Contains(kinds[kind]));
+            }
+            if (paint.Length != kinds.Length || paint.Any(m => m == null)) { Debug.LogWarning($"[CityLife] delivery trucks FAIL: {paint.Count(m => m != null)} of the cab's {paint.Length} parts found their paint"); return false; }
             void Put(MeshFilter part, string name, params Material[] looks)
             {
                 var go = Object.Instantiate(part.gameObject, car);                     // keeps the model file's own turn

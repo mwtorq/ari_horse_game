@@ -167,6 +167,9 @@ for (wa, za), (wb, zb) in zip(prof, prof[1:]):
     f.normal_update()
     if f.normal.y < 0: f.normal_flip()
 bm.faces.sort(key=lambda f: f.material_index)                        # so the parts keep their order in any importer
+tell = bm.loops.layers.uv.new('Kind')                              # which material a part wants, for importers that order the parts their own way
+for f in bm.faces:
+    for l in f.loops: l[tell].uv = ((f.material_index + 0.5) / 8, 0.5)
 bm.to_mesh(body.data); bm.free(); body.name = body.data.name = 'Truck_Cab'
 used = sorted({p.material_index for p in body.data.polygons}); print('RESULT cab materials', NAMES, 'used', used, 'widest at the cut', round(max(w for w, z in prof), 2), 'top', round(prof[-1][1], 2))
 assert used == list(range(len(NAMES)))
