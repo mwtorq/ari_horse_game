@@ -58,6 +58,9 @@ namespace CityLife.EditorTools
             var look = new Material(lit) { name = "City_Landau" };
             look.SetTexture("_BaseMap", picture);
             look.SetFloat("_Smoothness", 0.45f);
+            var leather = new Material(lit) { name = "City_Reins" };
+            leather.SetColor("_BaseColor", new Color(0.07f, 0.06f, 0.055f));
+            leather.SetFloat("_Smoothness", 0.35f);
             MeshRenderer Part(MeshFilter what, Transform under, bool shadow)
             {
                 var go = Object.Instantiate(what.gameObject, under);                 // keeps the model file's own turn
@@ -99,6 +102,19 @@ namespace CityLife.EditorTools
                 lods.RecalculateBounds();
                 lods.SetLODs(new[] { new LOD(Mathf.Min(0.9f, lods.size / (22f * view)), new Renderer[] { close, poles }), new LOD(lods.size / (Shown * view), new Renderer[] { off, poles }) });
                 size = lods.size;
+                // The reins and the traces; CityCarriage hangs them once the horse is there.
+                carriage.straps = new[] { "ReinL", "ReinR", "TraceL", "TraceR" }.Select(n =>
+                {
+                    var s = Empty(n, rig, Vector3.zero).gameObject.AddComponent<LineRenderer>();
+                    s.sharedMaterial = leather;
+                    s.useWorldSpace = false;
+                    s.positionCount = 0;
+                    s.startWidth = s.endWidth = n[0] == 'R' ? 0.016f : 0.028f;
+                    s.numCornerVertices = 1;
+                    s.generateLightingData = true;
+                    s.shadowCastingMode = n[0] == 'R' ? UnityEngine.Rendering.ShadowCastingMode.Off : UnityEngine.Rendering.ShadowCastingMode.On;
+                    return s;
+                }).ToArray();
                 // Solid: the body up to its seats, the seat backs, the driver's box and the wheels on each side.
                 void Solid(Vector3 c, Vector3 s) { var b = rig.gameObject.AddComponent<BoxCollider>(); b.center = c; b.size = s; }
                 Solid(new Vector3(0f, 0.50f, 0.02f), new Vector3(1.66f, 0.72f, 2.74f));
